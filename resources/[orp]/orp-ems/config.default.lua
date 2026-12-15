@@ -31,10 +31,17 @@ Config = {
     -- Minutes between two supply runs of the same medic
     SupplyCooldownMinutes = 10,
 
-    -- Downed state (needs day8-core#42 part 2): metres for /revive, health after a revive, seconds
-    -- before a downed player may /giveup, and the fee for a revive (0 = free; the respawn fee is skipped)
+    -- Downed instead of dead (day8_downed true in day8.cfg). A downed player falls, medics on duty get
+    -- a call, and the player waits for EMS. More damage while down (zombies keep biting) kills.
+    -- ReviveDistance: metres for /revive. ReviveHealth: health after a revive.
+    -- BleedOutSeconds: after this the player may respawn at the hospital (hold E or /giveup).
+    -- MaxDownedSeconds: after this the player dies on their own.
+    -- ReviveFee: what a revive costs the patient (0 = free; no hospital bill then).
     ReviveDistance = 4,
     ReviveHealth = 50,
-    BleedOutSeconds = 300,
+    BleedOutSeconds = 120,
+    MaxDownedSeconds = 600,
     ReviveFee = 100,
+    -- The buff that holds a downed player (content/buffs.lua): no items, barely moving
+    DownedBuff = 'buffOrpDowned',
 }
