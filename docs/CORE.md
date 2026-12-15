@@ -61,6 +61,7 @@ core:AddSocietyMoney('mechanic', 500, 'repair invoice')
 | `GetPlayersWithJob(job)`, `GetJobs()`, `GetOnlinePlayers()` | lists |
 | `IsOnDuty(player)`, `SetDuty(player, on)`, `GetPlayersOnDuty(job)` | duty (online sources on duty) |
 | `HasLicense(player, kind)`, `AddLicense / RemoveLicense(player, kind, by)`, `GetLicenses(player)`, `GetLicenseTypes()` | licences (`Licenses` in the config: weapon, driver, hunting, business) |
+| `Notify(source, text, kind)` | a short notification (`info`, `success`, `error`); chat on an older Day8 |
 | `GetSocietyMoney(job)`, `AddSocietyMoney / RemoveSocietyMoney(job, amount, reason)` | for jobs with `society = true` |
 
 ### Events

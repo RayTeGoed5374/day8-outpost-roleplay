@@ -28,8 +28,14 @@ Early development. The roadmap is in this repository's [milestones](https://gith
 | `orp-housing` | houses and rooms to rent or buy, keys, rent and eviction | [docs/HOUSING.md](docs/HOUSING.md) |
 | `orp-jobs` | trucker deliveries and job lockers | [docs/JOBS.md](docs/JOBS.md) |
 | `orp-trader` | traders, shops, black market and job buyers: stock, moving prices, deals, reputation, licences, robberies | [docs/TRADER.md](docs/TRADER.md) |
+| `orp-ui` | the shared look of every ORP screen (colours, type, panels, buttons, fields) | |
 
 Ensure them in this order: `orp-core`, `orp-logs`, `orp-admin`, `orp-identity`, `orp-bank`, `orp-jobcenter`, `orp-dispatch`, `orp-police`, `orp-ems`, `orp-billing`, `orp-vehicles`, `orp-housing`, `orp-jobs`, `orp-trader`. Each resource's database tables are in its `sql/` folder.
+
+## Places in the world
+Every ORP place has a spot to stand on with "Press E" (Day8Core 0.7.26 or newer): banks and ATMs, the job centre, duty at the police
+station and hospital (for that job only), supplies, the depot and delivery points, job lockers, the vehicle dealer, gas stations,
+every home, and every shop. Messages show as short notifications. The spots are in each resource's `config.lua` (`point`).
 
 ## Configuration
 Each ORP resource has a `config.lua` with commented settings: prices, jobs, cooldowns, texts. Server owners change those and never the code. See day8-core `docs/RESOURCES.md` for how config files work.
