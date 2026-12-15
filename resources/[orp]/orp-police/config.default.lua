@@ -33,6 +33,10 @@ Config = {
     -- The buff that holds cuffed players (content/buffs.lua; Day8Core 0.7.18 or newer)
     CuffBuff = 'buffOrpCuffed',
 
+    -- Licences police may give and revoke (orp-core Licenses), and the lowest grade that may do it
+    PoliceLicenses = { weapon = true, driver = true, hunting = true },
+    LicenseGrade = 2,
+
     -- Lines kept in a player's police record
     RecordLines = 50,
 }

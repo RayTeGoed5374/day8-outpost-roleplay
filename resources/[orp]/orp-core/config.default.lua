@@ -19,6 +19,14 @@ Config = {
     -- false: salaries are paid by the state
     SocietyPaysSalaries = false,
 
+    -- Licences a character can hold (police give and revoke them in orp-police; shops can require them)
+    Licenses = {
+        weapon  = 'Weapon licence',
+        driver  = 'Driver licence',
+        hunting = 'Hunting licence',
+        business = 'Business licence',
+    },
+
     -- The job a new character has, and the job someone gets when fired
     DefaultJob = 'unemployed',
 

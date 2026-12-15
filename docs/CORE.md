@@ -15,7 +15,8 @@ Like `es_extended` on FiveM, but on Day8's Lua API. Server side only (no client 
   in your `config.lua`.
 - **Jobs in the default config:** unemployed, police, ambulance (EMS), mechanic, taxi, trucker, and
   the gathering jobs lumberjack, miner and farmer (a small salary; they earn by selling, orp-jobs).
-  **Upgrading from orp-core 0.2.0:** copy the new jobs from `config.default.lua` into your `config.lua`.
+  **Upgrading from orp-core 0.2.0:** copy the new jobs and `Licenses` from `config.default.lua` into
+  your `config.lua`, and import `sql/orp-core-002.sql`.
 - Permissions: the admin commands need the ace `orp.admin` (7DTD admins always have it). Give it to staff
   with `add_ace group.staff orp.admin allow` in day8.cfg.
 
@@ -26,6 +27,7 @@ Like `es_extended` on FiveM, but on Day8's Lua API. Server side only (no client 
 | `/job` | everyone | your job, grade and salary |
 | `/pay <id> <amount>` | everyone | hand cash to a player within `PayDistance` metres |
 | `/duty` | jobs with a duty place | on or off duty, at the job's duty place |
+| `/licenses` | everyone | your licences |
 | `/society [job]` | bosses (and admins for any job) | the job's shared account |
 | `/setjob <id> <job> <grade>` | `orp.admin` | sets a job |
 | `/givemoney <id> <cash\|bank\|black> <amount>` | `orp.admin` | gives money |
@@ -58,6 +60,7 @@ core:AddSocietyMoney('mechanic', 500, 'repair invoice')
 | `GetJob(player)`, `SetJob(player, job, grade, reason)` | job info / `true` or `false, reason` |
 | `GetPlayersWithJob(job)`, `GetJobs()`, `GetOnlinePlayers()` | lists |
 | `IsOnDuty(player)`, `SetDuty(player, on)`, `GetPlayersOnDuty(job)` | duty (online sources on duty) |
+| `HasLicense(player, kind)`, `AddLicense / RemoveLicense(player, kind, by)`, `GetLicenses(player)`, `GetLicenseTypes()` | licences (`Licenses` in the config: weapon, driver, hunting, business) |
 | `GetSocietyMoney(job)`, `AddSocietyMoney / RemoveSocietyMoney(job, amount, reason)` | for jobs with `society = true` |
 
 ### Events
@@ -69,6 +72,7 @@ core:AddSocietyMoney('mechanic', 500, 'repair invoice')
 | `orp:jobChanged` | player, job, grade, oldJob, oldGrade |
 | `orp:societyMoneyChanged` | job, delta, balance, reason |
 | `orp:dutyChanged` | SteamID64, job, onDuty |
+| `orp:licenseChanged` | player, kind, given |
 | `orp:characterDeleted` | SteamID64 (remove your resource's own data for this player) |
 | `orp:log` | category, message, data (for orp-logs: Discord) |
 
@@ -82,8 +86,8 @@ core:AddSocietyMoney('mechanic', 500, 'repair invoice')
   them; money stays on the server.
 
 ## Testing
-`resources/[orp-dev]/orp-core-selftest` runs 27 checks against the exports with two made-up offline
-players when it starts (money, refusals, transfers, jobs, society, duty, 50 atomic additions) and cleans up.
+`resources/[orp-dev]/orp-core-selftest` runs 32 checks against the exports with two made-up offline
+players when it starts (money, refusals, transfers, jobs, society, duty, licences, 50 atomic additions) and cleans up.
 Ensure it after orp-core on a test server and read `done: N passed, M failed` (prefixed with the resource name) in
 the server log.
 

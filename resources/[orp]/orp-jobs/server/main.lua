@@ -1,5 +1,5 @@
 -- orp-jobs: deliveries live in memory (a restart cancels routes; the crates are then worthless).
--- Player data 'sales' = { day, total } for the daily cap; 'lastRoute' for the route cooldown.
+-- Player data 'lastRoute' for the route cooldown. The job buyers are shops in orp-trader.
 -- Items move through Day8's GiveItem (drops at the feet) and TakeItem (all or nothing, async).
 local core = exports['orp-core']
 local routes = {}         -- SteamID64 -> { dest, startedAt, distance, pay, deadline }
@@ -95,43 +95,6 @@ local function settle(player, r, now)
     return true, r.pay
 end
 
--- ----------------------------------------------------------------- buyers
-
-local function today() return os.date('%Y-%m-%d') end
-
-local function quote(player, buyerId, item, count)
-    local id = steamId(player)
-    local b = find(Config.Buyers, buyerId)
-    if not id or not core:GetCharacter(id) then return false, 'unknown player' end
-    if not b then return false, 'unknown buyer' end
-    if b.job and not hasJob(id, b.job) then return false, ('only %s sell here (/jobs)'):format(b.job) end
-    local price = b.items[item]
-    if not price then return false, 'not bought here (/prices)' end
-    local n = tonumber(count)
-    if not n or n < 1 or n ~= math.floor(n) then return false, 'a whole number' end
-    n = math.min(n, Config.MaxPerSale)
-    local s = GetPlayerData(id, 'sales')
-    local done = (s and s.day == today()) and s.total or 0
-    local room = Config.DailyCap - done
-    if room <= 0 then return false, 'you sold the most for today' end
-    n = math.min(n, math.floor(room / price))
-    if n < 1 then return false, 'you sold the most for today' end
-    return true, n, n * price
-end
-
--- Pays a sale after the items were taken
-local function payout(player, buyerId, item, n, amount)
-    local id = steamId(player)
-    core:AddMoney(id, 'bank', amount, ('sold %s x%d'):format(item, n))
-    UpdatePlayerData(id, 'sales', function(s)
-        if not s or s.day ~= today() then s = { day = today(), total = 0 } end
-        s.total = s.total + amount
-        return s
-    end)
-    log(('%s sold %s x%d at %s for %s'):format(nameOf(id), item, n, buyerId, cur(amount)))
-    return true
-end
-
 -- ---------------------------------------------------------------- lockers
 
 local function takeFromLocker(player, lockerId, index)
@@ -213,42 +176,6 @@ RegisterCommand('canceldelivery', function(source)
     reply(source, 'Route cancelled. The crates are worthless now.')
 end, { help = 'Cancels your delivery' })
 
-RegisterCommand('prices', function(source)
-    local b = zoneOf(source, 'buyer')
-    local list = b and { b } or Config.Buyers
-    for _, x in ipairs(list) do
-        local items = {}
-        for item, price in pairs(x.items) do items[#items + 1] = ('%s %s'):format(item, cur(price)) end
-        table.sort(items)
-        reply(source, ('[ffd200]%s[-]%s: %s'):format(x.label, x.job and (' (' .. x.job .. ')') or '', table.concat(items, ', ')))
-    end
-end, { help = 'What the buyers pay per piece' })
-
-RegisterCommand('sell', function(source, args)
-    local b = zoneOf(source, 'buyer')
-    if not b then return reply(source, 'Sell at a buyer (/prices).') end
-    local item = args[1]
-    if not item then return reply(source, 'Usage: /sell <item> <count|all>') end
-    local function sellCount(count)
-        local ok, n, amount = quote(source, b.id, item, count)
-        if not ok then return reply(source, 'Not sold: ' .. tostring(n)) end
-        TakeItem(source, item, n, function(taken, why)
-            if not taken then return reply(source, 'Not sold: ' .. tostring(why)) end
-            payout(source, b.id, item, n, amount)
-            reply(source, ('Sold %s x%d for %s.'):format(item, n, cur(amount)))
-        end)
-    end
-    if args[2] == 'all' or not args[2] then
-        if not b.items[item] then return reply(source, 'Not bought here (/prices).') end
-        GetItemCount(source, item, function(c)
-            if not c or c < 1 then return reply(source, 'You carry none.') end
-            sellCount(c)
-        end)
-    else
-        sellCount(args[2])
-    end
-end, { help = 'Sells to the buyer you stand at', params = { { name = 'item' }, { name = 'count', help = 'a number or all' } } })
-
 RegisterCommand('locker', function(source, args)
     local l = zoneOf(source, 'locker')
     if not l then return reply(source, 'Not at a job locker.') end
@@ -272,8 +199,6 @@ AddEventHandler('zoneEnter', function(player, zone)
     elseif z.kind == 'dest' then
         local r = routes[steamId(s)]
         if r and r.dest == z.def.id then reply(s, ('[ffd200]%s[-]: /deliver'):format(z.def.label)) end
-    elseif z.kind == 'buyer' then
-        reply(s, ('[ffd200]%s[-]: /prices, /sell <item> <count|all>'):format(z.def.label))
     elseif z.kind == 'locker' and hasJob(steamId(s), z.def.job) then
         reply(s, ('[ffd200]%s[-]: /locker'):format(z.def.label))
     end
@@ -286,7 +211,6 @@ end)
 
 AddEventHandler('orp:characterDeleted', function(id)
     routes[id] = nil
-    DeletePlayerData(id, 'sales')
     DeletePlayerData(id, 'lastRoute')
 end)
 
@@ -295,13 +219,11 @@ AddEventHandler('onResourceStart', function(name)
     local function add(zid, kind, def) AddZone(zid, def.shape) zones[zid] = { kind = kind, def = def } end
     add('jobs_' .. D.Depot.id, 'depot', D.Depot)
     for _, d in ipairs(D.Destinations) do add('jobs_' .. d.id, 'dest', d) end
-    for _, b in ipairs(Config.Buyers) do add('jobs_buyer_' .. b.id, 'buyer', b) end
     for _, l in ipairs(Config.Lockers) do add('jobs_locker_' .. l.id, 'locker', l) end
     local jobs, missing = core:GetJobs(), {}
     for _, j in ipairs({ D.Job }) do if not jobs[j] then missing[#missing + 1] = j end end
-    for _, b in ipairs(Config.Buyers) do if b.job and not jobs[b.job] then missing[#missing + 1] = b.job end end
     for _, l in ipairs(Config.Lockers) do if not jobs[l.job] then missing[#missing + 1] = l.job end end
-    print(('%d destinations, %d buyers, %d lockers%s'):format(#D.Destinations, #Config.Buyers, #Config.Lockers,
+    print(('%d destinations, %d lockers%s'):format(#D.Destinations, #Config.Lockers,
         #missing > 0 and ('; jobs missing in orp-core: ' .. table.concat(missing, ', ')) or ''))
 end)
 
@@ -318,6 +240,4 @@ exports('SettleDelivery', function(player, destId, startedAt, now)
     r.startedAt = startedAt
     return settle(player, r, now)
 end)
-exports('Quote', quote)
-exports('Payout', payout)
 exports('TakeFromLocker', takeFromLocker)

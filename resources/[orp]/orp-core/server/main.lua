@@ -271,6 +271,32 @@ local function playersOnDuty(job)
     return list
 end
 
+-- -------------------------------------------------------------- licences
+
+local function hasLicense(player, kind)
+    local c = getCharacter(player)
+    return c ~= nil and type(c.licenses) == 'table' and c.licenses[kind] ~= nil
+end
+
+local function setLicense(player, kind, give, by)
+    if not Config.Licenses[kind] then return false, 'unknown licence ' .. tostring(kind) end
+    local id = idOf(player)
+    if not id then return false, 'unknown player' end
+    local ok, err = true, nil
+    UpdatePlayerData(id, CHAR_KEY, function(c)
+        if c == nil then ok, err = false, 'no character'; return nil end
+        c.licenses = c.licenses or {}
+        if give and c.licenses[kind] then ok, err = false, 'already has it'; return c end
+        if not give and not c.licenses[kind] then ok, err = false, 'does not have it'; return c end
+        c.licenses[kind] = give and { t = os.time(), by = by and tostring(by) or '' } or nil
+        return c
+    end)
+    if not ok then return false, err end
+    TriggerEvent('orp:licenseChanged', type(player) == 'number' and player or id, kind, give)
+    log('license', ('%s %s %s (%s)'):format(id, give and 'got' or 'lost', kind, tostring(by or '')))
+    return true
+end
+
 -- --------------------------------------------------------------- society
 
 local function societyKey(job) return 'society:' .. job end
@@ -416,6 +442,16 @@ exports('MoveMoney', moveMoney)
 exports('GetJob', function(player) return jobInfo(getCharacter(player)) end)
 exports('SetJob', setJob)
 exports('GetPlayersWithJob', playersWithJob)
+exports('HasLicense', hasLicense)
+exports('AddLicense', function(player, kind, by) return setLicense(player, kind, true, by) end)
+exports('RemoveLicense', function(player, kind, by) return setLicense(player, kind, false, by) end)
+exports('GetLicenses', function(player)
+    local c, list = getCharacter(player), {}
+    for kind in pairs(c and c.licenses or {}) do list[#list + 1] = { kind = kind, label = Config.Licenses[kind] or kind } end
+    table.sort(list, function(a, b) return a.kind < b.kind end)
+    return list
+end)
+exports('GetLicenseTypes', function() return copy(Config.Licenses) end)
 exports('IsOnDuty', isOnDuty)
 exports('SetDuty', setDuty)
 exports('GetPlayersOnDuty', playersOnDuty)
@@ -521,6 +557,14 @@ AddEventHandler('zoneEnter', function(player, zone)
         reply(player.source, ('[ffd200]%s[-]: /duty to go on duty'):format(jobDef(job).duty.label))
     end
 end)
+
+RegisterCommand('licenses', function(source)
+    local c = getCharacter(source)
+    local list = {}
+    for kind in pairs(c and c.licenses or {}) do list[#list + 1] = Config.Licenses[kind] or kind end
+    table.sort(list)
+    reply(source, #list > 0 and ('Your licences: ' .. table.concat(list, ', ')) or 'You hold no licences.')
+end, { help = 'Your licences' })
 
 RegisterCommand('society', function(source, args)
     local job = args[1] or jobInfo(getCharacter(source)).name

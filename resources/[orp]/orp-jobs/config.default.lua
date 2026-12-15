@@ -31,21 +31,7 @@ Config = {
         CooldownMinutes = 2,
     },
 
-    -- Buyers for gathering jobs: /sell <item> <count|all> at the buyer, paid into the bank per piece.
-    -- job = only that job may sell there (nil: everyone). DailyCap = most money per player per day.
-    Buyers = {
-        { id = 'lumberyard', label = 'Lumber yard (sawmill)', job = 'lumberjack', shape = sphere(1670, 81, 1612, 50),
-          items = { resourceWood = 1 } },
-        { id = 'mine', label = 'Mine office (east)', job = 'miner', shape = sphere(1421, 63, -427, 50),
-          items = { resourceScrapIron = 1, resourceScrapLead = 2, resourceCoal = 1, resourcePotassiumNitratePowder = 1,
-                    resourceSilverNugget = 20, resourceGoldNugget = 40, resourceRawDiamond = 150 } },
-        { id = 'quarry', label = 'Quarry office (west)', job = 'miner', shape = sphere(-1855, 72, 307, 50),
-          items = { resourceScrapIron = 1, resourceScrapLead = 2, resourceCoal = 1, resourceClayLump = 1 } },
-        { id = 'market', label = 'Farmers market (big farm)', job = 'farmer', shape = sphere(819, 61, 938, 50),
-          items = { foodCropCorn = 3, foodCropPotato = 3, foodCropBlueberries = 3, resourceCropCottonPlant = 2 } },
-    },
-    DailyCap = 5000,
-    MaxPerSale = 2000,
+    -- Buyers for the gathering jobs (lumberjack, miner, farmer) are shops in orp-trader.
 
     -- Job lockers: members of the job on duty take supplies, paid by the job's account. Items drop at
     -- their feet.

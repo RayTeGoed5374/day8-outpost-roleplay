@@ -24,7 +24,8 @@ chief); the jobs that count as police are in `PoliceJobs`.
 | `/cancelfine <id> <number>` | anywhere | cancels a wrong fine |
 | `/jail <id> <minutes> <reason>` | suspect inside the jail zone | at most `MaxJailMinutes`; takes the cuffs off |
 | `/unjail <id>` | anywhere | releases a prisoner (also `orp.admin`) |
-| `/records <id or SteamID64>` | anywhere | unpaid fines, jail, cuffs and the last 8 record lines |
+| `/records <id or SteamID64>` | anywhere | unpaid fines, jail, cuffs, licences and the last 8 record lines |
+| `/givelicense <id> <weapon\|driver\|hunting>`, `/revokelicense ...` | anywhere | from grade `LicenseGrade` (2); shops such as Liberty Arms ask for them |
 | `/calls`, `/respond <call>`, `/closecall <call>`, `/panic` | anywhere | orp-dispatch |
 
 Officers go off duty when they leave the server or the police job, and are only paid on duty.

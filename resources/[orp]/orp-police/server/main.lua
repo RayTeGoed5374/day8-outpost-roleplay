@@ -406,6 +406,25 @@ RegisterCommand('unjail', function(source, args)
     reply(source, ok and 'Released.' or ('Not released: ' .. tostring(err)))
 end, { help = 'Releases a prisoner (police on duty)', params = { { name = 'id' } } })
 
+local function licenseCommand(give)
+    return function(source, args)
+        local target, kind = targetArg(args[1]), args[2]
+        if not target or not kind then return reply(source, ('Usage: /%s <player id or SteamID64> <%s>'):format(give and 'givelicense' or 'revokelicense', 'weapon|driver|hunting')) end
+        if not onDuty(source) or core:GetJob(source).grade < Config.LicenseGrade then
+            return reply(source, ('Only police on duty from grade %d.'):format(Config.LicenseGrade))
+        end
+        if not Config.PoliceLicenses[kind] then return reply(source, 'Police do not hand out that licence.') end
+        local fn = give and core.AddLicense or core.RemoveLicense
+        local ok, err = fn(core, target, kind, steamId(source))
+        if not ok then return reply(source, 'Not done: ' .. tostring(err)) end
+        record(steamId(target), give and 'licence' or 'revoked', kind, steamId(source))
+        reply(source, 'Done.')
+        reply(type(target) == 'number' and target or sourceOf(target), ('Your %s licence was %s.'):format(kind, give and 'issued' or 'revoked'))
+    end
+end
+RegisterCommand('givelicense', licenseCommand(true), { help = 'Issues a licence (police on duty)', params = { { name = 'id' }, { name = 'licence' } } })
+RegisterCommand('revokelicense', licenseCommand(false), { help = 'Revokes a licence (police on duty)', params = { { name = 'id' }, { name = 'licence' } } })
+
 RegisterCommand('jailtime', function(source)
     local j = getJail(source)
     reply(source, j and ('%d min left: %s'):format(math.ceil(j.remaining / 60), j.reason) or 'You are not in jail.')
@@ -422,6 +441,9 @@ RegisterCommand('records', function(source, args)
     for _, f in ipairs(fines) do owed = owed + f.amount end
     reply(source, ('[ffd200]%s[-]: %d unpaid fines (%s)%s%s'):format(nameOf(id), #fines, cur(owed),
         j and (', in jail ' .. math.ceil(j.remaining / 60) .. ' min') or '', isCuffed(id) and ', cuffed' or ''))
+    local lic = {}
+    for _, l in ipairs(core:GetLicenses(id)) do lic[#lic + 1] = l.kind end
+    if #lic > 0 then reply(source, 'Licences: ' .. table.concat(lic, ', ')) end
     for i, r in ipairs(GetPlayerData(id, 'record') or {}) do
         if i > 8 then break end
         reply(source, ('%s %s %s'):format(os.date('%d-%m %H:%M', r.t), r.kind, r.detail))
