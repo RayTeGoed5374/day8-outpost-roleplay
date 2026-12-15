@@ -1,11 +1,6 @@
--- orp-housing: one resource value per property, 'prop:<id>' = { residents = { s<SteamID64> = { kind =
--- 'rent'|'own', room, paidUntil, arrears, since } }, keys = { s<SteamID64> = givenBy } }. Keys use an
--- 's' prefix so they never look like numbers. Rent is charged from the bank by a timer that checks
--- paidUntil, so it also works for offline residents and across restarts.
--- Protection (who may build, break and open inside) comes from Day8's protected areas (day8-core#44).
 local core = exports['orp-core']
-local props = {}          -- id -> property from Config
-local alerted = {}        -- property .. visitor -> time of the last trespass alert
+local props = {}
+local alerted = {}
 
 local function native(name) return rawget(_G, name) end
 local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
@@ -46,7 +41,6 @@ end
 
 local function count(t) local n = 0 for _ in pairs(t or {}) do n = n + 1 end return n end
 
--- Everyone allowed inside: residents and key holders, as SteamID64s
 local function allowedList(s)
     local list = {}
     for k in pairs(s.residents or {}) do list[#list + 1] = k:sub(2) end
@@ -93,8 +87,6 @@ local function pay(id, amount, reason)
     if ok and Config.Society then core:AddSocietyMoney(Config.Society, amount, reason) end
     return ok, err
 end
-
--- ------------------------------------------------------------ rent and buy
 
 local function canTake(id, p, s)
     if #holdings(id) >= Config.MaxProperties then return false, ('at most %d properties'):format(Config.MaxProperties) end
@@ -159,7 +151,6 @@ local function buy(player, propId)
     return true
 end
 
--- Ends a residence: moving out, selling, eviction. Keys go when the last resident of a house leaves.
 local function leave(id, propId, why)
     local p = props[propId]
     local r = update(propId, function(s)
@@ -202,7 +193,6 @@ local function evict(propId, target, why)
     return true
 end
 
--- Charges every rent that is due at `now`; a miss adds arrears, too many misses evict
 local function collectRent(now)
     now = now or os.time()
     local charged, missed, evicted = 0, 0, 0
@@ -245,8 +235,6 @@ local function rentLoop()
     SetTimeout(5 * 60000, rentLoop)
 end
 
--- ------------------------------------------------------------------ keys
-
 local function house(id, propId)
     local p = props[propId]
     if not p or p.kind ~= 'house' then return nil, 'keys are only for houses' end
@@ -276,8 +264,6 @@ local function takeKey(player, target, propId)
     protect(propId)
     return true
 end
-
--- ------------------------------------------------------------ commands
 
 local function here(source)
     for _, p in ipairs(Config.Properties) do
@@ -375,8 +361,6 @@ RegisterCommand('evict', function(source, args)
     reply(source, ok and 'Evicted.' or ('Not evicted: ' .. tostring(err)))
 end, { ace = 'orp.admin', help = 'Evicts a resident (admins)', params = { { name = 'id' }, { name = 'property' } } })
 
--- ---------------------------------------------------------------- events
-
 local function pressed(source, p)
     local s, id = state(p.id), steamId(source)
     local r = id and s.residents['s' .. id]
@@ -439,9 +423,6 @@ AddEventHandler('onResourceStart', function(name)
     print(('%d properties (%d houses); protection %s'):format(#Config.Properties, houses,
         native('AddProtectedArea') and 'on' or 'waits for Day8 protected areas (day8-core#44)'))
 end)
-
--- --------------------------------------------------------------- exports
--- No location checks; a player is a source or a SteamID64.
 
 exports('Rent', rent)
 exports('Buy', buy)

@@ -1,11 +1,5 @@
--- orp-police: everything is keyed by SteamID64, so the exports also work for offline players.
--- Stored per player (this resource): 'fines' (unpaid list), 'jail', 'cuffed', 'record'.
--- Resource values: 'nextFine' (fine numbers), 'evidence'. Duty is orp-core's (/duty at the station),
--- 911 calls are orp-dispatch's.
--- Teleport and the cuff buff come from day8-core#42; until those natives exist the state is kept and
--- officers are told, and nothing breaks (see native()).
 local core = exports['orp-core']
-local escaped = {}        -- SteamID64 -> true once reported, until back in the jail
+local escaped = {}
 
 local function native(name) return rawget(_G, name) end
 
@@ -76,8 +70,6 @@ local function distance(a, b)
     return math.sqrt(dx * dx + dy * dy + dz * dz)
 end
 
--- ------------------------------------------------------------ natives (#42)
-
 local function teleport(id, pos)
     local f, src = native('SetPlayerPosition'), sourceOf(id)
     if not f or not src or not pos then return false end
@@ -92,8 +84,6 @@ local function setCuffBuff(id, on)
     if not f then return false end
     return f(src, Config.CuffBuff) == true
 end
-
--- ------------------------------------------------------------------ duty
 
 local function setDuty(player, on)
     if not isPolice(player) then return false, 'only police can go on duty' end
@@ -120,8 +110,6 @@ local function officerCheck(officer, target)
     return o, t
 end
 
--- ----------------------------------------------------------------- cuffs
-
 local function isCuffed(player)
     local id = steamId(player)
     return id ~= nil and GetPlayerData(id, 'cuffed') ~= nil
@@ -146,8 +134,6 @@ local function uncuff(officer, target)
     record(t, 'uncuffed', '', o)
     return true
 end
-
--- ----------------------------------------------------------------- fines
 
 local function getFines(player)
     local id = steamId(player)
@@ -174,7 +160,6 @@ local function fine(officer, target, amount, reason)
     return true, fid
 end
 
--- Removes one fine from the unpaid list and returns it
 local function takeFine(id, fid)
     local taken
     UpdatePlayerData(id, 'fines', function(f)
@@ -194,7 +179,7 @@ local function payOne(id, fid)
     local ok, err = core:RemoveMoney(id, 'bank', f.amount, 'fine #' .. fid)
     if not ok then return false, 'not enough money on the bank (' .. tostring(err) .. ')' end
     if not takeFine(id, fid) then
-        core:AddMoney(id, 'bank', f.amount, 'fine #' .. fid .. ' refund')   -- paid twice at once
+        core:AddMoney(id, 'bank', f.amount, 'fine #' .. fid .. ' refund')
         return false, 'already paid'
     end
     if Config.FineSociety then core:AddSocietyMoney(Config.FineSociety, f.amount, 'fine #' .. fid) end
@@ -226,8 +211,6 @@ local function cancelFine(officer, target, fid)
     record(t, 'cancelled', ('#%d %s'):format(f.id, cur(f.amount)), o)
     return true
 end
-
--- ------------------------------------------------------------------ jail
 
 local function getJail(player)
     local id = steamId(player)
@@ -263,7 +246,6 @@ local function release(player, reason, officer)
     return true
 end
 
--- Every minute: online prisoners serve a minute
 local function jailTick()
     for _, p in ipairs(core:GetOnlinePlayers()) do
         local done = false
@@ -277,8 +259,6 @@ local function jailTick()
     end
     SetTimeout(60000, jailTick)
 end
-
--- ------------------------------------------------------------ commands
 
 local function inZone(source, zone) return IsPlayerInZone(source, zone) end
 
@@ -450,8 +430,6 @@ RegisterCommand('records', function(source, args)
     end
 end, { help = 'A player\'s police record (police on duty)', params = { { name = 'id' } } })
 
--- ---------------------------------------------------------------- events
-
 AddEventHandler('zoneExit', function(player, zone)
     if zone ~= Config.Jail.id then return end
     local id = steamId(player.source)
@@ -508,9 +486,6 @@ AddEventHandler('onResourceStart', function(name)
     print(#missing == 0 and 'ready, with teleport and cuff buff'
         or ('ready; waiting for Day8 natives %s (jail and cuffs are RP state until then)'):format(table.concat(missing, ', ')))
 end)
-
--- --------------------------------------------------------------- exports
--- No distance or zone checks here; a player is a source or a SteamID64; officer actions need duty.
 
 exports('IsPolice', isPolice)
 exports('SetDuty', setDuty)

@@ -1,4 +1,3 @@
--- orp-admin: reports and staff tools (docs/ADMIN.md)
 name 'orp-admin'
 version '0.1.0'
 author 'Steel Hull Studio'

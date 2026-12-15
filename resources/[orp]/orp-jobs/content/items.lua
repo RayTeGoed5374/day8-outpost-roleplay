@@ -1,5 +1,3 @@
--- The cargo crate truckers carry from the depot to a destination. It has no other use and no value at
--- traders, so the only way to earn with it is a delivery.
 Item('orpCargoCrate', {
     extends = 'resourceRockSmall',
     name = { en = 'Cargo crate', nl = 'Vrachtkist' },

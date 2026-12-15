@@ -1,4 +1,3 @@
--- orp-vehicles: the dealer, gas stations and the vehicle registry (docs/VEHICLES.md)
 name 'orp-vehicles'
 version '0.1.1'
 author 'Steel Hull Studio'

@@ -1,4 +1,3 @@
--- orp-ems: deaths (for staff and medics) and supply runs (paid from the EMS account)
 CREATE TABLE IF NOT EXISTS `orp_ems_deaths` (
   `id`         BIGINT       NOT NULL AUTO_INCREMENT,
   `steam_id`   VARCHAR(20)  NOT NULL,

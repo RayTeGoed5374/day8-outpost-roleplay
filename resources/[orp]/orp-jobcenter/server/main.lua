@@ -1,11 +1,6 @@
--- orp-jobcenter: public jobs at the job centre zone, and bosses (grades with boss = true in orp-core)
--- who hire with an offer the player accepts, fire, promote and demote within their own job.
--- Stored here: player data 'jobcenter' { taken = time, job } for the cooldown, and the resource value
--- 'staff:<job>' { s<SteamID64> = true } as an index of employees (also offline ones). Jobs change only
--- through orp-core SetJob, so orp-core's log and the orp:jobChanged event stay the one source.
 local core = exports['orp-core']
-local locations = {}      -- zone id -> location
-local offers = {}         -- target SteamID64 -> { job, grade, from, expires }
+local locations = {}
+local offers = {}
 
 local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
 
@@ -42,8 +37,6 @@ local function publicJob(job)
     end
     return nil
 end
-
--- --------------------------------------------------------- employee index
 
 local function staffKey(job) return 'staff:' .. job end
 
@@ -96,8 +89,6 @@ local function employees(job)
     return list
 end
 
--- ----------------------------------------------------------- job centre
-
 local function cooldownLeft(id)
     local d = GetPlayerData(id, 'jobcenter')
     if not d or not d.taken then return 0 end
@@ -132,9 +123,6 @@ local function quitJob(player)
     return core:SetJob(id, Config.QuitJob.job, Config.QuitJob.grade, 'quit')
 end
 
--- ----------------------------------------------------------- bosses
-
--- The job and grade a boss manages, or nil
 local function bossOf(player)
     local id = steamId(player)
     if not id or not core:GetCharacter(id) then return nil end
@@ -143,7 +131,6 @@ local function bossOf(player)
     return { id = id, job = j.name, grade = j.grade, label = j.label }
 end
 
--- Checks that target is an employee of the boss with a lower grade
 local function employeeOf(boss, target)
     local b = bossOf(boss)
     if not b then return nil, nil, 'only a boss can do that' end
@@ -213,8 +200,6 @@ local function changeGrade(boss, target, step)
     return true, { id = id, grade = new, gradeLabel = g.label }
 end
 
--- ------------------------------------------------------------ commands
-
 local function inCentre(source)
     for id in pairs(locations) do
         if IsPlayerInZone(source, id) then return true end
@@ -234,7 +219,6 @@ local function centreHint(source)
     reply(source, best and ('Go to the %s, about %d m away.'):format(best.label, math.floor(bestD)) or 'There is no job centre on this map.')
 end
 
--- An online player id (small number) or a SteamID64 (for offline employees, from /employees)
 local function targetArg(arg)
     if not arg then return nil end
     if arg:match('^%d+$') and #arg >= 15 then return arg end
@@ -332,8 +316,6 @@ RegisterCommand('employees', function(source)
     end
 end, { help = 'Lists the employees of your company (bosses)' })
 
--- ---------------------------------------------------------------- zones
-
 AddEventHandler('zoneEnter', function(player, zone)
     local loc = locations[zone]
     if not loc or rawget(_G, 'AddInteraction') then return end
@@ -353,7 +335,6 @@ AddEventHandler('onResourceStart', function(name)
         local pos = loc.point or loc.shape.center
         if add and pos then add('jc_' .. loc.id, { pos = pos, radius = 3, text = 'Press {key} to see the jobs' }) end
     end
-    -- index the players who are online now, for staff hired before this resource ran
     for _, p in ipairs(core:GetOnlinePlayers()) do indexAdd(core:GetJob(p.id).name, p.id) end
     local missing = {}
     for _, p in ipairs(Config.PublicJobs) do
@@ -361,9 +342,6 @@ AddEventHandler('onResourceStart', function(name)
     end
     print(('%d public jobs%s'):format(#Config.PublicJobs, #missing > 0 and (', not in orp-core: ' .. table.concat(missing, ', ')) or ''))
 end)
-
--- --------------------------------------------------------------- exports
--- No location checks here (for NUI and phones later); a player is a source or a SteamID64.
 
 exports('TakeJob', takeJob)
 exports('QuitJob', quitJob)

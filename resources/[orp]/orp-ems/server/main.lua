@@ -1,9 +1,6 @@
--- orp-ems: stored per player (this resource): 'lastDeath' { t, pos, cause, revivedBy, billed }.
--- Downed players and supply cooldowns live in memory. Teleport and the downed state come from
--- day8-core#42; until those exist a death is a normal 7DTD death with an alert and a hospital bill.
 local core, dispatch = exports['orp-core'], exports['orp-dispatch']
-local downed = {}         -- SteamID64 -> { t, pos }
-local supplied = {}       -- SteamID64 -> time of the last supply run
+local downed = {}
+local supplied = {}
 
 local function native(name) return rawget(_G, name) end
 local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
@@ -39,8 +36,6 @@ local function teleport(id, pos)
     return f(src, pos) == true
 end
 
--- ---------------------------------------------------------------- deaths
-
 local function causeOf(killer)
     if not killer then return 'unknown' end
     if killer.isPlayer then return 'player ' .. tostring(killer.name or '') end
@@ -57,7 +52,6 @@ local function reportDeath(player, pos, cause)
     return true, ok and count or 0
 end
 
--- Hospital bill: as much of RespawnFee as the bank has, into the EMS account. Once per death.
 local function chargeRespawn(player)
     local id = steamId(player)
     if not id or not core:GetCharacter(id) then return false, 'unknown player' end
@@ -73,8 +67,6 @@ local function chargeRespawn(player)
     SetPlayerData(id, 'lastDeath', d)
     return true, fee
 end
-
--- -------------------------------------------------------- downed (#42 part 2)
 
 local function revive(medic, target)
     local m, t = steamId(medic), steamId(target)
@@ -96,8 +88,6 @@ local function revive(medic, target)
     log(('%s revived %s'):format(nameOf(m), nameOf(t)))
     return true, fee
 end
-
--- ------------------------------------------------------------- supplies
 
 local function takeSupplies(medic, index)
     local id = steamId(medic)
@@ -121,8 +111,6 @@ local function takeSupplies(medic, index)
     log(('%s took %s x%d (%s)'):format(nameOf(id), s.item, s.count, cur(s.cost)))
     return true, s
 end
-
--- ------------------------------------------------------------ commands
 
 local function targetArg(arg)
     local n = tonumber(arg or '')
@@ -186,8 +174,6 @@ RegisterCommand('giveup', function(source)
     if f then downed[id] = nil; f(source) end
 end, { help = 'Gives up waiting for EMS when downed' })
 
--- ---------------------------------------------------------------- events
-
 AddEventHandler('playerDied', function(player, killer)
     local id = steamId(player.source)
     if not id then return end
@@ -198,7 +184,6 @@ AddEventHandler('playerDied', function(player, killer)
     end
 end)
 
--- Day8 raises this once the downed state exists (day8-core#42); until then it never fires
 AddEventHandler('playerDowned', function(player, killer)
     local id = steamId(player.source)
     if not id then return end
@@ -241,8 +226,6 @@ AddEventHandler('onResourceStart', function(name)
     print(#missing == 0 and 'ready, with hospital respawn and revives'
         or ('ready; waiting for Day8 natives %s (deaths are vanilla deaths with an alert and a bill until then)'):format(table.concat(missing, ', ')))
 end)
-
--- --------------------------------------------------------------- exports
 
 exports('IsDowned', function(player) local id = steamId(player) return id ~= nil and downed[id] ~= nil end)
 exports('Revive', revive)

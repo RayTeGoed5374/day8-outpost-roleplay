@@ -1,4 +1,3 @@
--- orp-billing: invoices from jobs to players, paid into the job's account (docs/BILLING.md)
 name 'orp-billing'
 version '0.1.0'
 author 'Steel Hull Studio'

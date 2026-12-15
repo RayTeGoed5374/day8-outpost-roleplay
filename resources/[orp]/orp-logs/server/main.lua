@@ -1,9 +1,5 @@
--- orp-logs: listens to 'orp:log' (category, message, data) from every ORP resource and sends batches
--- of Discord embeds. Webhook addresses come from day8.cfg convars, never from config.lua (players get
--- config.lua). Other resources can also call exports['orp-logs']:Log(category, message).
-
-local queue = {}          -- category -> list of { text, time }
-local backoffUntil = 0    -- os.time() before which nothing is sent (Discord rate limit)
+local queue = {}
+local backoffUntil = 0
 
 local function webhook(category)
     local per = GetConvar('orp_logs_webhook_' .. category, '')
@@ -16,7 +12,7 @@ local function enqueue(category, message)
     if not cat or not cat.enabled then return end
     queue[category] = queue[category] or {}
     local q = queue[category]
-    if #q >= 200 then table.remove(q, 1) end      -- never grow without limit when Discord is down
+    if #q >= 200 then table.remove(q, 1) end
     q[#q + 1] = { text = tostring(message):sub(1, 900), time = os.date('!%H:%M:%S') }
 end
 
@@ -42,9 +38,8 @@ local function flush()
             if #q > 0 then
                 local url = webhook(category)
                 if url == '' and not Config.DryRun then
-                    queue[category] = {}     -- no webhook set: drop quietly (documented)
+                    queue[category] = {}
                 else
-                    -- one embed per batch, lines joined, at most 3800 characters; the rest waits
                     local lines, size, n = {}, 0, 0
                     for _, m in ipairs(q) do
                         local line = ('`%s` %s'):format(m.time, m.text)

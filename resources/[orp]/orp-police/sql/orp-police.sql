@@ -1,6 +1,5 @@
--- orp-police: fines, jail, cuffs, the police record and evidence
 CREATE TABLE IF NOT EXISTS `orp_police_fines` (
-  `id`         BIGINT       NOT NULL,                 -- the fine number players use with /payfine
+  `id`         BIGINT       NOT NULL,
   `steam_id`   VARCHAR(20)  NOT NULL,
   `amount`     BIGINT       NOT NULL,
   `reason`     VARCHAR(128) NOT NULL DEFAULT '',
@@ -31,7 +30,6 @@ CREATE TABLE IF NOT EXISTS `orp_police_cuffs` (
   PRIMARY KEY (`steam_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- What /records shows: fines, payments, cuffs, jail, release, escapes
 CREATE TABLE IF NOT EXISTS `orp_police_records` (
   `id`         BIGINT       NOT NULL AUTO_INCREMENT,
   `steam_id`   VARCHAR(20)  NOT NULL,

@@ -1,9 +1,5 @@
--- orp-core: database tables (MariaDB 10.5+ / MySQL 8). Applied once per server, safe to run again.
--- Until Day8 has its database layer (d8-mysql), orp-core stores the same data in Day8's own storage
--- (day8data); the switch keeps these column names.
-
 CREATE TABLE IF NOT EXISTS `orp_characters` (
-  `steam_id`   VARCHAR(20)  NOT NULL,                 -- SteamID64
+  `steam_id`   VARCHAR(20)  NOT NULL,
   `name`       VARCHAR(64)  NOT NULL DEFAULT '',
   `firstname`  VARCHAR(32)  NULL,
   `lastname`   VARCHAR(32)  NULL,
@@ -28,7 +24,6 @@ CREATE TABLE IF NOT EXISTS `orp_societies` (
   CONSTRAINT `chk_society_money` CHECK (`money` >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Money changes, for staff and audits (orp:moneyChanged)
 CREATE TABLE IF NOT EXISTS `orp_money_log` (
   `id`         BIGINT       NOT NULL AUTO_INCREMENT,
   `steam_id`   VARCHAR(20)  NOT NULL,

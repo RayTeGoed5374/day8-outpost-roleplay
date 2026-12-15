@@ -1,4 +1,3 @@
--- orp-logs: ORP events to Discord (docs/LOGS.md)
 name 'orp-logs'
 version '0.1.0'
 author 'Steel Hull Studio'

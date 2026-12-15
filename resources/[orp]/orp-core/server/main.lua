@@ -1,23 +1,12 @@
--- orp-core: characters, money, jobs, society accounts, paychecks (docs/CORE.md).
---
--- Storage (Day8 Data API, per resource):
---   player data 'character'  one document per player (SteamID64), see newCharacter()
---   resource kvp 'society:<job>'  { money = n } for jobs with society = true
--- Every change to money goes through UpdatePlayerData / UpdateResourceKvp, which read, change and
--- write in one step, so two events can never lose each other's change.
--- Money is never an item: items live on the player's machine and could be faked; money stays here.
-
 local CHAR_KEY = 'character'
 local ACCOUNTS = { cash = true, bank = true, black = true }
 
-local online = {}        -- source -> { id = SteamID64, name = string }
-local duty = {}          -- SteamID64 -> true while on duty (jobs with a duty place); not saved
+local online = {}
+local duty = {}
 local refreshDutyPoints
 
--- ---------------------------------------------------------------- helpers
-
 local function log(category, message, data)
-    print(('%s: %s'):format(category, message))   -- Day8 prefixes the resource name
+    print(('%s: %s'):format(category, message))
     TriggerEvent('orp:log', category, message, data or {})
 end
 
@@ -27,7 +16,6 @@ local function steamId64(source)
     return (s:gsub('^Steam_', ''))
 end
 
--- A player reference is an online source (number) or a SteamID64 (string, also offline).
 local function idOf(player)
     if type(player) == 'number' then
         local o = online[player]
@@ -63,13 +51,11 @@ local function gradeDef(job, grade)
     return j and j.grades[tonumber(grade)] or nil
 end
 
--- ------------------------------------------------------------- characters
-
 local function newCharacter(name)
     return {
         v = 1,
         name = name or 'Unknown',
-        firstname = nil, lastname = nil, dob = nil,     -- filled in by orp-identity
+        firstname = nil, lastname = nil, dob = nil,
         job = { name = Config.DefaultJob, grade = 0 },
         accounts = {
             cash = Config.StartMoney.cash or 0,
@@ -80,7 +66,6 @@ local function newCharacter(name)
     }
 end
 
--- Loads the character, creating it the first time. Returns the character (a copy).
 local function loadCharacter(player, name)
     local id = idOf(player)
     if not id then return nil, 'unknown player' end
@@ -90,7 +75,6 @@ local function loadCharacter(player, name)
             created = true
             return newCharacter(name)
         end
-        -- a job or grade that is no longer in the config falls back to the default job
         if not gradeDef(c.job and c.job.name, c.job and c.job.grade) then
             c.job = { name = Config.DefaultJob, grade = 0 }
         end
@@ -107,8 +91,6 @@ local function getCharacter(player)
     return GetPlayerData(id, CHAR_KEY)
 end
 
--- ----------------------------------------------------------------- money
-
 local function getMoney(player, account)
     account = account or 'cash'
     if not ACCOUNTS[account] then return nil, 'unknown account ' .. tostring(account) end
@@ -117,7 +99,6 @@ local function getMoney(player, account)
     return c.accounts[account] or 0
 end
 
--- delta > 0 adds, delta < 0 removes; removing more than the balance fails and changes nothing.
 local function changeMoney(player, account, delta, reason)
     if not ACCOUNTS[account] then return false, 'unknown account ' .. tostring(account) end
     local id = idOf(player)
@@ -151,7 +132,6 @@ local function removeMoney(player, account, amount, reason)
     return changeMoney(player, account or 'cash', -n, reason)
 end
 
--- Moves money between two accounts of the same player in one atomic step (bank deposit/withdraw).
 local function moveMoney(player, fromAcc, toAcc, amount, reason)
     local n, err = amountOf(amount)
     if not n then return false, err end
@@ -175,7 +155,6 @@ local function moveMoney(player, fromAcc, toAcc, amount, reason)
     return true, balances
 end
 
--- Moves money between two players (same account on both sides). Rolls back when the receiver fails.
 local function transferMoney(from, to, account, amount, reason)
     local n, err = amountOf(amount)
     if not n then return false, err end
@@ -189,8 +168,6 @@ local function transferMoney(from, to, account, amount, reason)
     end
     return true
 end
-
--- ------------------------------------------------------------------ jobs
 
 local function jobInfo(c)
     local j = c and c.job or { name = Config.DefaultJob, grade = 0 }
@@ -217,7 +194,7 @@ local function setJob(player, job, grade, reason)
         return c
     end)
     if not ok then return false, err end
-    if duty[id] and (not old or old.name ~= job) then   -- a promotion keeps duty, another job ends it
+    if duty[id] and (not old or old.name ~= job) then
         duty[id] = nil
         TriggerEvent('orp:dutyChanged', id, old and old.name, false)
     end
@@ -235,8 +212,6 @@ local function playersWithJob(job)
     end
     return list
 end
-
--- ------------------------------------------------------------------ duty
 
 local function needsDuty(job) local d = jobDef(job) return d ~= nil and d.duty ~= nil end
 
@@ -272,8 +247,6 @@ local function playersOnDuty(job)
     return list
 end
 
--- -------------------------------------------------------------- licences
-
 local function hasLicense(player, kind)
     local c = getCharacter(player)
     return c ~= nil and type(c.licenses) == 'table' and c.licenses[kind] ~= nil
@@ -297,8 +270,6 @@ local function setLicense(player, kind, give, by)
     log('license', ('%s %s %s (%s)'):format(id, give and 'got' or 'lost', kind, tostring(by or '')))
     return true
 end
-
--- --------------------------------------------------------------- society
 
 local function societyKey(job) return 'society:' .. job end
 
@@ -326,8 +297,6 @@ local function changeSocietyMoney(job, delta, reason)
     return true, balance
 end
 
--- ------------------------------------------------------------- paychecks
-
 local function payday()
     for source in pairs(online) do
         local c = getCharacter(source)
@@ -347,8 +316,6 @@ local function payday()
     end
     SetTimeout(math.max(1, Config.PaycheckMinutes) * 60000, payday)
 end
-
--- ---------------------------------------------------------------- events
 
 AddEventHandler('playerJoined', function(player)
     local id = steamId64(player.source)
@@ -377,7 +344,6 @@ end)
 
 AddEventHandler('onResourceStart', function(resourceName)
     if resourceName ~= GetCurrentResourceName() then return end
-    -- players who were already online when the resource (re)started
     for _, source in ipairs(GetPlayers()) do
         local p = GetPlayer(source)
         local id = steamId64(source)
@@ -400,14 +366,9 @@ AddEventHandler('onResourceStart', function(resourceName)
     log('core', ('started: %d jobs, paycheck every %d min'):format((function() local n = 0 for _ in pairs(Config.Jobs) do n = n + 1 end return n end)(), Config.PaycheckMinutes))
 end)
 
--- --------------------------------------------------------------- exports
--- Other resources: exports['orp-core']:AddMoney(source, 'bank', 250, 'job payout')
--- A player is an online source number, or a SteamID64 string (also for offline players).
-
 exports('GetCharacter', function(player) return copy(getCharacter(player)) end)
 exports('LoadCharacter', function(player, name) return copy((loadCharacter(player, name))) end)
 exports('UpdateCharacterInfo', function(player, info)
-    -- orp-identity: name and date of birth
     local id = idOf(player)
     if not id or type(info) ~= 'table' then return false, 'bad arguments' end
     local ok = true
@@ -422,7 +383,6 @@ exports('UpdateCharacterInfo', function(player, info)
     return ok
 end)
 exports('ClearCharacterInfo', function(player)
-    -- orp-identity reset: name and date of birth go, money and job stay
     local id = idOf(player)
     if not id then return false, 'unknown player' end
     local ok = true
@@ -434,11 +394,10 @@ exports('ClearCharacterInfo', function(player)
     return ok
 end)
 exports('DeleteCharacter', function(player)
-    -- orp-identity (character deletion) and tests; nothing else should call this
     local id = idOf(player)
     if not id then return false, 'unknown player' end
     DeletePlayerData(id, CHAR_KEY)
-    TriggerEvent('orp:characterDeleted', id)   -- other resources remove their own data for this player
+    TriggerEvent('orp:characterDeleted', id)
     log('player', 'character deleted for ' .. id)
     return true
 end)
@@ -480,8 +439,6 @@ exports('GetOnlinePlayers', function()
     for source, o in pairs(online) do list[#list + 1] = { source = source, id = o.id, name = o.name } end
     return list
 end)
-
--- -------------------------------------------------------------- commands
 
 local function reply(source, text) SendChatMessage(source, text) end
 
@@ -567,7 +524,6 @@ end
 
 RegisterCommand('duty', toggleDuty, { help = 'Goes on or off duty at your job\'s duty place' })
 
--- Press E at a duty place: only shown to members of that job
 refreshDutyPoints = function()
     local set = rawget(_G, 'SetInteractionVisibleTo')
     if not set then return end

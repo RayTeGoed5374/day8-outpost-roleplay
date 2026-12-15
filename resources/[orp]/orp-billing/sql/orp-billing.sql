@@ -1,8 +1,7 @@
--- orp-billing: invoices from jobs to players
 CREATE TABLE IF NOT EXISTS `orp_billing_invoices` (
-  `id`          BIGINT       NOT NULL,                -- the number players use with /paybill
-  `steam_id`    VARCHAR(20)  NOT NULL,                -- who pays
-  `job`         VARCHAR(32)  NOT NULL,                -- whose account receives it
+  `id`          BIGINT       NOT NULL,
+  `steam_id`    VARCHAR(20)  NOT NULL,
+  `job`         VARCHAR(32)  NOT NULL,
   `sender_id`   VARCHAR(20)  NOT NULL,
   `amount`      BIGINT       NOT NULL,
   `reason`      VARCHAR(128) NOT NULL DEFAULT '',

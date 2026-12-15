@@ -1,4 +1,3 @@
--- orp-bank: banks and ATMs (docs/BANK.md)
 name 'orp-bank'
 version '0.1.2'
 author 'Steel Hull Studio'

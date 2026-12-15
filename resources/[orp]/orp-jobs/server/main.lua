@@ -1,10 +1,7 @@
--- orp-jobs: deliveries live in memory (a restart cancels routes; the crates are then worthless).
--- Player data 'lastRoute' for the route cooldown. The job buyers are shops in orp-trader.
--- Items move through Day8's GiveItem (drops at the feet) and TakeItem (all or nothing, async).
 local core = exports['orp-core']
-local routes = {}         -- SteamID64 -> { dest, startedAt, distance, pay, deadline }
-local zones = {}          -- zone id -> { kind = 'depot'|'dest'|'buyer'|'locker', def }
-local lockerUsed = {}     -- lockerId .. SteamID64 -> time
+local routes = {}
+local zones = {}
+local lockerUsed = {}
 
 local D = Config.Deliveries
 local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
@@ -45,8 +42,6 @@ local function hasJob(id, job) return core:GetCharacter(id) ~= nil and core:GetJ
 
 local function find(list, id) for _, x in ipairs(list) do if x.id == id then return x end end return nil end
 
--- -------------------------------------------------------------- deliveries
-
 local function routeFor(destId)
     local dest = find(D.Destinations, destId)
     if not dest then return nil end
@@ -82,7 +77,6 @@ local function startDelivery(player, destId)
     return true, r
 end
 
--- Checks the time of a delivery and pays it. Used by /deliver after the crates were taken.
 local function settle(player, r, now)
     local id = steamId(player)
     if not id or not r then return false, 'no route' end
@@ -100,8 +94,6 @@ local function settle(player, r, now)
     TriggerEvent('orp:deliveryDone', id, r.dest, r.distance, took, r.pay)
     return true, r.pay
 end
-
--- ---------------------------------------------------------------- lockers
 
 local function takeFromLocker(player, lockerId, index)
     local id = steamId(player)
@@ -125,8 +117,6 @@ local function takeFromLocker(player, lockerId, index)
     log(('%s took %s x%d from %s'):format(nameOf(id), s.item, s.count, lockerId))
     return true, s
 end
-
--- --------------------------------------------------------------- commands
 
 local function zoneOf(source, kind)
     for zid, z in pairs(zones) do
@@ -205,7 +195,6 @@ end
 
 RegisterCommand('locker', doLocker, { help = 'A job locker: list or take supplies', params = { { name = 'number', help = 'optional' } } })
 
--- Press E: the depot for truckers, a destination for the trucker whose route ends there, a locker for its job
 refreshPoints = function()
     local set = rawget(_G, 'SetInteractionVisibleTo')
     if not set then return end
@@ -229,8 +218,6 @@ AddEventHandler('interactionPressed', function(player, id)
 end)
 AddEventHandler('orp:jobChanged', function() SetTimeout(100, refreshPoints) end)
 AddEventHandler('orp:playerLoaded', function() SetTimeout(100, refreshPoints) end)
-
--- ----------------------------------------------------------------- events
 
 AddEventHandler('zoneEnter', function(player, zone)
     local z = zones[zone]
@@ -282,13 +269,9 @@ AddEventHandler('onResourceStart', function(name)
         #missing > 0 and ('; jobs missing in orp-core: ' .. table.concat(missing, ', ')) or ''))
 end)
 
--- ---------------------------------------------------------------- exports
--- No location checks; a player is a source or a SteamID64.
-
 exports('GetRoute', function(destId) return routeFor(destId) end)
 exports('StartDelivery', startDelivery)
 exports('GetActiveRoute', function(player) local id = steamId(player) return id and routes[id] or nil end)
--- Pays a delivery as if the crates were handed in at `now` (for tests and other resources)
 exports('SettleDelivery', function(player, destId, startedAt, now)
     local r = routeFor(destId)
     if not r then return false, 'unknown destination' end

@@ -1,11 +1,6 @@
--- orp-trader: stock per shop in the resource value 'stock:<shop>' = { t = last refill, items = { [item] = n } },
--- refilled lazily from the time passed (no timers). Player data: 'rep' = { [shop] = spent },
--- 'buyerSales' = { day, total } for the daily cap of job buyers. Robberies and their cooldowns: 'robbed:<shop>'.
--- Items move with Day8's GiveItem (drops at the feet for now) and TakeItem (all or nothing, async).
--- Prompts, blips, markers and notifications come from day8-core#45 and are used when they exist.
 local core, dispatch = exports['orp-core'], exports['orp-dispatch']
-local shops, order = {}, {}       -- id -> shop (with .entries, .index, .catalogOf), and the config order
-local robberies = {}              -- shop id -> { robber = SteamID64, source, started }
+local shops, order = {}, {}
+local robberies = {}
 
 local function native(name) return rawget(_G, name) end
 local function cur(n, black) return (black and 'black $' or '$') .. tostring(math.floor(n)) end
@@ -28,7 +23,6 @@ local function nameOf(id)
 end
 
 local function say(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
--- A short message: the native top-left notification when Day8 has it, else chat
 local function notify(s, t, kind)
     if type(s) ~= 'number' or s <= 0 then return end
     local n = native('Notify')
@@ -36,8 +30,6 @@ local function notify(s, t, kind)
 end
 
 local function log(message) TriggerEvent('orp:log', 'trader', message, {}) end
-
--- ----------------------------------------------------------- shops & stock
 
 local function build()
     for _, def in ipairs(Config.Shops) do
@@ -53,7 +45,6 @@ local function build()
                 end
             end
         end
-        -- what the shop buys: its own goods (traders, stores), extra catalogs, or job buyer lists
         for _, cat in ipairs(def.buys or {}) do
             for _, e in ipairs(Config.Catalogs[cat] or {}) do s.buysIndex[e.item] = { item = e.item, price = e.price, fixed = true } end
         end
@@ -72,7 +63,6 @@ end
 
 local function blackOnly(s) return s.kind == 'blackmarket' end
 
--- Refills the stock for the time passed and returns it (one atomic step)
 local function stock(shopId)
     local s = shops[shopId]
     local now = os.time()
@@ -82,14 +72,12 @@ local function stock(shopId)
         st.items = st.items or {}
         local hours = math.max(0, now - (st.t or now)) / 3600
         local rate = Config.RestockPercentPerHour / 100 * hours
-        -- stock is kept with fractions, so a shop with one rifle refills too; shown and sold whole
         for _, e in ipairs(s.entries) do
             local n = st.items[e.item]
             if n == nil then n = e.max end
             if n < e.max then n = math.min(e.max, n + e.max * rate) end
             st.items[e.item] = n
         end
-        -- goods a shop only buys (a pawn shop) leave again at the same pace
         for item, b in pairs(s.buysIndex) do
             if b.extra then
                 local n = st.items[item] or b.max
@@ -145,7 +133,6 @@ local function repTier(id, shopId)
     return tier, spent
 end
 
--- Every discount for this player, shop and item, in percent (capped)
 local function discountFor(id, s, item)
     local total, parts = 0, {}
     local tier = repTier(id, s.id)
@@ -164,8 +151,6 @@ local function unitPrice(s, entry, n, id)
     local d = id and discountFor(id, s, entry.item) or 0
     return math.max(1, math.floor(base * (100 - d) / 100 + 0.5))
 end
-
--- --------------------------------------------------------------- buying
 
 local function quoteBuy(player, shopId, what, count)
     local id, s = steamId(player), shops[shopId]
@@ -192,7 +177,6 @@ local function buy(player, shopId, what, count, account)
     local s = shops[shopId]
     local src = sourceOf(id)
     if not src then return false, 'the buyer must be online' end
-    -- money first, then stock, then the item; every step is undone when a later one fails
     local acc = blackOnly(s) and 'black' or account
     if acc ~= 'black' then
         if acc ~= 'cash' and acc ~= 'bank' then acc = core:GetMoney(id, 'cash') >= q.total and 'cash' or 'bank' end
@@ -216,8 +200,6 @@ local function buy(player, shopId, what, count, account)
     q.entry = nil
     return true, q
 end
-
--- -------------------------------------------------------------- selling
 
 local function today() return os.date('%Y-%m-%d') end
 
@@ -250,7 +232,6 @@ local function quoteSell(player, shopId, item, count)
     return true, { item = item, count = n, unit = unit, total = unit * n, fixed = b.fixed == true }
 end
 
--- Pays a sale after the items were taken: job buyers into the bank, traders in cash
 local function payoutSell(player, shopId, q)
     local id, s = steamId(player), shops[shopId]
     if q.fixed then
@@ -269,8 +250,6 @@ local function payoutSell(player, shopId, q)
     TriggerEvent('orp:traderSell', id, shopId, q.item, q.count, q.total)
     return true
 end
-
--- ------------------------------------------------------------- robbery
 
 local function policeOnDuty() return #core:GetPlayersOnDuty('police') end
 
@@ -318,8 +297,6 @@ local function startRobbery(source, shopId)
     return true
 end
 
--- ------------------------------------------------------------- the menu
-
 local function here(source, kind)
     for _, s in ipairs(order) do
         if (not kind or s.kind == kind) and IsPlayerInZone(source, 'shop_' .. s.id) then return s end
@@ -350,8 +327,6 @@ local function showMenu(source, s)
     end
     say(source, '/buy <number> [count] [cash|bank]' .. (s.kind ~= 'blackmarket' and ', /sell <item> <count|all>' or '') .. (s.robbable and ', /robstore' or ''))
 end
-
--- ------------------------------------------------------------- commands
 
 RegisterCommand('shop', function(source)
     local s = here(source)
@@ -424,17 +399,14 @@ RegisterCommand('robstore', function(source)
     notify(source, ('Robbing %s: stay inside %d s. The police got an alarm.'):format(s.label, Config.Robbery.Seconds), 'error')
 end, { help = 'Robs the store you stand in' })
 
--- --------------------------------------------------------------- events
-
 AddEventHandler('zoneEnter', function(player, zone)
     local id = zone:match('^shop_(.+)$')
     local s = id and shops[id]
     if not s then return end
-    if native('AddInteraction') then return end   -- the prompt says it
+    if native('AddInteraction') then return end
     say(player.source, ('[ffd200]%s[-]: %s'):format(s.label, s.kind == 'buyer' and '/prices, /sell <item> <count|all>' or '/shop, /buy, /sell'))
 end)
 
--- Day8 raises this when a player presses the use key at an interaction point (day8-core#45)
 AddEventHandler('interactionPressed', function(player, iid)
     local id = type(iid) == 'string' and iid:match('^shop_(.+)$')
     local s = id and shops[id]
@@ -456,7 +428,6 @@ AddEventHandler('onResourceStart', function(name)
         if addB and s.blip then addB('shop_' .. s.id, { pos = s.pos, icon = s.blip.icon, label = s.label }) end
         if addM then addM('shop_' .. s.id, { pos = s.pos, type = 'cylinder', color = { r = 255, g = 210, b = 0, a = 90 }, size = { x = 1.2, y = 0.4, z = 1.2 }, drawDistance = 25 }) end
     end
-    -- ORP replaces the vanilla traders: switch them off (Day8 turns them back on when this resource stops)
     local off = native('DisableAllTraders')
     if Config.DisableVanillaTraders and off then off() end
     local items = 0
@@ -466,9 +437,6 @@ AddEventHandler('onResourceStart', function(name)
         not Config.DisableVanillaTraders and 'kept' or (off and 'switched off' or 'still on (this Day8 cannot switch them off yet)'),
         yn(addI), yn(addB), yn(addM)))
 end)
-
--- --------------------------------------------------------------- exports
--- No location checks; a player is a source or a SteamID64.
 
 exports('GetShops', function()
     local list = {}

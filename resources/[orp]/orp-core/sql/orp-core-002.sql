@@ -1,4 +1,3 @@
--- orp-core 0.3.0: licences (weapon, driver, hunting, business; given and revoked by police)
 CREATE TABLE IF NOT EXISTS `orp_licenses` (
   `steam_id`   VARCHAR(20)  NOT NULL,
   `kind`       VARCHAR(32)  NOT NULL,

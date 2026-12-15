@@ -1,4 +1,3 @@
--- orp-jobcenter: the job centre and hiring by bosses (docs/JOBCENTER.md)
 name 'orp-jobcenter'
 version '0.1.2'
 author 'Steel Hull Studio'

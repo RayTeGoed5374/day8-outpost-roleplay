@@ -1,8 +1,4 @@
--- orp-admin: /report for players, tools for staff (orp.staff) and admins (orp.admin).
--- Reports live in the resource value 'reports' ({ next = n, open = { [id] = report } }), changed with
--- UpdateResourceKvp so two reports at the same moment never overwrite each other.
-
-local lastReport = {}     -- source -> os.time()
+local lastReport = {}
 
 local function log(category, message) print(message); TriggerEvent('orp:log', category, message, {}) end
 local function reply(source, text) SendChatMessage(source, text) end
@@ -25,13 +21,9 @@ local function joinArgs(args, from)
     return table.concat(parts, ' ')
 end
 
--- --------------------------------------------------------------- reports
-
 local function addReport(source, text)
     local id
-    -- look everything up before the atomic update: its function only changes the stored table
     local online = type(source) == 'number' and source > 0 and GetPlayer(source) ~= nil
-    -- source 0 = console/no player (Day8Core 0.7.13 cannot read back negative numbers, issue reported)
     local entry = { source = online and source or 0, steamId = online and GetPlayerSteamId(source) or nil,
                     name = online and name(source) or 'console', text = text, time = os.time() }
     UpdateResourceKvp('reports', function(r)
@@ -40,7 +32,6 @@ local function addReport(source, text)
         r.next = r.next + 1
         entry.id = id
         r.open[tostring(id)] = entry
-        -- keep at most MaxOpenReports: drop the oldest
         local ids = {}
         for k in pairs(r.open) do ids[#ids + 1] = tonumber(k) end
         table.sort(ids)
@@ -108,8 +99,6 @@ RegisterCommand('closereport', function(source, args)
     log('admin', ('%s closed report #%d%s'):format(name(source), id, note ~= '' and (': ' .. note) or ''))
 end, { ace = 'orp.staff', help = 'Closes a report', params = { { name = 'number' }, { name = 'note', help = 'optional' } } })
 
--- ----------------------------------------------------------------- staff
-
 RegisterCommand('staff', function(source)
     local list = staffOnline()
     if #list == 0 then return reply(source, 'No staff online. Use /report; they see it when they join.') end
@@ -170,7 +159,6 @@ RegisterCommand('bans', function(source)
     reply(source, ('%d bans in total.'):format(#bans))
 end, { ace = 'orp.admin', help = 'Shows the last bans' })
 
--- tell staff about open reports when they join
 AddEventHandler('playerSpawned', function(player)
     if not isStaff(player.source) then return end
     local n = #openReports()

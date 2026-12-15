@@ -1,8 +1,5 @@
--- orp-bank: zones from Config.Locations (Day8 AddZone); the commands only work inside one, checked
--- with IsPlayerInZone at the moment of the command. Money moves through orp-core (atomic).
--- Statement: player data 'statement' (this resource), the last Config.StatementLines lines.
 local core = exports['orp-core']
-local locations = {}      -- id -> location
+local locations = {}
 
 local function reply(s, t) SendChatMessage(s, t) end
 local function cur(n) return '$' .. tostring(math.floor(n)) end
@@ -49,8 +46,6 @@ local function steamId(player)
     return s and (s:gsub('^Steam_', '')) or nil
 end
 
--- ------------------------------------------------------------ the logic
-
 local function deposit(player, amount, where)
     local ok, res = core:MoveMoney(player, 'cash', 'bank', amount, 'deposit ' .. (where or ''))
     if ok then statement(steamId(player), { t = os.time(), kind = 'deposit', amount = tonumber(amount), balance = res.bank, where = where }) end
@@ -76,8 +71,6 @@ local function transfer(from, to, amount, where)
     statement(toId, { t = os.time(), kind = 'transfer in', amount = n, other = fromId, balance = core:GetMoney(toId, 'bank'), where = where })
     return true, fee
 end
-
--- ------------------------------------------------------------- commands
 
 local function amountArg(source, arg, account)
     if arg == 'all' then return core:GetMoney(source, account) end
@@ -125,8 +118,6 @@ RegisterCommand('statement', function(source)
         reply(source, ('%s %s %s -> %s'):format(os.date('%d-%m %H:%M', l.t), l.kind, cur(l.amount), cur(l.balance or 0)))
     end
 end, { help = 'Your last bank transactions (at a bank)' })
-
--- ---------------------------------------------------------------- zones
 
 AddEventHandler('zoneEnter', function(player, zone)
     local loc = locations[zone]
@@ -178,5 +169,4 @@ exports('ClearStatement', function(player)
     return true
 end)
 
--- a deleted character's statement goes with it
 AddEventHandler('orp:characterDeleted', function(id) DeletePlayerData(id, 'statement') end)

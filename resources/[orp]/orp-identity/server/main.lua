@@ -1,10 +1,3 @@
--- orp-identity: registration of the character's name and date of birth, stored by orp-core
--- (UpdateCharacterInfo). Until NUI exists the input is a chat command; the checks in register() are the
--- same ones the HTML creator will call later.
---
--- Unique names: resource value 'names' maps a lower-case full name to the owner's SteamID64. It is
--- changed with UpdateResourceKvp, so two players claiming the same name at once cannot both get it.
-
 local core = exports['orp-core']
 
 local function log(message) print(message); TriggerEvent('orp:log', 'player', message, {}) end
@@ -16,7 +9,6 @@ local function idOf(player)
     return s and (s:gsub('^Steam_', '')) or nil
 end
 
--- "mIA-lOUISE" -> "Mia-Louise", "o'neil" -> "O'Neil"
 local function properCase(s)
     s = s:lower()
     return (s:gsub("(%a)([%w]*)", function(first, rest) return first:upper() .. rest end))
@@ -53,7 +45,6 @@ local function isRegistered(player)
     return c ~= nil and c.firstname ~= nil and c.lastname ~= nil and c.dob ~= nil
 end
 
--- Registers once. Returns true, full name or false, reason.
 local function register(player, first, last, dob)
     local id = idOf(player)
     if not id then return false, 'unknown player' end
@@ -79,7 +70,6 @@ local function register(player, first, last, dob)
     return true, full
 end
 
--- Admin: clears the identity (the character keeps money and job) and frees the name.
 local function reset(player)
     local id = idOf(player)
     if not id then return false, 'unknown player' end
@@ -97,8 +87,6 @@ local function reset(player)
     log(('identity of %s reset'):format(id))
     return true
 end
-
--- ---------------------------------------------------------------- chat
 
 local function remind(source)
     reply(source, '[ff8800]Welcome![-] Register your character: [ffffff]/register <first name> <last name> <YYYY-MM-DD>[-]')
@@ -129,8 +117,6 @@ RegisterCommand('resetidentity', function(source, args)
     reply(source, ok and 'Identity reset; the player registers again.' or ('Not reset: ' .. tostring(err)))
     if ok then remind(target) end
 end, { ace = 'orp.admin', help = 'Lets a player register their character again', params = { { name = 'id' } } })
-
--- --------------------------------------------------------------- events
 
 local function reminderLoop()
     for _, s in ipairs(GetPlayers()) do

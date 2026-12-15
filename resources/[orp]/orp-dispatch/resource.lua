@@ -1,4 +1,3 @@
--- orp-dispatch: calls to jobs (911 police, ems, mechanic, taxi) and panic buttons (docs/DISPATCH.md)
 name 'orp-dispatch'
 version '0.1.0'
 author 'Steel Hull Studio'

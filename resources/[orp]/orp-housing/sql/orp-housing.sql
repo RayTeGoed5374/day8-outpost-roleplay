@@ -1,10 +1,9 @@
--- orp-housing: who lives where, and who has a key
 CREATE TABLE IF NOT EXISTS `orp_housing_residents` (
   `property`   VARCHAR(32)  NOT NULL,
   `steam_id`   VARCHAR(20)  NOT NULL,
   `kind`       ENUM('rent','own') NOT NULL,
-  `room`       INT          NULL,                     -- rooms: the room number
-  `paid_until` TIMESTAMP    NULL,                     -- rent: the end of the paid period
+  `room`       INT          NULL,
+  `paid_until` TIMESTAMP    NULL,
   `arrears`    INT          NOT NULL DEFAULT 0,
   `since`      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`property`, `steam_id`),

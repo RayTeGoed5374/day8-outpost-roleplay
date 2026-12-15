@@ -1,4 +1,3 @@
--- orp-identity: character registration (docs/IDENTITY.md). Commands for now; the HTML creator comes with NUI.
 name 'orp-identity'
 version '0.1.0'
 author 'Steel Hull Studio'

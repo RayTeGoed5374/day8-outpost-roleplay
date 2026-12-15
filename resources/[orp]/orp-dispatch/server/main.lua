@@ -1,5 +1,3 @@
--- orp-dispatch: calls live in memory (a restart clears them). A call: { id, job, t, caller (SteamID64
--- or nil for alarms), callerName, message, pos, kind, responders = { SteamID64, ... } }.
 local core = exports['orp-core']
 local calls, nextId = {}, 1
 local lastCall = {}
@@ -23,7 +21,6 @@ local function nameOf(id)
     return c and c.name or tostring(id or 'unknown')
 end
 
--- Compass direction and distance (+z is north in 7DTD)
 local function bearing(from, to)
     local dx, dz = to.x - from.x, to.z - from.z
     local names = { 'N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW' }
@@ -105,8 +102,6 @@ local function closeCall(player, callId)
     calls[c.id] = nil
     return true
 end
-
--- ------------------------------------------------------------ commands
 
 for _, cc in ipairs(Config.CallCommands) do
     RegisterCommand(cc.command, function(source, args)

@@ -1,4 +1,3 @@
--- orp-jobs: deliveries and sales, for statistics and the daily cap
 CREATE TABLE IF NOT EXISTS `orp_jobs_deliveries` (
   `id`          BIGINT       NOT NULL AUTO_INCREMENT,
   `steam_id`    VARCHAR(20)  NOT NULL,

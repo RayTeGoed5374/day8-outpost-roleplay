@@ -1,7 +1,3 @@
--- orp-billing: stored per player (the one who pays): 'bills' = list of unpaid invoices
--- { id, job, from (SteamID64 of the sender), amount, reason, t }. Resource value 'nextBill' numbers them.
--- Paying: the bank pays the whole amount; the job's society account gets it minus the commission,
--- the sender's bank gets the commission.
 local core = exports['orp-core']
 
 local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
@@ -58,7 +54,6 @@ local function sendBill(sender, target, amount, reason)
     return true, id
 end
 
--- Removes one invoice from a player's list and returns it
 local function takeBill(id, billId)
     local taken
     UpdatePlayerData(id, 'bills', function(b)
@@ -78,7 +73,7 @@ local function payOne(id, billId)
     local ok, err = core:RemoveMoney(id, 'bank', bill.amount, 'invoice #' .. billId)
     if not ok then return false, 'not enough money on the bank (' .. tostring(err) .. ')' end
     if not takeBill(id, billId) then
-        core:AddMoney(id, 'bank', bill.amount, 'invoice #' .. billId .. ' refund')   -- paid twice at once
+        core:AddMoney(id, 'bank', bill.amount, 'invoice #' .. billId .. ' refund')
         return false, 'already paid'
     end
     local commission = 0
@@ -114,7 +109,6 @@ local function payBill(player, which)
     return true, paid
 end
 
--- The sender, or a boss of the invoice's job, may cancel it
 local function cancelBill(player, target, billId)
     local p, t = steamId(player), steamId(target)
     if not p or not t then return false, 'unknown player' end
@@ -129,8 +123,6 @@ local function cancelBill(player, target, billId)
     reply(sourceOf(t), ('Invoice #%d (%s) was cancelled.'):format(billId, cur(bill.amount)))
     return true
 end
-
--- ------------------------------------------------------------ commands
 
 local function targetArg(arg)
     if not arg then return nil end
@@ -182,8 +174,6 @@ RegisterCommand('cancelbill', function(source, args)
     reply(source, ok and 'Invoice cancelled.' or ('Not cancelled: ' .. tostring(err)))
 end, { help = 'Cancels an invoice you sent (or, as boss, one of your job)', params = { { name = 'id' }, { name = 'number' } } })
 
--- ---------------------------------------------------------------- events
-
 AddEventHandler('orp:playerLoaded', function(source)
     local n = #getBills(source)
     if n > 0 then reply(source, ('You have %d unpaid invoices. /bills'):format(n)) end
@@ -201,9 +191,6 @@ AddEventHandler('onResourceStart', function(name)
     table.sort(list)
     print('billing jobs: ' .. table.concat(list, ', '))
 end)
-
--- --------------------------------------------------------------- exports
--- No distance checks; a player is a source or a SteamID64.
 
 exports('SendBill', sendBill)
 exports('GetBills', getBills)

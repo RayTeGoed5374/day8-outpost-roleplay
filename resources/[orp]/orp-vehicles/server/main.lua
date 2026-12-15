@@ -1,9 +1,5 @@
--- orp-vehicles: stored per player (this resource): 'vehicles' = list of { plate, model, label, price, t,
--- entityId }. Resource values: 'plateCounter', and 'plate:<plate>' = { owner, model } so police can run a
--- plate. Vehicles are the game's own placeable items until Day8 has vehicle natives (day8-core#43);
--- then a placed vehicle is bound to its registration (owner, plate) by the vehiclePlaced event.
 local core = exports['orp-core']
-local locations = {}      -- zone id -> { kind = 'dealer'|'gas', label }
+local locations = {}
 
 local function native(name) return rawget(_G, name) end
 local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
@@ -39,8 +35,6 @@ local function getVehicles(player)
     local id = steamId(player)
     return id and (GetPlayerData(id, 'vehicles') or {}) or {}
 end
-
--- --------------------------------------------------------------- registry
 
 local function register(player, m, price)
     local id = steamId(player)
@@ -99,8 +93,6 @@ local function transfer(from, to, plate)
     return true
 end
 
--- ----------------------------------------------------------------- dealer
-
 local function buy(player, m)
     local id = steamId(player)
     if not id or not core:GetCharacter(id) then return false, 'unknown player' end
@@ -121,7 +113,6 @@ local function buy(player, m)
     return rok, plate
 end
 
--- Sells a registered vehicle back: the game takes the vehicle item from the bag (async)
 local function sell(player, plate, done)
     done = done or function() end
     local id = steamId(player)
@@ -142,8 +133,6 @@ local function sell(player, plate, done)
     end)
 end
 
--- ------------------------------------------------------------------- fuel
-
 local function buyFuel(player, cans)
     local id = steamId(player)
     local n = tonumber(cans)
@@ -161,8 +150,6 @@ local function buyFuel(player, cans)
     end
     return true, price
 end
-
--- --------------------------------------------------------------- commands
 
 local function at(source, kind)
     for zid, loc in pairs(locations) do
@@ -257,10 +244,6 @@ RegisterCommand('givevehicle', function(source, args)
     reply(source, ok and ('Given, plate %s.'):format(plate) or ('Given, but not registered: ' .. tostring(plate)))
 end, { ace = 'orp.admin', help = 'Gives and registers a vehicle (admins)', params = { { name = 'id' }, { name = 'model' } } })
 
--- ----------------------------------------------------------------- events
-
--- Day8 raises this once vehicle natives exist (day8-core#43): bind the placed vehicle to the owner's
--- first registration of that model that has no vehicle in the world yet.
 AddEventHandler('vehiclePlaced', function(player, vehicle)
     local id = steamId(player.source)
     if not id or not vehicle then return end
@@ -326,13 +309,7 @@ AddEventHandler('onResourceStart', function(name)
         #missing == 0 and 'vehicle natives found' or ('waiting for Day8 vehicle natives (day8-core#43): ' .. table.concat(missing, ', '))))
 end)
 
--- --------------------------------------------------------------- exports
--- No location checks; a player is a source or a SteamID64.
-
 exports('BuyVehicle', buy)
--- Functions cannot pass through Day8 exports, so the result comes back directly when it is known at
--- once (true/false, amount or reason), else as true, 'pending' and later the event orp:vehicleSold
--- (SteamID64, plate, ok, amountOrReason).
 exports('SellVehicle', function(player, plate)
     local sync, r1, r2 = true, nil, nil
     sell(player, plate, function(ok, res)

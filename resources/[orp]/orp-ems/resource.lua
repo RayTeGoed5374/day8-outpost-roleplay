@@ -1,4 +1,3 @@
--- orp-ems: the hospital, death alerts, hospital bills, medical supplies and revives (docs/EMS.md)
 name 'orp-ems'
 version '0.2.0'
 author 'Steel Hull Studio'

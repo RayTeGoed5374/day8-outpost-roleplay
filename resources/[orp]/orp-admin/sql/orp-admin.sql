@@ -1,7 +1,6 @@
--- orp-admin: player reports (open and closed, so staff can look back)
 CREATE TABLE IF NOT EXISTS `orp_reports` (
   `id`         INT          NOT NULL AUTO_INCREMENT,
-  `steam_id`   VARCHAR(20)  NULL,                     -- NULL for console reports
+  `steam_id`   VARCHAR(20)  NULL,
   `name`       VARCHAR(64)  NOT NULL DEFAULT '',
   `text`       VARCHAR(300) NOT NULL,
   `created_at` TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,

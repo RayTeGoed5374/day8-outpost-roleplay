@@ -1,4 +1,3 @@
--- orp-jobs: work for the public jobs: deliveries for truckers and job lockers (docs/JOBS.md)
 name 'orp-jobs'
 version '0.2.1'
 author 'Steel Hull Studio'

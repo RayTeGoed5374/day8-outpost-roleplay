@@ -1,4 +1,3 @@
--- orp-police: cuffs, search, fines and jail (docs/POLICE.md)
 name 'orp-police'
 version '0.4.0'
 author 'Steel Hull Studio'

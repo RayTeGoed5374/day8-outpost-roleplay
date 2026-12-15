@@ -1,4 +1,3 @@
--- orp-trader: ORP's own traders, shops, black market and job buyers (docs/TRADER.md)
 name 'orp-trader'
 version '0.1.2'
 author 'Steel Hull Studio'
