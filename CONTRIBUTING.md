@@ -46,3 +46,16 @@ Every resource that keeps data ships its own schema: `sql/<resource>.sql`.
   credentials in `/root/day8-test-db.cnf` (root only), never in git, config.lua or chat.
 - Until Day8 has its database layer, the resources store the same data in Day8's own storage
   (day8data); the column names already match.
+
+## Efficient by rule
+Day8 offers the same result at several levels, like FiveM, for creative freedom (day8-core#45): per-frame
+client loops (`Wait(0)`, `DrawMarker`, `IsControlJustPressed`), event-driven ones (`RegisterKeyMapping`,
+client zones), and declarative natives from the server (`AddInteraction`, `AddMarker`, `AddBlip`,
+`Notify`). Server owners and modders may use any of them. **ORP and the base resources use only the efficient level:**
+- No per-frame loops. Places, prompts and markers are declared once from the server with the
+  declarative natives; keys go through `RegisterKeyMapping`, never through polling.
+- Server work runs on events and timers with a real interval (`SetTimeout`), never a busy loop.
+  State that changes over time is computed on read where it can be (shop stock, rent due).
+- Every stored change goes through the atomic updates (`UpdatePlayerData`, `UpdateResourceKvp`).
+- Check the cost with `day8 resmon` (once Day8 has it) before a release. An ORP resource stays well
+  under 0.1 ms per tick on the server, with 64 players online.
