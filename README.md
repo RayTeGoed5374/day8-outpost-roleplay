@@ -22,8 +22,9 @@ The plan towards a ready-to-run roleplay server (ORP Starter 1.0): [docs/PLAN.md
 | `orp-identity` | character registration (name, date of birth), unique names | [docs/IDENTITY.md](docs/IDENTITY.md) |
 | `orp-bank` | banks and ATMs: deposit, withdraw, transfer, statement | [docs/BANK.md](docs/BANK.md) |
 | `orp-jobcenter` | job centre (public jobs) and hiring, firing and promotion by bosses | [docs/JOBCENTER.md](docs/JOBCENTER.md) |
+| `orp-police` | police duty, cuffs, search, fines, jail and 911 calls | [docs/POLICE.md](docs/POLICE.md) |
 
-Ensure them in this order: `orp-core`, `orp-logs`, `orp-admin`, `orp-identity`, `orp-bank`, `orp-jobcenter`. Each resource's database tables are in its `sql/` folder. The `[orp-dev]` folder holds self-tests for
+Ensure them in this order: `orp-core`, `orp-logs`, `orp-admin`, `orp-identity`, `orp-bank`, `orp-jobcenter`, `orp-police`. Each resource's database tables are in its `sql/` folder. The `[orp-dev]` folder holds self-tests for
 test servers only.
 
 ## Configuration
