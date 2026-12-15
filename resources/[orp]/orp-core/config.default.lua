@@ -60,5 +60,20 @@ Config = {
             [0] = { name = 'driver', label = 'Driver', salary = 100 },
             [1] = { name = 'boss', label = 'Owner', salary = 200, boss = true },
         } },
+        trucker = { label = 'Trucker', society = true, grades = {
+            [0] = { name = 'driver', label = 'Driver', salary = 50 },
+            [1] = { name = 'senior', label = 'Senior driver', salary = 75 },
+            [2] = { name = 'boss', label = 'Haulage owner', salary = 150, boss = true },
+        } },
+        -- gathering jobs: a small salary, the money comes from selling at the buyers (orp-jobs)
+        lumberjack = { label = 'Lumberjack', grades = {
+            [0] = { name = 'lumberjack', label = 'Lumberjack', salary = 25 },
+        } },
+        miner = { label = 'Miner', grades = {
+            [0] = { name = 'miner', label = 'Miner', salary = 25 },
+        } },
+        farmer = { label = 'Farmer', grades = {
+            [0] = { name = 'farmer', label = 'Farmer', salary = 25 },
+        } },
     },
 }

@@ -28,8 +28,9 @@ The plan towards a ready-to-run roleplay server (ORP Starter 1.0): [docs/PLAN.md
 | `orp-billing` | invoices from EMS, mechanics and taxi drivers, paid into the job account | [docs/BILLING.md](docs/BILLING.md) |
 | `orp-vehicles` | dealer, gas stations, registration papers and plates | [docs/VEHICLES.md](docs/VEHICLES.md) |
 | `orp-housing` | houses and rooms to rent or buy, keys, rent and eviction | [docs/HOUSING.md](docs/HOUSING.md) |
+| `orp-jobs` | trucker deliveries, buyers for lumberjacks, miners and farmers, job lockers | [docs/JOBS.md](docs/JOBS.md) |
 
-Ensure them in this order: `orp-core`, `orp-logs`, `orp-admin`, `orp-identity`, `orp-bank`, `orp-jobcenter`, `orp-dispatch`, `orp-police`, `orp-ems`, `orp-billing`, `orp-vehicles`, `orp-housing`. Each resource's database tables are in its `sql/` folder. The `[orp-dev]` folder holds self-tests for
+Ensure them in this order: `orp-core`, `orp-logs`, `orp-admin`, `orp-identity`, `orp-bank`, `orp-jobcenter`, `orp-dispatch`, `orp-police`, `orp-ems`, `orp-billing`, `orp-vehicles`, `orp-housing`, `orp-jobs`. Each resource's database tables are in its `sql/` folder. The `[orp-dev]` folder holds self-tests for
 test servers only.
 
 ## Configuration

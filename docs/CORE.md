@@ -13,6 +13,9 @@ Like `es_extended` on FiveM, but on Day8's Lua API. Server side only (no client 
   it, a promotion keeps it. `DutyAnywhere = true` allows `/duty` everywhere.
   **Upgrading from orp-core 0.1:** add the `duty` lines of `config.default.lua` to police and ambulance
   in your `config.lua`.
+- **Jobs in the default config:** unemployed, police, ambulance (EMS), mechanic, taxi, trucker, and
+  the gathering jobs lumberjack, miner and farmer (a small salary; they earn by selling, orp-jobs).
+  **Upgrading from orp-core 0.2.0:** copy the new jobs from `config.default.lua` into your `config.lua`.
 - Permissions: the admin commands need the ace `orp.admin` (7DTD admins always have it). Give it to staff
   with `add_ace group.staff orp.admin allow` in day8.cfg.
 

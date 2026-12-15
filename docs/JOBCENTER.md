@@ -35,9 +35,10 @@ The courthouse (`courthouse_med_01`) at (-1566, 81, 1828), 60 x 60 blocks, next 
 Bank. On another map, put your own location(s) in `config.lua` (box or sphere).
 
 ## Settings
-`PublicJobs` (job, starting grade, description; default taxi and mechanic), `QuitJob`,
-`ChangeCooldownMinutes` (30), `OfferSeconds` (120). New jobs (trucker, gathering jobs) are added in
-orp-core first and then listed in `PublicJobs`. At start the resource prints public jobs that orp-core
+`PublicJobs` (job, starting grade, description; default taxi, mechanic, trucker, lumberjack, miner
+and farmer; their work is in orp-jobs), `QuitJob`,
+`ChangeCooldownMinutes` (30), `OfferSeconds` (120). New jobs are added in orp-core first and then listed
+in `PublicJobs`. At start the resource prints public jobs that orp-core
 does not know.
 
 ## For resource developers
