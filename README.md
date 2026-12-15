@@ -13,6 +13,16 @@ Early development. The roadmap is in this repository's [milestones](https://gith
 
 The plan towards a ready-to-run roleplay server (ORP Starter 1.0): [docs/PLAN.md](docs/PLAN.md).
 
+## Resources
+| Resource | What | Docs |
+|---|---|---|
+| `orp-core` | characters, money (cash, bank, black), jobs and grades, society accounts, paychecks | [docs/CORE.md](docs/CORE.md) |
+| `orp-logs` | ORP logs to Discord webhooks, in batches | [docs/LOGS.md](docs/LOGS.md) |
+| `orp-admin` | /report, staff list, announcements, kick, ban | [docs/ADMIN.md](docs/ADMIN.md) |
+
+Ensure them in this order: `orp-core`, `orp-logs`, `orp-admin`. The `[orp-dev]` folder holds self-tests for
+test servers only.
+
 ## Configuration
 Each ORP resource has a `config.lua` with commented settings: prices, jobs, cooldowns, texts. Server owners change those and never the code. See day8-core `docs/RESOURCES.md` for how config files work.
 
