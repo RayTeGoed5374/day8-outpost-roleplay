@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Characters</title>
+<link rel="stylesheet" href="https://orp-ui/html/orp.css" onerror="this.onerror=null;this.href='../../orp-ui/html/orp.css'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="app" hidden>
+  <section class="side orp-panel" aria-live="polite">
+    <header class="side-head">
+      <div class="orp-eyebrow" id="server">Server</div>
+      <h1 class="orp-title" id="title">Choose your character</h1>
+      <p class="orp-subtitle" id="subtitle">Pick a character to play, or create a new one.</p>
+    </header>
+
+    <div class="view" id="view-select">
+      <div class="slots" id="slots"></div>
+      <div class="side-foot">
+        <button class="orp-btn orp-btn-primary orp-btn-block" id="play" disabled>Play</button>
+      </div>
+    </div>
+
+    <div class="view" id="view-create" hidden>
+      <ol class="steps" id="steps"></ol>
+      <div class="step-body orp-scroll" id="step-body"></div>
+      <div class="side-foot row">
+        <button class="orp-btn orp-btn-ghost" id="back">Back</button>
+        <span class="orp-error" id="create-error"></span>
+        <button class="orp-btn orp-btn-primary" id="next">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="stage" id="stage" aria-hidden="true">
+    <div class="stage-hint" id="stage-hint">Drag to turn</div>
+  </aside>
+</div>
+
+<template id="tpl-modal">
+  <div class="orp-modal-backdrop">
+    <div class="orp-modal orp-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 class="modal-title" id="modal-title"></h2>
+      <p class="modal-text" id="modal-text"></p>
+      <label class="orp-label" for="modal-input" id="modal-label"></label>
+      <input class="orp-input" id="modal-input" autocomplete="off" spellcheck="false">
+      <div class="modal-actions">
+        <button class="orp-btn orp-btn-ghost" id="modal-cancel">Cancel</button>
+        <button class="orp-btn orp-btn-danger" id="modal-ok" disabled></button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script src="app.js"></script>
+</body>
+</html>
