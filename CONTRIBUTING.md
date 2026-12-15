@@ -43,6 +43,13 @@ Every resource that keeps data ships its own schema: `sql/<resource>.sql`.
 - Until Day8 has its database layer, the resources store the same data in Day8's own storage
   (day8data); the column names already match.
 
+## Code style
+- Comments only where server owners change something: the settings in `config.default.lua`, in plain
+  words for people who do not program. Code, content scripts, manifests and SQL have none; names and
+  the docs explain them.
+- One style in every resource: the same helpers (`notify`, `steamId`, `sourceOf`), the same command
+  messages, and the same `config.lua` layout.
+
 ## Efficient by rule
 Day8 offers the same result at several levels, like FiveM, for creative freedom: per-frame
 client loops (`Wait(0)`, `DrawMarker`, `IsControlJustPressed`), event-driven ones (`RegisterKeyMapping`,
