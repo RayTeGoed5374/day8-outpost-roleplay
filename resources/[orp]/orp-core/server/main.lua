@@ -450,7 +450,6 @@ exports('MoveMoney', moveMoney)
 exports('GetJob', function(player) return jobInfo(getCharacter(player)) end)
 exports('SetJob', setJob)
 exports('GetPlayersWithJob', playersWithJob)
-exports('Notify', notify)
 exports('HasLicense', hasLicense)
 exports('AddLicense', function(player, kind, by) return setLicense(player, kind, true, by) end)
 exports('RemoveLicense', function(player, kind, by) return setLicense(player, kind, false, by) end)
@@ -491,6 +490,8 @@ local function notify(source, text, kind)
     local n = rawget(_G, 'Notify')
     if n then n(source, text, { type = kind or 'info' }) else SendChatMessage(source, text) end
 end
+
+exports('Notify', notify)
 
 local function targetOf(arg)
     local t = tonumber(arg)
