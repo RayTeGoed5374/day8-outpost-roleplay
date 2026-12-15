@@ -25,7 +25,7 @@ you respawn, the hospital bills `RespawnFee` (250) from your bank, or what is le
 | `/revive <id>` | within `ReviveDistance` | later, see below |
 
 Medics heal other players with the game's own items (bandages and first aid kits used on someone
-else).
+else) and charge the treatment with `/bill <id> <amount> <reason>` (orp-billing).
 
 ## What waits for Day8 (day8-core#42)
 - **Hospital respawn:** with `SetPlayerPosition` players wake up at `RespawnPoint` (check it in game).
