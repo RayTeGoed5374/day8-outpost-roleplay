@@ -1,0 +1,78 @@
+# orp-core
+
+The heart of Outpost Roleplay: characters, money, jobs with grades, society accounts and paychecks.
+Like `es_extended` on FiveM, but on Day8's Lua API. Server side only (no client part yet).
+
+## For server owners
+- `ensure orp-core` before every other `orp-` resource.
+- Settings are in `config.lua` (made from `config.default.lua` on the first start): start money, paycheck
+  interval, whether salaries come out of the society account, and the jobs with their grades and salaries.
+- Permissions: the admin commands need the ace `orp.admin` (7DTD admins always have it). Give it to staff
+  with `add_ace group.staff orp.admin allow` in day8.cfg.
+
+### Chat commands
+| Command | Who | What |
+|---|---|---|
+| `/money` | everyone | your cash, bank and black money |
+| `/job` | everyone | your job, grade and salary |
+| `/pay <id> <amount>` | everyone | hand cash to a player within `PayDistance` metres |
+| `/society [job]` | bosses (and admins for any job) | the job's shared account |
+| `/setjob <id> <job> <grade>` | `orp.admin` | sets a job |
+| `/givemoney <id> <cash\|bank\|black> <amount>` | `orp.admin` | gives money |
+| `/removemoney <id> <cash\|bank\|black> <amount>` | `orp.admin` | takes money |
+
+## For resource developers
+A *player* is an online source (number) or a SteamID64 (string), which also works for offline
+players. Every call returns `ok, result` or `false, reason`; nothing throws.
+
+```lua
+local core = exports['orp-core']
+local ok, balance = core:AddMoney(source, 'bank', 250, 'fishing job')
+if not core:RemoveMoney(source, 'cash', price, 'shop') then return Notify(source, 'Not enough cash') end
+core:SetJob(source, 'police', 1, 'hired by the chief')
+local job = core:GetJob(source)        -- { name, grade, label, gradeName, gradeLabel, salary, boss }
+for _, s in ipairs(core:GetPlayersWithJob('ambulance')) do ... end
+core:AddSocietyMoney('mechanic', 500, 'repair invoice')
+```
+
+| Export | Returns |
+|---|---|
+| `GetCharacter(player)` | a copy of the character, or nil |
+| `LoadCharacter(player, name)` | loads or creates the character |
+| `UpdateCharacterInfo(player, { firstname, lastname, dob })` | for orp-identity |
+| `DeleteCharacter(player)` | for orp-identity; removes the character |
+| `GetMoney(player, account)` | balance (account: cash, bank, black) |
+| `AddMoney / RemoveMoney(player, account, amount, reason)` | `true, balance` or `false, reason` (never below 0) |
+| `TransferMoney(from, to, account, amount, reason)` | `true` or `false, reason` (rolled back on failure) |
+| `GetJob(player)`, `SetJob(player, job, grade, reason)` | job info / `true` or `false, reason` |
+| `GetPlayersWithJob(job)`, `GetJobs()`, `GetOnlinePlayers()` | lists |
+| `GetSocietyMoney(job)`, `AddSocietyMoney / RemoveSocietyMoney(job, amount, reason)` | for jobs with `society = true` |
+
+### Events
+| Event | Arguments |
+|---|---|
+| `orp:playerLoaded` | source, character, created (true for a new character) |
+| `orp:playerUnloaded` | source, SteamID64 |
+| `orp:moneyChanged` | player, account, delta, balance, reason |
+| `orp:jobChanged` | player, job, grade, oldJob, oldGrade |
+| `orp:societyMoneyChanged` | job, delta, balance, reason |
+| `orp:log` | category, message, data (for orp-logs: Discord) |
+
+## How it stores data
+- The character is one document per player (`SetPlayerData`, key `character`), with name, date of
+  birth, job and the three accounts.
+- Society accounts are resource values `society:<job>`.
+- Every change uses Day8's atomic update (`UpdatePlayerData`, `UpdateResourceKvp`), so two events at
+  the same moment never lose each other's change.
+- **Money is never an item.** Items live on the player's machine and a cheating client could fake
+  them; money stays on the server.
+
+## Testing
+`resources/[orp-dev]/orp-core-selftest` runs 20+ checks against the exports with two made-up offline
+players when it starts (money, refusals, transfers, jobs, society, 50 atomic additions) and cleans up.
+Ensure it after orp-core on a test server and read `[orp-core-selftest] done: N passed, M failed` in
+the server log.
+
+## Not yet (ORP 0.1 continues)
+- Several characters per player and a creator screen: `orp-identity` (needs NUI for the screen).
+- Duty on/off for paychecks; offline admin commands by Steam id; Discord logs (`orp-logs`).
