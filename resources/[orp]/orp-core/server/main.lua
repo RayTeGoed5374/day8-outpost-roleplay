@@ -358,7 +358,7 @@ AddEventHandler('onResourceStart', function(resourceName)
             local add = rawget(_G, 'AddInteraction')
             if add and def.duty.point then
                 add('duty_' .. name, { pos = def.duty.point, radius = 2.5, text = 'Press {key} to go on or off duty', visibleTo = {} })
-                local mk = rawget(_G, 'AddMarker') if mk then mk('duty_' .. name, { pos = { x = (def.duty.point).x, y = (def.duty.point).y - 0.95, z = (def.duty.point).z }, type = 'cylinder', color = { r = 70, g = 140, b = 230, a = 110 }, visibleTo = {} }) end
+                local mk = rawget(_G, 'AddMarker') if mk then mk('duty_' .. name, { pos = { x = (def.duty.point).x, y = (def.duty.point).y - 0.95, z = (def.duty.point).z }, type = 'cylinder', color = { r = 70, g = 140, b = 230, a = 90 }, visibleTo = {} }) end
             end
         end
     end

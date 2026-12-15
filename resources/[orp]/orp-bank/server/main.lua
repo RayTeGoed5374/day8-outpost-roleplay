@@ -151,7 +151,7 @@ AddEventHandler('onResourceStart', function(name)
         n = n + 1
         local pos = loc.point or loc.shape.center
         if add and pos then
-            local mk = rawget(_G, 'AddMarker') if mk then mk('bank_' .. loc.id, { pos = { x = (pos).x, y = (pos).y - (loc.point and 0.95 or 0), z = (pos).z }, type = 'cylinder', color = { r = 227, g = 84, b = 26, a = 110 } }) end
+            local mk = rawget(_G, 'AddMarker') if mk then mk('bank_' .. loc.id, { pos = { x = (pos).x, y = (pos).y - (loc.point and 0.95 or 0), z = (pos).z }, type = 'cylinder', color = { r = 227, g = 84, b = 26, a = 90 } }) end
             add('bank_' .. loc.id, { pos = pos, radius = loc.type == 'bank' and 3 or 2.5, text = loc.type == 'bank' and 'Press {key} to use the bank' or 'Press {key} to use the ATM' })
         end
     end
