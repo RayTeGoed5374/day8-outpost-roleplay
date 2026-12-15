@@ -20,8 +20,9 @@ The plan towards a ready-to-run roleplay server (ORP Starter 1.0): [docs/PLAN.md
 | `orp-logs` | ORP logs to Discord webhooks, in batches | [docs/LOGS.md](docs/LOGS.md) |
 | `orp-admin` | /report, staff list, announcements, kick, ban | [docs/ADMIN.md](docs/ADMIN.md) |
 | `orp-identity` | character registration (name, date of birth), unique names | [docs/IDENTITY.md](docs/IDENTITY.md) |
+| `orp-bank` | banks and ATMs: deposit, withdraw, transfer, statement | [docs/BANK.md](docs/BANK.md) |
 
-Ensure them in this order: `orp-core`, `orp-logs`, `orp-admin`, `orp-identity`. The `[orp-dev]` folder holds self-tests for
+Ensure them in this order: `orp-core`, `orp-logs`, `orp-admin`, `orp-identity`, `orp-bank`. Each resource's database tables are in its `sql/` folder. The `[orp-dev]` folder holds self-tests for
 test servers only.
 
 ## Configuration

@@ -32,3 +32,17 @@ ORP is MIT licensed, and everything in this repository must be too.
 - Add only your own work, or assets under CC0 or MIT. Name the source and licence in the commit.
 - No models, icons or sounds from asset packs (Synty and the like) or from Feel: their licences do not allow redistribution or relicensing.
 - A resource may support Feel as an optional extra (for example, use a Feel block when that resource is running), but never depend on it.
+
+## Database
+Every resource that keeps data ships its own schema: `sql/<resource>.sql`.
+- MariaDB 10.5+ / MySQL 8, `utf8mb4`, InnoDB; table names start with the resource's prefix (`orp_`).
+- Idempotent: only `CREATE TABLE IF NOT EXISTS` (and later `ALTER` steps in new numbered files
+  `sql/<resource>-002.sql`, ...), so a new server can run it at any time and an existing one again.
+- Money and counts that may never go below 0 get a `CHECK` constraint.
+- New servers: Day8's database resource (d8-mysql) applies the files of every ensured resource in
+  order and remembers what ran. Until that exists, server owners import them by hand.
+- Our own servers use MariaDB on steelhull (the `shs-mariadb` service): one database and user per
+  server, reachable only from the Pterodactyl network (172.18.x). Test server: database `day8_test`,
+  credentials in `/root/day8-test-db.cnf` (root only), never in git, config.lua or chat.
+- Until Day8 has its database layer, the resources store the same data in Day8's own storage
+  (day8data); the column names already match.

@@ -149,6 +149,30 @@ local function removeMoney(player, account, amount, reason)
     return changeMoney(player, account or 'cash', -n, reason)
 end
 
+-- Moves money between two accounts of the same player in one atomic step (bank deposit/withdraw).
+local function moveMoney(player, fromAcc, toAcc, amount, reason)
+    local n, err = amountOf(amount)
+    if not n then return false, err end
+    if not ACCOUNTS[fromAcc] or not ACCOUNTS[toAcc] or fromAcc == toAcc then return false, 'bad accounts' end
+    local id = idOf(player)
+    if not id then return false, 'unknown player' end
+    local ok, e, balances = true, nil, nil
+    UpdatePlayerData(id, CHAR_KEY, function(c)
+        if c == nil then ok, e = false, 'no character'; return nil end
+        if (c.accounts[fromAcc] or 0) < n then ok, e = false, 'not enough money'; return c end
+        c.accounts[fromAcc] = c.accounts[fromAcc] - n
+        c.accounts[toAcc] = (c.accounts[toAcc] or 0) + n
+        balances = { [fromAcc] = c.accounts[fromAcc], [toAcc] = c.accounts[toAcc] }
+        return c
+    end)
+    if not ok then return false, e end
+    local source = type(player) == 'number' and player or nil
+    TriggerEvent('orp:moneyChanged', source or id, fromAcc, -n, balances[fromAcc], reason or '')
+    TriggerEvent('orp:moneyChanged', source or id, toAcc, n, balances[toAcc], reason or '')
+    log('money', ('%s moved %s %s -> %s (%s)'):format(id, money(n), fromAcc, toAcc, reason or ''))
+    return true, balances
+end
+
 -- Moves money between two players (same account on both sides). Rolls back when the receiver fails.
 local function transferMoney(from, to, account, amount, reason)
     local n, err = amountOf(amount)
@@ -337,6 +361,7 @@ exports('GetMoney', getMoney)
 exports('AddMoney', addMoney)
 exports('RemoveMoney', removeMoney)
 exports('TransferMoney', transferMoney)
+exports('MoveMoney', moveMoney)
 exports('GetJob', function(player) return jobInfo(getCharacter(player)) end)
 exports('SetJob', setJob)
 exports('GetPlayersWithJob', playersWithJob)
