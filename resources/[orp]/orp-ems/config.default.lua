@@ -42,6 +42,4 @@ Config = {
     BleedOutSeconds = 120,
     MaxDownedSeconds = 600,
     ReviveFee = 100,
-    -- The buff that holds a downed player (content/buffs.lua): no items, barely moving
-    DownedBuff = 'buffOrpDowned',
 }

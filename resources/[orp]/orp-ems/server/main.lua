@@ -90,9 +90,8 @@ local function clearDowned(id, src)
     local d = downed[id]
     downed[id] = nil
     if not d then return end
-    local rm, clr, ri = native('RemovePlayerBuff'), native('ClearDownedScreen'), native('RemoveInteraction')
+    local clr, ri = native('ClearDownedScreen'), native('RemoveInteraction')
     src = src or d.src
-    if src and rm then rm(src, Config.DownedBuff) end
     if src and clr then clr(src) end
     if ri then ri('ems_respawn_' .. tostring(d.src)) end
 end
@@ -234,8 +233,6 @@ AddEventHandler('playerDowned', function(player, killer)
     local token = {}
     local d = { t = os.time(), pos = player.position, src = src, token = token }
     downed[id] = d
-    local add = native('AddPlayerBuff')
-    if add then add(src, Config.DownedBuff) end
     local extend = native('SetDownedTimeout')
     if extend then extend(src, Config.MaxDownedSeconds + 30) end
     reportDeath(src, player.position, causeOf(killer))
@@ -245,7 +242,7 @@ AddEventHandler('playerDowned', function(player, killer)
         local addI = native('AddInteraction')
         if addI then
             local p = GetPlayer(src)
-            addI('ems_respawn_' .. src, { pos = p and p.position or d.pos, radius = 3, text = 'Hold {key} to respawn at the hospital', holdMs = 3000, visibleTo = { src } })
+            addI('ems_respawn_' .. src, { pos = p and p.position or d.pos, radius = 3, text = 'Hold {key} to respawn at the hospital', holdMs = 3000, allowDowned = true, visibleTo = { src } })
         end
         downedScreen(src, d)
     end)
