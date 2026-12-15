@@ -456,10 +456,14 @@ AddEventHandler('onResourceStart', function(name)
         if addB and s.blip then addB('shop_' .. s.id, { pos = s.pos, icon = s.blip.icon, label = s.label }) end
         if addM then addM('shop_' .. s.id, { pos = s.pos, type = 'cylinder', color = { r = 255, g = 210, b = 0, a = 90 }, size = { x = 1.2, y = 0.4, z = 1.2 }, drawDistance = 25 }) end
     end
+    -- ORP replaces the vanilla traders: switch them off (Day8 turns them back on when this resource stops)
+    local off = native('DisableAllTraders')
+    if Config.DisableVanillaTraders and off then off() end
     local items = 0
     for _, s in ipairs(order) do items = items + #s.entries end
-    print(('%d shops, %d items for sale; prompts, blips and markers %s'):format(#order, items,
-        addI and 'on' or 'wait for day8-core#45 (chat until then)'))
+    print(('%d shops, %d items for sale; vanilla traders %s; prompts, blips and markers %s'):format(#order, items,
+        not Config.DisableVanillaTraders and 'kept' or (off and 'switched off' or 'still on (this Day8 cannot switch them off yet)'),
+        addI and 'on' or 'wait for Day8 (chat until then)'))
 end)
 
 -- --------------------------------------------------------------- exports

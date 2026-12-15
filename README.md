@@ -4,7 +4,7 @@ The roleplay framework for [Day8](https://day8.steelhullstudio.nl), the platform
 - identity and characters, money, jobs, permissions;
 - its own HTML interface: HUD, inventory, phone.
 
-It runs on the Day8 bare preset and brings all its own systems.
+It runs on a normal Day8 server: the base is the vanilla game with every system on, and each ORP resource switches off only the vanilla system it replaces (orp-trader the vanilla traders), and turns it back on when it stops.
 
 ## Status
 Early development. The roadmap is in this repository's [milestones](https://github.com/RuisSoftware/day8-outpost-roleplay/milestones):

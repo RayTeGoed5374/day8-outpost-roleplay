@@ -1,7 +1,7 @@
 # orp-trader
 
-ORP's own traders and shops. With the default game mechanics off (game mode blank) the vanilla trader is
-gone; orp-trader replaces it, works with ORP money, jobs, licences and the police, and is more alive than
+ORP's own traders and shops. A Day8 server is a normal 7 Days to Die server with every system on; orp-trader
+switches the vanilla traders off while it runs (`DisableVanillaTraders`, back on when it stops) and replaces them. It works with ORP money, jobs, licences and the police, and is more alive than
 the vanilla trader:
 - **Stock:** limited stock that sells out and refills over time.
 - **Prices:** they move with the stock, and every shop has a daily deal.

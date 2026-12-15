@@ -4,6 +4,9 @@
 local function at(x, y, z) return { x = x, y = y, z = z } end
 
 Config = {
+    -- The vanilla traders are switched off while orp-trader runs (Day8 turns them back on when it stops)
+    DisableVanillaTraders = true,
+
     -- Catalogs: { item, price, stock = the most a shop keeps (default DefaultStock) }
     Catalogs = {
         food = {
