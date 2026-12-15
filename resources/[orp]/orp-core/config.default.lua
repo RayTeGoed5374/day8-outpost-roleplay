@@ -27,6 +27,10 @@ Config = {
         business = 'Business licence',
     },
 
+    -- /coords shows your position and heading on screen. true: only admins (ace command.coords);
+    -- false: everyone
+    CoordsAdminOnly = true,
+
     -- The job a new character has, and the job someone gets when fired
     DefaultJob = 'unemployed',
 

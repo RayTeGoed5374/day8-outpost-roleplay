@@ -28,6 +28,7 @@ Like `es_extended` on FiveM, but on Day8's Lua API. Server side only (no client 
 | `/pay <id> <amount>` | everyone | hand cash to a player within `PayDistance` metres |
 | `/duty` | jobs with a duty place | on or off duty, at the job's duty place |
 | `/licenses` | everyone | your licences |
+| `/coords` | admins (`CoordsAdminOnly`), or everyone | shows or hides your position and heading on screen (Day8Core 0.7.28+; older: one chat line) |
 | `/society [job]` | bosses (and admins for any job) | the job's shared account |
 | `/setjob <id> <job> <grade>` | `orp.admin` | sets a job |
 | `/givemoney <id> <cash\|bank\|black> <amount>` | `orp.admin` | gives money |

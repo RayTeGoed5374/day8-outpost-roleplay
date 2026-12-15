@@ -548,6 +548,23 @@ AddEventHandler('zoneEnter', function(player, zone)
     end
 end)
 
+local coordsOn = {}
+
+RegisterCommand('coords', function(source)
+    local set = rawget(_G, 'SetCoordsOverlay')
+    if not set then
+        local p = GetPlayer(source)
+        if not p then return end
+        return reply(source, ('%.1f, %.1f, %.1f'):format(p.position.x, p.position.y, p.position.z))
+    end
+    local on = not coordsOn[source]
+    local ok, err = set(source, on)
+    if not ok then return notify(source, 'Coordinates: ' .. tostring(err), 'error') end
+    coordsOn[source] = on or nil
+end, { ace = Config.CoordsAdminOnly and 'command.coords' or nil, help = 'Shows or hides your coordinates' })
+
+AddEventHandler('playerDropped', function(player) coordsOn[player.source] = nil end)
+
 RegisterCommand('licenses', function(source)
     local c = getCharacter(source)
     local list = {}
