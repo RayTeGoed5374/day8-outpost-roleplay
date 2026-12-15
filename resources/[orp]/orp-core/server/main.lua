@@ -15,7 +15,7 @@ local online = {}        -- source -> { id = SteamID64, name = string }
 -- ---------------------------------------------------------------- helpers
 
 local function log(category, message, data)
-    print(('[orp-core] %s: %s'):format(category, message))
+    print(('%s: %s'):format(category, message))   -- Day8 prefixes the resource name
     TriggerEvent('orp:log', category, message, data or {})
 end
 

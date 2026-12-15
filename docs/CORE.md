@@ -68,9 +68,9 @@ core:AddSocietyMoney('mechanic', 500, 'repair invoice')
   them; money stays on the server.
 
 ## Testing
-`resources/[orp-dev]/orp-core-selftest` runs 20+ checks against the exports with two made-up offline
+`resources/[orp-dev]/orp-core-selftest` runs 21 checks against the exports with two made-up offline
 players when it starts (money, refusals, transfers, jobs, society, 50 atomic additions) and cleans up.
-Ensure it after orp-core on a test server and read `[orp-core-selftest] done: N passed, M failed` in
+Ensure it after orp-core on a test server and read `done: N passed, M failed` (prefixed with the resource name) in
 the server log.
 
 ## Not yet (ORP 0.1 continues)
