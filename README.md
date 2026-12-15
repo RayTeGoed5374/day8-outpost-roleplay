@@ -11,6 +11,8 @@ Early development. The roadmap is in this repository's [milestones](https://gith
 - **ORP 0.1:** orp-core, plus bridges for the Feel mods.
 - **ORP 0.2:** the ORP UI.
 
+The plan towards a ready-to-run roleplay server (ORP Starter 1.0): [docs/PLAN.md](docs/PLAN.md).
+
 ## Configuration
 Each ORP resource has a `config.lua` with commented settings: prices, jobs, cooldowns, texts. Server owners change those and never the code. See day8-core `docs/RESOURCES.md` for how config files work.
 
