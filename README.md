@@ -43,3 +43,5 @@ MIT, see [LICENSE](LICENSE). Everyone may change ORP for their own server, also 
 ORP ships only assets that can be MIT licensed with it: our own work, or assets under CC0 or MIT.
 - ORP does not bundle or depend on the Feel models or other asset-pack models. Their licences do not allow redistribution or relicensing.
 - Feel is a separate Day8 content pack that works without ORP. A server may run it next to ORP; ORP can mention it as an optional extra, never require it.
+
+Playing it: [docs/PLAYTEST.md](docs/PLAYTEST.md) walks a group of testers through every resource on the test server.
