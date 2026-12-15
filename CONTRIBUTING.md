@@ -26,3 +26,9 @@ The channel names say what a server owner gets. `development` is clearer to them
    - Day8Core: `scripts/publish_mod.sh promote X.Y.Z`
    - launcher: `scripts/publish_site.sh stable`
 5. Close the milestone.
+
+## Assets (models, icons, sounds)
+ORP is MIT licensed, and everything in this repository must be too.
+- Add only your own work, or assets under CC0 or MIT. Name the source and licence in the commit.
+- No models, icons or sounds from asset packs (Synty and the like) or from Feel: their licences do not allow redistribution or relicensing.
+- A resource may support Feel as an optional extra (for example, use a Feel block when that resource is running), but never depend on it.
