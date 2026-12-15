@@ -40,6 +40,7 @@ core:AddSocietyMoney('mechanic', 500, 'repair invoice')
 | `GetCharacter(player)` | a copy of the character, or nil |
 | `LoadCharacter(player, name)` | loads or creates the character |
 | `UpdateCharacterInfo(player, { firstname, lastname, dob })` | for orp-identity |
+| `ClearCharacterInfo(player)` | for orp-identity; clears name and date of birth, keeps money and job |
 | `DeleteCharacter(player)` | for orp-identity; removes the character |
 | `GetMoney(player, account)` | balance (account: cash, bank, black) |
 | `AddMoney / RemoveMoney(player, account, amount, reason)` | `true, balance` or `false, reason` (never below 0) |

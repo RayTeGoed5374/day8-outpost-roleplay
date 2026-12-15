@@ -313,6 +313,18 @@ exports('UpdateCharacterInfo', function(player, info)
     end)
     return ok
 end)
+exports('ClearCharacterInfo', function(player)
+    -- orp-identity reset: name and date of birth go, money and job stay
+    local id = idOf(player)
+    if not id then return false, 'unknown player' end
+    local ok = true
+    UpdatePlayerData(id, CHAR_KEY, function(c)
+        if c == nil then ok = false; return nil end
+        c.firstname, c.lastname, c.dob = nil, nil, nil
+        return c
+    end)
+    return ok
+end)
 exports('DeleteCharacter', function(player)
     -- orp-identity (character deletion) and tests; nothing else should call this
     local id = idOf(player)
