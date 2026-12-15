@@ -1,0 +1,235 @@
+-- orp-ems: stored per player (this resource): 'lastDeath' { t, pos, cause, revivedBy, billed }.
+-- Downed players and supply cooldowns live in memory. Teleport and the downed state come from
+-- day8-core#42; until those exist a death is a normal 7DTD death with an alert and a hospital bill.
+local core, dispatch = exports['orp-core'], exports['orp-dispatch']
+local downed = {}         -- SteamID64 -> { t, pos }
+local supplied = {}       -- SteamID64 -> time of the last supply run
+
+local function native(name) return rawget(_G, name) end
+local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
+local function cur(n) return '$' .. tostring(math.floor(n)) end
+
+local function steamId(player)
+    if type(player) == 'string' then return player:match('^%d+$') and player or nil end
+    if type(player) ~= 'number' or player <= 0 then return nil end
+    local s = GetPlayerSteamId(player)
+    return s and (s:gsub('^Steam_', '')) or nil
+end
+
+local function sourceOf(id)
+    for _, p in ipairs(core:GetOnlinePlayers()) do if p.id == id then return p.source end end
+    return nil
+end
+
+local function nameOf(id)
+    local c = id and core:GetCharacter(id)
+    return c and c.name or tostring(id)
+end
+
+local function log(message) TriggerEvent('orp:log', 'ems', message, {}) end
+
+local function isMedicOnDuty(player)
+    local id = steamId(player)
+    return id ~= nil and core:GetCharacter(id) ~= nil and core:GetJob(id).name == Config.Job and core:IsOnDuty(id) == true
+end
+
+local function teleport(id, pos)
+    local f, src = native('SetPlayerPosition'), sourceOf(id)
+    if not f or not src or not pos then return false end
+    return f(src, pos) == true
+end
+
+-- ---------------------------------------------------------------- deaths
+
+local function causeOf(killer)
+    if not killer then return 'unknown' end
+    if killer.isPlayer then return 'player ' .. tostring(killer.name or '') end
+    return tostring(killer.class or killer.name or 'unknown')
+end
+
+local function reportDeath(player, pos, cause)
+    local id = steamId(player)
+    if not id or not core:GetCharacter(id) then return false, 'unknown player' end
+    SetPlayerData(id, 'lastDeath', { t = os.time(), pos = pos, cause = cause or 'unknown', billed = false })
+    log(('%s died (%s)%s'):format(nameOf(id), cause or 'unknown', pos and (' at %d, %d'):format(math.floor(pos.x), math.floor(pos.z)) or ''))
+    if not Config.DeathAlert then return true, 0 end
+    local ok, _, count = dispatch:AddCall(Config.Job, id, ('Person down (%s)'):format(cause or 'unknown'), pos, 'down')
+    return true, ok and count or 0
+end
+
+-- Hospital bill: as much of RespawnFee as the bank has, into the EMS account. Once per death.
+local function chargeRespawn(player)
+    local id = steamId(player)
+    if not id or not core:GetCharacter(id) then return false, 'unknown player' end
+    local d = GetPlayerData(id, 'lastDeath')
+    if not d then return false, 'no death to bill' end
+    if d.billed or d.revivedBy then return false, 'already settled' end
+    local fee = math.min(Config.RespawnFee, core:GetMoney(id, 'bank'))
+    if fee > 0 then
+        core:RemoveMoney(id, 'bank', fee, 'hospital bill')
+        core:AddSocietyMoney(Config.Job, fee, 'hospital bill')
+    end
+    d.billed, d.fee = true, fee
+    SetPlayerData(id, 'lastDeath', d)
+    return true, fee
+end
+
+-- -------------------------------------------------------- downed (#42 part 2)
+
+local function revive(medic, target)
+    local m, t = steamId(medic), steamId(target)
+    if not isMedicOnDuty(m) then return false, 'only for EMS on duty' end
+    if not t or t == m then return false, 'not yourself' end
+    if not downed[t] then return false, 'not downed' end
+    local f, src = native('RevivePlayer'), sourceOf(t)
+    if not f then return false, 'Day8 cannot revive players yet' end
+    if not src or f(src, Config.ReviveHealth) ~= true then return false, 'revive failed' end
+    downed[t] = nil
+    local fee = math.min(Config.ReviveFee, core:GetMoney(t, 'bank'))
+    if fee > 0 then
+        core:RemoveMoney(t, 'bank', fee, 'revive')
+        core:AddSocietyMoney(Config.Job, fee, 'revive')
+    end
+    local d = GetPlayerData(t, 'lastDeath') or { t = os.time() }
+    d.revivedBy, d.fee = m, fee
+    SetPlayerData(t, 'lastDeath', d)
+    log(('%s revived %s'):format(nameOf(m), nameOf(t)))
+    return true, fee
+end
+
+-- ------------------------------------------------------------- supplies
+
+local function takeSupplies(medic, index)
+    local id = steamId(medic)
+    if not isMedicOnDuty(id) then return false, 'only for EMS on duty' end
+    local s = Config.Supplies[tonumber(index)]
+    if not s then return false, 'no such supply (/supplies)' end
+    local last = supplied[id]
+    if last and os.time() - last < Config.SupplyCooldownMinutes * 60 then
+        return false, ('wait %d min'):format(math.ceil((last + Config.SupplyCooldownMinutes * 60 - os.time()) / 60))
+    end
+    local src = sourceOf(id)
+    if not src then return false, 'the medic must be online' end
+    local ok, err = core:RemoveSocietyMoney(Config.Job, s.cost, 'supplies ' .. s.item)
+    if not ok then return false, 'the EMS account cannot pay (' .. tostring(err) .. ')' end
+    local given, gerr = GiveItem(src, s.item, s.count)
+    if not given then
+        core:AddSocietyMoney(Config.Job, s.cost, 'supplies refund')
+        return false, 'could not give the items: ' .. tostring(gerr)
+    end
+    supplied[id] = os.time()
+    log(('%s took %s x%d (%s)'):format(nameOf(id), s.item, s.count, cur(s.cost)))
+    return true, s
+end
+
+-- ------------------------------------------------------------ commands
+
+local function targetArg(arg)
+    local n = tonumber(arg or '')
+    if n and GetPlayer(n) then return n end
+    return nil
+end
+
+local function distance(a, b)
+    local pa, pb = GetPlayer(a), GetPlayer(b)
+    if not pa or not pb then return math.huge end
+    local dx, dy, dz = pa.position.x - pb.position.x, pa.position.y - pb.position.y, pa.position.z - pb.position.z
+    return math.sqrt(dx * dx + dy * dy + dz * dz)
+end
+
+RegisterCommand('medics', function(source)
+    reply(source, ('EMS on duty: %d'):format(#core:GetPlayersOnDuty(Config.Job)))
+end, { help = 'How many medics are on duty' })
+
+RegisterCommand('supplies', function(source)
+    if not isMedicOnDuty(source) then return reply(source, 'Only for EMS on duty.') end
+    reply(source, ('[ffd200]Supplies[-] (at the %s, /takesupplies <number>, paid by the EMS account):'):format(Config.Hospital.label))
+    for i, s in ipairs(Config.Supplies) do reply(source, ('%d. %s x%d, %s'):format(i, s.item, s.count, cur(s.cost))) end
+end, { help = 'Medical supplies medics can take (EMS on duty)' })
+
+RegisterCommand('takesupplies', function(source, args)
+    if not IsPlayerInZone(source, Config.Hospital.id) then return reply(source, 'Only at the ' .. Config.Hospital.label .. '.') end
+    local ok, res = takeSupplies(source, args[1])
+    reply(source, ok and ('%s x%d is at your feet.'):format(res.item, res.count) or ('Not taken: ' .. tostring(res)))
+end, { help = 'Takes medical supplies (EMS on duty, at the hospital)', params = { { name = 'number', help = 'see /supplies' } } })
+
+RegisterCommand('revive', function(source, args)
+    local target = targetArg(args[1])
+    if not target then return reply(source, 'Usage: /revive <player id>') end
+    if distance(source, target) > Config.ReviveDistance then return reply(source, 'Too far away.') end
+    local ok, res = revive(source, target)
+    if not ok then return reply(source, 'Not revived: ' .. tostring(res)) end
+    reply(source, 'Revived.')
+    reply(target, ('You have been revived.%s'):format(res > 0 and (' Treatment: ' .. cur(res) .. '.') or ''))
+end, { help = 'Revives a downed player next to you (EMS on duty)', params = { { name = 'id' } } })
+
+RegisterCommand('giveup', function(source)
+    local id = steamId(source)
+    local d = id and downed[id]
+    if not d then return reply(source, 'You are not downed.') end
+    local left = d.t + Config.BleedOutSeconds - os.time()
+    if left > 0 then return reply(source, ('Wait %d s for EMS before giving up.'):format(left)) end
+    local f = native('KillPlayer')
+    if f then downed[id] = nil; f(source) end
+end, { help = 'Gives up waiting for EMS when downed' })
+
+-- ---------------------------------------------------------------- events
+
+AddEventHandler('playerDied', function(player, killer)
+    local id = steamId(player.source)
+    if not id then return end
+    if downed[id] then downed[id] = nil end
+    local ok, count = reportDeath(player.source, player.position, causeOf(killer))
+    if ok and Config.DeathAlert then
+        reply(player.source, count > 0 and ('%d medics on duty got your position.'):format(count) or 'No medics are on duty.')
+    end
+end)
+
+-- Day8 raises this once the downed state exists (day8-core#42); until then it never fires
+AddEventHandler('playerDowned', function(player, killer)
+    local id = steamId(player.source)
+    if not id then return end
+    downed[id] = { t = os.time(), pos = player.position }
+    reportDeath(player.source, player.position, causeOf(killer))
+    reply(player.source, ('[ff4040]You are down.[-] EMS: %d on duty. /giveup after %d s.'):format(#core:GetPlayersOnDuty(Config.Job), Config.BleedOutSeconds))
+end)
+
+AddEventHandler('playerRespawned', function(player)
+    local id = steamId(player.source)
+    if not id then return end
+    downed[id] = nil
+    if Config.RespawnAtHospital then teleport(id, Config.RespawnPoint) end
+    local ok, fee = chargeRespawn(id)
+    if ok and fee > 0 then reply(player.source, ('Hospital bill: %s from your bank.'):format(cur(fee))) end
+end)
+
+AddEventHandler('playerDropped', function(player)
+    local id = steamId(player.source)
+    if id then downed[id] = nil end
+end)
+
+AddEventHandler('orp:characterDeleted', function(id)
+    downed[id], supplied[id] = nil, nil
+    DeletePlayerData(id, 'lastDeath')
+end)
+
+AddEventHandler('onResourceStart', function(name)
+    if name ~= GetCurrentResourceName() then return end
+    AddZone(Config.Hospital.id, Config.Hospital.shape)
+    local missing = {}
+    for _, n in ipairs({ 'SetPlayerPosition', 'RevivePlayer', 'KillPlayer' }) do
+        if not native(n) then missing[#missing + 1] = n end
+    end
+    print(#missing == 0 and 'ready, with hospital respawn and revives'
+        or ('ready; waiting for Day8 natives %s (deaths are vanilla deaths with an alert and a bill until then)'):format(table.concat(missing, ', ')))
+end)
+
+-- --------------------------------------------------------------- exports
+
+exports('IsDowned', function(player) local id = steamId(player) return id ~= nil and downed[id] ~= nil end)
+exports('Revive', revive)
+exports('ReportDeath', reportDeath)
+exports('ChargeRespawn', chargeRespawn)
+exports('GetLastDeath', function(player) local id = steamId(player) return id and GetPlayerData(id, 'lastDeath') or nil end)
+exports('TakeSupplies', takeSupplies)
+exports('GetSupplies', function() return Config.Supplies end)

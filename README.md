@@ -16,15 +16,17 @@ The plan towards a ready-to-run roleplay server (ORP Starter 1.0): [docs/PLAN.md
 ## Resources
 | Resource | What | Docs |
 |---|---|---|
-| `orp-core` | characters, money (cash, bank, black), jobs and grades, society accounts, paychecks | [docs/CORE.md](docs/CORE.md) |
+| `orp-core` | characters, money (cash, bank, black), jobs and grades, duty, society accounts, paychecks | [docs/CORE.md](docs/CORE.md) |
 | `orp-logs` | ORP logs to Discord webhooks, in batches | [docs/LOGS.md](docs/LOGS.md) |
 | `orp-admin` | /report, staff list, announcements, kick, ban | [docs/ADMIN.md](docs/ADMIN.md) |
 | `orp-identity` | character registration (name, date of birth), unique names | [docs/IDENTITY.md](docs/IDENTITY.md) |
 | `orp-bank` | banks and ATMs: deposit, withdraw, transfer, statement | [docs/BANK.md](docs/BANK.md) |
 | `orp-jobcenter` | job centre (public jobs) and hiring, firing and promotion by bosses | [docs/JOBCENTER.md](docs/JOBCENTER.md) |
-| `orp-police` | police duty, cuffs, search, fines, jail and 911 calls | [docs/POLICE.md](docs/POLICE.md) |
+| `orp-dispatch` | calls to jobs (/911, /ems, /mechanic, /taxi), /calls, /respond, /panic | [docs/DISPATCH.md](docs/DISPATCH.md) |
+| `orp-police` | cuffs, search, fines, jail, police record | [docs/POLICE.md](docs/POLICE.md) |
+| `orp-ems` | death alerts, hospital bill, medical supplies, revives (later) | [docs/EMS.md](docs/EMS.md) |
 
-Ensure them in this order: `orp-core`, `orp-logs`, `orp-admin`, `orp-identity`, `orp-bank`, `orp-jobcenter`, `orp-police`. Each resource's database tables are in its `sql/` folder. The `[orp-dev]` folder holds self-tests for
+Ensure them in this order: `orp-core`, `orp-logs`, `orp-admin`, `orp-identity`, `orp-bank`, `orp-jobcenter`, `orp-dispatch`, `orp-police`, `orp-ems`. Each resource's database tables are in its `sql/` folder. The `[orp-dev]` folder holds self-tests for
 test servers only.
 
 ## Configuration

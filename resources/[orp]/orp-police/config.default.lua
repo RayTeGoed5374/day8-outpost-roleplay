@@ -4,14 +4,10 @@ Config = {
     -- Jobs that count as police (orp-core job names)
     PoliceJobs = { 'police' },
 
-    -- The station: go on and off duty here. Navezgane: police_station_03 in the south-west town.
-    Station = { id = 'police_station', label = 'Police Station',
-        shape = { type = 'box', min = { x = -482, y = 70, z = 1712 }, max = { x = -422, y = 100, z = 1772 } } },
-    -- true: /duty works anywhere
-    DutyAnywhere = false,
+    -- Going on duty: /duty at the police station, set in orp-core's config.lua (Jobs.police.duty).
 
     -- The jail: a prisoner who leaves this zone is reported to every officer on duty.
-    -- By default the cells of the same police station. prison_01 (683,76,1836, 100x100) is an option
+    -- By default the cells of police_station_03 in the south-west town. prison_01 (683,76,1836, 100x100) is an option
     -- once its zombies are cleared.
     Jail = { id = 'police_jail', label = 'Jail',
         shape = { type = 'box', min = { x = -482, y = 70, z = 1712 }, max = { x = -422, y = 100, z = 1772 } } },
@@ -36,12 +32,6 @@ Config = {
 
     -- The buff that holds cuffed players once Day8 can apply buffs (day8-core#42)
     CuffBuff = 'buffOrpCuffed',
-
-    -- 911 calls: kept this many minutes, and the most open at once
-    CallMinutes = 30,
-    MaxCalls = 20,
-    -- Seconds between two 911 calls of the same player
-    CallCooldown = 60,
 
     -- Lines kept in a player's police record
     RecordLines = 50,

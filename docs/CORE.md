@@ -7,6 +7,12 @@ Like `es_extended` on FiveM, but on Day8's Lua API. Server side only (no client 
 - `ensure orp-core` before every other `orp-` resource.
 - Settings are in `config.lua` (made from `config.default.lua` on the first start): start money, paycheck
   interval, whether salaries come out of the society account, and the jobs with their grades and salaries.
+- **Duty:** a job with `duty = { label, shape }` (police: the police station, EMS: the hospital) clocks
+  in with `/duty` at that place. Only on duty does it get paychecks and dispatch calls. Jobs without
+  `duty` are always on duty while online. Duty is not saved: leaving the server or changing jobs ends
+  it, a promotion keeps it. `DutyAnywhere = true` allows `/duty` everywhere.
+  **Upgrading from orp-core 0.1:** add the `duty` lines of `config.default.lua` to police and ambulance
+  in your `config.lua`.
 - Permissions: the admin commands need the ace `orp.admin` (7DTD admins always have it). Give it to staff
   with `add_ace group.staff orp.admin allow` in day8.cfg.
 
@@ -16,6 +22,7 @@ Like `es_extended` on FiveM, but on Day8's Lua API. Server side only (no client 
 | `/money` | everyone | your cash, bank and black money |
 | `/job` | everyone | your job, grade and salary |
 | `/pay <id> <amount>` | everyone | hand cash to a player within `PayDistance` metres |
+| `/duty` | jobs with a duty place | on or off duty, at the job's duty place |
 | `/society [job]` | bosses (and admins for any job) | the job's shared account |
 | `/setjob <id> <job> <grade>` | `orp.admin` | sets a job |
 | `/givemoney <id> <cash\|bank\|black> <amount>` | `orp.admin` | gives money |
@@ -47,6 +54,7 @@ core:AddSocietyMoney('mechanic', 500, 'repair invoice')
 | `TransferMoney(from, to, account, amount, reason)` | `true` or `false, reason` (rolled back on failure) |
 | `GetJob(player)`, `SetJob(player, job, grade, reason)` | job info / `true` or `false, reason` |
 | `GetPlayersWithJob(job)`, `GetJobs()`, `GetOnlinePlayers()` | lists |
+| `IsOnDuty(player)`, `SetDuty(player, on)`, `GetPlayersOnDuty(job)` | duty (online sources on duty) |
 | `GetSocietyMoney(job)`, `AddSocietyMoney / RemoveSocietyMoney(job, amount, reason)` | for jobs with `society = true` |
 
 ### Events
@@ -57,6 +65,7 @@ core:AddSocietyMoney('mechanic', 500, 'repair invoice')
 | `orp:moneyChanged` | player, account, delta, balance, reason |
 | `orp:jobChanged` | player, job, grade, oldJob, oldGrade |
 | `orp:societyMoneyChanged` | job, delta, balance, reason |
+| `orp:dutyChanged` | SteamID64, job, onDuty |
 | `orp:characterDeleted` | SteamID64 (remove your resource's own data for this player) |
 | `orp:log` | category, message, data (for orp-logs: Discord) |
 
@@ -70,11 +79,11 @@ core:AddSocietyMoney('mechanic', 500, 'repair invoice')
   them; money stays on the server.
 
 ## Testing
-`resources/[orp-dev]/orp-core-selftest` runs 21 checks against the exports with two made-up offline
-players when it starts (money, refusals, transfers, jobs, society, 50 atomic additions) and cleans up.
+`resources/[orp-dev]/orp-core-selftest` runs 27 checks against the exports with two made-up offline
+players when it starts (money, refusals, transfers, jobs, society, duty, 50 atomic additions) and cleans up.
 Ensure it after orp-core on a test server and read `done: N passed, M failed` (prefixed with the resource name) in
 the server log.
 
 ## Not yet (ORP 0.1 continues)
 - Several characters per player and a creator screen: `orp-identity` (needs NUI for the screen).
-- Duty on/off for paychecks; offline admin commands by Steam id; Discord logs (`orp-logs`).
+- Offline admin commands by Steam id; Discord logs (`orp-logs`).

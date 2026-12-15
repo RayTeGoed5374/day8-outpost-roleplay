@@ -11,6 +11,7 @@ local CHAR_KEY = 'character'
 local ACCOUNTS = { cash = true, bank = true, black = true }
 
 local online = {}        -- source -> { id = SteamID64, name = string }
+local duty = {}          -- SteamID64 -> true while on duty (jobs with a duty place); not saved
 
 -- ---------------------------------------------------------------- helpers
 
@@ -215,6 +216,10 @@ local function setJob(player, job, grade, reason)
         return c
     end)
     if not ok then return false, err end
+    if duty[id] and (not old or old.name ~= job) then   -- a promotion keeps duty, another job ends it
+        duty[id] = nil
+        TriggerEvent('orp:dutyChanged', id, old and old.name, false)
+    end
     local source = type(player) == 'number' and player or nil
     TriggerEvent('orp:jobChanged', source or id, job, grade, old and old.name, old and old.grade)
     log('job', ('%s %s %d -> %s %d (%s)'):format(id, old and old.name or '-', old and old.grade or 0, job, grade, reason or ''))
@@ -226,6 +231,42 @@ local function playersWithJob(job)
     for source in pairs(online) do
         local c = getCharacter(source)
         if c and c.job and c.job.name == job then list[#list + 1] = source end
+    end
+    return list
+end
+
+-- ------------------------------------------------------------------ duty
+
+local function needsDuty(job) local d = jobDef(job) return d ~= nil and d.duty ~= nil end
+
+local function isOnDuty(player)
+    local id = idOf(player)
+    if not id then return false end
+    local c = getCharacter(id)
+    if not c then return false end
+    if not needsDuty(c.job.name) then return true end
+    return duty[id] == true
+end
+
+local function setDuty(player, on)
+    local id = idOf(player)
+    if not id then return false, 'unknown player' end
+    local c = getCharacter(id)
+    if not c then return false, 'no character' end
+    if not needsDuty(c.job.name) then return false, 'your job has no duty' end
+    on = on and true or false
+    if (duty[id] == true) == on then return false, on and 'already on duty' or 'already off duty' end
+    duty[id] = on or nil
+    TriggerEvent('orp:dutyChanged', id, c.job.name, on)
+    log('duty', ('%s %s duty (%s)'):format(c.name or id, on and 'on' or 'off', c.job.name))
+    return true
+end
+
+local function playersOnDuty(job)
+    local list = {}
+    for source, o in pairs(online) do
+        local c = getCharacter(source)
+        if c and c.job and c.job.name == job and (not needsDuty(job) or duty[o.id]) then list[#list + 1] = source end
     end
     return list
 end
@@ -264,7 +305,7 @@ local function payday()
     for source in pairs(online) do
         local c = getCharacter(source)
         local j = jobInfo(c)
-        if c and j.salary > 0 then
+        if c and j.salary > 0 and (not needsDuty(j.name) or duty[online[source].id]) then
             local paid = true
             if Config.SocietyPaysSalaries and jobDef(j.name) and jobDef(j.name).society then
                 paid = changeSocietyMoney(j.name, -j.salary, 'salary ' .. source)
@@ -296,6 +337,12 @@ end)
 
 AddEventHandler('playerDropped', function(player)
     if online[player.source] then
+        local id = online[player.source].id
+        if duty[id] then
+            duty[id] = nil
+            local c = getCharacter(id)
+            TriggerEvent('orp:dutyChanged', id, c and c.job.name, false)
+        end
         TriggerEvent('orp:playerUnloaded', player.source, online[player.source].id)
         online[player.source] = nil
     end
@@ -311,6 +358,9 @@ AddEventHandler('onResourceStart', function(resourceName)
             online[source] = { id = id, name = p.name }
             loadCharacter(source, p.name)
         end
+    end
+    for name, def in pairs(Config.Jobs) do
+        if def.duty then AddZone('duty_' .. name, def.duty.shape) end
     end
     SetTimeout(math.max(1, Config.PaycheckMinutes) * 60000, payday)
     log('core', ('started: %d jobs, paycheck every %d min'):format((function() local n = 0 for _ in pairs(Config.Jobs) do n = n + 1 end return n end)(), Config.PaycheckMinutes))
@@ -366,6 +416,9 @@ exports('MoveMoney', moveMoney)
 exports('GetJob', function(player) return jobInfo(getCharacter(player)) end)
 exports('SetJob', setJob)
 exports('GetPlayersWithJob', playersWithJob)
+exports('IsOnDuty', isOnDuty)
+exports('SetDuty', setDuty)
+exports('GetPlayersOnDuty', playersOnDuty)
 exports('GetJobs', function() return copy(Config.Jobs) end)
 exports('GetSocietyMoney', getSocietyMoney)
 exports('AddSocietyMoney', function(job, amount, reason)
@@ -446,6 +499,28 @@ RegisterCommand('removemoney', function(source, args)
     local ok, res = removeMoney(target, args[2], args[3], 'by admin ' .. tostring(source))
     reply(source, ok and ('Done, new balance %s.'):format(money(res)) or ('Not done: ' .. tostring(res)))
 end, { ace = 'orp.admin', help = 'Takes money from a player', params = { { name = 'id' }, { name = 'account' }, { name = 'amount' } } })
+
+RegisterCommand('duty', function(source)
+    local c = getCharacter(source)
+    local j = jobInfo(c)
+    local def = jobDef(j.name)
+    if not c or not def or not def.duty then return reply(source, 'Your job has no duty.') end
+    if not Config.DutyAnywhere and not IsPlayerInZone(source, 'duty_' .. j.name) then
+        return reply(source, ('Go on and off duty at the %s.'):format(def.duty.label))
+    end
+    local on = not isOnDuty(source)
+    setDuty(source, on)
+    reply(source, on and ('You are on duty (%d %s on duty).'):format(#playersOnDuty(j.name), def.label) or 'You are off duty.')
+end, { help = 'Goes on or off duty at your job\'s duty place' })
+
+AddEventHandler('zoneEnter', function(player, zone)
+    local job = zone:match('^duty_(.+)$')
+    if not job or not online[player.source] then return end
+    local j = jobInfo(getCharacter(player.source))
+    if j.name == job and not isOnDuty(player.source) then
+        reply(player.source, ('[ffd200]%s[-]: /duty to go on duty'):format(jobDef(job).duty.label))
+    end
+end)
 
 RegisterCommand('society', function(source, args)
     local job = args[1] or jobInfo(getCharacter(source)).name

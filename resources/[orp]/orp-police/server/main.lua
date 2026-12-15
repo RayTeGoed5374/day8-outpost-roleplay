@@ -1,12 +1,10 @@
 -- orp-police: everything is keyed by SteamID64, so the exports also work for offline players and the
 -- self-test. Stored per player (this resource): 'fines' (unpaid list), 'jail', 'cuffed', 'record'.
--- Resource values: 'nextFine' (fine numbers), 'evidence'. Duty and 911 calls live in memory.
+-- Resource values: 'nextFine' (fine numbers), 'evidence'. Duty is orp-core's (/duty at the station),
+-- 911 calls are orp-dispatch's.
 -- Teleport and the cuff buff come from day8-core#42; until those natives exist the state is kept and
 -- officers are told, and nothing breaks (see native()).
 local core = exports['orp-core']
-local duty = {}           -- SteamID64 -> true
-local calls, nextCall = {}, 1
-local lastCall = {}       -- SteamID64 -> time of their last 911 call
 local escaped = {}        -- SteamID64 -> true once reported, until back in the jail
 
 local function native(name) return rawget(_G, name) end
@@ -45,7 +43,15 @@ end
 
 local function onDuty(player)
     local id = steamId(player)
-    return id ~= nil and duty[id] == true
+    return id ~= nil and isPolice(id) and core:IsOnDuty(id) == true
+end
+
+local function onDutySources()
+    local list = {}
+    for _, job in ipairs(Config.PoliceJobs) do
+        for _, src in ipairs(core:GetPlayersOnDuty(job)) do list[#list + 1] = src end
+    end
+    return list
 end
 
 local function log(message, data) TriggerEvent('orp:log', 'police', message, data or {}) end
@@ -60,7 +66,7 @@ local function record(id, kind, detail, officer)
 end
 
 local function tellPolice(text)
-    for id in pairs(duty) do reply(sourceOf(id), text) end
+    for _, src in ipairs(onDutySources()) do reply(src, text) end
 end
 
 local function distance(a, b)
@@ -68,14 +74,6 @@ local function distance(a, b)
     if not pa or not pb then return math.huge end
     local dx, dy, dz = pa.position.x - pb.position.x, pa.position.y - pb.position.y, pa.position.z - pb.position.z
     return math.sqrt(dx * dx + dy * dy + dz * dz)
-end
-
--- Compass direction and distance from one position to another (+z is north in 7DTD)
-local function bearing(from, to)
-    local dx, dz = to.x - from.x, to.z - from.z
-    local names = { 'N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW' }
-    local a = math.deg((math.atan2 or math.atan)(dx, dz)) % 360
-    return names[math.floor((a + 22.5) / 45) % 8 + 1], math.floor(math.sqrt(dx * dx + dz * dz))
 end
 
 -- ------------------------------------------------------------ natives (#42)
@@ -98,22 +96,20 @@ end
 -- ------------------------------------------------------------------ duty
 
 local function setDuty(player, on)
-    local id = steamId(player)
-    if not id then return false, 'unknown player' end
-    if on and not isPolice(id) then return false, 'only police can go on duty' end
-    duty[id] = on and true or nil
-    log(('%s %s duty'):format(nameOf(id), on and 'on' or 'off'))
-    TriggerEvent('orp:policeDuty', id, on and true or false)
-    return true
+    if not isPolice(player) then return false, 'only police can go on duty' end
+    return core:SetDuty(steamId(player), on)
 end
 
 local function onDutyList()
     local list = {}
-    for id in pairs(duty) do list[#list + 1] = { id = id, name = nameOf(id), source = sourceOf(id) } end
+    for _, src in ipairs(onDutySources()) do
+        local id = steamId(src)
+        list[#list + 1] = { id = id, name = nameOf(id), source = src }
+    end
     return list
 end
 
-local function countOnDuty() local n = 0 for _ in pairs(duty) do n = n + 1 end return n end
+local function countOnDuty() return #onDutySources() end
 
 local function officerCheck(officer, target)
     local o = steamId(officer)
@@ -282,42 +278,6 @@ local function jailTick()
     SetTimeout(60000, jailTick)
 end
 
--- ----------------------------------------------------------------- calls
-
-local function addCall(caller, message, pos, kind)
-    local id = steamId(caller)
-    local now = os.time()
-    for n, c in pairs(calls) do
-        if now - c.t > Config.CallMinutes * 60 then calls[n] = nil end
-    end
-    local open = 0
-    for _ in pairs(calls) do open = open + 1 end
-    if open >= Config.MaxCalls then return false, 'too many open calls' end
-    if not pos and type(caller) == 'number' then local p = GetPlayer(caller) pos = p and p.position end
-    local n = nextCall
-    nextCall = nextCall + 1
-    calls[n] = { id = n, t = now, caller = id, callerName = id and nameOf(id) or 'unknown', message = tostring(message or ''):sub(1, 160),
-                 pos = pos, kind = kind or '911', responders = {} }
-    for oid in pairs(duty) do
-        local src = sourceOf(oid)
-        local o = src and GetPlayer(src)
-        local where = ''
-        if o and pos then
-            local dir, d = bearing(o.position, pos)
-            where = (' %d m %s'):format(d, dir)
-        end
-        reply(src, ('[ff4040]%s #%d[-] %s:%s %s (/respond %d)'):format(kind == '911' and '911' or kind, n, calls[n].callerName, where, calls[n].message, n))
-    end
-    return true, n
-end
-
-local function getCalls()
-    local list = {}
-    for _, c in pairs(calls) do list[#list + 1] = c end
-    table.sort(list, function(a, b) return a.id > b.id end)
-    return list
-end
-
 -- ------------------------------------------------------------ commands
 
 local function inZone(source, zone) return IsPlayerInZone(source, zone) end
@@ -334,16 +294,6 @@ local function near(source, target, metres)
     if type(target) ~= 'number' then return false end
     return distance(source, target) <= metres
 end
-
-RegisterCommand('duty', function(source)
-    if not isPolice(source) then return reply(source, 'Only police can go on duty.') end
-    if not Config.DutyAnywhere and not inZone(source, Config.Station.id) then
-        return reply(source, 'Go on and off duty at the ' .. Config.Station.label .. '.')
-    end
-    local on = not onDuty(source)
-    setDuty(source, on)
-    reply(source, on and ('You are on duty. %d officers on duty.'):format(countOnDuty()) or 'You are off duty.')
-end, { help = 'Goes on or off duty (police, at the station)' })
 
 RegisterCommand('cops', function(source)
     reply(source, ('Police on duty: %d'):format(countOnDuty()))
@@ -478,50 +428,6 @@ RegisterCommand('records', function(source, args)
     end
 end, { help = 'A player\'s police record (police on duty)', params = { { name = 'id' } } })
 
-RegisterCommand('911', function(source, args)
-    local id = steamId(source)
-    if id and lastCall[id] and os.time() - lastCall[id] < Config.CallCooldown then return reply(source, 'Wait a moment before calling again.') end
-    local msg = table.concat(args, ' ')
-    if msg == '' then return reply(source, 'Usage: /911 <what is happening>') end
-    if countOnDuty() == 0 then return reply(source, 'No police on duty right now.') end
-    local ok, res = addCall(source, msg, nil, '911')
-    if not ok then return reply(source, 'Call failed: ' .. tostring(res)) end
-    if id then lastCall[id] = os.time() end
-    reply(source, ('Your call #%d went to %d officers.'):format(res, countOnDuty()))
-end, { help = 'Calls the police', params = { { name = 'message' } } })
-
-RegisterCommand('calls', function(source)
-    if not onDuty(source) then return reply(source, 'Only for police on duty.') end
-    local me = GetPlayer(source)
-    local list = getCalls()
-    if #list == 0 then return reply(source, 'No open calls.') end
-    for i, c in ipairs(list) do
-        if i > 8 then break end
-        local where = ''
-        if me and c.pos then local dir, d = bearing(me.position, c.pos) where = (' %d m %s'):format(d, dir) end
-        reply(source, ('#%d %s %s:%s %s (%d responding)'):format(c.id, os.date('%H:%M', c.t), c.callerName, where, c.message, #c.responders))
-    end
-end, { help = 'Open 911 calls (police on duty)' })
-
-RegisterCommand('respond', function(source, args)
-    if not onDuty(source) then return reply(source, 'Only for police on duty.') end
-    local c = calls[tonumber(args[1] or '')]
-    if not c then return reply(source, 'No such call. /calls') end
-    table.insert(c.responders, steamId(source))
-    local me = GetPlayer(source)
-    if me and c.pos then
-        local dir, d = bearing(me.position, c.pos)
-        reply(source, ('Call #%d: %d m %s of you (%d, %d).'):format(c.id, d, dir, math.floor(c.pos.x), math.floor(c.pos.z)))
-    end
-    reply(c.caller and sourceOf(c.caller), ('Officer %s is on the way.'):format(nameOf(steamId(source))))
-    tellPolice(('%s responds to call #%d.'):format(nameOf(steamId(source)), c.id))
-end, { help = 'Responds to a 911 call (police on duty)', params = { { name = 'call' } } })
-
-RegisterCommand('panic', function(source)
-    if not onDuty(source) then return reply(source, 'Only for police on duty.') end
-    addCall(source, 'PANIC BUTTON', nil, 'PANIC')
-end, { help = 'Alerts every officer on duty to your position' })
-
 -- ---------------------------------------------------------------- events
 
 AddEventHandler('zoneExit', function(player, zone)
@@ -539,8 +445,6 @@ AddEventHandler('zoneEnter', function(player, zone)
     if zone == Config.Jail.id then
         local id = steamId(player.source)
         if id then escaped[id] = nil end
-    elseif zone == Config.Station.id and isPolice(player.source) and not onDuty(player.source) then
-        reply(player.source, ('[ffd200]%s[-]: /duty to go on duty'):format(Config.Station.label))
     end
 end)
 
@@ -564,27 +468,16 @@ end)
 AddEventHandler('playerDropped', function(player)
     local id = steamId(player.source)
     if not id then return end
-    if duty[id] then duty[id] = nil; TriggerEvent('orp:policeDuty', id, false) end
     if GetPlayerData(id, 'cuffed') then log(nameOf(id) .. ' left the server while cuffed') end
 end)
 
-AddEventHandler('orp:jobChanged', function(player, job)
-    local id = steamId(player)
-    if id and duty[id] and not isPoliceJob(job) then
-        duty[id] = nil
-        TriggerEvent('orp:policeDuty', id, false)
-    end
-end)
-
 AddEventHandler('orp:characterDeleted', function(id)
-    duty[id] = nil
     for _, k in ipairs({ 'fines', 'jail', 'cuffed', 'record' }) do DeletePlayerData(id, k) end
 end)
 
 AddEventHandler('onResourceStart', function(name)
     if name ~= GetCurrentResourceName() then return end
-    AddZone(Config.Station.id, Config.Station.shape)
-    if Config.Jail.id ~= Config.Station.id then AddZone(Config.Jail.id, Config.Jail.shape) end
+    AddZone(Config.Jail.id, Config.Jail.shape)
     SetTimeout(60000, jailTick)
     local missing = {}
     for _, n in ipairs({ 'SetPlayerPosition', 'AddPlayerBuff', 'RemovePlayerBuff' }) do
@@ -613,5 +506,3 @@ exports('Jail', jail)
 exports('Release', function(player, reason) return release(player, reason or 'released') end)
 exports('GetJail', getJail)
 exports('GetRecord', function(player) local id = steamId(player) return id and (GetPlayerData(id, 'record') or {}) or {} end)
-exports('AddCall', addCall)
-exports('GetCalls', getCalls)

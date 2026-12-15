@@ -1,0 +1,39 @@
+-- orp-ems settings. Positions are for Navezgane; on another map, put your own here.
+-- Going on duty: /duty at the hospital, set in orp-core's config.lua (Jobs.ambulance.duty).
+Config = {
+    -- The orp-core job of the medics
+    Job = 'ambulance',
+
+    -- The hospital: hospital_01 in the east (1151, 61, 637), 100 x 100 blocks
+    Hospital = { id = 'hospital', label = 'Hospital',
+        shape = { type = 'box', min = { x = 1101, y = 50, z = 587 }, max = { x = 1201, y = 100, z = 687 } } },
+    -- Where players wake up after dying, once Day8 can teleport players (day8-core#42). Check it in game.
+    RespawnPoint = { x = 1151, y = 62, z = 590 },
+    RespawnAtHospital = true,
+
+    -- A death alerts every medic on duty with the position (through orp-dispatch)
+    DeathAlert = true,
+
+    -- Hospital bill when a player respawns instead of being revived: taken from the bank (as much as
+    -- there is) and paid into the EMS account. 0 = free.
+    RespawnFee = 250,
+
+    -- Medical supplies medics on duty can take at the hospital, paid from the EMS account.
+    -- item = a 7DTD item name. The items drop at the medic's feet.
+    Supplies = {
+        { item = 'medicalBandage',     count = 10, cost = 50 },
+        { item = 'medicalFirstAidKit', count = 3,  cost = 150 },
+        { item = 'medicalSplint',      count = 3,  cost = 60 },
+        { item = 'drugPainkillers',    count = 5,  cost = 100 },
+        { item = 'drugAntibiotics',    count = 3,  cost = 120 },
+    },
+    -- Minutes between two supply runs of the same medic
+    SupplyCooldownMinutes = 10,
+
+    -- Downed state (needs day8-core#42 part 2): metres for /revive, health after a revive, seconds
+    -- before a downed player may /giveup, and the fee for a revive (0 = free; the respawn fee is skipped)
+    ReviveDistance = 4,
+    ReviveHealth = 50,
+    BleedOutSeconds = 300,
+    ReviveFee = 100,
+}

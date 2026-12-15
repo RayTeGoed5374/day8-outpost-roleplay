@@ -1,13 +1,14 @@
 # orp-police
 
-The police job: duty at the station, cuffs, searching and confiscating, fines that go to the police
-account, jail with time served, and 911 calls. Police are hired through `orp-jobcenter` (`/hire` by the
+The police job: cuffs, searching and confiscating, fines that go to the police account, and jail with
+time served. Officers go on duty with orp-core's `/duty` at the station; `/911` and the other calls are
+orp-dispatch. Police are hired through `orp-jobcenter` (`/hire` by the
 chief); the jobs that count as police are in `PoliceJobs`.
 
 ## For players
 | Command | What |
 |---|---|
-| `/911 <what is happening>` | calls every officer on duty, with your position (once per `CallCooldown` seconds) |
+| `/911 <what is happening>` | calls every officer on duty, with your position (orp-dispatch) |
 | `/cops` | how many police are on duty |
 | `/fines`, `/payfine <number\|all>` | your unpaid fines, paid from your bank |
 | `/jailtime` | time left in jail; it only counts while you are online |
@@ -15,7 +16,7 @@ chief); the jobs that count as police are in `PoliceJobs`.
 ## For officers
 | Command | Where | What |
 |---|---|---|
-| `/duty` | station | on or off duty; everything below needs duty |
+| `/duty` | station | on or off duty (orp-core); everything below needs duty |
 | `/cuff <id>`, `/uncuff <id>` | within `InteractDistance` | |
 | `/search <id>` | within `InteractDistance`, suspect cuffed | lists their bag and toolbelt |
 | `/confiscate <id> <item> [count]` | within `InteractDistance`, suspect cuffed | takes items into evidence |
@@ -24,10 +25,9 @@ chief); the jobs that count as police are in `PoliceJobs`.
 | `/jail <id> <minutes> <reason>` | suspect inside the jail zone | at most `MaxJailMinutes`; takes the cuffs off |
 | `/unjail <id>` | anywhere | releases a prisoner (also `orp.admin`) |
 | `/records <id or SteamID64>` | anywhere | unpaid fines, jail, cuffs and the last 8 record lines |
-| `/calls`, `/respond <call>` | anywhere | open calls with distance and direction; tells the caller you are coming |
-| `/panic` | anywhere | alerts every officer on duty to your position |
+| `/calls`, `/respond <call>`, `/closecall <call>`, `/panic` | anywhere | orp-dispatch |
 
-Officers go off duty when they leave the server or the police job.
+Officers go off duty when they leave the server or the police job, and are only paid on duty.
 
 ## What waits for Day8 (day8-core#42)
 Day8 cannot teleport players or put a buff on them yet. Until it can:
@@ -49,15 +49,13 @@ A player is a source or a SteamID64; officer actions need the officer on duty; n
 `IsPolice`, `SetDuty(player, on)`, `IsOnDuty`, `GetOnDuty()`, `CountOnDuty()`, `Cuff(officer, target)`,
 `Uncuff`, `IsCuffed`, `Fine(officer, target, amount, reason)` (returns the fine number), `GetFines`,
 `PayFine(player, number|'all')`, `CancelFine(officer, target, number)`, `Jail(officer, target, minutes,
-reason)`, `Release(player, reason)`, `GetJail`, `GetRecord`, `AddCall(caller, message, pos, kind)` (for
-robberies, alarms or zombie incidents: every officer on duty gets it), `GetCalls()`.
-
-Event `orp:policeDuty` (SteamID64, onDuty). Everything goes to `orp:log` category `police`, so
+reason)`, `Release(player, reason)`, `GetJail`, `GetRecord`. Calls for robberies, alarms or zombie
+incidents: `exports['orp-dispatch']:AddCall('police', ...)`. Everything goes to `orp:log` category `police`, so
 orp-logs can send it to a Discord channel (`orp_logs_webhook_police`).
 
 ## How it stores data
 Player data `fines`, `jail`, `cuffed`, `record` (the last `RecordLines`); resource values `nextFine`
-and `evidence` (the last 200). Duty and calls live in memory. `orp:characterDeleted` removes a
+and `evidence` (the last 200). `orp:characterDeleted` removes a
 player's police data.
 
 ## Database
@@ -65,6 +63,6 @@ player's police data.
 `orp_police_evidence`. See CONTRIBUTING.md, "Database".
 
 ## Testing
-`resources/[orp-dev]/orp-police-selftest`: 26 checks with three made-up offline players (duty, fines and
-payment to the police account, refusals, cuffs, jail and release, the record, calls, duty ending with
-the job, clean-up on character deletion).
+`resources/[orp-dev]/orp-police-selftest`: 25 checks with three made-up offline players (duty, fines and
+payment to the police account, refusals, cuffs, jail and release, the record, duty ending with the
+job, clean-up on character deletion).

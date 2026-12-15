@@ -1,8 +1,8 @@
--- orp-police: duty, cuffs, search, fines, jail and 911 calls (docs/POLICE.md)
+-- orp-police: cuffs, search, fines and jail (docs/POLICE.md)
 name 'orp-police'
-version '0.1.0'
+version '0.2.0'
 author 'Steel Hull Studio'
-description 'Police: duty at the station, cuffs, search and confiscate, fines to the police account, jail with time served, 911 calls'
+description 'Police: duty at the station, cuffs, search and confiscate, fines to the police account, jail with time served'
 game_version '3.5'
 
 config 'config.lua'

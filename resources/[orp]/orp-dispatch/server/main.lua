@@ -1,0 +1,167 @@
+-- orp-dispatch: calls live in memory (a restart clears them). A call: { id, job, t, caller (SteamID64
+-- or nil for alarms), callerName, message, pos, kind, responders = { SteamID64, ... } }.
+local core = exports['orp-core']
+local calls, nextId = {}, 1
+local lastCall = {}
+
+local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
+
+local function steamId(player)
+    if type(player) == 'string' then return player:match('^%d+$') and player or nil end
+    if type(player) ~= 'number' or player <= 0 then return nil end
+    local s = GetPlayerSteamId(player)
+    return s and (s:gsub('^Steam_', '')) or nil
+end
+
+local function sourceOf(id)
+    for _, p in ipairs(core:GetOnlinePlayers()) do if p.id == id then return p.source end end
+    return nil
+end
+
+local function nameOf(id)
+    local c = id and core:GetCharacter(id)
+    return c and c.name or tostring(id or 'unknown')
+end
+
+-- Compass direction and distance (+z is north in 7DTD)
+local function bearing(from, to)
+    local dx, dz = to.x - from.x, to.z - from.z
+    local names = { 'N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW' }
+    local a = math.deg((math.atan2 or math.atan)(dx, dz)) % 360
+    return names[math.floor((a + 22.5) / 45) % 8 + 1], math.floor(math.sqrt(dx * dx + dz * dz))
+end
+
+local function whereFrom(source, pos)
+    local me = GetPlayer(source)
+    if not me or not pos then return '' end
+    local dir, d = bearing(me.position, pos)
+    return (' %d m %s'):format(d, dir)
+end
+
+local function expire()
+    local now = os.time()
+    for id, c in pairs(calls) do
+        if now - c.t > Config.CallMinutes * 60 then calls[id] = nil end
+    end
+end
+
+local function jobLabel(job)
+    local j = core:GetJobs()[job]
+    return j and j.label or job
+end
+
+local function addCall(job, caller, message, pos, kind)
+    if not core:GetJobs()[job] then return false, 'unknown job ' .. tostring(job) end
+    expire()
+    local open = 0
+    for _, c in pairs(calls) do if c.job == job then open = open + 1 end end
+    if open >= Config.MaxCalls then return false, 'too many open calls' end
+    local id = steamId(caller)
+    if not pos and type(caller) == 'number' then local p = GetPlayer(caller) pos = p and p.position end
+    local n = nextId
+    nextId = nextId + 1
+    local c = { id = n, job = job, t = os.time(), caller = id, callerName = id and nameOf(id) or 'alarm',
+                message = tostring(message or ''):sub(1, 160), pos = pos, kind = kind or 'call', responders = {} }
+    calls[n] = c
+    local receivers = core:GetPlayersOnDuty(job)
+    for _, src in ipairs(receivers) do
+        if src ~= caller then
+            reply(src, ('[ff4040]%s #%d[-] %s:%s %s (/respond %d)'):format(c.kind, n, c.callerName, whereFrom(src, pos), c.message, n))
+        end
+    end
+    TriggerEvent('orp:dispatchCall', job, c)
+    TriggerEvent('orp:log', 'dispatch', ('%s call #%d to %s by %s: %s'):format(c.kind, n, job, c.callerName, c.message), {})
+    return true, n, #receivers
+end
+
+local function getCalls(job)
+    expire()
+    local list = {}
+    for _, c in pairs(calls) do if not job or c.job == job then list[#list + 1] = c end end
+    table.sort(list, function(a, b) return a.id > b.id end)
+    return list
+end
+
+local function mayHandle(player, c)
+    local id = steamId(player)
+    return id and c and core:GetJob(id).name == c.job and core:IsOnDuty(id)
+end
+
+local function respond(player, callId)
+    local c = calls[tonumber(callId)]
+    if not c then return false, 'no such call' end
+    if not mayHandle(player, c) then return false, 'not your job, or you are off duty' end
+    local id = steamId(player)
+    for _, r in ipairs(c.responders) do if r == id then return false, 'already responding' end end
+    table.insert(c.responders, id)
+    reply(c.caller and sourceOf(c.caller), ('%s %s is on the way.'):format(jobLabel(c.job), nameOf(id)))
+    return true, c
+end
+
+local function closeCall(player, callId)
+    local c = calls[tonumber(callId)]
+    if not c then return false, 'no such call' end
+    if player ~= 0 and not mayHandle(player, c) then return false, 'not your job, or you are off duty' end
+    calls[c.id] = nil
+    return true
+end
+
+-- ------------------------------------------------------------ commands
+
+for _, cc in ipairs(Config.CallCommands) do
+    RegisterCommand(cc.command, function(source, args)
+        local id = steamId(source)
+        if id and lastCall[id] and os.time() - lastCall[id] < Config.CallCooldown then return reply(source, 'Wait a moment before calling again.') end
+        local msg = table.concat(args, ' ')
+        if msg == '' then return reply(source, ('Usage: /%s <what is happening>'):format(cc.command)) end
+        if #core:GetPlayersOnDuty(cc.job) == 0 then return reply(source, ('No %s available right now.'):format(cc.label)) end
+        local ok, n, count = addCall(cc.job, source, msg, nil, cc.command)
+        if not ok then return reply(source, 'Call failed: ' .. tostring(n)) end
+        if id then lastCall[id] = os.time() end
+        reply(source, ('Your call #%d went to %d %s.'):format(n, count, cc.label))
+    end, { help = cc.help or ('Calls ' .. cc.label), params = { { name = 'message' } } })
+end
+
+RegisterCommand('calls', function(source)
+    local j = core:GetJob(source)
+    if not core:IsOnDuty(source) then return reply(source, 'Only on duty.') end
+    local list = getCalls(j.name)
+    if #list == 0 then return reply(source, 'No open calls.') end
+    for i, c in ipairs(list) do
+        if i > 8 then break end
+        reply(source, ('#%d %s %s %s:%s %s (%d responding)'):format(c.id, os.date('%H:%M', c.t), c.kind, c.callerName, whereFrom(source, c.pos), c.message, #c.responders))
+    end
+end, { help = 'Open calls for your job (on duty)' })
+
+RegisterCommand('respond', function(source, args)
+    local ok, c = respond(source, args[1])
+    if not ok then return reply(source, 'Not responding: ' .. tostring(c) .. ' (/calls)') end
+    if c.pos then reply(source, ('Call #%d:%s, at (%d, %d).'):format(c.id, whereFrom(source, c.pos), math.floor(c.pos.x), math.floor(c.pos.z))) end
+    for _, src in ipairs(core:GetPlayersOnDuty(c.job)) do
+        if src ~= source then reply(src, ('%s responds to #%d.'):format(nameOf(steamId(source)), c.id)) end
+    end
+end, { help = 'Responds to a call (on duty)', params = { { name = 'call' } } })
+
+RegisterCommand('closecall', function(source, args)
+    local ok, err = closeCall(source, args[1])
+    reply(source, ok and 'Call closed.' or ('Not closed: ' .. tostring(err)))
+end, { help = 'Closes a call of your job (on duty)', params = { { name = 'call' } } })
+
+RegisterCommand('panic', function(source)
+    local j = core:GetJob(source)
+    if not Config.PanicJobs[j.name] or not core:IsOnDuty(source) then return reply(source, 'Only for emergency services on duty.') end
+    for _, job in ipairs(Config.PanicAlerts) do addCall(job, source, ('PANIC: %s %s needs help'):format(j.label, nameOf(steamId(source))), nil, 'PANIC') end
+    reply(source, 'Panic sent.')
+end, { help = 'Alerts police and EMS on duty to your position' })
+
+AddEventHandler('onResourceStart', function(name)
+    if name ~= GetCurrentResourceName() then return end
+    local cmds = {}
+    for _, cc in ipairs(Config.CallCommands) do cmds[#cmds + 1] = '/' .. cc.command .. '>' .. cc.job end
+    print('call commands: ' .. table.concat(cmds, ' '))
+end)
+
+exports('AddCall', addCall)
+exports('GetCalls', getCalls)
+exports('Respond', respond)
+exports('CloseCall', closeCall)
