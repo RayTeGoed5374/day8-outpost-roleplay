@@ -29,16 +29,17 @@ chief); the jobs that count as police are in `PoliceJobs`.
 
 Officers go off duty when they leave the server or the police job, and are only paid on duty.
 
-## What waits for Day8 (day8-core#42)
-Day8 cannot teleport players or put a buff on them yet. Until it can:
-- **Jail** is a record with a timer. The officer brings the prisoner to the jail zone; a prisoner who
-  leaves it is reported to every officer on duty and gets an `escape` line on their record.
-- **Cuffs** are a state that `/search`, `/confiscate` and the record use; the cuffed player can still move.
+## Teleport and cuffs (Day8Core 0.7.18 or newer)
+- **Cuffs** put the buff `buffOrpCuffed` on the player (`content/buffs.lua`): no items at all (weapons,
+  tools, food, medicine, placing, bare hands), no looting, slow walking, no real running, no jumping.
+  Death does not take it off, the game keeps it across a reconnect, and orp-police puts it back on join.
+  Opening one's own backpack is still possible, but nothing in it can be used.
+- **Jail** puts the prisoner in `JailCell`, brings them back when they walk out of the jail zone, and
+  releases them at `ReleasePoint`. Check both positions in game for your station.
 
-orp-police looks for `SetPlayerPosition`, `AddPlayerBuff` and `RemovePlayerBuff` at runtime. Once Day8
-has them, prisoners are put in `JailCell`, brought back if they walk out, released at `ReleasePoint`,
-and cuffs apply `CuffBuff` (also again after a reconnect). No config change is needed besides checking
-the two positions in game. The start line in the server log says which natives it is still waiting for.
+On an older Day8Core, orp-police still runs: jail is a record with a timer and an escape alert to every
+officer on duty, and cuffs are only a state. The start line in the server log says which it is
+(`ready, with teleport and cuff buff`).
 
 ## Location (Navezgane)
 `police_station_03` at (-452, 76, 1742), 60 x 60 blocks, in the south-west town. The jail is the same

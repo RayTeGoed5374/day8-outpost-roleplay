@@ -11,7 +11,7 @@ Config = {
     -- once its zombies are cleared.
     Jail = { id = 'police_jail', label = 'Jail',
         shape = { type = 'box', min = { x = -482, y = 70, z = 1712 }, max = { x = -422, y = 100, z = 1772 } } },
-    -- Where prisoners are put and released once Day8 can teleport players (day8-core#42).
+    -- Where prisoners are put and released (Day8Core 0.7.18 or newer can teleport players).
     -- Check these in game and set them to a cell and the front door of your station.
     JailCell = { x = -452, y = 77, z = 1742 },
     ReleasePoint = { x = -452, y = 77, z = 1708 },
@@ -30,7 +30,7 @@ Config = {
     -- Jail: longest sentence in minutes. Time only counts while the prisoner is online.
     MaxJailMinutes = 60,
 
-    -- The buff that holds cuffed players once Day8 can apply buffs (day8-core#42)
+    -- The buff that holds cuffed players (content/buffs.lua; Day8Core 0.7.18 or newer)
     CuffBuff = 'buffOrpCuffed',
 
     -- Lines kept in a player's police record
