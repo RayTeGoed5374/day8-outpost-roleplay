@@ -152,3 +152,12 @@ exports('Withdraw', withdraw)
 exports('Transfer', transfer)
 exports('GetStatement', function(player) return GetPlayerData(steamId(player), 'statement') or {} end)
 exports('GetLocations', function() return Config.Locations end)
+exports('ClearStatement', function(player)
+    local id = steamId(player)
+    if not id then return false end
+    DeletePlayerData(id, 'statement')
+    return true
+end)
+
+-- a deleted character's statement goes with it
+AddEventHandler('orp:characterDeleted', function(id) DeletePlayerData(id, 'statement') end)

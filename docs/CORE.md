@@ -57,6 +57,7 @@ core:AddSocietyMoney('mechanic', 500, 'repair invoice')
 | `orp:moneyChanged` | player, account, delta, balance, reason |
 | `orp:jobChanged` | player, job, grade, oldJob, oldGrade |
 | `orp:societyMoneyChanged` | job, delta, balance, reason |
+| `orp:characterDeleted` | SteamID64 (remove your resource's own data for this player) |
 | `orp:log` | category, message, data (for orp-logs: Discord) |
 
 ## How it stores data

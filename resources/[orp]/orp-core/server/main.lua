@@ -354,6 +354,7 @@ exports('DeleteCharacter', function(player)
     local id = idOf(player)
     if not id then return false, 'unknown player' end
     DeletePlayerData(id, CHAR_KEY)
+    TriggerEvent('orp:characterDeleted', id)   -- other resources remove their own data for this player
     log('player', 'character deleted for ' .. id)
     return true
 end)

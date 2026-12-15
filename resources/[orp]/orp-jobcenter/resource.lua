@@ -1,0 +1,10 @@
+-- orp-jobcenter: the job centre and hiring by bosses (docs/JOBCENTER.md)
+name 'orp-jobcenter'
+version '0.1.0'
+author 'Steel Hull Studio'
+description 'Job centre: public jobs at a real location, and bosses who hire, fire, promote and demote'
+game_version '3.5'
+
+config 'config.lua'
+dependencies { 'orp-core' }
+server_scripts { 'server/*.lua' }

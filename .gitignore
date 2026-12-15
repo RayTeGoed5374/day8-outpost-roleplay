@@ -1,0 +1,2 @@
+# config.lua is made from config.default.lua on the server and belongs to the owner
+resources/**/config.lua

@@ -1,6 +1,6 @@
 -- orp-bank: banks and ATMs (docs/BANK.md)
 name 'orp-bank'
-version '0.1.0'
+version '0.1.1'
 author 'Steel Hull Studio'
 description 'Banks and ATMs: deposit, withdraw and transfer at real locations, with a statement'
 game_version '3.5'

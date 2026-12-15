@@ -1,0 +1,25 @@
+-- orp-jobcenter settings. The location is for Navezgane; on another map, put your own position here.
+-- shape: { type = 'box', min = {x,y,z}, max = {x,y,z} } or { type = 'sphere', center = {x,y,z}, radius = r }
+Config = {
+    Locations = {
+        -- the courthouse (courthouse_med_01) next to the Navezgane Bank
+        { id = 'jobcenter_navezgane', label = 'Job Centre',
+          shape = { type = 'box', min = { x = -1596, y = 70, z = 1798 }, max = { x = -1536, y = 110, z = 1858 } } },
+    },
+
+    -- Jobs anyone can take at the job centre, with the grade they start at. Jobs that are not listed
+    -- here (police, EMS) can only be joined when their boss hires you. The job must exist in orp-core.
+    PublicJobs = {
+        { job = 'taxi',     grade = 0, description = 'Drive people around town. Paid per paycheck, tips are yours.' },
+        { job = 'mechanic', grade = 0, description = 'Repair and tow vehicles for the garage.' },
+    },
+
+    -- The job you get when you quit or are fired (the same as orp-core's DefaultJob)
+    QuitJob = { job = 'unemployed', grade = 0 },
+
+    -- Minutes between taking two jobs at the job centre (stops job hopping for paychecks)
+    ChangeCooldownMinutes = 30,
+
+    -- Seconds a job offer from a boss stays open (/acceptjob)
+    OfferSeconds = 120,
+}

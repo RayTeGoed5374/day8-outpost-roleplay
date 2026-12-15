@@ -27,7 +27,8 @@ On another map, put your own locations in `config.lua` (box or sphere). Proper A
 ## For resource developers
 Exports without a location check (for phones, NUI and ATMs later): `Deposit(player, amount, where)`,
 `Withdraw(player, amount, where)`, `Transfer(from, to, amount, where)`, `GetStatement(player)`,
-`GetLocations()`. orp-core gained `MoveMoney(player, fromAccount, toAccount, amount, reason)` for this.
+`GetLocations()`, `ClearStatement(player)`. A deleted character's statement is removed too
+(`orp:characterDeleted`). orp-core gained `MoveMoney(player, fromAccount, toAccount, amount, reason)` for this.
 
 ## Database
 `sql/orp-bank.sql`: `orp_bank_transactions` (the statement). See CONTRIBUTING.md, "Database".
