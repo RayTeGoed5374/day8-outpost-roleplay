@@ -333,7 +333,10 @@ AddEventHandler('onResourceStart', function(name)
         AddZone(loc.id, loc.shape)
         locations[loc.id] = loc
         local pos = loc.point or loc.shape.center
-        if add and pos then add('jc_' .. loc.id, { pos = pos, radius = 3, text = 'Press {key} to see the jobs' }) end
+        if add and pos then
+            add('jc_' .. loc.id, { pos = pos, radius = 3, text = 'Press {key} to see the jobs' })
+            local mk = rawget(_G, 'AddMarker') if mk then mk('jc_' .. loc.id, { pos = { x = (pos).x, y = (pos).y - 0.95, z = (pos).z }, type = 'cylinder', color = { r = 227, g = 84, b = 26, a = 110 } }) end
+        end
     end
     for _, p in ipairs(core:GetOnlinePlayers()) do indexAdd(core:GetJob(p.id).name, p.id) end
     local missing = {}

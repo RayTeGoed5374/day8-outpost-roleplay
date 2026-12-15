@@ -140,6 +140,8 @@ RegisterCommand('supplies', showSupplies, { help = 'Medical supplies medics can 
 local function refreshSupplyPoint()
     local set = native('SetInteractionVisibleTo')
     if set then set('ems_supplies', core:GetPlayersWithJob(Config.Job)) end
+    local sm = native('SetMarkerVisibleTo')
+    if sm then sm('ems_supplies', core:GetPlayersWithJob(Config.Job)) end
 end
 
 AddEventHandler('interactionPressed', function(player, id)
@@ -217,6 +219,7 @@ AddEventHandler('onResourceStart', function(name)
     local add = native('AddInteraction')
     if add and Config.Hospital.SupplyPoint then
         add('ems_supplies', { pos = Config.Hospital.SupplyPoint, radius = 2.5, text = 'Press {key} for medical supplies', visibleTo = {} })
+        local mk = rawget(_G, 'AddMarker') if mk then mk('ems_supplies', { pos = { x = (Config.Hospital.SupplyPoint).x, y = (Config.Hospital.SupplyPoint).y - 0.95, z = (Config.Hospital.SupplyPoint).z }, type = 'cylinder', color = { r = 70, g = 140, b = 230, a = 110 }, visibleTo = {} }) end
         SetTimeout(500, refreshSupplyPoint)
     end
     local missing = {}

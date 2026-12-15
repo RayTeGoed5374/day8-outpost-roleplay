@@ -296,9 +296,12 @@ AddEventHandler('onResourceStart', function(name)
     end
     local addI = native('AddInteraction')
     if addI then
+        local dpos = Config.Dealer.point or Config.Dealer.shape.center
+        local mk = rawget(_G, 'AddMarker') if mk then mk('veh_dealer', { pos = { x = (dpos).x, y = (dpos).y - 0.95, z = (dpos).z }, type = 'cylinder', color = { r = 227, g = 84, b = 26, a = 110 } }) end
         addI('veh_dealer', { pos = Config.Dealer.point or Config.Dealer.shape.center, radius = 4, text = 'Press {key} to see the vehicles' })
         for _, g in ipairs(Config.GasStations) do
             addI('veh_gas_' .. g.id, { pos = g.point or g.shape.center, radius = 8, text = 'Press {key} for gas cans' })
+            local mk = rawget(_G, 'AddMarker') if mk then mk('veh_gas_' .. g.id, { pos = g.point or g.shape.center, type = 'cylinder', color = { r = 227, g = 84, b = 26, a = 110 } }) end
         end
     end
     local missing = {}

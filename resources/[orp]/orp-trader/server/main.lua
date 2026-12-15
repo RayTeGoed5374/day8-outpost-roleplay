@@ -426,7 +426,7 @@ AddEventHandler('onResourceStart', function(name)
         AddZone('shop_' .. s.id, { type = 'sphere', center = s.pos, radius = s.radius })
         if addI then addI('shop_' .. s.id, { pos = s.pos, radius = 2.5, text = 'Press {key} to ' .. (s.kind == 'buyer' and 'sell to ' or 'open ') .. s.label }) end
         if addB and s.blip then addB('shop_' .. s.id, { pos = s.pos, icon = s.blip.icon, label = s.label }) end
-        if addM then addM('shop_' .. s.id, { pos = s.pos, type = 'cylinder', color = { r = 255, g = 210, b = 0, a = 90 }, size = { x = 1.2, y = 0.4, z = 1.2 }, drawDistance = 25 }) end
+        if addM then addM('shop_' .. s.id, { pos = { x = s.pos.x, y = s.pos.y - 0.95, z = s.pos.z }, type = 'cylinder', color = { r = 255, g = 210, b = 0, a = 90 }, size = { x = 1.2, y = 0.4, z = 1.2 }, drawDistance = 25 }) end
     end
     local off = native('DisableAllTraders')
     if Config.DisableVanillaTraders and off then off() end

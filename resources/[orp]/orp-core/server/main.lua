@@ -358,6 +358,7 @@ AddEventHandler('onResourceStart', function(resourceName)
             local add = rawget(_G, 'AddInteraction')
             if add and def.duty.point then
                 add('duty_' .. name, { pos = def.duty.point, radius = 2.5, text = 'Press {key} to go on or off duty', visibleTo = {} })
+                local mk = rawget(_G, 'AddMarker') if mk then mk('duty_' .. name, { pos = { x = (def.duty.point).x, y = (def.duty.point).y - 0.95, z = (def.duty.point).z }, type = 'cylinder', color = { r = 70, g = 140, b = 230, a = 110 }, visibleTo = {} }) end
             end
         end
     end
@@ -528,7 +529,11 @@ refreshDutyPoints = function()
     local set = rawget(_G, 'SetInteractionVisibleTo')
     if not set then return end
     for name, def in pairs(Config.Jobs) do
-        if def.duty then set('duty_' .. name, playersWithJob(name)) end
+        if def.duty then
+            set('duty_' .. name, playersWithJob(name))
+            local sm = rawget(_G, 'SetMarkerVisibleTo')
+            if sm then sm('duty_' .. name, playersWithJob(name)) end
+        end
     end
 end
 

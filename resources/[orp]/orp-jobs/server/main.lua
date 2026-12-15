@@ -198,7 +198,9 @@ RegisterCommand('locker', doLocker, { help = 'A job locker: list or take supplie
 refreshPoints = function()
     local set = rawget(_G, 'SetInteractionVisibleTo')
     if not set then return end
+    local sm = rawget(_G, 'SetMarkerVisibleTo') or function() end
     set('jobs_depot', core:GetPlayersWithJob(D.Job))
+    sm('jobs_depot', core:GetPlayersWithJob(D.Job))
     for _, d in ipairs(D.Destinations) do
         local list = {}
         for id, r in pairs(routes) do
@@ -206,8 +208,12 @@ refreshPoints = function()
             if src then list[#list + 1] = src end
         end
         set('jobs_dest_' .. d.id, list)
+        sm('jobs_dest_' .. d.id, list)
     end
-    for _, l in ipairs(Config.Lockers) do set('jobs_locker_' .. l.id, core:GetPlayersWithJob(l.job)) end
+    for _, l in ipairs(Config.Lockers) do
+        set('jobs_locker_' .. l.id, core:GetPlayersWithJob(l.job))
+        sm('jobs_locker_' .. l.id, core:GetPlayersWithJob(l.job))
+    end
 end
 
 AddEventHandler('interactionPressed', function(player, id)
@@ -253,12 +259,17 @@ AddEventHandler('onResourceStart', function(name)
     if addI then
         local function pointOf(def) return def.point or def.shape.center end
         addI('jobs_depot', { pos = pointOf(D.Depot), radius = 6, text = 'Press {key} to load a delivery', visibleTo = {} })
+        local mk = rawget(_G, 'AddMarker') if mk then mk('jobs_depot', { pos = pointOf(D.Depot), type = 'cylinder', color = { r = 227, g = 84, b = 26, a = 110 }, size = { x = 4, y = 0.4, z = 4 }, visibleTo = {} }) end
         for _, d in ipairs(D.Destinations) do
             addI('jobs_dest_' .. d.id, { pos = pointOf(d), radius = 8, text = 'Press {key} to hand in the cargo', visibleTo = {} })
+            local mk = rawget(_G, 'AddMarker') if mk then mk('jobs_dest_' .. d.id, { pos = pointOf(d), type = 'arrow', color = { r = 227, g = 84, b = 26, a = 110 }, rotate = true, bob = true, drawDistance = 120, visibleTo = {} }) end
         end
         for _, l in ipairs(Config.Lockers) do
             local p = pointOf(l)
-            if p then addI('jobs_locker_' .. l.id, { pos = p, radius = 2.5, text = 'Press {key} to open the ' .. l.label, visibleTo = {} }) end
+            if p then
+                addI('jobs_locker_' .. l.id, { pos = p, radius = 2.5, text = 'Press {key} to open the ' .. l.label, visibleTo = {} })
+                local mk = rawget(_G, 'AddMarker') if mk then mk('jobs_locker_' .. l.id, { pos = { x = (p).x, y = (p).y - 0.95, z = (p).z }, type = 'cylinder', color = { r = 70, g = 140, b = 230, a = 110 }, visibleTo = {} }) end
+            end
         end
         SetTimeout(500, refreshPoints)
     end

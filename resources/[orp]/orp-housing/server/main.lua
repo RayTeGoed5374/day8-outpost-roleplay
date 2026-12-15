@@ -417,6 +417,7 @@ AddEventHandler('onResourceStart', function(name)
             local b = p.shape
             local pos = p.point or { x = (b.min.x + b.max.x) / 2, y = b.min.y + 13, z = (b.min.z + b.max.z) / 2 }
             addI('home_' .. p.id, { pos = pos, radius = 3, text = 'Press {key}: ' .. p.label })
+            local mk = rawget(_G, 'AddMarker') if mk then mk('home_' .. p.id, { pos = { x = (pos).x, y = (pos).y - 0.95, z = (pos).z }, type = 'ring', color = { r = 236, g = 238, b = 241, a = 70 } }) end
         end
     end
     SetTimeout(60000, rentLoop)
