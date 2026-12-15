@@ -1,0 +1,333 @@
+-- orp-vehicles: stored per player (this resource): 'vehicles' = list of { plate, model, label, price, t,
+-- entityId }. Resource values: 'plateCounter', and 'plate:<plate>' = { owner, model } so police can run a
+-- plate. Vehicles are the game's own placeable items until Day8 has vehicle natives (day8-core#43);
+-- then a placed vehicle is bound to its registration (owner, plate) by the vehiclePlaced event.
+local core = exports['orp-core']
+local locations = {}      -- zone id -> { kind = 'dealer'|'gas', label }
+
+local function native(name) return rawget(_G, name) end
+local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
+local function cur(n) return '$' .. tostring(math.floor(n)) end
+
+local function steamId(player)
+    if type(player) == 'string' then return player:match('^%d+$') and player or nil end
+    if type(player) ~= 'number' or player <= 0 then return nil end
+    local s = GetPlayerSteamId(player)
+    return s and (s:gsub('^Steam_', '')) or nil
+end
+
+local function sourceOf(id)
+    for _, p in ipairs(core:GetOnlinePlayers()) do if p.id == id then return p.source end end
+    return nil
+end
+
+local function nameOf(id)
+    local c = id and core:GetCharacter(id)
+    return c and c.name or tostring(id)
+end
+
+local function log(message) TriggerEvent('orp:log', 'vehicles', message, {}) end
+
+local function model(m)
+    for _, v in ipairs(Config.Catalog) do if v.model == m then return v end end
+    return nil
+end
+
+local function normPlate(p) return p and tostring(p):upper():gsub('%s+', '-') or nil end
+
+local function getVehicles(player)
+    local id = steamId(player)
+    return id and (GetPlayerData(id, 'vehicles') or {}) or {}
+end
+
+-- --------------------------------------------------------------- registry
+
+local function register(player, m, price)
+    local id = steamId(player)
+    if not id or not core:GetCharacter(id) then return false, 'unknown player' end
+    local v = model(m)
+    if not v then return false, 'unknown model' end
+    if #getVehicles(id) >= Config.MaxVehicles then return false, ('at most %d vehicles'):format(Config.MaxVehicles) end
+    local n
+    UpdateResourceKvp('plateCounter', function(c) n = (tonumber(c) or 0) + 1; return n end)
+    local plate = ('%s-%04d'):format(Config.PlatePrefix, n % 10000)
+    UpdatePlayerData(id, 'vehicles', function(list)
+        list = list or {}
+        list[#list + 1] = { plate = plate, model = v.model, label = v.label, price = price or 0, t = os.time() }
+        return list
+    end)
+    SetResourceKvp('plate:' .. plate, { owner = id, model = v.model })
+    log(('%s registered %s %s'):format(nameOf(id), v.label, plate))
+    return true, plate
+end
+
+local function unregister(id, plate)
+    local removed
+    UpdatePlayerData(id, 'vehicles', function(list)
+        if list == nil then return nil end
+        for i, x in ipairs(list) do
+            if x.plate == plate then removed = x; table.remove(list, i); break end
+        end
+        return list
+    end)
+    if removed then DeleteResourceKvp('plate:' .. plate) end
+    return removed
+end
+
+local function findPlate(plate)
+    plate = normPlate(plate)
+    local r = plate and GetResourceKvp('plate:' .. plate)
+    if not r then return nil end
+    return { plate = plate, owner = r.owner, ownerName = nameOf(r.owner), model = r.model }
+end
+
+local function transfer(from, to, plate)
+    local f, t = steamId(from), steamId(to)
+    if not f or not t or not core:GetCharacter(t) then return false, 'unknown player' end
+    if f == t then return false, 'not yourself' end
+    plate = normPlate(plate)
+    local mine
+    for _, x in ipairs(getVehicles(f)) do if x.plate == plate then mine = x end end
+    if not mine then return false, 'not your vehicle' end
+    if #getVehicles(t) >= Config.MaxVehicles then return false, 'the new owner has too many vehicles' end
+    if not unregister(f, plate) then return false, 'not your vehicle' end
+    UpdatePlayerData(t, 'vehicles', function(list) list = list or {}; list[#list + 1] = mine; return list end)
+    SetResourceKvp('plate:' .. plate, { owner = t, model = mine.model })
+    local setOwner = native('SetVehicleOwner')
+    if setOwner and mine.entityId then setOwner(mine.entityId, t) end
+    log(('%s transferred %s to %s'):format(nameOf(f), plate, nameOf(t)))
+    return true
+end
+
+-- ----------------------------------------------------------------- dealer
+
+local function buy(player, m)
+    local id = steamId(player)
+    if not id or not core:GetCharacter(id) then return false, 'unknown player' end
+    local v = model(m)
+    if not v then return false, 'not for sale here (/dealer)' end
+    if #getVehicles(id) >= Config.MaxVehicles then return false, ('at most %d vehicles'):format(Config.MaxVehicles) end
+    local ok, err = core:RemoveMoney(id, 'bank', v.price, 'vehicle ' .. v.model)
+    if not ok then return false, 'not enough money on the bank (' .. tostring(err) .. ')' end
+    local src = sourceOf(id)
+    local given, gerr = false, 'the buyer must be online'
+    if src then given, gerr = GiveItem(src, v.item, 1) end
+    if not given then
+        core:AddMoney(id, 'bank', v.price, 'vehicle refund')
+        return false, 'could not hand over the vehicle: ' .. tostring(gerr)
+    end
+    if Config.DealerSociety then core:AddSocietyMoney(Config.DealerSociety, v.price, 'vehicle sale') end
+    local rok, plate = register(id, v.model, v.price)
+    return rok, plate
+end
+
+-- Sells a registered vehicle back: the game takes the vehicle item from the bag (async)
+local function sell(player, plate, done)
+    done = done or function() end
+    local id = steamId(player)
+    plate = normPlate(plate)
+    local mine
+    for _, x in ipairs(getVehicles(id)) do if x.plate == plate then mine = x end end
+    if not mine then return done(false, 'not your vehicle') end
+    local v = model(mine.model)
+    local src = sourceOf(id)
+    if not v or not src then return done(false, 'the owner must be online with the vehicle in the bag') end
+    TakeItem(src, v.item, 1, function(ok, r)
+        if not ok then return done(false, 'pick the vehicle up first (' .. tostring(r) .. ')') end
+        if not unregister(id, plate) then return done(false, 'already sold') end
+        local back = math.floor(mine.price * Config.SellBackPercent / 100)
+        if back > 0 then core:AddMoney(id, 'bank', back, 'vehicle sold ' .. plate) end
+        log(('%s sold %s for %s'):format(nameOf(id), plate, cur(back)))
+        done(true, back)
+    end)
+end
+
+-- ------------------------------------------------------------------- fuel
+
+local function buyFuel(player, cans)
+    local id = steamId(player)
+    local n = tonumber(cans)
+    if not n or n < 1 or n ~= math.floor(n) then return false, 'a whole number of cans' end
+    if n > Config.FuelMaxPerPurchase then return false, ('at most %d cans at a time'):format(Config.FuelMaxPerPurchase) end
+    local src = sourceOf(id)
+    if not src then return false, 'the buyer must be online' end
+    local price = n * Config.FuelPrice
+    local ok, err = core:RemoveMoney(id, Config.FuelAccount, price, 'fuel')
+    if not ok then return false, ('not enough %s (%s)'):format(Config.FuelAccount, tostring(err)) end
+    local given, gerr = GiveItem(src, Config.FuelItem, n)
+    if not given then
+        core:AddMoney(id, Config.FuelAccount, price, 'fuel refund')
+        return false, tostring(gerr)
+    end
+    return true, price
+end
+
+-- --------------------------------------------------------------- commands
+
+local function at(source, kind)
+    for zid, loc in pairs(locations) do
+        if loc.kind == kind and IsPlayerInZone(source, zid) then return loc end
+    end
+    return nil
+end
+
+local function nearestHint(source, kind)
+    local p, best, bestD = GetPlayer(source), nil, nil
+    if p then
+        for _, loc in pairs(locations) do
+            if loc.kind == kind then
+                local s = loc.shape
+                local c = s.center or { x = (s.min.x + s.max.x) / 2, z = (s.min.z + s.max.z) / 2 }
+                local d = math.sqrt((p.position.x - c.x) ^ 2 + (p.position.z - c.z) ^ 2)
+                if not bestD or d < bestD then best, bestD = loc, d end
+            end
+        end
+    end
+    reply(source, best and ('Go to %s, about %d m away.'):format(best.label, math.floor(bestD)) or 'There is none on this map.')
+end
+
+local function targetArg(arg)
+    local n = tonumber(arg or '')
+    if n and GetPlayer(n) then return n end
+    return nil
+end
+
+RegisterCommand('dealer', function(source)
+    reply(source, ('[ffd200]%s[-] (/buyvehicle <model>, paid from the bank):'):format(Config.Dealer.label))
+    for _, v in ipairs(Config.Catalog) do reply(source, ('%s: %s, %s'):format(v.model, v.label, cur(v.price))) end
+end, { help = 'What the vehicle dealer sells' })
+
+RegisterCommand('buyvehicle', function(source, args)
+    if not args[1] then return reply(source, 'Usage: /buyvehicle <model> (see /dealer)') end
+    if not at(source, 'dealer') then return nearestHint(source, 'dealer') end
+    local ok, res = buy(source, args[1]:lower())
+    if not ok then return reply(source, 'Not bought: ' .. tostring(res)) end
+    reply(source, ('Bought, plate %s. The vehicle is at your feet: place it to drive. /myvehicles'):format(res))
+end, { help = 'Buys a vehicle (at the dealer)', params = { { name = 'model' } } })
+
+RegisterCommand('sellvehicle', function(source, args)
+    if not args[1] then return reply(source, 'Usage: /sellvehicle <plate> (the vehicle picked up, in your bag)') end
+    if not at(source, 'dealer') then return nearestHint(source, 'dealer') end
+    sell(source, args[1], function(ok, res)
+        reply(source, ok and ('Sold for %s.'):format(cur(res)) or ('Not sold: ' .. tostring(res)))
+    end)
+end, { help = 'Sells a vehicle back to the dealer', params = { { name = 'plate' } } })
+
+RegisterCommand('myvehicles', function(source)
+    local list = getVehicles(source)
+    if #list == 0 then return reply(source, 'You have no registered vehicles. /dealer') end
+    for _, v in ipairs(list) do reply(source, ('%s %s (bought %s)'):format(v.plate, v.label, os.date('%d-%m', v.t))) end
+end, { help = 'Your registered vehicles' })
+
+RegisterCommand('transfervehicle', function(source, args)
+    local target = targetArg(args[1])
+    if not target or not args[2] then return reply(source, 'Usage: /transfervehicle <player id> <plate>') end
+    local a, b = GetPlayer(source), GetPlayer(target)
+    if not a or not b or math.sqrt((a.position.x - b.position.x) ^ 2 + (a.position.z - b.position.z) ^ 2) > 5 then
+        return reply(source, 'Stand next to the new owner.')
+    end
+    local ok, err = transfer(source, target, args[2])
+    if not ok then return reply(source, 'Not transferred: ' .. tostring(err)) end
+    reply(source, 'Papers handed over.')
+    reply(target, ('You are now the registered owner of %s.'):format(normPlate(args[2])))
+end, { help = 'Hands a vehicle\'s papers to another player', params = { { name = 'id' }, { name = 'plate' } } })
+
+RegisterCommand('runplate', function(source, args)
+    local j = core:GetJob(source)
+    if j.name ~= 'police' or not core:IsOnDuty(source) then return reply(source, 'Only for police on duty.') end
+    local r = findPlate(table.concat(args, '-'))
+    reply(source, r and ('%s: %s, owner %s'):format(r.plate, (model(r.model) or {}).label or r.model, r.ownerName) or 'No vehicle with that plate.')
+end, { help = 'Looks up a plate (police on duty)', params = { { name = 'plate' } } })
+
+RegisterCommand('fuel', function(source, args)
+    if not at(source, 'gas') then return nearestHint(source, 'gas') end
+    local ok, res = buyFuel(source, args[1])
+    reply(source, ok and ('%s gas cans for %s are at your feet.'):format(args[1], cur(res)) or ('Not bought: ' .. tostring(res)))
+end, { help = 'Buys gas cans (at a gas station)', params = { { name = 'cans' } } })
+
+RegisterCommand('givevehicle', function(source, args)
+    local target = targetArg(args[1])
+    local v = model((args[2] or ''):lower())
+    if not target or not v then return reply(source, 'Usage: /givevehicle <player id> <model>') end
+    local given, err = GiveItem(target, v.item, 1)
+    if not given then return reply(source, 'Not given: ' .. tostring(err)) end
+    local ok, plate = register(target, v.model, 0)
+    reply(source, ok and ('Given, plate %s.'):format(plate) or ('Given, but not registered: ' .. tostring(plate)))
+end, { ace = 'orp.admin', help = 'Gives and registers a vehicle (admins)', params = { { name = 'id' }, { name = 'model' } } })
+
+-- ----------------------------------------------------------------- events
+
+-- Day8 raises this once vehicle natives exist (day8-core#43): bind the placed vehicle to the owner's
+-- first registration of that model that has no vehicle in the world yet.
+AddEventHandler('vehiclePlaced', function(player, vehicle)
+    local id = steamId(player.source)
+    if not id or not vehicle then return end
+    local plate
+    UpdatePlayerData(id, 'vehicles', function(list)
+        if list == nil then return nil end
+        for _, x in ipairs(list) do
+            local v = model(x.model)
+            if not x.entityId and v and vehicle.class and vehicle.class:lower():find(x.model, 1, true) then
+                x.entityId, plate = vehicle.entityId, x.plate
+                break
+            end
+        end
+        return list
+    end)
+    if not plate then return end
+    local setOwner, setPlate = native('SetVehicleOwner'), native('SetVehiclePlate')
+    if setOwner then setOwner(vehicle.entityId, id) end
+    if setPlate then setPlate(vehicle.entityId, plate) end
+end)
+
+AddEventHandler('zoneEnter', function(player, zone)
+    local loc = locations[zone]
+    if not loc then return end
+    reply(player.source, loc.kind == 'dealer' and ('[ffd200]%s[-]: /dealer, /buyvehicle <model>, /sellvehicle <plate>'):format(loc.label)
+        or ('[ffd200]%s[-]: /fuel <cans> (%s per can)'):format(loc.label, cur(Config.FuelPrice)))
+end)
+
+AddEventHandler('orp:characterDeleted', function(id)
+    for _, v in ipairs(GetPlayerData(id, 'vehicles') or {}) do DeleteResourceKvp('plate:' .. v.plate) end
+    DeletePlayerData(id, 'vehicles')
+end)
+
+AddEventHandler('onResourceStart', function(name)
+    if name ~= GetCurrentResourceName() then return end
+    AddZone(Config.Dealer.id, Config.Dealer.shape)
+    locations[Config.Dealer.id] = { kind = 'dealer', label = Config.Dealer.label, shape = Config.Dealer.shape }
+    for _, g in ipairs(Config.GasStations) do
+        AddZone(g.id, g.shape)
+        locations[g.id] = { kind = 'gas', label = g.label, shape = g.shape }
+    end
+    local missing = {}
+    for _, n in ipairs({ 'SetVehicleOwner', 'SetVehiclePlate', 'SetVehicleLocked', 'StoreVehicle', 'RestoreVehicle' }) do
+        if not native(n) then missing[#missing + 1] = n end
+    end
+    print(('%d models, %d gas stations; %s'):format(#Config.Catalog, #Config.GasStations,
+        #missing == 0 and 'vehicle natives found' or ('waiting for Day8 vehicle natives (day8-core#43): ' .. table.concat(missing, ', '))))
+end)
+
+-- --------------------------------------------------------------- exports
+-- No location checks; a player is a source or a SteamID64.
+
+exports('BuyVehicle', buy)
+-- Functions cannot pass through Day8 exports, so the result comes back directly when it is known at
+-- once (true/false, amount or reason), else as true, 'pending' and later the event orp:vehicleSold
+-- (SteamID64, plate, ok, amountOrReason).
+exports('SellVehicle', function(player, plate)
+    local sync, r1, r2 = true, nil, nil
+    sell(player, plate, function(ok, res)
+        if sync then r1, r2 = ok, res
+        else TriggerEvent('orp:vehicleSold', steamId(player), normPlate(plate), ok, res) end
+    end)
+    sync = false
+    if r1 ~= nil then return r1, r2 end
+    return true, 'pending'
+end)
+exports('RegisterVehicle', register)
+exports('TransferVehicle', transfer)
+exports('GetVehicles', getVehicles)
+exports('FindPlate', findPlate)
+exports('BuyFuel', buyFuel)
+exports('GetCatalog', function() return Config.Catalog end)
