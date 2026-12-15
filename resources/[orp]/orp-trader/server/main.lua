@@ -461,9 +461,10 @@ AddEventHandler('onResourceStart', function(name)
     if Config.DisableVanillaTraders and off then off() end
     local items = 0
     for _, s in ipairs(order) do items = items + #s.entries end
-    print(('%d shops, %d items for sale; vanilla traders %s; prompts, blips and markers %s'):format(#order, items,
+    local function yn(f) return f and 'on' or 'not in this Day8' end
+    print(('%d shops, %d items for sale; vanilla traders %s; prompts %s, blips %s, markers %s'):format(#order, items,
         not Config.DisableVanillaTraders and 'kept' or (off and 'switched off' or 'still on (this Day8 cannot switch them off yet)'),
-        addI and 'on' or 'wait for Day8 (chat until then)'))
+        yn(addI), yn(addB), yn(addM)))
 end)
 
 -- --------------------------------------------------------------- exports
