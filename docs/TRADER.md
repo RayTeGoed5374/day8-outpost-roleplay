@@ -77,12 +77,3 @@ Everything goes to `orp:log` category `trader`.
 ## Database
 `sql/orp-trader.sql`: `orp_trader_stock`, `orp_trader_reputation`, `orp_trader_sales`,
 `orp_trader_robberies`. See CONTRIBUTING.md, "Database".
-
-## Testing
-`resources/[orp-dev]/orp-trader-selftest`: 24 checks:
-- buying: quotes, licences, the black market, the refund for an offline buyer;
-- prices: stock and price in both directions, police discount only on duty;
-- selling: job buyers, the daily cap, traders buying back, the pawn shop;
-- robbery rules.
-
-Stock changes are undone at the end.

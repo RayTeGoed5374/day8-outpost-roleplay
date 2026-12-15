@@ -1,5 +1,5 @@
--- orp-police: everything is keyed by SteamID64, so the exports also work for offline players and the
--- self-test. Stored per player (this resource): 'fines' (unpaid list), 'jail', 'cuffed', 'record'.
+-- orp-police: everything is keyed by SteamID64, so the exports also work for offline players.
+-- Stored per player (this resource): 'fines' (unpaid list), 'jail', 'cuffed', 'record'.
 -- Resource values: 'nextFine' (fine numbers), 'evidence'. Duty is orp-core's (/duty at the station),
 -- 911 calls are orp-dispatch's.
 -- Teleport and the cuff buff come from day8-core#42; until those natives exist the state is kept and

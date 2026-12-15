@@ -48,7 +48,3 @@ player's plates.
 ## Database
 `sql/orp-vehicles.sql`: `orp_vehicles` (with room for the entity id and the garage blob). See
 CONTRIBUTING.md, "Database".
-
-## Testing
-`resources/[orp-dev]/orp-vehicles-selftest`: 13 checks (refund when the vehicle cannot be handed over,
-registration, plate format and lookup, transfers, the vehicle limit, fuel checks, clean-up).

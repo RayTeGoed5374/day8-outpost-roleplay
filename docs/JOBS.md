@@ -44,7 +44,3 @@ category `jobs`.
 
 ## Database
 `sql/orp-jobs.sql`: `orp_jobs_deliveries` (and `orp_jobs_sales`, unused since the buyers moved to orp-trader). See CONTRIBUTING.md, "Database".
-
-## Testing
-`resources/[orp-dev]/orp-jobs-selftest`: 10 checks (route pay, who may start, too fast, too late, pay
-and the job account share, lockers).

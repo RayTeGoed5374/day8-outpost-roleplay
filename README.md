@@ -11,8 +11,6 @@ Early development. The roadmap is in this repository's [milestones](https://gith
 - **ORP 0.1:** orp-core, plus bridges for the Feel mods.
 - **ORP 0.2:** the ORP UI.
 
-The plan towards a ready-to-run roleplay server (ORP Starter 1.0): [docs/PLAN.md](docs/PLAN.md).
-
 ## Resources
 | Resource | What | Docs |
 |---|---|---|
@@ -31,8 +29,7 @@ The plan towards a ready-to-run roleplay server (ORP Starter 1.0): [docs/PLAN.md
 | `orp-jobs` | trucker deliveries and job lockers | [docs/JOBS.md](docs/JOBS.md) |
 | `orp-trader` | traders, shops, black market and job buyers: stock, moving prices, deals, reputation, licences, robberies | [docs/TRADER.md](docs/TRADER.md) |
 
-Ensure them in this order: `orp-core`, `orp-logs`, `orp-admin`, `orp-identity`, `orp-bank`, `orp-jobcenter`, `orp-dispatch`, `orp-police`, `orp-ems`, `orp-billing`, `orp-vehicles`, `orp-housing`, `orp-jobs`, `orp-trader`. Each resource's database tables are in its `sql/` folder. The `[orp-dev]` folder holds self-tests for
-test servers only.
+Ensure them in this order: `orp-core`, `orp-logs`, `orp-admin`, `orp-identity`, `orp-bank`, `orp-jobcenter`, `orp-dispatch`, `orp-police`, `orp-ems`, `orp-billing`, `orp-vehicles`, `orp-housing`, `orp-jobs`, `orp-trader`. Each resource's database tables are in its `sql/` folder.
 
 ## Configuration
 Each ORP resource has a `config.lua` with commented settings: prices, jobs, cooldowns, texts. Server owners change those and never the code. See day8-core `docs/RESOURCES.md` for how config files work.
@@ -44,5 +41,3 @@ MIT, see [LICENSE](LICENSE). Everyone may change ORP for their own server, also 
 ORP ships only assets that can be MIT licensed with it: our own work, or assets under CC0 or MIT.
 - ORP does not bundle or depend on the Feel models or other asset-pack models. Their licences do not allow redistribution or relicensing.
 - Feel is a separate Day8 content pack that works without ORP. A server may run it next to ORP; ORP can mention it as an optional extra, never require it.
-
-Playing it: [docs/PLAYTEST.md](docs/PLAYTEST.md) walks a group of testers through every resource on the test server.

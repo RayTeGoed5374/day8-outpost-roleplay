@@ -45,7 +45,3 @@ Everything goes to `orp:log` category `ems`.
 
 ## Database
 `sql/orp-ems.sql`: `orp_ems_deaths`, `orp_ems_supplies`. See CONTRIBUTING.md, "Database".
-
-## Testing
-`resources/[orp-dev]/orp-ems-selftest`: 12 checks (death record and alert, the bill and its limits,
-supplies with refund, revive refusals).

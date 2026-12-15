@@ -63,14 +63,3 @@ player's police data.
 ## Database
 `sql/orp-police.sql`: `orp_police_fines`, `orp_police_jail`, `orp_police_cuffs`, `orp_police_records`,
 `orp_police_evidence`. See CONTRIBUTING.md, "Database".
-
-## Testing
-`resources/[orp-dev]/orp-police-selftest`: 25 checks with three made-up offline players (duty, fines and
-payment to the police account, refusals, cuffs, jail and release, the record, duty ending with the
-job, clean-up on character deletion).
-
-`resources/[orp-dev]/orp-police-live` checks the real thing on a player who is online (not ensured; start
-it by hand on a test server with `day8 start orp-police-live` in the server console). A made-up
-officer cuffs and jails the first online player; it checks the cuff buff, the position in the cell,
-being put back after walking out, and the release point, logs every position, and puts the player
-back where they were. Use the logged positions to set `JailCell` and `ReleasePoint` for your station.

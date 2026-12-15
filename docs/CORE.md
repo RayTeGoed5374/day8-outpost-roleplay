@@ -85,11 +85,6 @@ core:AddSocietyMoney('mechanic', 500, 'repair invoice')
 - **Money is never an item.** Items live on the player's machine and a cheating client could fake
   them; money stays on the server.
 
-## Testing
-`resources/[orp-dev]/orp-core-selftest` runs 32 checks against the exports with two made-up offline
-players when it starts (money, refusals, transfers, jobs, society, duty, licences, 50 atomic additions) and cleans up.
-Ensure it after orp-core on a test server and read `done: N passed, M failed` (prefixed with the resource name) in
-the server log.
 
 ## Not yet (ORP 0.1 continues)
 - Several characters per player and a creator screen: `orp-identity` (needs NUI for the screen).

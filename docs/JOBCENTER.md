@@ -58,7 +58,3 @@ returns `true, ...` or `false, reason`): `TakeJob(player, job)`, `QuitJob(player
 ## Database
 `sql/orp-jobcenter.sql`: `orp_jobcenter_cooldowns`. With SQL the employee list is a query on
 `orp_characters` (`job`, `job_grade`). See CONTRIBUTING.md, "Database".
-
-## Testing
-`resources/[orp-dev]/orp-jobcenter-selftest`: 25 checks with three made-up offline players (public
-jobs, cooldown, offers, refusals, promote and demote limits, fire, the employee list).

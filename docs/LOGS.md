@@ -17,8 +17,6 @@ Categories: `money`, `society`, `job`, `admin`, `report`, `player`, `core`. In `
 switch a category off, change its colour and title, the batch interval and the sender name.
 Without a webhook, logs are dropped quietly (only the server log keeps them).
 
-## Testing
-`DryRun = true` in `config.lua` prints the Discord payload to the server log instead of sending it.
 
 ## For resource developers
 `TriggerEvent('orp:log', 'admin', 'Mia closed report #4')`, or `exports['orp-logs']:Log(category, message)`.

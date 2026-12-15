@@ -36,7 +36,3 @@ local ok, callId, receivers = exports['orp-dispatch']:AddCall('police', source, 
 online caller when nil), `GetCalls(job)` (all jobs when nil), `Respond(player, callId)`,
 `CloseCall(player, callId)` (0 = console). Event `orp:dispatchCall` (job, call); every call also goes
 to `orp:log` category `dispatch`.
-
-## Testing
-`resources/[orp-dev]/orp-dispatch-selftest`: 10 checks (calls per job, duty and job checks for
-responding, mechanics always on duty, closing).

@@ -1,4 +1,4 @@
-# Working on Day8
+# Working on ORP
 
 ## Branches
 | Branch | What it holds | Update channel |
@@ -20,12 +20,9 @@ The channel names say what a server owner gets. `development` is clearer to them
 
 ## Releasing
 1. All issues in the milestone are closed, or moved to the next milestone.
-2. Tests pass, and the build runs on the dev servers through the development channel.
+2. The release runs on a server with the development channel.
 3. Move `stable` to the tested commit of `main` (fast-forward) and tag it `vX.Y.Z`.
-4. Publish to the stable channel:
-   - Day8Core: `scripts/publish_mod.sh promote X.Y.Z`
-   - launcher: `scripts/publish_site.sh stable`
-5. Close the milestone.
+4. Close the milestone.
 
 ## Assets (models, icons, sounds)
 ORP is MIT licensed, and everything in this repository must be too.
@@ -41,14 +38,13 @@ Every resource that keeps data ships its own schema: `sql/<resource>.sql`.
 - Money and counts that may never go below 0 get a `CHECK` constraint.
 - New servers: Day8's database resource (d8-mysql) applies the files of every ensured resource in
   order and remembers what ran. Until that exists, server owners import them by hand.
-- Our own servers use MariaDB on steelhull (the `shs-mariadb` service): one database and user per
-  server, reachable only from the Pterodactyl network (172.18.x). Test server: database `day8_test`,
-  credentials in `/root/day8-test-db.cnf` (root only), never in git, config.lua or chat.
+- Give every server its own database and user, reachable only from the game server. Database
+  credentials never go in git or a `config.lua` (players receive config files).
 - Until Day8 has its database layer, the resources store the same data in Day8's own storage
   (day8data); the column names already match.
 
 ## Efficient by rule
-Day8 offers the same result at several levels, like FiveM, for creative freedom (day8-core#45): per-frame
+Day8 offers the same result at several levels, like FiveM, for creative freedom: per-frame
 client loops (`Wait(0)`, `DrawMarker`, `IsControlJustPressed`), event-driven ones (`RegisterKeyMapping`,
 client zones), and declarative natives from the server (`AddInteraction`, `AddMarker`, `AddBlip`,
 `Notify`). Server owners and modders may use any of them. **ORP and the base resources use only the efficient level:**

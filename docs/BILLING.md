@@ -36,7 +36,3 @@ a player's invoices.
 
 ## Database
 `sql/orp-billing.sql`: `orp_billing_invoices`. See CONTRIBUTING.md, "Database".
-
-## Testing
-`resources/[orp-dev]/orp-billing-selftest`: 16 checks (who may bill, limits, payment split into job
-account and commission, pay all, the open invoice limit, cancelling).

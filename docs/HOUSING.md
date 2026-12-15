@@ -54,8 +54,3 @@ arrears) and keys. `orp:characterDeleted` moves a deleted character out and take
 
 ## Database
 `sql/orp-housing.sql`: `orp_housing_residents`, `orp_housing_keys`. See CONTRIBUTING.md, "Database".
-
-## Testing
-`resources/[orp-dev]/orp-housing-selftest`: 20 checks (renting, taken houses, numbered rooms, the
-property limit, buying and selling, keys, rent collection, arrears and eviction, moving out, clean-up).
-It uses real properties, so run it on a test server only.
