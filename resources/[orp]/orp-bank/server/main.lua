@@ -130,19 +130,38 @@ end, { help = 'Your last bank transactions (at a bank)' })
 
 AddEventHandler('zoneEnter', function(player, zone)
     local loc = locations[zone]
-    if not loc then return end
+    if not loc or rawget(_G, 'AddInteraction') then return end
     reply(player.source, loc.type == 'bank'
         and ('[ffd200]%s[-]: /deposit, /withdraw, /transfer, /statement'):format(loc.label)
         or ('[ffd200]%s[-]: /deposit, /withdraw (max %s)'):format(loc.label, cur(Config.AtmMaxWithdraw)))
 end)
 
+local function notify(s, t, kind)
+    local n = rawget(_G, 'Notify')
+    if n then n(s, t, { type = kind or 'info' }) else SendChatMessage(s, t) end
+end
+
+AddEventHandler('interactionPressed', function(player, id)
+    local loc = type(id) == 'string' and locations[id:match('^bank_(.+)$') or '']
+    if not loc then return end
+    local s = player.source
+    notify(s, ('%s: cash %s, bank %s'):format(loc.label, cur(core:GetMoney(s, 'cash')), cur(core:GetMoney(s, 'bank'))))
+    reply(s, loc.type == 'bank' and '/deposit <amount|all>, /withdraw <amount|all>, /transfer <id> <amount>, /statement'
+        or ('/deposit <amount|all>, /withdraw <amount|all> (max %s)'):format(cur(Config.AtmMaxWithdraw)))
+end)
+
 AddEventHandler('onResourceStart', function(name)
     if name ~= GetCurrentResourceName() then return end
     local n = 0
+    local add = rawget(_G, 'AddInteraction')
     for _, loc in ipairs(Config.Locations) do
         AddZone(loc.id, loc.shape)
         locations[loc.id] = loc
         n = n + 1
+        local pos = loc.point or loc.shape.center
+        if add and pos then
+            add('bank_' .. loc.id, { pos = pos, radius = loc.type == 'bank' and 3 or 2.5, text = loc.type == 'bank' and 'Press {key} to use the bank' or 'Press {key} to use the ATM' })
+        end
     end
     print(('%d bank locations'):format(n))
 end)

@@ -34,9 +34,9 @@ Config = {
     -- Buyers for the gathering jobs (lumberjack, miner, farmer) are shops in orp-trader.
 
     -- Job lockers: members of the job on duty take supplies, paid by the job's account. Items drop at
-    -- their feet.
+    -- their feet. point = where to press E.
     Lockers = {
-        { id = 'garage', label = 'Garage (auto mechanic)', job = 'mechanic',
+        { id = 'garage', label = 'Garage (auto mechanic)', job = 'mechanic', point = { x = 1403, y = 77, z = 656 },
           shape = { type = 'box', min = { x = 1373, y = 64, z = 626 }, max = { x = 1433, y = 100, z = 686 } },
           items = {
               { item = 'resourceRepairKit', count = 5, cost = 150 },

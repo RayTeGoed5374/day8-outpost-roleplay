@@ -5,7 +5,8 @@ Config = {
     Job = 'ambulance',
 
     -- The hospital: hospital_01 in the east (1151, 61, 637), 100 x 100 blocks
-    Hospital = { id = 'hospital', label = 'Hospital',
+    -- SupplyPoint: where medics press E for supplies
+    Hospital = { id = 'hospital', label = 'Hospital', SupplyPoint = { x = 1151, y = 62, z = 641 },
         shape = { type = 'box', min = { x = 1101, y = 50, z = 587 }, max = { x = 1201, y = 100, z = 687 } } },
     -- Where players wake up after dying, once Day8 can teleport players (day8-core#42). Check it in game.
     RespawnPoint = { x = 1151, y = 62, z = 590 },

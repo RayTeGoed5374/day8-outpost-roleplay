@@ -1,6 +1,6 @@
 -- orp-jobcenter: the job centre and hiring by bosses (docs/JOBCENTER.md)
 name 'orp-jobcenter'
-version '0.1.1'
+version '0.1.2'
 author 'Steel Hull Studio'
 description 'Job centre: public jobs at a real location, and bosses who hire, fire, promote and demote'
 game_version '3.5'

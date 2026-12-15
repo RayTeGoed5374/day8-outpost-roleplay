@@ -29,6 +29,12 @@ end
 
 local function log(message) TriggerEvent('orp:log', 'jobs', message, {}) end
 
+local function notify(s, t, kind)
+    if type(s) ~= 'number' or s <= 0 then return end
+    local n = rawget(_G, 'Notify')
+    if n then n(s, t, { type = kind or 'info' }) else SendChatMessage(s, t) end
+end
+
 local function centre(shape)
     return shape.center or { x = (shape.min.x + shape.max.x) / 2, y = shape.min.y, z = (shape.min.z + shape.max.z) / 2 }
 end
@@ -139,13 +145,18 @@ local function bearingText(source, shape)
     return ('%d m %s'):format(math.floor(math.sqrt(dx * dx + dz * dz)), names[math.floor((a + 22.5) / 45) % 8 + 1])
 end
 
-RegisterCommand('startdelivery', function(source)
+local refreshPoints
+
+local function doStart(source)
     if not zoneOf(source, 'depot') then return reply(source, ('Routes start at the %s, %s.'):format(D.Depot.label, bearingText(source, D.Depot.shape))) end
     local ok, r = startDelivery(source)
     if not ok then return reply(source, 'No route: ' .. tostring(r)) end
     reply(source, ('[ffd200]Route:[-] %d cargo crates to %s, %d m. Pay %s. Time limit %d min. /route'):format(
         D.CargoCount, r.label, r.distance, cur(r.pay), math.floor(r.limit / 60)))
-end, { help = 'Starts a delivery (truckers, at the depot)' })
+    refreshPoints()
+end
+
+RegisterCommand('startdelivery', doStart, { help = 'Starts a delivery (truckers, at the depot)' })
 
 RegisterCommand('route', function(source)
     local r = routes[steamId(source)]
@@ -155,7 +166,7 @@ RegisterCommand('route', function(source)
     reply(source, ('%s: %s, %d min left, pay %s.'):format(r.label, bearingText(source, dest.shape), math.max(0, math.floor(left / 60)), cur(r.pay)))
 end, { help = 'Where your delivery goes' })
 
-RegisterCommand('deliver', function(source)
+local function doDeliver(source)
     local id = steamId(source)
     local r = id and routes[id]
     if not r then return reply(source, 'No route. /startdelivery at the depot.') end
@@ -164,19 +175,23 @@ RegisterCommand('deliver', function(source)
     TakeItem(source, D.CargoItem, D.CargoCount, function(taken, why)
         if not taken then return reply(source, ('Bring all %d cargo crates (%s).'):format(D.CargoCount, tostring(why))) end
         routes[id] = nil
+        refreshPoints()
         local ok, res = settle(id, r)
-        reply(source, ok and ('Delivered. %s on your bank.'):format(cur(res)) or ('Not paid: ' .. tostring(res)))
+        notify(source, ok and ('Delivered. %s on your bank.'):format(cur(res)) or ('Not paid: ' .. tostring(res)), ok and 'success' or 'error')
     end)
-end, { help = 'Hands in the cargo at the destination' })
+end
+
+RegisterCommand('deliver', doDeliver, { help = 'Hands in the cargo at the destination' })
 
 RegisterCommand('canceldelivery', function(source)
     local id = steamId(source)
     if not routes[id] then return reply(source, 'No route.') end
     routes[id] = nil
+    refreshPoints()
     reply(source, 'Route cancelled. The crates are worthless now.')
 end, { help = 'Cancels your delivery' })
 
-RegisterCommand('locker', function(source, args)
+local function doLocker(source, args)
     local l = zoneOf(source, 'locker')
     if not l then return reply(source, 'Not at a job locker.') end
     if not args[1] then
@@ -185,14 +200,41 @@ RegisterCommand('locker', function(source, args)
         return
     end
     local ok, res = takeFromLocker(source, l.id, args[1])
-    reply(source, ok and ('%s x%d is at your feet.'):format(res.item, res.count) or ('Not taken: ' .. tostring(res)))
-end, { help = 'A job locker: list or take supplies', params = { { name = 'number', help = 'optional' } } })
+    notify(source, ok and ('%s x%d is at your feet.'):format(res.item, res.count) or ('Not taken: ' .. tostring(res)), ok and 'success' or 'error')
+end
+
+RegisterCommand('locker', doLocker, { help = 'A job locker: list or take supplies', params = { { name = 'number', help = 'optional' } } })
+
+-- Press E: the depot for truckers, a destination for the trucker whose route ends there, a locker for its job
+refreshPoints = function()
+    local set = rawget(_G, 'SetInteractionVisibleTo')
+    if not set then return end
+    set('jobs_depot', core:GetPlayersWithJob(D.Job))
+    for _, d in ipairs(D.Destinations) do
+        local list = {}
+        for id, r in pairs(routes) do
+            local src = r.dest == d.id and sourceOf(id)
+            if src then list[#list + 1] = src end
+        end
+        set('jobs_dest_' .. d.id, list)
+    end
+    for _, l in ipairs(Config.Lockers) do set('jobs_locker_' .. l.id, core:GetPlayersWithJob(l.job)) end
+end
+
+AddEventHandler('interactionPressed', function(player, id)
+    if type(id) ~= 'string' then return end
+    if id == 'jobs_depot' then doStart(player.source)
+    elseif id:match('^jobs_dest_') then doDeliver(player.source)
+    elseif id:match('^jobs_locker_') then doLocker(player.source, {}) end
+end)
+AddEventHandler('orp:jobChanged', function() SetTimeout(100, refreshPoints) end)
+AddEventHandler('orp:playerLoaded', function() SetTimeout(100, refreshPoints) end)
 
 -- ----------------------------------------------------------------- events
 
 AddEventHandler('zoneEnter', function(player, zone)
     local z = zones[zone]
-    if not z then return end
+    if not z or rawget(_G, 'AddInteraction') then return end
     local s = player.source
     if z.kind == 'depot' and hasJob(steamId(s), D.Job) then
         reply(s, ('[ffd200]%s[-]: /startdelivery'):format(z.def.label))
@@ -206,7 +248,7 @@ end)
 
 AddEventHandler('playerDropped', function(player)
     local id = steamId(player.source)
-    if id then routes[id] = nil end
+    if id and routes[id] then routes[id] = nil SetTimeout(100, refreshPoints) end
 end)
 
 AddEventHandler('orp:characterDeleted', function(id)
@@ -220,6 +262,19 @@ AddEventHandler('onResourceStart', function(name)
     add('jobs_' .. D.Depot.id, 'depot', D.Depot)
     for _, d in ipairs(D.Destinations) do add('jobs_' .. d.id, 'dest', d) end
     for _, l in ipairs(Config.Lockers) do add('jobs_locker_' .. l.id, 'locker', l) end
+    local addI = rawget(_G, 'AddInteraction')
+    if addI then
+        local function pointOf(def) return def.point or def.shape.center end
+        addI('jobs_depot', { pos = pointOf(D.Depot), radius = 6, text = 'Press {key} to load a delivery', visibleTo = {} })
+        for _, d in ipairs(D.Destinations) do
+            addI('jobs_dest_' .. d.id, { pos = pointOf(d), radius = 8, text = 'Press {key} to hand in the cargo', visibleTo = {} })
+        end
+        for _, l in ipairs(Config.Lockers) do
+            local p = pointOf(l)
+            if p then addI('jobs_locker_' .. l.id, { pos = p, radius = 2.5, text = 'Press {key} to open the ' .. l.label, visibleTo = {} }) end
+        end
+        SetTimeout(500, refreshPoints)
+    end
     local jobs, missing = core:GetJobs(), {}
     for _, j in ipairs({ D.Job }) do if not jobs[j] then missing[#missing + 1] = j end end
     for _, l in ipairs(Config.Lockers) do if not jobs[l.job] then missing[#missing + 1] = l.job end end

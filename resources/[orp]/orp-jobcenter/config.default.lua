@@ -1,9 +1,10 @@
 -- orp-jobcenter settings. The location is for Navezgane; on another map, put your own position here.
 -- shape: { type = 'box', min = {x,y,z}, max = {x,y,z} } or { type = 'sphere', center = {x,y,z}, radius = r }
+-- point: where to stand to press E
 Config = {
     Locations = {
         -- the courthouse (courthouse_med_01) next to the Navezgane Bank
-        { id = 'jobcenter_navezgane', label = 'Job Centre',
+        { id = 'jobcenter_navezgane', label = 'Job Centre', point = { x = -1566, y = 82, z = 1828 },
           shape = { type = 'box', min = { x = -1596, y = 70, z = 1798 }, max = { x = -1536, y = 110, z = 1858 } } },
     },
 

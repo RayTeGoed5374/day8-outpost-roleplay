@@ -35,7 +35,8 @@ Config = {
 
     -- Jobs and grades. grade 0 is the lowest. salary is per paycheck. boss = true grades may use the
     -- society account. society = true gives the job a shared account.
-    -- duty = { label, shape }: the job clocks in with /duty at that place (Navezgane positions; on another
+    -- duty = { label, shape, point }: the job clocks in at that place, with /duty or by pressing E at `point`
+    -- (Navezgane positions; on another
     -- map put your own), and is only paid and only gets calls while on duty. Jobs without duty are always
     -- on duty while online.
     Jobs = {
@@ -43,7 +44,8 @@ Config = {
             [0] = { name = 'unemployed', label = 'Unemployed', salary = 25 },
         } },
         police = { label = 'Police', society = true,
-            duty = { label = 'Police Station', shape = { type = 'box', min = { x = -482, y = 70, z = 1712 }, max = { x = -422, y = 100, z = 1772 } } },
+            duty = { label = 'Police Station', point = { x = -452, y = 77, z = 1742 },
+                     shape = { type = 'box', min = { x = -482, y = 70, z = 1712 }, max = { x = -422, y = 100, z = 1772 } } },
             grades = {
             [0] = { name = 'recruit', label = 'Recruit', salary = 150 },
             [1] = { name = 'officer', label = 'Officer', salary = 200 },
@@ -52,7 +54,8 @@ Config = {
             [4] = { name = 'chief', label = 'Chief', salary = 400, boss = true },
         } },
         ambulance = { label = 'EMS', society = true,
-            duty = { label = 'Hospital', shape = { type = 'box', min = { x = 1101, y = 50, z = 587 }, max = { x = 1201, y = 100, z = 687 } } },
+            duty = { label = 'Hospital', point = { x = 1151, y = 62, z = 637 },
+                     shape = { type = 'box', min = { x = 1101, y = 50, z = 587 }, max = { x = 1201, y = 100, z = 687 } } },
             grades = {
             [0] = { name = 'emt', label = 'EMT', salary = 150 },
             [1] = { name = 'paramedic', label = 'Paramedic', salary = 200 },

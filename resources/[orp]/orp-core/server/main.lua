@@ -12,6 +12,7 @@ local ACCOUNTS = { cash = true, bank = true, black = true }
 
 local online = {}        -- source -> { id = SteamID64, name = string }
 local duty = {}          -- SteamID64 -> true while on duty (jobs with a duty place); not saved
+local refreshDutyPoints
 
 -- ---------------------------------------------------------------- helpers
 
@@ -386,9 +387,16 @@ AddEventHandler('onResourceStart', function(resourceName)
         end
     end
     for name, def in pairs(Config.Jobs) do
-        if def.duty then AddZone('duty_' .. name, def.duty.shape) end
+        if def.duty then
+            AddZone('duty_' .. name, def.duty.shape)
+            local add = rawget(_G, 'AddInteraction')
+            if add and def.duty.point then
+                add('duty_' .. name, { pos = def.duty.point, radius = 2.5, text = 'Press {key} to go on or off duty', visibleTo = {} })
+            end
+        end
     end
     SetTimeout(math.max(1, Config.PaycheckMinutes) * 60000, payday)
+    SetTimeout(500, refreshDutyPoints)
     log('core', ('started: %d jobs, paycheck every %d min'):format((function() local n = 0 for _ in pairs(Config.Jobs) do n = n + 1 end return n end)(), Config.PaycheckMinutes))
 end)
 
@@ -442,6 +450,7 @@ exports('MoveMoney', moveMoney)
 exports('GetJob', function(player) return jobInfo(getCharacter(player)) end)
 exports('SetJob', setJob)
 exports('GetPlayersWithJob', playersWithJob)
+exports('Notify', notify)
 exports('HasLicense', hasLicense)
 exports('AddLicense', function(player, kind, by) return setLicense(player, kind, true, by) end)
 exports('RemoveLicense', function(player, kind, by) return setLicense(player, kind, false, by) end)
@@ -476,6 +485,12 @@ end)
 -- -------------------------------------------------------------- commands
 
 local function reply(source, text) SendChatMessage(source, text) end
+
+local function notify(source, text, kind)
+    if type(source) ~= 'number' or source <= 0 then return end
+    local n = rawget(_G, 'Notify')
+    if n then n(source, text, { type = kind or 'info' }) else SendChatMessage(source, text) end
+end
 
 local function targetOf(arg)
     local t = tonumber(arg)
@@ -536,18 +551,36 @@ RegisterCommand('removemoney', function(source, args)
     reply(source, ok and ('Done, new balance %s.'):format(money(res)) or ('Not done: ' .. tostring(res)))
 end, { ace = 'orp.admin', help = 'Takes money from a player', params = { { name = 'id' }, { name = 'account' }, { name = 'amount' } } })
 
-RegisterCommand('duty', function(source)
+local function toggleDuty(source)
     local c = getCharacter(source)
     local j = jobInfo(c)
     local def = jobDef(j.name)
-    if not c or not def or not def.duty then return reply(source, 'Your job has no duty.') end
+    if not c or not def or not def.duty then return notify(source, 'Your job has no duty.', 'error') end
     if not Config.DutyAnywhere and not IsPlayerInZone(source, 'duty_' .. j.name) then
-        return reply(source, ('Go on and off duty at the %s.'):format(def.duty.label))
+        return notify(source, ('Go on and off duty at the %s.'):format(def.duty.label), 'error')
     end
     local on = not isOnDuty(source)
     setDuty(source, on)
-    reply(source, on and ('You are on duty (%d %s on duty).'):format(#playersOnDuty(j.name), def.label) or 'You are off duty.')
-end, { help = 'Goes on or off duty at your job\'s duty place' })
+    notify(source, on and ('On duty: %s (%d on duty)'):format(def.label, #playersOnDuty(j.name)) or ('Off duty: ' .. def.label), on and 'success' or 'info')
+end
+
+RegisterCommand('duty', toggleDuty, { help = 'Goes on or off duty at your job\'s duty place' })
+
+-- Press E at a duty place: only shown to members of that job
+refreshDutyPoints = function()
+    local set = rawget(_G, 'SetInteractionVisibleTo')
+    if not set then return end
+    for name, def in pairs(Config.Jobs) do
+        if def.duty then set('duty_' .. name, playersWithJob(name)) end
+    end
+end
+
+AddEventHandler('interactionPressed', function(player, id)
+    if type(id) == 'string' and id:match('^duty_') then toggleDuty(player.source) end
+end)
+AddEventHandler('orp:jobChanged', function() SetTimeout(100, refreshDutyPoints) end)
+AddEventHandler('orp:playerLoaded', function() SetTimeout(100, refreshDutyPoints) end)
+AddEventHandler('playerDropped', function() SetTimeout(100, refreshDutyPoints) end)
 
 AddEventHandler('zoneEnter', function(player, zone)
     local job = zone:match('^duty_(.+)$')

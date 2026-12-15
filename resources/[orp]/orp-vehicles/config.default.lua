@@ -2,7 +2,8 @@
 -- shape: { type = 'box', min = {x,y,z}, max = {x,y,z} } or { type = 'sphere', center = {x,y,z}, radius = r }
 Config = {
     -- The dealer: carlot_02 in the south, near Trader Bob
-    Dealer = { id = 'vehicle_dealer', label = 'Navezgane Motors',
+    -- point: where to press E
+    Dealer = { id = 'vehicle_dealer', label = 'Navezgane Motors', point = { x = 913, y = 62, z = -1812 },
         shape = { type = 'box', min = { x = 892, y = 50, z = -1833 }, max = { x = 934, y = 90, z = -1791 } } },
     -- What the dealer sells. item = the 7DTD placeable item (it drops at the buyer's feet; place it to
     -- drive). price is paid from the bank.

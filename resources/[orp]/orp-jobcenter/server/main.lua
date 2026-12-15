@@ -243,7 +243,7 @@ local function targetArg(arg)
     return nil
 end
 
-RegisterCommand('jobs', function(source)
+local function listJobs(source)
     reply(source, '[ffd200]Jobs at the job centre[-] (/takejob <job>):')
     for _, p in ipairs(Config.PublicJobs) do
         local def, g = jobs()[p.job], gradeOf(p.job, p.grade)
@@ -255,7 +255,9 @@ RegisterCommand('jobs', function(source)
     end
     table.sort(hiring)
     if #hiring > 0 then reply(source, 'Hired by their boss: ' .. table.concat(hiring, ', ')) end
-end, { help = 'Lists the jobs you can take at the job centre' })
+end
+
+RegisterCommand('jobs', listJobs, { help = 'Lists the jobs you can take at the job centre' })
 
 RegisterCommand('takejob', function(source, args)
     if not args[1] then return reply(source, 'Usage: /takejob <job> (see /jobs)') end
@@ -334,15 +336,22 @@ end, { help = 'Lists the employees of your company (bosses)' })
 
 AddEventHandler('zoneEnter', function(player, zone)
     local loc = locations[zone]
-    if not loc then return end
+    if not loc or rawget(_G, 'AddInteraction') then return end
     reply(player.source, ('[ffd200]%s[-]: /jobs, /takejob <job>, /quitjob'):format(loc.label))
+end)
+
+AddEventHandler('interactionPressed', function(player, id)
+    if type(id) == 'string' and locations[id:match('^jc_(.+)$') or ''] then listJobs(player.source) end
 end)
 
 AddEventHandler('onResourceStart', function(name)
     if name ~= GetCurrentResourceName() then return end
+    local add = rawget(_G, 'AddInteraction')
     for _, loc in ipairs(Config.Locations) do
         AddZone(loc.id, loc.shape)
         locations[loc.id] = loc
+        local pos = loc.point or loc.shape.center
+        if add and pos then add('jc_' .. loc.id, { pos = pos, radius = 3, text = 'Press {key} to see the jobs' }) end
     end
     -- index the players who are online now, for staff hired before this resource ran
     for _, p in ipairs(core:GetOnlinePlayers()) do indexAdd(core:GetJob(p.id).name, p.id) end

@@ -2,6 +2,7 @@
 -- kind 'house': one tenant or owner, who can give keys. kind 'rooms': up to `slots` tenants (motel,
 -- apartments), no keys. rent is per RentPeriodHours, from the bank; price = nil means rent only.
 -- shape: { type = 'box', min = {x,y,z}, max = {x,y,z} } (a POI's plot, basement included)
+-- point = { x, y, z }: where to press E (the middle of the plot when left out)
 local function box(x, y, z, sx, sy, sz) return { type = 'box', min = { x = x, y = y - 12, z = z }, max = { x = x + sx, y = y + sy, z = z + sz } } end
 
 Config = {

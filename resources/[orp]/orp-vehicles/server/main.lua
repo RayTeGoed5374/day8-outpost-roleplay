@@ -192,10 +192,12 @@ local function targetArg(arg)
     return nil
 end
 
-RegisterCommand('dealer', function(source)
+local function showDealer(source)
     reply(source, ('[ffd200]%s[-] (/buyvehicle <model>, paid from the bank):'):format(Config.Dealer.label))
     for _, v in ipairs(Config.Catalog) do reply(source, ('%s: %s, %s'):format(v.model, v.label, cur(v.price))) end
-end, { help = 'What the vehicle dealer sells' })
+end
+
+RegisterCommand('dealer', showDealer, { help = 'What the vehicle dealer sells' })
 
 RegisterCommand('buyvehicle', function(source, args)
     if not args[1] then return reply(source, 'Usage: /buyvehicle <model> (see /dealer)') end
@@ -280,9 +282,18 @@ AddEventHandler('vehiclePlaced', function(player, vehicle)
     if setPlate then setPlate(vehicle.entityId, plate) end
 end)
 
+AddEventHandler('interactionPressed', function(player, id)
+    if id == 'veh_dealer' then return showDealer(player.source) end
+    if type(id) == 'string' and id:match('^veh_gas_') then
+        local n = native('Notify')
+        local text = ('Gas cans: %s each, paid in %s. /fuel <cans>'):format(cur(Config.FuelPrice), Config.FuelAccount)
+        if n then n(player.source, text, { type = 'info' }) else reply(player.source, text) end
+    end
+end)
+
 AddEventHandler('zoneEnter', function(player, zone)
     local loc = locations[zone]
-    if not loc then return end
+    if not loc or native('AddInteraction') then return end
     reply(player.source, loc.kind == 'dealer' and ('[ffd200]%s[-]: /dealer, /buyvehicle <model>, /sellvehicle <plate>'):format(loc.label)
         or ('[ffd200]%s[-]: /fuel <cans> (%s per can)'):format(loc.label, cur(Config.FuelPrice)))
 end)
@@ -299,6 +310,13 @@ AddEventHandler('onResourceStart', function(name)
     for _, g in ipairs(Config.GasStations) do
         AddZone(g.id, g.shape)
         locations[g.id] = { kind = 'gas', label = g.label, shape = g.shape }
+    end
+    local addI = native('AddInteraction')
+    if addI then
+        addI('veh_dealer', { pos = Config.Dealer.point or Config.Dealer.shape.center, radius = 4, text = 'Press {key} to see the vehicles' })
+        for _, g in ipairs(Config.GasStations) do
+            addI('veh_gas_' .. g.id, { pos = g.point or g.shape.center, radius = 8, text = 'Press {key} for gas cans' })
+        end
     end
     local missing = {}
     for _, n in ipairs({ 'SetVehicleOwner', 'SetVehiclePlate', 'SetVehicleLocked', 'StoreVehicle', 'RestoreVehicle' }) do

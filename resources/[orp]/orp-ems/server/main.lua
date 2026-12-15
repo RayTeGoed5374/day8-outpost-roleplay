@@ -141,11 +141,24 @@ RegisterCommand('medics', function(source)
     reply(source, ('EMS on duty: %d'):format(#core:GetPlayersOnDuty(Config.Job)))
 end, { help = 'How many medics are on duty' })
 
-RegisterCommand('supplies', function(source)
+local function showSupplies(source)
     if not isMedicOnDuty(source) then return reply(source, 'Only for EMS on duty.') end
     reply(source, ('[ffd200]Supplies[-] (at the %s, /takesupplies <number>, paid by the EMS account):'):format(Config.Hospital.label))
     for i, s in ipairs(Config.Supplies) do reply(source, ('%d. %s x%d, %s'):format(i, s.item, s.count, cur(s.cost))) end
-end, { help = 'Medical supplies medics can take (EMS on duty)' })
+end
+
+RegisterCommand('supplies', showSupplies, { help = 'Medical supplies medics can take (EMS on duty)' })
+
+local function refreshSupplyPoint()
+    local set = native('SetInteractionVisibleTo')
+    if set then set('ems_supplies', core:GetPlayersWithJob(Config.Job)) end
+end
+
+AddEventHandler('interactionPressed', function(player, id)
+    if id == 'ems_supplies' then showSupplies(player.source) end
+end)
+AddEventHandler('orp:jobChanged', function() SetTimeout(100, refreshSupplyPoint) end)
+AddEventHandler('orp:playerLoaded', function() SetTimeout(100, refreshSupplyPoint) end)
 
 RegisterCommand('takesupplies', function(source, args)
     if not IsPlayerInZone(source, Config.Hospital.id) then return reply(source, 'Only at the ' .. Config.Hospital.label .. '.') end
@@ -216,6 +229,11 @@ end)
 AddEventHandler('onResourceStart', function(name)
     if name ~= GetCurrentResourceName() then return end
     AddZone(Config.Hospital.id, Config.Hospital.shape)
+    local add = native('AddInteraction')
+    if add and Config.Hospital.SupplyPoint then
+        add('ems_supplies', { pos = Config.Hospital.SupplyPoint, radius = 2.5, text = 'Press {key} for medical supplies', visibleTo = {} })
+        SetTimeout(500, refreshSupplyPoint)
+    end
     local missing = {}
     for _, n in ipairs({ 'SetPlayerPosition', 'RevivePlayer', 'KillPlayer' }) do
         if not native(n) then missing[#missing + 1] = n end

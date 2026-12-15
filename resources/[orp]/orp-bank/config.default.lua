@@ -1,9 +1,10 @@
 -- orp-bank settings. Locations are for Navezgane; on another map, put your own positions here.
 -- type 'bank': deposit, withdraw, transfer and statement. type 'atm': deposit and withdraw.
 -- shape: { type = 'box', min = {x,y,z}, max = {x,y,z} } or { type = 'sphere', center = {x,y,z}, radius = r }
+-- point: where to stand to press E (a sphere's centre when left out)
 Config = {
     Locations = {
-        { id = 'navezgane_bank', label = 'Navezgane Bank', type = 'bank',
+        { id = 'navezgane_bank', label = 'Navezgane Bank', type = 'bank', point = { x = -1616, y = 82, z = 1822 },
           shape = { type = 'box', min = { x = -1629, y = 70, z = 1810 }, max = { x = -1604, y = 100, z = 1835 } } },
         { id = 'atm_bob',  label = 'ATM at Trader Bob',  type = 'atm', shape = { type = 'sphere', center = { x = 971,   y = 66, z = -1536 }, radius = 20 } },
         { id = 'atm_hugh', label = 'ATM at Trader Hugh', type = 'atm', shape = { type = 'sphere', center = { x = -927,  y = 76, z = 1747 },  radius = 20 } },

@@ -377,12 +377,31 @@ end, { ace = 'orp.admin', help = 'Evicts a resident (admins)', params = { { name
 
 -- ---------------------------------------------------------------- events
 
+local function pressed(source, p)
+    local s, id = state(p.id), steamId(source)
+    local r = id and s.residents['s' .. id]
+    local n = native('Notify')
+    local function tell(t, kind) if n then n(source, t, { type = kind or 'info' }) else reply(source, t) end end
+    if r then
+        return tell(r.kind == 'own' and ('%s: your home'):format(p.label)
+            or ('%s%s: rent paid until %s'):format(p.label, r.room and (', room ' .. r.room) or '', os.date('%d-%m %H:%M', r.paidUntil)), 'success')
+    end
+    if hasAccess(id, p.id) then return tell(p.label .. ': you have a key', 'success') end
+    tell(('%s: %s, rent %s%s'):format(p.label, status(p, s), cur(p.rent), p.price and (', buy ' .. cur(p.price)) or ''))
+    reply(source, '/rent' .. (p.price and ', /buyproperty' or ''))
+end
+
+AddEventHandler('interactionPressed', function(player, iid)
+    local p = type(iid) == 'string' and props[iid:match('^home_(.+)$') or '']
+    if p then pressed(player.source, p) end
+end)
+
 AddEventHandler('zoneEnter', function(player, zone)
     local propId = zone:match('^orp_(.+)$')
     local p = propId and props[propId]
     if not p then return end
     local s, id = state(propId), steamId(player.source)
-    if count(s.residents) == 0 or (p.kind == 'rooms' and count(s.residents) < p.slots) then
+    if not native('AddInteraction') and (count(s.residents) == 0 or (p.kind == 'rooms' and count(s.residents) < p.slots)) then
         reply(player.source, ('[ffd200]%s[-]: %s, rent %s%s (/rent%s)'):format(p.label, status(p, s), cur(p.rent),
             p.price and (', buy ' .. cur(p.price)) or '', p.price and ', /buyproperty' or ''))
     end
@@ -405,10 +424,16 @@ end)
 AddEventHandler('onResourceStart', function(name)
     if name ~= GetCurrentResourceName() then return end
     local houses = 0
+    local addI = native('AddInteraction')
     for _, p in ipairs(Config.Properties) do
         props[p.id] = p
         AddZone('orp_' .. p.id, p.shape)
         if p.kind == 'house' then houses = houses + 1 protect(p.id) end
+        if addI then
+            local b = p.shape
+            local pos = p.point or { x = (b.min.x + b.max.x) / 2, y = b.min.y + 13, z = (b.min.z + b.max.z) / 2 }
+            addI('home_' .. p.id, { pos = pos, radius = 3, text = 'Press {key}: ' .. p.label })
+        end
     end
     SetTimeout(60000, rentLoop)
     print(('%d properties (%d houses); protection %s'):format(#Config.Properties, houses,
