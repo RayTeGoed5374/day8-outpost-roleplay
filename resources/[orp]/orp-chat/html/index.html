@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chat</title>
+<link rel="stylesheet" href="https://orp-ui/html/orp.css" onerror="this.onerror=null;this.href='../../orp-ui/html/orp.css'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="chat" id="chat" hidden>
+  <div class="feed orp-scroll" id="feed" aria-live="polite"></div>
+  <form class="entry" id="entry" hidden autocomplete="off">
+    <input class="orp-input" id="input" maxlength="250" spellcheck="false" placeholder="Say something, or /command">
+  </form>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
