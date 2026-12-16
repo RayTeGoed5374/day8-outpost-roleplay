@@ -57,6 +57,34 @@ local function routeFor(destId)
     }
 end
 
+local trucks, dropTruck = {}, {}
+
+local function removeTruck(id)
+    local eid = trucks[id]
+    trucks[id] = nil
+    if not eid or not rawget(_G, 'DeleteVehicle') then return end
+    local v = GetVehicle(eid)
+    if not v then return end
+    if v.driver or #v.passengers > 0 then dropTruck[eid] = true return end
+    DeleteVehicle(eid)
+end
+
+local function giveTruck(id, src)
+    local t = D.Truck
+    if not t or not rawget(_G, 'SpawnVehicle') then return end
+    if trucks[id] and GetVehicle(trucks[id]) then return end
+    local p = GetPlayer(src)
+    if not p or not p.position then return end
+    local n
+    UpdateResourceKvp('truckCounter', function(c) n = (tonumber(c) or 0) + 1; return n end)
+    local steam = (tostring(id):gsub('#.*$', ''))
+    local eid, err = SpawnVehicle(t.item, { x = p.position.x + 4, y = p.position.y + 0.5, z = p.position.z }, 0,
+        { owner = steam, fuel = 1000000, plate = ('%s-%03d'):format(t.platePrefix or 'JOB', n % 1000) })
+    if not eid then log('work truck for ' .. nameOf(id) .. ' failed: ' .. tostring(err)) return end
+    trucks[id] = eid
+    notify(src, 'Your work truck is next to you', 'info')
+end
+
 local function startDelivery(player, destId)
     local id = charId(player)
     if not id or not hasJob(id, D.Job) then return false, 'only for truckers (/jobs)' end
@@ -75,6 +103,7 @@ local function startDelivery(player, destId)
     if not given then return false, 'could not load the cargo: ' .. tostring(err) end
     r.startedAt = os.time()
     routes[id] = r
+    giveTruck(id, src)
     SetPlayerData(id, 'lastRoute', r.startedAt)
     return true, r
 end
@@ -244,6 +273,18 @@ end)
 AddEventHandler('playerDropped', function(player)
     local id = charId(player.source)
     if id and routes[id] then routes[id] = nil SetTimeout(100, refreshPoints) end
+    if id then removeTruck(id) end
+end)
+
+AddEventHandler('orp:jobChanged', function(player)
+    local id = charId(player)
+    if id and trucks[id] and not hasJob(id, D.Job) then removeTruck(id) end
+end)
+
+AddEventHandler('vehicleExited', function(player, vehicle)
+    if not vehicle or not dropTruck[vehicle.entityId] then return end
+    local v = GetVehicle(vehicle.entityId)
+    if v and not v.driver and #v.passengers == 0 then dropTruck[vehicle.entityId] = nil DeleteVehicle(vehicle.entityId) end
 end)
 
 AddEventHandler('orp:characterDeleted', function(id)

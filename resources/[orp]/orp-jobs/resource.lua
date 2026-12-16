@@ -1,5 +1,5 @@
 name 'orp-jobs'
-version '0.2.1'
+version '0.2.2'
 author 'Steel Hull Studio'
 description 'Work jobs: trucker deliveries paid by distance and supply lockers for jobs such as mechanics'
 game_version '3.5'

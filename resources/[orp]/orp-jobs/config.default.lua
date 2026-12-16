@@ -29,6 +29,9 @@ Config = {
         ExtraSeconds = 600,
         -- Minutes between two routes of the same player
         CooldownMinutes = 2,
+        -- A work truck appears next to the trucker at /startdelivery when they have none yet (Day8Core 0.7.46+).
+        -- It is theirs while they are a trucker and goes when they leave or quit. nil: no truck, drive your own.
+        Truck = { item = 'vehicle4x4TruckPlaceable', platePrefix = 'JOB' },
     },
 
     -- Buyers for the gathering jobs (lumberjack, miner, farmer) are shops in orp-trader.

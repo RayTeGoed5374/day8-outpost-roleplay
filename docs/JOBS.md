@@ -35,6 +35,13 @@ mechanic (repair kits, gas cans) for mechanics.
 ## Content
 `content/items.lua` adds `orpCargoCrate`, a crate with the cardboard box icon, no value at traders.
 
+
+## Work truck (Day8Core 0.7.46+)
+At `/startdelivery` a work truck (`Truck.item`, a 4x4 truck) appears next to the trucker when they have none yet:
+theirs, with a `JOB` plate and a full tank. It stays for the next routes, so the trucker can drive back to the
+depot, and it goes when they leave the server or stop being a trucker (after they step out). `Truck = nil` turns
+it off.
+
 ## For resource developers
 `GetRoute(destination)` (distance, pay, minimum and limit seconds), `StartDelivery(player, destination?)`,
 `GetActiveRoute(player)`, `SettleDelivery(player, destination, startedAt, now)`,

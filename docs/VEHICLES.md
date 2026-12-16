@@ -56,7 +56,7 @@ Garages: Navezgane Motors and the auto mechanic. The impound lot is at the polic
 map. A stored vehicle can only come back once, so it can't be doubled.
 
 ## What comes next
-Job vehicles that spawn at the depot.
+Garage slots per player and towing fees that grow with time.
 
 ## For resource developers
 `BuyVehicle(player, model)`, `SellVehicle(player, plate)` (returns the result, or `true, 'pending'`
