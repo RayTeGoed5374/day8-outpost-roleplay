@@ -137,7 +137,7 @@
     if (!l || typeof l !== 'object') return;
     heading(Number(l.heading));
     const biome = BIOMES[l.biome] || l.biome || '';
-    $('place').textContent = [l.town, biome].filter(Boolean).join(' · ') || 'Wilderness';
+    $('place').textContent = [l.poi, biome].filter(Boolean).join(' · ') || 'Wilderness';
     $('clock').textContent = clock(Number(l.day), Number(l.hour), Number(l.minute));
     show.compass = true;
     layout();

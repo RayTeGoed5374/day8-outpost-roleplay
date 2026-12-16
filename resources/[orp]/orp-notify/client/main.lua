@@ -22,6 +22,11 @@ AddEventHandler('interactionShown', function(id, text, holdMs)
     SendNUIMessage({ action = 'prompt', id = id, text = text, holdMs = holdMs })
 end)
 
+AddEventHandler('interactionHold', function(id, holding)
+    if not active.prompts then return end
+    SendNUIMessage({ action = 'promptHold', id = id, holding = holding })
+end)
+
 AddEventHandler('interactionHidden', function(id)
     if not active.prompts then return end
     SendNUIMessage({ action = 'promptHide', id = id })

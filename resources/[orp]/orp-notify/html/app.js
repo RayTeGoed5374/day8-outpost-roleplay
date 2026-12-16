@@ -34,7 +34,7 @@
 
   function showPrompt() {
     const last = [...prompts.values()].pop();
-    if (!last) { $('prompt').hidden = true; return; }
+    if (!last) { $('prompt').hidden = true; $('prompt-bar').hidden = true; return; }
     const m = String(last.text || '').match(/\{(\w+)\}|\[(\w{1,6})\]/);
     const key = m ? (m[1] === 'key' ? 'E' : (m[1] || m[2])) : 'E';
     const text = String(last.text || '').replace(/^\s*(press|hold)\s+(\{key\}|\[\w{1,6}\]|\w)\s+(to\s+)?/i, '').replace(/\{key\}/g, key);
@@ -55,6 +55,14 @@
       case 'notify': notify(m); break;
       case 'prompt': prompts.delete(m.id); prompts.set(m.id, m); showPrompt(); break;
       case 'promptHide': prompts.delete(m.id); showPrompt(); break;
+      case 'promptHold': {
+        const p = prompts.get(m.id);
+        const bar = $('prompt-bar');
+        bar.classList.remove('run');
+        bar.hidden = !(m.holding && p && p.holdMs > 0);
+        if (!bar.hidden) { bar.style.setProperty('--ms', `${p.holdMs}ms`); void bar.offsetWidth; bar.classList.add('run'); }
+        break;
+      }
     }
   }
 

@@ -41,3 +41,9 @@ body { pointer-events: none; }
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
 }
 .hold { font-size: 0.72rem; font-weight: 600; color: var(--orp-faint); text-transform: uppercase; letter-spacing: 0.08em; }
+.prompt { position: fixed; overflow: hidden; }
+.hold-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.08); }
+.hold-bar[hidden] { display: none; }
+.hold-bar i { display: block; height: 100%; width: 0; background: var(--orp-accent); }
+.hold-bar.run i { animation: hold-fill linear forwards; animation-duration: var(--ms, 1000ms); }
+@keyframes hold-fill { to { width: 100%; } }

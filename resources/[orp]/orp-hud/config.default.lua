@@ -1,12 +1,12 @@
 -- orp-hud settings
 Config = {
-    -- true: hide the game's own HUD (stat bars, compass, day/time box, XP bar, buffs, quest tracker,
-    -- tooltips) and show the ORP HUD instead. Needs Day8Core with SetHudHidden.
+    -- true: hide the game's own HUD (stat bars, compass with day and time, location box, quest tracker,
+    -- tooltips) and show the ORP HUD instead. Needs Day8Core 0.7.42 or newer.
     HideVanillaHud = true,
     -- Vanilla parts that stay visible while the rest is hidden.
-    -- Names: toolbelt, statbars, compass, crosshair, dayTime, xpBar, buffs, questTracker, tooltips, damage
-    -- ORP has no inventory screen of its own yet, so the toolbelt and the crosshair stay.
-    KeepVanilla = { 'toolbelt', 'crosshair', 'damage' },
+    -- Names: toolbelt, statbars, itemStats (ammo, vehicle), compass, location, questTracker, party, tooltips
+    -- ORP has no inventory or ammo display of its own yet, so the toolbelt and itemStats stay.
+    KeepVanilla = { 'toolbelt', 'itemStats' },
 
     -- Turn off the vanilla challenges (list, tracker, popups) and the intro tutorial on this server
     DisableChallenges = true,
