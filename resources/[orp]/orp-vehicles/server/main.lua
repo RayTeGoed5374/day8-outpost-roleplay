@@ -563,3 +563,29 @@ AddEventHandler('onResourceStart', function(name)
     end
     if Config.Impound and addB and Config.Blips ~= false then pcall(addB, Config.Impound.id, { pos = centre(Config.Impound.shape), icon = 'ui_game_symbol_lock', label = Config.Impound.label }) end
 end)
+
+local function atGasStation(source)
+    for _, g in ipairs(Config.GasStations) do if inZone(source, g.shape) then return g end end
+    return nil
+end
+
+RegisterCommand('refuel', function(source)
+    local id = charId(source)
+    if not id or not native('SetVehicleFuel') then return notify(source, 'Refuelling needs a newer Day8', 'error') end
+    local g = atGasStation(source)
+    if not g then return notify(source, 'Go to a gas station', 'error') end
+    local v = nearestVehicle(source, function(v) return ownerOfPlate(v.plate) == id or keysOf(v.plate)[id] ~= nil end)
+    if not v then return notify(source, 'No vehicle of yours (or with your key) next to you', 'error') end
+    if not v.maxFuel or v.maxFuel <= 0 then return notify(source, 'This vehicle takes no fuel', 'error') end
+    local missing = math.ceil((v.maxFuel - v.fuel) / v.maxFuel * 100)
+    if missing <= 0 then return notify(source, 'The tank is already full', 'info') end
+    local price = missing * (Config.RefuelPricePerPercent or 2)
+    local ok, err = core:RemoveMoney(id, Config.FuelAccount or 'cash', price, 'refuel ' .. v.plate)
+    if not ok then return notify(source, ('Costs %s: %s'):format(cur(price), tostring(err)), 'error') end
+    local done, ferr = SetVehicleFuel(v.entityId, v.maxFuel)
+    if not done then
+        core:AddMoney(id, Config.FuelAccount or 'cash', price, 'refuel refund ' .. v.plate)
+        return notify(source, 'Could not: ' .. tostring(ferr), 'error')
+    end
+    notify(source, ('%s filled up (%d%%) for %s'):format(v.plate, missing, cur(price)), 'success')
+end, { help = 'Fill up the vehicle next to you at a gas station' })

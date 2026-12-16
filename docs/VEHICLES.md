@@ -14,6 +14,7 @@ vehicle is bound to its papers and gets car keys.
 | `/myvehicles` | anywhere | your registered vehicles and plates |
 | `/transfervehicle <id> <plate>` | next to the new owner | hands the papers over |
 | `/fuel <cans>` | gas station | gas cans (`ammoGasCan`) for cash, at most `FuelMaxPerPurchase` |
+| `/refuel` | gas station, next to your vehicle | fills the tank: `RefuelPricePerPercent` (2) per percent, paid in `FuelAccount` (Day8Core 0.7.45+) |
 
 Police on duty: `/runplate <plate>` shows the model and the registered owner.
 Admins (`orp.admin`): `/givevehicle <id> <model>` gives and registers a vehicle.
@@ -55,7 +56,7 @@ Garages: Navezgane Motors and the auto mechanic. The impound lot is at the polic
 map. A stored vehicle can only come back once, so it can't be doubled.
 
 ## What comes next
-Fuel stations that fill the tank directly, and job vehicles that spawn at the depot.
+Job vehicles that spawn at the depot.
 
 ## For resource developers
 `BuyVehicle(player, model)`, `SellVehicle(player, plate)` (returns the result, or `true, 'pending'`

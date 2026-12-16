@@ -58,4 +58,8 @@ Config = {
     -- with /unimpound <plate>, for fee (from the bank, into the society account of `society`).
     Impound = { id = 'impound_lot', label = 'Impound lot (police station)', fee = 500, society = 'police',
                 shape = { type = 'sphere', center = { x = -452, y = 77, z = 1742 }, radius = 35 } },
+
+    -- /refuel at a gas station fills the nearest vehicle you own or have a key for (Day8Core 0.7.45+).
+    -- Price per percent of the tank, paid in FuelAccount: 2 means an empty tank costs $200.
+    RefuelPricePerPercent = 2,
 }
