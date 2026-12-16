@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HUD</title>
+<link rel="stylesheet" href="https://orp-ui/html/orp.css" onerror="this.onerror=null;this.href='../../orp-ui/html/orp.css'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="hud" id="hud" hidden>
+  <div class="hud-job">
+    <span class="duty" id="duty" hidden></span>
+    <span class="job" id="job"></span>
+  </div>
+  <div class="hud-money">
+    <div class="money-row" id="row-cash"><span class="money-label">Cash</span><span class="money-value" id="cash"></span></div>
+    <div class="money-row" id="row-bank"><span class="money-label">Bank</span><span class="money-value" id="bank"></span></div>
+    <div class="money-row black" id="row-black" hidden><span class="money-label">Black</span><span class="money-value" id="black"></span></div>
+  </div>
+  <div class="deltas" id="deltas" aria-live="polite"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

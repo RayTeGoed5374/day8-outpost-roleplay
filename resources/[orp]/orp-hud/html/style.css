@@ -1,0 +1,44 @@
+.hud {
+  position: fixed; top: 8.4vh; right: 0.9vh; width: 24vh;
+  display: flex; flex-direction: column; gap: 0.45rem;
+  font-family: var(--orp-font); color: var(--orp-text);
+  animation: orp-fade 0.3s var(--orp-ease);
+  pointer-events: none;
+}
+.hud[hidden] { display: none; }
+
+.hud-job, .hud-money {
+  background: rgba(10, 11, 13, 0.8);
+  border: 1px solid var(--orp-line);
+  border-radius: var(--orp-radius-sm);
+  backdrop-filter: blur(10px);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.hud-job { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; font-size: 0.82rem; font-weight: 600; }
+.job { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.duty { flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--orp-faint); }
+.duty.on { background: var(--orp-ok); box-shadow: 0 0 0 3px rgba(63, 185, 127, 0.18); }
+
+.hud-money { padding: 0.35rem 0.75rem; }
+.money-row { display: flex; justify-content: space-between; align-items: baseline; padding: 0.18rem 0; }
+.money-row + .money-row { border-top: 1px solid var(--orp-line); }
+.money-label { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--orp-faint); }
+.money-value { font-size: 0.92rem; font-weight: 650; font-variant-numeric: tabular-nums; transition: color 0.4s; }
+.money-row.black .money-value { color: #c9a227; }
+.money-value.up { color: var(--orp-ok); }
+.money-value.down { color: var(--orp-danger); }
+.money-row[hidden] { display: none; }
+
+.deltas { display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem; }
+.delta {
+  padding: 0.2rem 0.55rem; font-size: 0.8rem; font-weight: 650; font-variant-numeric: tabular-nums;
+  border-radius: 999px; background: rgba(10, 11, 13, 0.8); border: 1px solid var(--orp-line);
+  animation: hud-delta 3.2s var(--orp-ease) forwards;
+}
+.delta.up { color: var(--orp-ok); }
+.delta.down { color: var(--orp-danger); }
+@keyframes hud-delta {
+  0% { opacity: 0; transform: translateY(-0.3rem); }
+  10%, 75% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(0.3rem); }
+}
