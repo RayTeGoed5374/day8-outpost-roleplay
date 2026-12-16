@@ -2,8 +2,8 @@
 
 Buying, owning and fuelling vehicles. The vehicles are the game's own: the dealer hands over the
 placeable item (bicycle, minibike, motorcycle, 4x4 truck, gyrocopter), the buyer places it and drives.
-orp-vehicles keeps the registration papers: owner and plate. Keys, locks, garages and plates on the
-vehicle itself come with Day8's vehicle natives (day8-core#43).
+orp-vehicles keeps the registration papers: owner and plate. With Day8Core 0.7.45 or newer, a placed
+vehicle is bound to its papers and gets car keys.
 
 ## For players
 | Command | Where | What |
@@ -27,11 +27,24 @@ Admins (`orp.admin`): `/givevehicle <id> <model>` gives and registers a vehicle.
 sales, or nil), `MaxVehicles` (5), `PlatePrefix` ('NAV': plates like NAV-0042), `FuelItem`,
 `FuelPrice` (4 per can), `FuelMaxPerPurchase`, `FuelAccount` ('cash'), `GasStations`.
 
-## What waits for Day8 (day8-core#43)
-Once Day8 has the `vehiclePlaced` event and `SetVehicleOwner` / `SetVehiclePlate`, a placed vehicle is
-bound to its registration (owner and plate on the vehicle). Locks with keys for other players,
-garages (`StoreVehicle` / `RestoreVehicle`), impound and fuel stations that fill the tank directly
-follow on the same natives. The start line in the server log says which natives it still waits for.
+## Keys and locks (Day8Core 0.7.45+)
+When a bought vehicle is placed, it gets its owner and plate, and it is locked. The owner and anyone
+with a key can still drive it; anyone else can't get in.
+
+| Command | Where | What |
+|---|---|---|
+| `/lock` | next to the vehicle | locks or unlocks the nearest vehicle you own or have a key for |
+| `/givekeys <id>` | next to your vehicle | gives that player a key |
+| `/takekeys <id>` | next to your vehicle | takes the key back |
+
+Keys go with a sale or a transfer. Settings: `LockOnPlace` (true), `KeyRange` (6 m).
+
+## Map
+The dealer and the gas stations are on the map and the compass (Day8Core 0.7.44+, `Blips`).
+
+## What comes next
+Garages and impound on Day8's `StoreVehicle` / `RestoreVehicle`, and fuel stations that fill the tank
+directly. The start line in the server log says which natives it still waits for.
 
 ## For resource developers
 `BuyVehicle(player, model)`, `SellVehicle(player, plate)` (returns the result, or `true, 'pending'`

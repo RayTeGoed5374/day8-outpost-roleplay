@@ -36,11 +36,16 @@ payment that goes through resets the count.
 Each property is its POI's plot with the basement (`box(x, y, z, sizeX, sizeY, sizeZ)` in the config,
 from the map's prefabs.xml). On another map, list your own.
 
-## What waits for Day8 (day8-core#44)
-With `AddProtectedArea`, every house becomes a protected area. Only residents and key holders may build,
-break or open anything inside, and keys given or taken update it at once. Rooms stay unprotected
-until per-room shapes are configured. orp-housing switches this on by itself; the start line in the server log
-says whether protection is on.
+## Protection and the break-in alarm (Day8Core 0.7.43+)
+Every rented or owned house is a protected area. Only the residents and key holders may build, break,
+dig or open anything inside, and keys given or taken update it at once. Rooms (motel, apartments) stay
+unprotected. The start line in the server log says whether protection is on.
+
+When someone without a key tries anyway, the residents and key holders who are online get an alarm,
+and the police get a dispatch call (at most once per house every `AlarmCooldownSeconds`). Settings:
+`BreakInAlarm`, `BreakInCallsPolice`, `AlarmCooldownSeconds` (120).
+
+Properties are on the map and the compass with their rent (Day8Core 0.7.44+, `Blips`).
 
 ## For resource developers
 `Rent(player, property)` (returns the room number for rooms), `Buy`, `MoveOut`, `Sell`,
