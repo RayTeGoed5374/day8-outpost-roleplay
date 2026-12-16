@@ -430,13 +430,17 @@ AddEventHandler('onResourceStart', function(name)
         if addB and s.blip then addB('shop_' .. s.id, { pos = s.pos, icon = s.blip.icon, label = s.label }) end
         if addM then addM('shop_' .. s.id, { pos = { x = s.pos.x, y = s.pos.y - 0.95, z = s.pos.z }, type = 'cylinder', color = { r = 255, g = 210, b = 0, a = 90 }, size = { x = 1.2, y = 0.4, z = 1.2 }, drawDistance = 25 }) end
     end
-    local off = native('DisableAllTraders')
-    if Config.DisableVanillaTraders and off then off() end
+    local switch, legacy = native('SetWorldSystem'), native('DisableAllTraders')
+    local off = false
+    if Config.DisableVanillaTraders then
+        if switch then off = pcall(switch, 'traders', false) end
+        if not off and legacy then off = pcall(legacy) end
+    end
     local items = 0
     for _, s in ipairs(order) do items = items + #s.entries end
     local function yn(f) return f and 'on' or 'not in this Day8' end
     print(('%d shops, %d items for sale; vanilla traders %s; prompts %s, blips %s, markers %s'):format(#order, items,
-        not Config.DisableVanillaTraders and 'kept' or (off and 'switched off' or 'still on (this Day8 cannot switch them off yet)'),
+        not Config.DisableVanillaTraders and 'kept' or (off and 'switched off' or 'still on (this Day8 cannot switch them off)'),
         yn(addI), yn(addB), yn(addM)))
 end)
 
@@ -462,4 +466,10 @@ exports('ChangeStock', function(shopId, item, delta)
     local e = s and (s.index[item] or s.buysIndex[item])
     if not e then return false end
     return changeStock(shopId, item, delta, e.max)
+end)
+
+AddEventHandler('onResourceStop', function(name)
+    if name ~= GetCurrentResourceName() or not Config.DisableVanillaTraders then return end
+    local reset = rawget(_G, 'ResetWorldSystem')
+    if reset then pcall(reset, 'traders') end
 end)
