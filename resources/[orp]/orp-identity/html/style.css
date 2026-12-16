@@ -154,7 +154,8 @@
 .figure svg { height: 100%; width: auto; max-width: 100%; filter: drop-shadow(0 1.2rem 1.8rem rgba(0, 0, 0, 0.55)); transition: transform 0.35s var(--orp-ease); transform-origin: 50% 100%; }
 .stage-hint { position: absolute; left: 50%; bottom: 0.8rem; transform: translateX(-50%); padding: 0.45rem 0.9rem; font-size: 0.76rem; font-weight: 600; color: var(--orp-muted); background: var(--orp-bg); border: 1px solid var(--orp-line); border-radius: 999px; }
 .stage-hint[hidden] { display: none; }
-.app.live-model .app, .app.live-model { background: linear-gradient(90deg, rgba(6, 7, 9, 0.95) 0%, rgba(6, 7, 9, 0.85) 55%, transparent 80%); }
+.app.live-model { background: transparent; }
+.app.live-model::before { display: none; }
 .app.live-model .figure, .app.live-model .stage::before { display: none; }
 
 @media (max-width: 1100px) {
@@ -165,3 +166,11 @@
 .modal-title { margin: 0 0 0.5rem; font-size: 1.15rem; font-weight: 650; }
 .modal-text { margin: 0 0 1.1rem; font-size: 0.88rem; line-height: 1.55; color: var(--orp-muted); }
 .modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.3rem; }
+
+.dd { position: relative; }
+.dd-btn { width: 100%; height: 3rem; text-align: left; background-color: rgba(255, 255, 255, 0.035); color: var(--orp-text); font: 500 0.95rem var(--orp-font); }
+.dd-btn.is-empty { color: var(--orp-muted); }
+.dd-list { position: fixed; z-index: 50; padding: 0.3rem; background: #181b20; border: 1px solid var(--orp-line-strong); border-radius: var(--orp-radius-sm); box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.55); animation: orp-rise 0.12s var(--orp-ease); }
+.dd-item { display: block; width: 100%; padding: 0.5rem 0.7rem; text-align: left; font: 500 0.9rem var(--orp-font); color: var(--orp-muted); background: none; border: 0; border-radius: 0.3rem; cursor: pointer; }
+.dd-item:hover { color: var(--orp-text); background: var(--orp-panel-3); }
+.dd-item.is-selected { color: #fff; background: var(--orp-accent-soft); }

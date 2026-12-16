@@ -47,7 +47,11 @@
     clearTimeout(lookTimer);
     lookTimer = setTimeout(() => {
       const d = state.draft;
-      if (d) post('preview', { male: d.male, appearance: d.appearance, body: d.body, clothing: d.clothing });
+      if (!d) return;
+      const r = $('stage').getBoundingClientRect();
+      const W = window.innerWidth || 1, H = window.innerHeight || 1;
+      const rect = r.width > 0 ? { x: r.left / W, y: r.top / H, w: r.width / W, h: r.height / H } : null;
+      post('preview', { male: d.male, appearance: d.appearance, body: d.body, clothing: d.clothing, rect });
     }, 120);
   }
 
@@ -384,12 +388,47 @@
     return el('div', { class: 'field' }, head(label, `f-${key}`, err), el('div', { class: 'icon-input' }, input, icon(iconName)));
   }
 
+  // Own dropdowns: a native <select> opens a separate popup window that the game's HTML engine does not draw.
+  let openList = null;
+  function closeList() { if (openList) { openList.remove(); openList = null; } }
+  document.addEventListener('mousedown', (e) => { if (openList && !e.target.closest('.dd')) closeList(); });
+  document.addEventListener('scroll', (e) => { if (openList && e.target !== openList) closeList(); }, true);
+  window.addEventListener('resize', () => closeList());
+
   function dropdown(id, values, current, placeholder, onPick) {
-    const s = el('select', { class: `orp-select${errors.dob ? ' is-invalid' : ''}`, id, 'aria-label': placeholder });
-    s.append(el('option', { value: '', text: placeholder, disabled: true, selected: !current }));
-    for (const v of values) s.append(el('option', { value: String(v.value), text: v.label, selected: String(v.value) === String(current) }));
-    s.addEventListener('change', () => { onPick(s.value); if (errors.dob) { errors.dob = ''; renderStep(); } else renderCard(); });
-    return s;
+    const cur = values.find((v) => String(v.value) === String(current));
+    const box = el('div', { class: 'dd' });
+    const btn = el('button', {
+      type: 'button', id, class: `orp-select dd-btn${errors.dob ? ' is-invalid' : ''}${cur ? '' : ' is-empty'}`, 'aria-haspopup': 'listbox', text: cur ? cur.label : placeholder,
+    });
+    const pick = (v) => {
+      closeList();
+      onPick(String(v.value));
+      btn.textContent = v.label; btn.classList.remove('is-empty');
+      if (errors.dob) { errors.dob = ''; renderStep(); } else renderCard();
+    };
+    btn.addEventListener('click', () => {
+      const wasOpen = openList && openList.owner === btn;
+      closeList();
+      if (wasOpen) return;
+      const list = el('div', { class: 'dd dd-list orp-scroll', role: 'listbox' });
+      list.owner = btn;
+      for (const v of values) {
+        const sel = String(v.value) === String(current);
+        list.append(el('button', { type: 'button', class: `dd-item${sel ? ' is-selected' : ''}`, role: 'option', 'aria-selected': String(sel), text: v.label, onclick: () => pick(v) }));
+      }
+      const r = btn.getBoundingClientRect();
+      list.style.left = `${r.left}px`; list.style.width = `${r.width}px`;
+      const below = window.innerHeight - r.bottom - 12;
+      if (below > 160) { list.style.top = `${r.bottom + 4}px`; list.style.maxHeight = `${Math.min(below, 15 * 16 * (window.innerHeight / 900))}px`; }
+      else { list.style.bottom = `${window.innerHeight - r.top + 4}px`; list.style.maxHeight = `${r.top - 12}px`; }
+      document.body.append(list);
+      openList = list;
+      const selEl = list.querySelector('.is-selected');
+      if (selEl) list.scrollTop = selEl.offsetTop - list.clientHeight / 2;
+    });
+    box.append(btn);
+    return box;
   }
 
   const views = {
@@ -667,6 +706,13 @@
   });
   stage.addEventListener('pointerup', () => { drag = null; });
   stage.addEventListener('wheel', (e) => post('zoom', { delta: Math.sign(e.deltaY) }), { passive: true });
+
+  if (!preview) {
+    document.addEventListener('focusin', (e) => console.warn('[diag] focus ' + (e.target.id || e.target.tagName)));
+    document.addEventListener('keydown', (e) => console.warn('[diag] keydown ' + e.key + ' on ' + (document.activeElement && (document.activeElement.id || document.activeElement.tagName))));
+    document.addEventListener('keypress', (e) => console.warn('[diag] keypress ' + e.key));
+    window.addEventListener('focus', () => console.warn('[diag] window focus'));
+  }
 
   window.ORP_CHARACTERS = { open, startCreate, onMessage };
   if (!preview) post('ready', {});
