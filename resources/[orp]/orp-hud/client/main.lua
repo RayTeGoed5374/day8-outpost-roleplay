@@ -16,7 +16,12 @@ RegisterCommand('hud', function()
     SendNUIMessage({ action = visible and 'show' or 'hide' })
 end)
 
+RegisterNUICallback('ready', function(_, cb)
+    cb({ ok = true })
+    TriggerServerEvent('orp-hud:ready')
+end)
+
 CreateThread(function()
-    Wait(500)
+    Wait(2000)
     TriggerServerEvent('orp-hud:ready')
 end)

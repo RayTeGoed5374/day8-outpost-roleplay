@@ -489,10 +489,16 @@
     post('cancelCreate', {});
   }
 
+  const list = (v) => (Array.isArray(v) ? v : v && typeof v === 'object' ? Object.values(v) : []);
+
   function open(m) {
     state.server = m.server || state.server;
     state.maxSlots = m.maxSlots || 3;
-    state.slots = m.slots || [];
+    state.slots = list(m.slots);
+    if (m.options) {
+      for (const k of Object.keys(m.options)) if (k !== 'outfits') m.options[k] = list(m.options[k]);
+      if (m.options.outfits) for (const k of Object.keys(m.options.outfits)) m.options.outfits[k] = list(m.options.outfits[k]);
+    }
     state.options = m.options || state.options;
     Object.assign(state.rules, m.rules || {});
     const playable = state.slots.filter((s) => !s.empty);
@@ -500,6 +506,7 @@
     $('app').hidden = false;
     show('select');
     renderSlots();
+    requestAnimationFrame(() => requestAnimationFrame(() => post('shown', {})));
     if (m.create) { startCreate(m.create); return; }
     if (state.selected) post('selectSlot', { slot: state.selected });
   }
@@ -508,7 +515,7 @@
     if (!m || typeof m !== 'object') return;
     if (m.action === 'open') open(m);
     else if (m.action === 'close') { $('app').hidden = true; document.querySelector('.orp-modal-backdrop')?.remove(); }
-    else if (m.action === 'slots') { state.slots = m.slots || []; if (state.view === 'select') renderSlots(); }
+    else if (m.action === 'slots') { state.slots = list(m.slots); if (state.view === 'select') renderSlots(); }
     else if (m.action === 'error') { if (state.view === 'create') $('create-error').textContent = m.message || ''; else showSelectError(m.message); }
   }
 
@@ -517,6 +524,11 @@
   $('next').addEventListener('click', next);
   $('back').addEventListener('click', back);
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('app').hidden && !document.querySelector('.orp-modal-backdrop')) {
+      e.preventDefault();
+      post('escape', {});
+      return;
+    }
     if (state.view !== 'select' || document.querySelector('.orp-modal-backdrop')) return;
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     const filled = state.slots.filter((s) => !s.empty).map((s) => s.slot).sort();
@@ -540,4 +552,5 @@
   stage.addEventListener('wheel', (e) => post('zoom', { delta: Math.sign(e.deltaY) }), { passive: true });
 
   window.ORP_CHARACTERS = { open, startCreate, onMessage };
+  if (!preview) post('ready', {});
 })();

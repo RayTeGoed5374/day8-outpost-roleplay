@@ -1,14 +1,29 @@
 local pending
+local open = false
+
+SetNuiFocus(false, false)
 
 local function close()
+    open = false
     SendNUIMessage({ action = 'close' })
     SetNuiFocus(false, false)
 end
 
 RegisterNetEvent('orp-identity:open', function(payload)
+    open = true
     payload.action = 'open'
     SendNUIMessage(payload)
-    SetNuiFocus(true, true)
+end)
+
+RegisterNUICallback('shown', function(_, cb)
+    cb({ ok = true })
+    if open then SetNuiFocus(true, true) end
+end)
+
+RegisterNUICallback('escape', function(_, cb)
+    cb({ ok = true })
+    close()
+    Notify('Type /character to open the character screen again.', { type = 'info', seconds = 6 })
 end)
 
 RegisterNetEvent('orp-identity:result', function(result)
@@ -38,7 +53,16 @@ for _, name in ipairs({ 'preview', 'rotate', 'zoom', 'selectSlot', 'creating', '
     RegisterNUICallback(name, function(_, cb) cb({ ok = true }) end)
 end
 
+RegisterCommand('character', function()
+    TriggerServerEvent('orp-identity:ready')
+end)
+
+RegisterNUICallback('ready', function(_, cb)
+    cb({ ok = true })
+    TriggerServerEvent('orp-identity:ready')
+end)
+
 CreateThread(function()
-    Wait(800)
+    Wait(2000)
     TriggerServerEvent('orp-identity:ready')
 end)

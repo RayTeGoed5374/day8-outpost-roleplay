@@ -51,4 +51,7 @@
 
   window.addEventListener('message', (e) => onMessage(e.data));
   window.ORP_HUD = { onMessage };
+  if (typeof GetParentResourceName === 'function') {
+    fetch(`https://${GetParentResourceName()}/ready`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
+  }
 })();

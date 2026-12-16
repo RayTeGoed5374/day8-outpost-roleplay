@@ -201,8 +201,7 @@ end
 
 AddEventHandler('playerSpawned', function(player)
     if core:GetCharacter(player.source) and not isRegistered(player.source) then
-        remind(player.source)
-        openScreen(player.source)
+        if Config.UseScreen then openScreen(player.source) else remind(player.source) end
     end
 end)
 
