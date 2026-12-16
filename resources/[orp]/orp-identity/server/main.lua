@@ -110,6 +110,8 @@ end
 
 local function openScreen(src)
     if not Config.UseScreen or not core:GetCharacter(src) then return end
+    local p = GetPlayer(src)
+    if not p or (p.entityId or -1) < 0 then return end
     TriggerClientEvent('orp-identity:open', src, screenPayload(src))
 end
 
