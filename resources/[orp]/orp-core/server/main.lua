@@ -11,6 +11,8 @@ local function log(category, message, data)
 end
 
 local function steamId64(source)
+    local byChar = rawget(_G, 'GetPlayerCharacterId')
+    if byChar then return byChar(source) end
     local s = GetPlayerSteamId(source)
     if not s then return nil end
     return (s:gsub('^Steam_', ''))
@@ -22,7 +24,7 @@ local function idOf(player)
         if o then return o.id end
         return steamId64(player)
     end
-    if type(player) == 'string' and player:match('^%d+$') then return player end
+    if type(player) == 'string' and (player:match('^%d+$') or player:match('^%d+#%d+$')) then return player end
     return nil
 end
 

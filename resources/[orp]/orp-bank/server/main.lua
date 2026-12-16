@@ -40,21 +40,24 @@ local function statement(player, line)
     end)
 end
 
-local function steamId(player)
-    if type(player) == 'string' then return player end
+local function charId(player)
+    if type(player) == 'string' then return (player:match('^%d+$') or player:match('^%d+#%d+$')) and player or nil end
+    if type(player) ~= 'number' or player <= 0 then return nil end
+    local byChar = rawget(_G, 'GetPlayerCharacterId')
+    if byChar then return byChar(player) end
     local s = GetPlayerSteamId(player)
     return s and (s:gsub('^Steam_', '')) or nil
 end
 
 local function deposit(player, amount, where)
     local ok, res = core:MoveMoney(player, 'cash', 'bank', amount, 'deposit ' .. (where or ''))
-    if ok then statement(steamId(player), { t = os.time(), kind = 'deposit', amount = tonumber(amount), balance = res.bank, where = where }) end
+    if ok then statement(charId(player), { t = os.time(), kind = 'deposit', amount = tonumber(amount), balance = res.bank, where = where }) end
     return ok, res
 end
 
 local function withdraw(player, amount, where)
     local ok, res = core:MoveMoney(player, 'bank', 'cash', amount, 'withdraw ' .. (where or ''))
-    if ok then statement(steamId(player), { t = os.time(), kind = 'withdraw', amount = tonumber(amount), balance = res.bank, where = where }) end
+    if ok then statement(charId(player), { t = os.time(), kind = 'withdraw', amount = tonumber(amount), balance = res.bank, where = where }) end
     return ok, res
 end
 
@@ -66,7 +69,7 @@ local function transfer(from, to, amount, where)
     local ok, err = core:TransferMoney(from, to, 'bank', n, 'bank transfer')
     if not ok then return false, err end
     if fee > 0 then core:RemoveMoney(from, 'bank', fee, 'transfer fee') end
-    local fromId, toId = steamId(from), steamId(to)
+    local fromId, toId = charId(from), charId(to)
     statement(fromId, { t = os.time(), kind = 'transfer out', amount = n, fee = fee, other = toId, balance = core:GetMoney(fromId, 'bank'), where = where })
     statement(toId, { t = os.time(), kind = 'transfer in', amount = n, other = fromId, balance = core:GetMoney(toId, 'bank'), where = where })
     return true, fee
@@ -161,10 +164,10 @@ end)
 exports('Deposit', deposit)
 exports('Withdraw', withdraw)
 exports('Transfer', transfer)
-exports('GetStatement', function(player) return GetPlayerData(steamId(player), 'statement') or {} end)
+exports('GetStatement', function(player) return GetPlayerData(charId(player), 'statement') or {} end)
 exports('GetLocations', function() return Config.Locations end)
 exports('ClearStatement', function(player)
-    local id = steamId(player)
+    local id = charId(player)
     if not id then return false end
     DeletePlayerData(id, 'statement')
     return true

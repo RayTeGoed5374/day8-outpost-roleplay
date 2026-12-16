@@ -4,9 +4,11 @@ local lastCall = {}
 
 local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
 
-local function steamId(player)
-    if type(player) == 'string' then return player:match('^%d+$') and player or nil end
+local function charId(player)
+    if type(player) == 'string' then return (player:match('^%d+$') or player:match('^%d+#%d+$')) and player or nil end
     if type(player) ~= 'number' or player <= 0 then return nil end
+    local byChar = rawget(_G, 'GetPlayerCharacterId')
+    if byChar then return byChar(player) end
     local s = GetPlayerSteamId(player)
     return s and (s:gsub('^Steam_', '')) or nil
 end
@@ -53,7 +55,7 @@ local function addCall(job, caller, message, pos, kind)
     local open = 0
     for _, c in pairs(calls) do if c.job == job then open = open + 1 end end
     if open >= Config.MaxCalls then return false, 'too many open calls' end
-    local id = steamId(caller)
+    local id = charId(caller)
     if not pos and type(caller) == 'number' then local p = GetPlayer(caller) pos = p and p.position end
     local n = nextId
     nextId = nextId + 1
@@ -80,7 +82,7 @@ local function getCalls(job)
 end
 
 local function mayHandle(player, c)
-    local id = steamId(player)
+    local id = charId(player)
     return id and c and core:GetJob(id).name == c.job and core:IsOnDuty(id)
 end
 
@@ -88,7 +90,7 @@ local function respond(player, callId)
     local c = calls[tonumber(callId)]
     if not c then return false, 'no such call' end
     if not mayHandle(player, c) then return false, 'not your job, or you are off duty' end
-    local id = steamId(player)
+    local id = charId(player)
     for _, r in ipairs(c.responders) do if r == id then return false, 'already responding' end end
     table.insert(c.responders, id)
     reply(c.caller and sourceOf(c.caller), ('%s %s is on the way.'):format(jobLabel(c.job), nameOf(id)))
@@ -105,7 +107,7 @@ end
 
 for _, cc in ipairs(Config.CallCommands) do
     RegisterCommand(cc.command, function(source, args)
-        local id = steamId(source)
+        local id = charId(source)
         if id and lastCall[id] and os.time() - lastCall[id] < Config.CallCooldown then return reply(source, 'Wait a moment before calling again.') end
         local msg = table.concat(args, ' ')
         if msg == '' then return reply(source, ('Usage: /%s <what is happening>'):format(cc.command)) end
@@ -133,7 +135,7 @@ RegisterCommand('respond', function(source, args)
     if not ok then return reply(source, 'Not responding: ' .. tostring(c) .. ' (/calls)') end
     if c.pos then reply(source, ('Call #%d:%s, at (%d, %d).'):format(c.id, whereFrom(source, c.pos), math.floor(c.pos.x), math.floor(c.pos.z))) end
     for _, src in ipairs(core:GetPlayersOnDuty(c.job)) do
-        if src ~= source then reply(src, ('%s responds to #%d.'):format(nameOf(steamId(source)), c.id)) end
+        if src ~= source then reply(src, ('%s responds to #%d.'):format(nameOf(charId(source)), c.id)) end
     end
 end, { help = 'Responds to a call (on duty)', params = { { name = 'call' } } })
 
@@ -145,7 +147,7 @@ end, { help = 'Closes a call of your job (on duty)', params = { { name = 'call' 
 RegisterCommand('panic', function(source)
     local j = core:GetJob(source)
     if not Config.PanicJobs[j.name] or not core:IsOnDuty(source) then return reply(source, 'Only for emergency services on duty.') end
-    for _, job in ipairs(Config.PanicAlerts) do addCall(job, source, ('PANIC: %s %s needs help'):format(j.label, nameOf(steamId(source))), nil, 'PANIC') end
+    for _, job in ipairs(Config.PanicAlerts) do addCall(job, source, ('PANIC: %s %s needs help'):format(j.label, nameOf(charId(source))), nil, 'PANIC') end
     reply(source, 'Panic sent.')
 end, { help = 'Alerts police and EMS on duty to your position' })
 

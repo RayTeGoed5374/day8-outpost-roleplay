@@ -6,9 +6,11 @@ local function native(name) return rawget(_G, name) end
 local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
 local function cur(n) return '$' .. tostring(math.floor(n)) end
 
-local function steamId(player)
-    if type(player) == 'string' then return player:match('^%d+$') and player or nil end
+local function charId(player)
+    if type(player) == 'string' then return (player:match('^%d+$') or player:match('^%d+#%d+$')) and player or nil end
     if type(player) ~= 'number' or player <= 0 then return nil end
+    local byChar = rawget(_G, 'GetPlayerCharacterId')
+    if byChar then return byChar(player) end
     local s = GetPlayerSteamId(player)
     return s and (s:gsub('^Steam_', '')) or nil
 end
@@ -26,7 +28,7 @@ end
 local function log(message) TriggerEvent('orp:log', 'ems', message, {}) end
 
 local function isMedicOnDuty(player)
-    local id = steamId(player)
+    local id = charId(player)
     return id ~= nil and core:GetCharacter(id) ~= nil and core:GetJob(id).name == Config.Job and core:IsOnDuty(id) == true
 end
 
@@ -43,7 +45,7 @@ local function causeOf(killer)
 end
 
 local function reportDeath(player, pos, cause)
-    local id = steamId(player)
+    local id = charId(player)
     if not id or not core:GetCharacter(id) then return false, 'unknown player' end
     SetPlayerData(id, 'lastDeath', { t = os.time(), pos = pos, cause = cause or 'unknown', billed = false })
     log(('%s died (%s)%s'):format(nameOf(id), cause or 'unknown', pos and (' at %d, %d'):format(math.floor(pos.x), math.floor(pos.z)) or ''))
@@ -53,7 +55,7 @@ local function reportDeath(player, pos, cause)
 end
 
 local function chargeRespawn(player)
-    local id = steamId(player)
+    local id = charId(player)
     if not id or not core:GetCharacter(id) then return false, 'unknown player' end
     local d = GetPlayerData(id, 'lastDeath')
     if not d then return false, 'no death to bill' end
@@ -109,7 +111,7 @@ local function giveUp(id)
 end
 
 local function revive(medic, target)
-    local m, t = steamId(medic), steamId(target)
+    local m, t = charId(medic), charId(target)
     if not isMedicOnDuty(m) then return false, 'only for EMS on duty' end
     if not t or t == m then return false, 'not yourself' end
     if not downed[t] then return false, 'not downed' end
@@ -130,7 +132,7 @@ local function revive(medic, target)
 end
 
 local function takeSupplies(medic, index)
-    local id = steamId(medic)
+    local id = charId(medic)
     if not isMedicOnDuty(id) then return false, 'only for EMS on duty' end
     local s = Config.Supplies[tonumber(index)]
     if not s then return false, 'no such supply (/supplies)' end
@@ -207,16 +209,16 @@ RegisterCommand('revive', function(source, args)
 end, { help = 'Revives a downed player next to you (EMS on duty)', params = { { name = 'id' } } })
 
 RegisterCommand('giveup', function(source)
-    local ok, err = giveUp(steamId(source))
+    local ok, err = giveUp(charId(source))
     if not ok then reply(source, 'Not now: ' .. tostring(err)) end
 end, { help = 'Respawns at the hospital when downed (after the wait)' })
 
 AddEventHandler('interactionPressed', function(player, iid)
-    if iid == 'ems_respawn_' .. tostring(player.source) then giveUp(steamId(player.source)) end
+    if iid == 'ems_respawn_' .. tostring(player.source) then giveUp(charId(player.source)) end
 end)
 
 AddEventHandler('playerDied', function(player, killer)
-    local id = steamId(player.source)
+    local id = charId(player.source)
     if not id then return end
     local wasDown = downed[id] ~= nil
     clearDowned(id, player.source)
@@ -228,7 +230,7 @@ AddEventHandler('playerDied', function(player, killer)
 end)
 
 AddEventHandler('playerDowned', function(player, killer)
-    local id, src = steamId(player.source), player.source
+    local id, src = charId(player.source), player.source
     if not id then return end
     local token = {}
     local d = { t = os.time(), pos = player.position, src = src, token = token }
@@ -255,7 +257,7 @@ AddEventHandler('playerDowned', function(player, killer)
 end)
 
 AddEventHandler('playerRespawned', function(player)
-    local id = steamId(player.source)
+    local id = charId(player.source)
     if not id then return end
     clearDowned(id, player.source)
     if Config.RespawnAtHospital then teleport(id, Config.RespawnPoint) end
@@ -264,7 +266,7 @@ AddEventHandler('playerRespawned', function(player)
 end)
 
 AddEventHandler('playerDropped', function(player)
-    local id = steamId(player.source)
+    local id = charId(player.source)
     if id then clearDowned(id, player.source) end
 end)
 
@@ -290,10 +292,10 @@ AddEventHandler('onResourceStart', function(name)
         or ('ready; waiting for Day8 natives %s (deaths are vanilla deaths with an alert and a bill until then)'):format(table.concat(missing, ', ')))
 end)
 
-exports('IsDowned', function(player) local id = steamId(player) return id ~= nil and downed[id] ~= nil end)
+exports('IsDowned', function(player) local id = charId(player) return id ~= nil and downed[id] ~= nil end)
 exports('Revive', revive)
 exports('ReportDeath', reportDeath)
 exports('ChargeRespawn', chargeRespawn)
-exports('GetLastDeath', function(player) local id = steamId(player) return id and GetPlayerData(id, 'lastDeath') or nil end)
+exports('GetLastDeath', function(player) local id = charId(player) return id and GetPlayerData(id, 'lastDeath') or nil end)
 exports('TakeSupplies', takeSupplies)
 exports('GetSupplies', function() return Config.Supplies end)

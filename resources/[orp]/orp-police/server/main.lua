@@ -6,9 +6,11 @@ local function native(name) return rawget(_G, name) end
 local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
 local function cur(n) return '$' .. tostring(math.floor(n)) end
 
-local function steamId(player)
-    if type(player) == 'string' then return player:match('^%d+$') and player or nil end
+local function charId(player)
+    if type(player) == 'string' then return (player:match('^%d+$') or player:match('^%d+#%d+$')) and player or nil end
     if type(player) ~= 'number' or player <= 0 then return nil end
+    local byChar = rawget(_G, 'GetPlayerCharacterId')
+    if byChar then return byChar(player) end
     local s = GetPlayerSteamId(player)
     return s and (s:gsub('^Steam_', '')) or nil
 end
@@ -31,12 +33,12 @@ local function isPoliceJob(job)
 end
 
 local function isPolice(player)
-    local id = steamId(player)
+    local id = charId(player)
     return id ~= nil and core:GetCharacter(id) ~= nil and isPoliceJob(core:GetJob(id).name)
 end
 
 local function onDuty(player)
-    local id = steamId(player)
+    local id = charId(player)
     return id ~= nil and isPolice(id) and core:IsOnDuty(id) == true
 end
 
@@ -87,13 +89,13 @@ end
 
 local function setDuty(player, on)
     if not isPolice(player) then return false, 'only police can go on duty' end
-    return core:SetDuty(steamId(player), on)
+    return core:SetDuty(charId(player), on)
 end
 
 local function onDutyList()
     local list = {}
     for _, src in ipairs(onDutySources()) do
-        local id = steamId(src)
+        local id = charId(src)
         list[#list + 1] = { id = id, name = nameOf(id), source = src }
     end
     return list
@@ -102,16 +104,16 @@ end
 local function countOnDuty() return #onDutySources() end
 
 local function officerCheck(officer, target)
-    local o = steamId(officer)
+    local o = charId(officer)
     if not o or not onDuty(o) then return nil, nil, 'only for police on duty' end
-    local t = steamId(target)
+    local t = charId(target)
     if not t or not core:GetCharacter(t) then return nil, nil, 'unknown player' end
     if t == o then return nil, nil, 'not yourself' end
     return o, t
 end
 
 local function isCuffed(player)
-    local id = steamId(player)
+    local id = charId(player)
     return id ~= nil and GetPlayerData(id, 'cuffed') ~= nil
 end
 
@@ -136,7 +138,7 @@ local function uncuff(officer, target)
 end
 
 local function getFines(player)
-    local id = steamId(player)
+    local id = charId(player)
     return id and (GetPlayerData(id, 'fines') or {}) or {}
 end
 
@@ -188,7 +190,7 @@ local function payOne(id, fid)
 end
 
 local function payFine(player, which)
-    local id = steamId(player)
+    local id = charId(player)
     if not id then return false, 'unknown player' end
     if which ~= 'all' then return payOne(id, tonumber(which)) end
     local list, total = getFines(id), 0
@@ -213,7 +215,7 @@ local function cancelFine(officer, target, fid)
 end
 
 local function getJail(player)
-    local id = steamId(player)
+    local id = charId(player)
     return id and GetPlayerData(id, 'jail') or nil
 end
 
@@ -236,7 +238,7 @@ local function jail(officer, target, minutes, reason)
 end
 
 local function release(player, reason, officer)
-    local id = steamId(player)
+    local id = charId(player)
     if not id or not getJail(id) then return false, 'not in jail' end
     DeletePlayerData(id, 'jail')
     escaped[id] = nil
@@ -264,7 +266,7 @@ local function inZone(source, zone) return IsPlayerInZone(source, zone) end
 
 local function targetArg(arg)
     if not arg then return nil end
-    if arg:match('^%d+$') and #arg >= 15 then return arg end
+    if (arg:match('^%d+$') and #arg >= 15) or arg:match('^%d+#%d+$') then return arg end
     local n = tonumber(arg)
     if n and GetPlayer(n) then return n end
     return nil
@@ -382,7 +384,7 @@ RegisterCommand('unjail', function(source, args)
     local target = targetArg(args[1])
     if not target then return reply(source, 'Usage: /unjail <player id or SteamID64>') end
     if not onDuty(source) and not IsPlayerAceAllowed(source, 'orp.admin') then return reply(source, 'Only for police on duty.') end
-    local ok, err = release(target, 'released by ' .. tostring(steamId(source)), steamId(source))
+    local ok, err = release(target, 'released by ' .. tostring(charId(source)), charId(source))
     reply(source, ok and 'Released.' or ('Not released: ' .. tostring(err)))
 end, { help = 'Releases a prisoner (police on duty)', params = { { name = 'id' } } })
 
@@ -395,9 +397,9 @@ local function licenseCommand(give)
         end
         if not Config.PoliceLicenses[kind] then return reply(source, 'Police do not hand out that licence.') end
         local fn = give and core.AddLicense or core.RemoveLicense
-        local ok, err = fn(core, target, kind, steamId(source))
+        local ok, err = fn(core, target, kind, charId(source))
         if not ok then return reply(source, 'Not done: ' .. tostring(err)) end
-        record(steamId(target), give and 'licence' or 'revoked', kind, steamId(source))
+        record(charId(target), give and 'licence' or 'revoked', kind, charId(source))
         reply(source, 'Done.')
         reply(type(target) == 'number' and target or sourceOf(target), ('Your %s licence was %s.'):format(kind, give and 'issued' or 'revoked'))
     end
@@ -414,7 +416,7 @@ RegisterCommand('records', function(source, args)
     local target = targetArg(args[1])
     if not target then return reply(source, 'Usage: /records <player id or SteamID64>') end
     if not onDuty(source) then return reply(source, 'Only for police on duty.') end
-    local id = steamId(target)
+    local id = charId(target)
     if not id or not core:GetCharacter(id) then return reply(source, 'Unknown player.') end
     local fines, j = getFines(id), getJail(id)
     local owed = 0
@@ -432,7 +434,7 @@ end, { help = 'A player\'s police record (police on duty)', params = { { name = 
 
 AddEventHandler('zoneExit', function(player, zone)
     if zone ~= Config.Jail.id then return end
-    local id = steamId(player.source)
+    local id = charId(player.source)
     if not id or not getJail(id) or escaped[id] then return end
     if teleport(id, Config.JailCell) then return reply(player.source, 'You cannot leave the jail.') end
     escaped[id] = true
@@ -443,13 +445,13 @@ end)
 
 AddEventHandler('zoneEnter', function(player, zone)
     if zone == Config.Jail.id then
-        local id = steamId(player.source)
+        local id = charId(player.source)
         if id then escaped[id] = nil end
     end
 end)
 
 AddEventHandler('orp:playerLoaded', function(source)
-    local id = steamId(source)
+    local id = charId(source)
     if not id then return end
     local j = GetPlayerData(id, 'jail')
     if j then
@@ -466,7 +468,7 @@ AddEventHandler('orp:playerLoaded', function(source)
 end)
 
 AddEventHandler('playerDropped', function(player)
-    local id = steamId(player.source)
+    local id = charId(player.source)
     if not id then return end
     if GetPlayerData(id, 'cuffed') then log(nameOf(id) .. ' left the server while cuffed') end
 end)
@@ -503,4 +505,4 @@ exports('Jail', jail)
 exports('Release', function(player, reason) return release(player, reason or 'released') end)
 exports('GetJail', getJail)
 exports('GetJailPoints', function() return { cell = Config.JailCell, release = Config.ReleasePoint, zone = Config.Jail.id } end)
-exports('GetRecord', function(player) local id = steamId(player) return id and (GetPlayerData(id, 'record') or {}) or {} end)
+exports('GetRecord', function(player) local id = charId(player) return id and (GetPlayerData(id, 'record') or {}) or {} end)

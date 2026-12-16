@@ -4,9 +4,11 @@ local offers = {}
 
 local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
 
-local function steamId(player)
-    if type(player) == 'string' then return player:match('^%d+$') and player or nil end
+local function charId(player)
+    if type(player) == 'string' then return (player:match('^%d+$') or player:match('^%d+#%d+$')) and player or nil end
     if type(player) ~= 'number' or player <= 0 then return nil end
+    local byChar = rawget(_G, 'GetPlayerCharacterId')
+    if byChar then return byChar(player) end
     local s = GetPlayerSteamId(player)
     return s and (s:gsub('^Steam_', '')) or nil
 end
@@ -60,7 +62,7 @@ AddEventHandler('orp:characterDeleted', function(id)
 end)
 
 AddEventHandler('orp:jobChanged', function(player, job, grade, oldJob)
-    local id = steamId(player)
+    local id = charId(player)
     if not id then return end
     if oldJob and oldJob ~= job then indexRemove(oldJob, id) end
     indexAdd(job, id)
@@ -96,7 +98,7 @@ local function cooldownLeft(id)
 end
 
 local function takeJob(player, job)
-    local id = steamId(player)
+    local id = charId(player)
     if not id or not core:GetCharacter(id) then return false, 'no character' end
     local p = publicJob(job)
     if not p then return false, 'not a job you can take here; that job hires through its boss' end
@@ -115,7 +117,7 @@ local function takeJob(player, job)
 end
 
 local function quitJob(player)
-    local id = steamId(player)
+    local id = charId(player)
     if not id or not core:GetCharacter(id) then return false, 'no character' end
     local cur = core:GetJob(id)
     if cur.name == Config.QuitJob.job then return false, 'you have no job to quit' end
@@ -124,7 +126,7 @@ local function quitJob(player)
 end
 
 local function bossOf(player)
-    local id = steamId(player)
+    local id = charId(player)
     if not id or not core:GetCharacter(id) then return nil end
     local j = core:GetJob(id)
     if not j.boss then return nil end
@@ -134,7 +136,7 @@ end
 local function employeeOf(boss, target)
     local b = bossOf(boss)
     if not b then return nil, nil, 'only a boss can do that' end
-    local id = steamId(target)
+    local id = charId(target)
     if not id or not core:GetCharacter(id) then return nil, nil, 'unknown player' end
     if id == b.id then return nil, nil, 'not yourself' end
     local j = core:GetJob(id)
@@ -150,7 +152,7 @@ local function offerJob(boss, target, grade)
     local g = gradeOf(b.job, grade)
     if not g then return false, 'that grade does not exist' end
     if grade >= b.grade then return false, 'you can only hire below your own grade' end
-    local id = steamId(target)
+    local id = charId(target)
     if not id or not core:GetCharacter(id) then return false, 'unknown player' end
     if id == b.id then return false, 'not yourself' end
     if core:GetJob(id).name == b.job then return false, 'already works for you; use /promote or /demote' end
@@ -159,7 +161,7 @@ local function offerJob(boss, target, grade)
 end
 
 local function acceptOffer(player)
-    local id = steamId(player)
+    local id = charId(player)
     local o = id and offers[id]
     if not o then return false, 'you have no job offer' end
     offers[id] = nil
@@ -172,7 +174,7 @@ local function acceptOffer(player)
 end
 
 local function declineOffer(player)
-    local id = steamId(player)
+    local id = charId(player)
     local o = id and offers[id]
     if not o then return false, 'you have no job offer' end
     offers[id] = nil
@@ -221,7 +223,7 @@ end
 
 local function targetArg(arg)
     if not arg then return nil end
-    if arg:match('^%d+$') and #arg >= 15 then return arg end
+    if (arg:match('^%d+$') and #arg >= 15) or arg:match('^%d+#%d+$') then return arg end
     local n = tonumber(arg)
     if n and GetPlayer(n) then return n end
     return nil
@@ -266,7 +268,7 @@ RegisterCommand('hire', function(source, args)
     local b = GetPlayer(source)
     reply(source, ('Offer sent: %s, %s. It stays open %d s.'):format(res.label, res.gradeLabel, Config.OfferSeconds))
     reply(target, ('[ffd200]%s offers you a job as %s, %s.[-] /acceptjob or /declinejob'):format(
-        nameOf(steamId(source)) or (b and b.name) or 'A boss', res.label, res.gradeLabel))
+        nameOf(charId(source)) or (b and b.name) or 'A boss', res.label, res.gradeLabel))
 end, { help = 'Offers a player a job in your company (bosses)', params = { { name = 'id' }, { name = 'grade', help = 'optional, default 0' } } })
 
 RegisterCommand('acceptjob', function(source)
@@ -274,14 +276,14 @@ RegisterCommand('acceptjob', function(source)
     if not ok then return reply(source, 'Not hired: ' .. tostring(res)) end
     local j = core:GetJob(source)
     reply(source, ('You now work as %s, %s.'):format(j.label, j.gradeLabel))
-    reply(sourceOf(res.from), ('%s accepted your job offer.'):format(nameOf(steamId(source))))
+    reply(sourceOf(res.from), ('%s accepted your job offer.'):format(nameOf(charId(source))))
 end, { help = 'Accepts a job offer from a boss' })
 
 RegisterCommand('declinejob', function(source)
     local ok, res = declineOffer(source)
     if not ok then return reply(source, tostring(res)) end
     reply(source, 'Offer declined.')
-    reply(sourceOf(res.from), ('%s declined your job offer.'):format(nameOf(steamId(source))))
+    reply(sourceOf(res.from), ('%s declined your job offer.'):format(nameOf(charId(source))))
 end, { help = 'Declines a job offer' })
 
 RegisterCommand('fire', function(source, args)
@@ -356,9 +358,9 @@ exports('Promote', function(boss, target) return changeGrade(boss, target, 1) en
 exports('Demote', function(boss, target) return changeGrade(boss, target, -1) end)
 exports('GetEmployees', employees)
 exports('GetPublicJobs', function() return Config.PublicJobs end)
-exports('GetCooldown', function(player) local id = steamId(player) return id and cooldownLeft(id) or 0 end)
+exports('GetCooldown', function(player) local id = charId(player) return id and cooldownLeft(id) or 0 end)
 exports('ResetCooldown', function(player)
-    local id = steamId(player)
+    local id = charId(player)
     if not id then return false end
     DeletePlayerData(id, 'jobcenter')
     return true

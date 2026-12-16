@@ -7,9 +7,11 @@ local D = Config.Deliveries
 local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
 local function cur(n) return '$' .. tostring(math.floor(n)) end
 
-local function steamId(player)
-    if type(player) == 'string' then return player:match('^%d+$') and player or nil end
+local function charId(player)
+    if type(player) == 'string' then return (player:match('^%d+$') or player:match('^%d+#%d+$')) and player or nil end
     if type(player) ~= 'number' or player <= 0 then return nil end
+    local byChar = rawget(_G, 'GetPlayerCharacterId')
+    if byChar then return byChar(player) end
     local s = GetPlayerSteamId(player)
     return s and (s:gsub('^Steam_', '')) or nil
 end
@@ -56,7 +58,7 @@ local function routeFor(destId)
 end
 
 local function startDelivery(player, destId)
-    local id = steamId(player)
+    local id = charId(player)
     if not id or not hasJob(id, D.Job) then return false, 'only for truckers (/jobs)' end
     if routes[id] then return false, 'you already have a route (/route)' end
     local last = GetPlayerData(id, 'lastRoute')
@@ -78,7 +80,7 @@ local function startDelivery(player, destId)
 end
 
 local function settle(player, r, now)
-    local id = steamId(player)
+    local id = charId(player)
     if not id or not r then return false, 'no route' end
     now = now or os.time()
     local took = now - r.startedAt
@@ -96,7 +98,7 @@ local function settle(player, r, now)
 end
 
 local function takeFromLocker(player, lockerId, index)
-    local id = steamId(player)
+    local id = charId(player)
     local l = find(Config.Lockers, lockerId)
     if not l then return false, 'unknown locker' end
     if not id or not hasJob(id, l.job) or not core:IsOnDuty(id) then return false, ('only for %s on duty'):format(l.job) end
@@ -149,7 +151,7 @@ end
 RegisterCommand('startdelivery', doStart, { help = 'Starts a delivery (truckers, at the depot)' })
 
 RegisterCommand('route', function(source)
-    local r = routes[steamId(source)]
+    local r = routes[charId(source)]
     if not r then return reply(source, 'No route. /startdelivery at the depot.') end
     local dest = find(D.Destinations, r.dest)
     local left = r.startedAt + r.limit - os.time()
@@ -157,7 +159,7 @@ RegisterCommand('route', function(source)
 end, { help = 'Where your delivery goes' })
 
 local function doDeliver(source)
-    local id = steamId(source)
+    local id = charId(source)
     local r = id and routes[id]
     if not r then return reply(source, 'No route. /startdelivery at the depot.') end
     local here = zoneOf(source, 'dest')
@@ -174,7 +176,7 @@ end
 RegisterCommand('deliver', doDeliver, { help = 'Hands in the cargo at the destination' })
 
 RegisterCommand('canceldelivery', function(source)
-    local id = steamId(source)
+    local id = charId(source)
     if not routes[id] then return reply(source, 'No route.') end
     routes[id] = nil
     refreshPoints()
@@ -229,18 +231,18 @@ AddEventHandler('zoneEnter', function(player, zone)
     local z = zones[zone]
     if not z or rawget(_G, 'AddInteraction') then return end
     local s = player.source
-    if z.kind == 'depot' and hasJob(steamId(s), D.Job) then
+    if z.kind == 'depot' and hasJob(charId(s), D.Job) then
         reply(s, ('[ffd200]%s[-]: /startdelivery'):format(z.def.label))
     elseif z.kind == 'dest' then
-        local r = routes[steamId(s)]
+        local r = routes[charId(s)]
         if r and r.dest == z.def.id then reply(s, ('[ffd200]%s[-]: /deliver'):format(z.def.label)) end
-    elseif z.kind == 'locker' and hasJob(steamId(s), z.def.job) then
+    elseif z.kind == 'locker' and hasJob(charId(s), z.def.job) then
         reply(s, ('[ffd200]%s[-]: /locker'):format(z.def.label))
     end
 end)
 
 AddEventHandler('playerDropped', function(player)
-    local id = steamId(player.source)
+    local id = charId(player.source)
     if id and routes[id] then routes[id] = nil SetTimeout(100, refreshPoints) end
 end)
 
@@ -282,7 +284,7 @@ end)
 
 exports('GetRoute', function(destId) return routeFor(destId) end)
 exports('StartDelivery', startDelivery)
-exports('GetActiveRoute', function(player) local id = steamId(player) return id and routes[id] or nil end)
+exports('GetActiveRoute', function(player) local id = charId(player) return id and routes[id] or nil end)
 exports('SettleDelivery', function(player, destId, startedAt, now)
     local r = routeFor(destId)
     if not r then return false, 'unknown destination' end

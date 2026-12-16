@@ -4,8 +4,11 @@ local function log(message) print(message); TriggerEvent('orp:log', 'player', me
 local function reply(source, text) SendChatMessage(source, text) end
 
 local function idOf(player)
-    if type(player) == 'string' and player:match('^%d+$') then return player end
-    local s = type(player) == 'number' and GetPlayerSteamId(player) or nil
+    if type(player) == 'string' and (player:match('^%d+$') or player:match('^%d+#%d+$')) then return player end
+    if type(player) ~= 'number' then return nil end
+    local byChar = rawget(_G, 'GetPlayerCharacterId')
+    if byChar then return byChar(player) end
+    local s = GetPlayerSteamId(player)
     return s and (s:gsub('^Steam_', '')) or nil
 end
 

@@ -7,9 +7,11 @@ local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage
 local function cur(n) return '$' .. tostring(math.floor(n)) end
 local function period() return Config.RentPeriodHours * 3600 end
 
-local function steamId(player)
-    if type(player) == 'string' then return player:match('^%d+$') and player or nil end
+local function charId(player)
+    if type(player) == 'string' then return (player:match('^%d+$') or player:match('^%d+#%d+$')) and player or nil end
     if type(player) ~= 'number' or player <= 0 then return nil end
+    local byChar = rawget(_G, 'GetPlayerCharacterId')
+    if byChar then return byChar(player) end
     local s = GetPlayerSteamId(player)
     return s and (s:gsub('^Steam_', '')) or nil
 end
@@ -65,7 +67,7 @@ local function protect(id)
 end
 
 local function holdings(player)
-    local id = steamId(player)
+    local id = charId(player)
     local list = {}
     if not id then return list end
     for _, p in ipairs(Config.Properties) do
@@ -76,7 +78,7 @@ local function holdings(player)
 end
 
 local function hasAccess(player, propId)
-    local id = steamId(player)
+    local id = charId(player)
     if not id then return false end
     local s = state(propId)
     return s.residents['s' .. id] ~= nil or s.keys['s' .. id] ~= nil
@@ -104,7 +106,7 @@ local function freeRoom(p, s)
 end
 
 local function rent(player, propId)
-    local id, p = steamId(player), props[propId]
+    local id, p = charId(player), props[propId]
     if not id or not core:GetCharacter(id) then return false, 'unknown player' end
     if not p then return false, 'unknown property' end
     local ok, err = canTake(id, p, state(propId))
@@ -128,7 +130,7 @@ local function rent(player, propId)
 end
 
 local function buy(player, propId)
-    local id, p = steamId(player), props[propId]
+    local id, p = charId(player), props[propId]
     if not id or not core:GetCharacter(id) then return false, 'unknown player' end
     if not p then return false, 'unknown property' end
     if not p.price or p.kind ~= 'house' then return false, 'not for sale, only for rent' end
@@ -167,7 +169,7 @@ local function leave(id, propId, why)
 end
 
 local function moveOut(player, propId)
-    local id = steamId(player)
+    local id = charId(player)
     local r = id and state(propId).residents['s' .. tostring(id)]
     if not r then return false, 'you do not live there' end
     if r.kind == 'own' then return false, 'you own it: /sellproperty' end
@@ -176,7 +178,7 @@ local function moveOut(player, propId)
 end
 
 local function sell(player, propId)
-    local id, p = steamId(player), props[propId]
+    local id, p = charId(player), props[propId]
     local r = id and p and state(propId).residents['s' .. id]
     if not r or r.kind ~= 'own' then return false, 'you do not own it' end
     leave(id, propId, 'sold')
@@ -186,7 +188,7 @@ local function sell(player, propId)
 end
 
 local function evict(propId, target, why)
-    local id = steamId(target)
+    local id = charId(target)
     if not id then return false, 'unknown player' end
     if not leave(id, propId, why or 'evicted') then return false, 'not a resident' end
     reply(sourceOf(id), ('[ff4040]You have been evicted from %s.[-]'):format(props[propId] and props[propId].label or propId))
@@ -243,7 +245,7 @@ local function house(id, propId)
 end
 
 local function giveKey(player, target, propId)
-    local id, t = steamId(player), steamId(target)
+    local id, t = charId(player), charId(target)
     if not id or not t or not core:GetCharacter(t) then return false, 'unknown player' end
     if id == t then return false, 'not yourself' end
     local p, err = house(id, propId)
@@ -255,7 +257,7 @@ local function giveKey(player, target, propId)
 end
 
 local function takeKey(player, target, propId)
-    local id, t = steamId(player), steamId(target)
+    local id, t = charId(player), charId(target)
     if not id or not t then return false, 'unknown player' end
     local p, err = house(id, propId)
     if not p then return false, err end
@@ -280,7 +282,7 @@ end
 
 local function targetArg(arg)
     if not arg then return nil end
-    if arg:match('^%d+$') and #arg >= 15 then return arg end
+    if (arg:match('^%d+$') and #arg >= 15) or arg:match('^%d+#%d+$') then return arg end
     local n = tonumber(arg)
     if n and GetPlayer(n) then return n end
     return nil
@@ -344,7 +346,7 @@ RegisterCommand('givekey', function(source, args)
     local ok, err = giveKey(source, target, p)
     if not ok then return reply(source, 'No key given: ' .. tostring(err)) end
     reply(source, 'Key given.')
-    reply(target, ('%s gave you a key to %s.'):format(nameOf(steamId(source)), props[p].label))
+    reply(target, ('%s gave you a key to %s.'):format(nameOf(charId(source)), props[p].label))
 end, { help = 'Gives a key to your house', params = { { name = 'id' }, { name = 'property' } } })
 
 RegisterCommand('takekey', function(source, args)
@@ -362,7 +364,7 @@ RegisterCommand('evict', function(source, args)
 end, { ace = 'orp.admin', help = 'Evicts a resident (admins)', params = { { name = 'id' }, { name = 'property' } } })
 
 local function pressed(source, p)
-    local s, id = state(p.id), steamId(source)
+    local s, id = state(p.id), charId(source)
     local r = id and s.residents['s' .. id]
     local n = native('Notify')
     local function tell(t, kind) if n then n(source, t, { type = kind or 'info' }) else reply(source, t) end end
@@ -384,7 +386,7 @@ AddEventHandler('zoneEnter', function(player, zone)
     local propId = zone:match('^orp_(.+)$')
     local p = propId and props[propId]
     if not p then return end
-    local s, id = state(propId), steamId(player.source)
+    local s, id = state(propId), charId(player.source)
     if not native('AddInteraction') and (count(s.residents) == 0 or (p.kind == 'rooms' and count(s.residents) < p.slots)) then
         reply(player.source, ('[ffd200]%s[-]: %s, rent %s%s (/rent%s)'):format(p.label, status(p, s), cur(p.rent),
             p.price and (', buy ' .. cur(p.price)) or '', p.price and ', /buyproperty' or ''))

@@ -3,9 +3,11 @@ local core = exports['orp-core']
 local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
 local function cur(n) return '$' .. tostring(math.floor(n)) end
 
-local function steamId(player)
-    if type(player) == 'string' then return player:match('^%d+$') and player or nil end
+local function charId(player)
+    if type(player) == 'string' then return (player:match('^%d+$') or player:match('^%d+#%d+$')) and player or nil end
     if type(player) ~= 'number' or player <= 0 then return nil end
+    local byChar = rawget(_G, 'GetPlayerCharacterId')
+    if byChar then return byChar(player) end
     local s = GetPlayerSteamId(player)
     return s and (s:gsub('^Steam_', '')) or nil
 end
@@ -23,12 +25,12 @@ end
 local function log(message) TriggerEvent('orp:log', 'billing', message, {}) end
 
 local function getBills(player)
-    local id = steamId(player)
+    local id = charId(player)
     return id and (GetPlayerData(id, 'bills') or {}) or {}
 end
 
 local function sendBill(sender, target, amount, reason)
-    local s, t = steamId(sender), steamId(target)
+    local s, t = charId(sender), charId(target)
     if not s or not core:GetCharacter(s) then return false, 'unknown sender' end
     if not t or not core:GetCharacter(t) then return false, 'unknown player' end
     if s == t then return false, 'not yourself' end
@@ -94,7 +96,7 @@ local function payOne(id, billId)
 end
 
 local function payBill(player, which)
-    local id = steamId(player)
+    local id = charId(player)
     if not id then return false, 'unknown player' end
     if which ~= 'all' then return payOne(id, tonumber(which)) end
     local list, total = getBills(id), 0
@@ -110,7 +112,7 @@ local function payBill(player, which)
 end
 
 local function cancelBill(player, target, billId)
-    local p, t = steamId(player), steamId(target)
+    local p, t = charId(player), charId(target)
     if not p or not t then return false, 'unknown player' end
     billId = tonumber(billId)
     local bill
@@ -126,7 +128,7 @@ end
 
 local function targetArg(arg)
     if not arg then return nil end
-    if arg:match('^%d+$') and #arg >= 15 then return arg end
+    if (arg:match('^%d+$') and #arg >= 15) or arg:match('^%d+#%d+$') then return arg end
     local n = tonumber(arg)
     if n and GetPlayer(n) then return n end
     return nil

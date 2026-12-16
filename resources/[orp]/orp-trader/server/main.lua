@@ -5,9 +5,11 @@ local robberies = {}
 local function native(name) return rawget(_G, name) end
 local function cur(n, black) return (black and 'black $' or '$') .. tostring(math.floor(n)) end
 
-local function steamId(player)
-    if type(player) == 'string' then return player:match('^%d+$') and player or nil end
+local function charId(player)
+    if type(player) == 'string' then return (player:match('^%d+$') or player:match('^%d+#%d+$')) and player or nil end
     if type(player) ~= 'number' or player <= 0 then return nil end
+    local byChar = rawget(_G, 'GetPlayerCharacterId')
+    if byChar then return byChar(player) end
     local s = GetPlayerSteamId(player)
     return s and (s:gsub('^Steam_', '')) or nil
 end
@@ -153,7 +155,7 @@ local function unitPrice(s, entry, n, id)
 end
 
 local function quoteBuy(player, shopId, what, count)
-    local id, s = steamId(player), shops[shopId]
+    local id, s = charId(player), shops[shopId]
     if not id or not core:GetCharacter(id) then return false, 'unknown player' end
     if not s then return false, 'unknown shop' end
     if s.kind == 'buyer' then return false, 'this place only buys' end
@@ -171,7 +173,7 @@ local function quoteBuy(player, shopId, what, count)
 end
 
 local function buy(player, shopId, what, count, account)
-    local id = steamId(player)
+    local id = charId(player)
     local ok, q = quoteBuy(id, shopId, what, count)
     if not ok then return false, q end
     local s = shops[shopId]
@@ -204,7 +206,7 @@ end
 local function today() return os.date('%Y-%m-%d') end
 
 local function quoteSell(player, shopId, item, count)
-    local id, s = steamId(player), shops[shopId]
+    local id, s = charId(player), shops[shopId]
     if not id or not core:GetCharacter(id) then return false, 'unknown player' end
     if not s then return false, 'unknown shop' end
     if blackOnly(s) then return false, 'he does not buy' end
@@ -233,7 +235,7 @@ local function quoteSell(player, shopId, item, count)
 end
 
 local function payoutSell(player, shopId, q)
-    local id, s = steamId(player), shops[shopId]
+    local id, s = charId(player), shops[shopId]
     if q.fixed then
         core:AddMoney(id, 'bank', q.total, ('sold %s x%d'):format(q.item, q.count))
         UpdatePlayerData(id, 'buyerSales', function(st)
@@ -254,7 +256,7 @@ end
 local function policeOnDuty() return #core:GetPlayersOnDuty('police') end
 
 local function canRob(player, shopId)
-    local id, s = steamId(player), shops[shopId]
+    local id, s = charId(player), shops[shopId]
     if not id or not s then return false, 'unknown' end
     if not s.robbable then return false, 'this place cannot be robbed' end
     if robberies[shopId] then return false, 'already being robbed' end
@@ -267,7 +269,7 @@ end
 local function startRobbery(source, shopId)
     local ok, err = canRob(source, shopId)
     if not ok then return false, err end
-    local s, id = shops[shopId], steamId(source)
+    local s, id = shops[shopId], charId(source)
     robberies[shopId] = { robber = id, source = source, started = os.time() }
     SetResourceKvp('robbed:' .. shopId, os.time())
     dispatch:AddCall('police', nil, ('Silent alarm: robbery at %s'):format(s.label), s.pos, 'ALARM')
@@ -305,7 +307,7 @@ local function here(source, kind)
 end
 
 local function showMenu(source, s)
-    local id = steamId(source)
+    local id = charId(source)
     if s.kind == 'buyer' then
         local items = {}
         for item, b in pairs(s.buysIndex) do items[#items + 1] = ('%s %s'):format(item, cur(b.price)) end
@@ -381,7 +383,7 @@ end, { help = 'Sells to the trader, shop or job buyer you stand in', params = { 
 RegisterCommand('prices', function(source)
     local s = here(source)
     if not s then return say(source, 'Not at a shop (/shops).') end
-    local id = steamId(source)
+    local id = charId(source)
     local list = {}
     for item in pairs(s.buysIndex) do
         local ok, q = quoteSell(id, s.id, item, 1)
@@ -453,7 +455,7 @@ exports('Buy', buy)
 exports('QuoteSell', quoteSell)
 exports('PayoutSell', payoutSell)
 exports('GetDeal', function(shopId) return shops[shopId] and dealOf(shops[shopId]) or nil end)
-exports('GetReputation', function(player, shopId) local id = steamId(player) local t, spent = repTier(id, shopId) return spent, t and t.label or nil end)
+exports('GetReputation', function(player, shopId) local id = charId(player) local t, spent = repTier(id, shopId) return spent, t and t.label or nil end)
 exports('CanRob', canRob)
 exports('ChangeStock', function(shopId, item, delta)
     local s = shops[shopId]

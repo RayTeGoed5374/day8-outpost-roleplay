@@ -5,9 +5,11 @@ local function native(name) return rawget(_G, name) end
 local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
 local function cur(n) return '$' .. tostring(math.floor(n)) end
 
-local function steamId(player)
-    if type(player) == 'string' then return player:match('^%d+$') and player or nil end
+local function charId(player)
+    if type(player) == 'string' then return (player:match('^%d+$') or player:match('^%d+#%d+$')) and player or nil end
     if type(player) ~= 'number' or player <= 0 then return nil end
+    local byChar = rawget(_G, 'GetPlayerCharacterId')
+    if byChar then return byChar(player) end
     local s = GetPlayerSteamId(player)
     return s and (s:gsub('^Steam_', '')) or nil
 end
@@ -32,12 +34,12 @@ end
 local function normPlate(p) return p and tostring(p):upper():gsub('%s+', '-') or nil end
 
 local function getVehicles(player)
-    local id = steamId(player)
+    local id = charId(player)
     return id and (GetPlayerData(id, 'vehicles') or {}) or {}
 end
 
 local function register(player, m, price)
-    local id = steamId(player)
+    local id = charId(player)
     if not id or not core:GetCharacter(id) then return false, 'unknown player' end
     local v = model(m)
     if not v then return false, 'unknown model' end
@@ -76,7 +78,7 @@ local function findPlate(plate)
 end
 
 local function transfer(from, to, plate)
-    local f, t = steamId(from), steamId(to)
+    local f, t = charId(from), charId(to)
     if not f or not t or not core:GetCharacter(t) then return false, 'unknown player' end
     if f == t then return false, 'not yourself' end
     plate = normPlate(plate)
@@ -94,7 +96,7 @@ local function transfer(from, to, plate)
 end
 
 local function buy(player, m)
-    local id = steamId(player)
+    local id = charId(player)
     if not id or not core:GetCharacter(id) then return false, 'unknown player' end
     local v = model(m)
     if not v then return false, 'not for sale here (/dealer)' end
@@ -115,7 +117,7 @@ end
 
 local function sell(player, plate, done)
     done = done or function() end
-    local id = steamId(player)
+    local id = charId(player)
     plate = normPlate(plate)
     local mine
     for _, x in ipairs(getVehicles(id)) do if x.plate == plate then mine = x end end
@@ -134,7 +136,7 @@ local function sell(player, plate, done)
 end
 
 local function buyFuel(player, cans)
-    local id = steamId(player)
+    local id = charId(player)
     local n = tonumber(cans)
     if not n or n < 1 or n ~= math.floor(n) then return false, 'a whole number of cans' end
     if n > Config.FuelMaxPerPurchase then return false, ('at most %d cans at a time'):format(Config.FuelMaxPerPurchase) end
@@ -245,7 +247,7 @@ RegisterCommand('givevehicle', function(source, args)
 end, { ace = 'orp.admin', help = 'Gives and registers a vehicle (admins)', params = { { name = 'id' }, { name = 'model' } } })
 
 AddEventHandler('vehiclePlaced', function(player, vehicle)
-    local id = steamId(player.source)
+    local id = charId(player.source)
     if not id or not vehicle then return end
     local plate
     UpdatePlayerData(id, 'vehicles', function(list)
@@ -317,7 +319,7 @@ exports('SellVehicle', function(player, plate)
     local sync, r1, r2 = true, nil, nil
     sell(player, plate, function(ok, res)
         if sync then r1, r2 = ok, res
-        else TriggerEvent('orp:vehicleSold', steamId(player), normPlate(plate), ok, res) end
+        else TriggerEvent('orp:vehicleSold', charId(player), normPlate(plate), ok, res) end
     end)
     sync = false
     if r1 ~= nil then return r1, r2 end
