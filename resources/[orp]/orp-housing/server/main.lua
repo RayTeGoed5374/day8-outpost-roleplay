@@ -443,3 +443,22 @@ exports('GetResidents', function(propId)
     for k, r in pairs(state(propId).residents) do list[#list + 1] = { id = k:sub(2), kind = r.kind, room = r.room, paidUntil = r.paidUntil, arrears = r.arrears } end
     return list
 end)
+
+local alarmAt = {}
+
+AddEventHandler('protectedAreaDenied', function(player, areaId, action)
+    if not Config.BreakInAlarm or type(areaId) ~= 'string' or areaId:sub(1, 4) ~= 'orp_' then return end
+    local p = props[areaId:sub(5)]
+    if not p then return end
+    local s = state(p.id)
+    local text = ('Break-in alarm at %s: someone is trying to %s'):format(p.label, action == 'open' and 'open a container' or action)
+    for _, o in ipairs(core:GetOnlinePlayers()) do
+        local key = 's' .. tostring(o.id)
+        if (s.residents[key] or s.keys[key]) and o.source ~= (player and player.source) then core:Notify(o.source, text, 'error') end
+    end
+    if not Config.BreakInCallsPolice then return end
+    local now = os.time()
+    if alarmAt[p.id] and now - alarmAt[p.id] < (Config.AlarmCooldownSeconds or 120) then return end
+    alarmAt[p.id] = now
+    pcall(function() exports['orp-dispatch']:AddCall('police', nil, ('Break-in alarm: %s'):format(p.label), player and player.position or nil, 'alarm') end)
+end)

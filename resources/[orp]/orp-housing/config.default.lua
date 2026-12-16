@@ -38,4 +38,11 @@ Config = {
     -- Tell the resident (when online) that someone without a key walked onto their property
     TrespassAlert = true,
     TrespassCooldownMinutes = 10,
+
+    -- Break-in alarm (needs Day8Core with protected areas): when someone who has no key tries to build, break,
+    -- dig or open something in a rented or owned house, the residents and key holders who are online get an alarm,
+    -- and the police get a call (orp-dispatch) at most once per house every AlarmCooldownSeconds.
+    BreakInAlarm = true,
+    BreakInCallsPolice = true,
+    AlarmCooldownSeconds = 120,
 }
