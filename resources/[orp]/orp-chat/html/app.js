@@ -67,6 +67,7 @@
 
   $('input').addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { e.preventDefault(); close(false); }
+    else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('entry').requestSubmit(); }
     else if (e.key === 'ArrowUp' && history.length) { e.preventDefault(); cursor = Math.min(cursor + 1, history.length - 1); $('input').value = history[cursor]; }
     else if (e.key === 'ArrowDown') { e.preventDefault(); cursor = Math.max(cursor - 1, -1); $('input').value = cursor < 0 ? '' : history[cursor]; }
   });
