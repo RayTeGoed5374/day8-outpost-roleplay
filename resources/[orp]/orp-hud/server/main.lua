@@ -1,5 +1,15 @@
 local core = exports['orp-core']
 
+local function switch(system, on)
+    local fn = rawget(_G, 'SetWorldSystem')
+    if not fn then return end
+    local ok, err = pcall(fn, system, on)
+    if not ok then print(('[orp-hud] %s cannot be switched yet: %s'):format(system, tostring(err))) end
+end
+
+if Config.DisableChallenges then switch('challenges', false) end
+if Config.DisableTutorial then switch('tutorial', false) end
+
 local function sourceOf(player)
     if type(player) == 'number' then return player end
     for _, p in ipairs(core:GetOnlinePlayers()) do
