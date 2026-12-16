@@ -91,6 +91,77 @@ local function reset(player)
     return true
 end
 
+local function screenPayload(src)
+    local c = core:GetCharacter(src)
+    local slots = {}
+    if c and c.firstname then
+        local j = core:GetJob(src)
+        slots[1] = { slot = 1, name = c.firstname .. ' ' .. c.lastname, job = j.label,
+            grade = (j.gradeLabel ~= '' and j.gradeLabel ~= j.label) and j.gradeLabel or nil,
+            cash = core:GetMoney(src, 'cash'), bank = core:GetMoney(src, 'bank') }
+    end
+    return {
+        server = GetConvar('sv_hostname', 'Outpost Roleplay'),
+        maxSlots = 1, slots = slots, options = Config.Appearance,
+        rules = { nameMin = Config.MinNameLength, nameMax = Config.MaxNameLength, minAge = Config.MinAge, maxAge = Config.MaxAge, year = os.date('*t').year },
+        create = (not (c and c.firstname)) and 1 or nil,
+    }
+end
+
+local function openScreen(src)
+    if not Config.UseScreen or not core:GetCharacter(src) then return end
+    TriggerClientEvent('orp-identity:open', src, screenPayload(src))
+end
+
+local function pick(list, value, fallback)
+    for _, v in ipairs(list or {}) do
+        if (type(v) == 'table' and v.id or v) == value then return value end
+    end
+    return fallback
+end
+
+local function cleanLook(d)
+    local a, o = type(d.appearance) == 'table' and d.appearance or {}, Config.Appearance
+    local function shape(v) v = tonumber(v) or 0 return math.max(-100, math.min(100, math.floor(v))) end
+    local b, cl = type(d.body) == 'table' and d.body or {}, type(d.clothing) == 'table' and d.clothing or {}
+    local male = d.male ~= false
+    return {
+        male = male,
+        appearance = {
+            race = pick(o.races, a.race, o.races[1].id), variant = pick(o.variants, tonumber(a.variant), 1),
+            eyeColor = pick(o.eyeColors, a.eyeColor, o.eyeColors[1].id), hair = pick(o.hair, a.hair, o.hair[1].id),
+            hairColor = pick(o.hairColors, a.hairColor, o.hairColors[1].id),
+            mustache = male and pick(o.mustache, tonumber(a.mustache), 0) or 0,
+            chops = male and pick(o.chops, tonumber(a.chops), 0) or 0,
+            beard = male and pick(o.beard, tonumber(a.beard), 0) or 0,
+        },
+        body = { weight = shape(b.weight), height = shape(b.height), muscle = shape(b.muscle) },
+        clothing = {
+            body = pick(o.outfits and o.outfits.body, cl.body, ''), hands = pick(o.outfits and o.outfits.hands, cl.hands, ''),
+            feet = pick(o.outfits and o.outfits.feet, cl.feet, ''),
+        },
+    }
+end
+
+RegisterNetEvent('orp-identity:ready', function()
+    local src = source
+    if not isRegistered(src) then openScreen(src) end
+end)
+
+RegisterNetEvent('orp-identity:create', function(data)
+    local src = source
+    if type(data) ~= 'table' then return end
+    local ok, res = register(src, data.firstname, data.lastname, data.dob)
+    if not ok then
+        local msg = tostring(res)
+        local field = (msg:find('date') or msg:find('age')) and 'dob' or 'name'
+        return TriggerClientEvent('orp-identity:result', src, { ok = false, field = field, error = res })
+    end
+    SetPlayerData(src, 'look', cleanLook(data))
+    TriggerClientEvent('orp-identity:result', src, { ok = true, name = res })
+    SendChatMessage(src, ('You are now [ffffff]%s[-]. Welcome to the city.'):format(res))
+end)
+
 local function remind(source)
     reply(source, '[ff8800]Welcome![-] Register your character: [ffffff]/register <first name> <last name> <YYYY-MM-DD>[-]')
     reply(source, 'Example: /register Mia Kowalski 1990-04-12')
@@ -123,13 +194,16 @@ end, { ace = 'orp.admin', help = 'Lets a player register their character again',
 
 local function reminderLoop()
     for _, s in ipairs(GetPlayers()) do
-        if core:GetCharacter(s) and not isRegistered(s) then remind(s) end
+        if core:GetCharacter(s) and not isRegistered(s) and not Config.UseScreen then remind(s) end
     end
     SetTimeout(math.max(1, Config.ReminderMinutes) * 60000, reminderLoop)
 end
 
 AddEventHandler('playerSpawned', function(player)
-    if core:GetCharacter(player.source) and not isRegistered(player.source) then remind(player.source) end
+    if core:GetCharacter(player.source) and not isRegistered(player.source) then
+        remind(player.source)
+        openScreen(player.source)
+    end
 end)
 
 AddEventHandler('onResourceStart', function(name)
@@ -138,6 +212,8 @@ AddEventHandler('onResourceStart', function(name)
 end)
 
 exports('IsRegistered', isRegistered)
+exports('OpenScreen', openScreen)
+exports('GetLook', function(player) return GetPlayerData(idOf(player), 'look') end)
 exports('Register', register)
 exports('ResetIdentity', reset)
 exports('CheckName', function(s) return checkName(s, 'name') end)

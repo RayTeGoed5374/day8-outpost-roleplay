@@ -1,9 +1,12 @@
 name 'orp-identity'
-version '0.1.0'
+version '0.2.0'
 author 'Steel Hull Studio'
-description 'Character registration: first name, last name and date of birth, unique names per server'
+description 'Characters: the character screen (create, choose), first and last name, date of birth, appearance; unique names per server'
 game_version '3.5'
 
 config 'config.lua'
-dependencies { 'orp-core' }
+ui_page 'html/index.html'
+files { 'html/index.html', 'html/style.css', 'html/app.js' }
+dependencies { 'orp-core', 'orp-ui' }
+client_scripts { 'client/*.lua' }
 server_scripts { 'server/*.lua' }

@@ -32,8 +32,9 @@
 
   function update(m) {
     if (m.job !== undefined) $('job').textContent = [m.job, m.grade].filter(Boolean).join(' · ') || 'Unemployed';
+
     if (m.duty !== undefined) {
-      $('duty').hidden = m.duty === null;
+      $('duty').hidden = m.duty !== true && m.duty !== false;
       $('duty').classList.toggle('on', m.duty === true);
       $('duty').title = m.duty ? 'On duty' : 'Off duty';
     }

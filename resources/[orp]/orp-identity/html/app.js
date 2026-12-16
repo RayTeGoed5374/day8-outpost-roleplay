@@ -500,6 +500,7 @@
     $('app').hidden = false;
     show('select');
     renderSlots();
+    if (m.create) { startCreate(m.create); return; }
     if (state.selected) post('selectSlot', { slot: state.selected });
   }
 
