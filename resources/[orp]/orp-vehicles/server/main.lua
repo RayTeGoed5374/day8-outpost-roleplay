@@ -423,3 +423,143 @@ end
 
 RegisterCommand('givekeys', keyCommand(true), { help = 'Give a key of the vehicle you stand next to', params = { { name = 'player', help = 'player id' } } })
 RegisterCommand('takekeys', keyCommand(false), { help = 'Take a key of your vehicle back', params = { { name = 'player', help = 'player id' } } })
+
+local function inZone(source, shape)
+    local p = GetPlayer(source)
+    if not p or not p.position or not shape then return false end
+    local x, y, z = p.position.x, p.position.y, p.position.z
+    if shape.type == 'sphere' then
+        local dx, dy, dz = x - shape.center.x, y - shape.center.y, z - shape.center.z
+        return dx * dx + dy * dy + dz * dz <= shape.radius * shape.radius
+    end
+    return x >= shape.min.x and x <= shape.max.x and y >= shape.min.y and y <= shape.max.y and z >= shape.min.z and z <= shape.max.z
+end
+
+local function garageHere(source)
+    for _, g in ipairs(Config.Garages or {}) do if inZone(source, g.shape) then return g end end
+    return nil
+end
+
+local function beside(source)
+    local p = GetPlayer(source)
+    if not p or not p.position then return nil end
+    return { x = p.position.x + 3, y = p.position.y + 0.5, z = p.position.z }
+end
+
+local function setEntry(id, plate, fn)
+    local found
+    UpdatePlayerData(id, 'vehicles', function(list)
+        if list == nil then return nil end
+        for _, x in ipairs(list) do if x.plate == plate then fn(x); found = x; break end end
+        return list
+    end)
+    return found
+end
+
+local function garageStore(source)
+    local id = charId(source)
+    if not id or not native('StoreVehicle') then return false, 'garages need a newer Day8' end
+    local g = garageHere(source)
+    if not g then return false, 'go to a garage first' end
+    local v = nearestVehicle(source, function(v) return ownerOfPlate(v.plate) == id end)
+    if not v then return false, 'stand next to a vehicle you own' end
+    local blob, err = StoreVehicle(v.entityId)
+    if not blob then return false, err end
+    setEntry(id, v.plate, function(x) x.garage, x.garageLabel, x.entityId = blob, g.label, nil end)
+    log(('%s stored %s at %s'):format(nameOf(id), v.plate, g.label))
+    return true, v.plate
+end
+
+local function garageTake(source, plate)
+    local id = charId(source)
+    plate = normPlate(plate)
+    if not id or not native('RestoreVehicle') then return false, 'garages need a newer Day8' end
+    if not plate then return false, 'which plate? (/garage)' end
+    local g = garageHere(source)
+    if not g then return false, 'go to a garage first' end
+    local entry
+    for _, x in ipairs(getVehicles(id)) do if x.plate == plate and x.garage then entry = x end end
+    if not entry then return false, 'no stored vehicle with that plate' end
+    local fee = Config.GarageFee or 0
+    if fee > 0 then
+        local ok, ferr = core:RemoveMoney(id, 'bank', fee, 'garage ' .. plate)
+        if not ok then return false, 'not enough on the bank (' .. tostring(ferr) .. ')' end
+    end
+    local newId, err = RestoreVehicle(entry.garage, beside(source), 0)
+    if not newId then
+        if fee > 0 then core:AddMoney(id, 'bank', fee, 'garage refund ' .. plate) end
+        return false, err
+    end
+    setEntry(id, plate, function(x) x.garage, x.garageLabel, x.entityId = nil, nil, newId end)
+    log(('%s took %s out of %s'):format(nameOf(id), plate, g.label))
+    return true, plate
+end
+
+RegisterCommand('garage', function(source, args)
+    local sub = (args[1] or ''):lower()
+    if sub == 'store' then
+        local ok, res = garageStore(source)
+        return notify(source, ok and (res .. ' is in the garage') or ('Could not: ' .. res), ok and 'success' or 'error')
+    elseif sub == 'take' then
+        local ok, res = garageTake(source, args[2])
+        return notify(source, ok and (res .. ' is next to you') or ('Could not: ' .. res), ok and 'success' or 'error')
+    end
+    local lines = {}
+    for _, x in ipairs(getVehicles(charId(source))) do
+        if x.garage then lines[#lines + 1] = ('%s %s (%s)'):format(x.plate, x.label or x.model, x.garageLabel or 'garage')
+        elseif x.impounded then lines[#lines + 1] = ('%s %s (impounded)'):format(x.plate, x.label or x.model) end
+    end
+    reply(source, #lines == 0 and 'Nothing in a garage. At a garage: /garage store, /garage take <plate>'
+        or ('[ffd200]Stored:[-] ' .. table.concat(lines, ', ') .. '. At a garage: /garage take <plate>'))
+end, { help = 'Your stored vehicles; at a garage: /garage store, /garage take <plate>' })
+
+RegisterCommand('impound', function(source)
+    local j = core:GetJob(source)
+    if j.name ~= 'police' or not core:IsOnDuty(source) then return notify(source, 'Only for police on duty', 'error') end
+    if not native('StoreVehicle') or not Config.Impound then return notify(source, 'Impound needs a newer Day8', 'error') end
+    local v = nearestVehicle(source, function(v) return ownerOfPlate(v.plate) ~= nil end)
+    if not v then return notify(source, 'Stand next to a registered vehicle', 'error') end
+    local owner = ownerOfPlate(v.plate)
+    local blob, err = StoreVehicle(v.entityId)
+    if not blob then return notify(source, 'Could not: ' .. tostring(err), 'error') end
+    SetResourceKvp('impound:' .. v.plate, { blob = blob, owner = owner, at = os.time(), by = charId(source) })
+    setEntry(owner, v.plate, function(x) x.impounded, x.entityId = true, nil end)
+    notify(source, v.plate .. ' is towed to the impound lot', 'success')
+    local os_ = sourceOf(owner)
+    if os_ then notify(os_, ('Your vehicle %s was impounded. Get it back at the %s (/unimpound %s, %s)'):format(v.plate, Config.Impound.label, v.plate, cur(Config.Impound.fee or 0)), 'error') end
+    log(('%s impounded %s of %s'):format(nameOf(charId(source)), v.plate, nameOf(owner)))
+end, { help = 'Tow the registered vehicle you stand next to (police on duty)' })
+
+RegisterCommand('unimpound', function(source, args)
+    local id = charId(source)
+    local plate = normPlate(args[1])
+    local imp = plate and GetResourceKvp('impound:' .. plate)
+    if not id or not imp then return notify(source, 'Usage: /unimpound <plate> (see /garage)', 'error') end
+    if imp.owner ~= id then return notify(source, 'Not your vehicle', 'error') end
+    if not inZone(source, Config.Impound.shape) then return notify(source, 'Go to the ' .. Config.Impound.label, 'error') end
+    local fee = Config.Impound.fee or 0
+    if fee > 0 then
+        local ok, ferr = core:RemoveMoney(id, 'bank', fee, 'impound ' .. plate)
+        if not ok then return notify(source, 'Not enough on the bank (' .. tostring(ferr) .. ')', 'error') end
+    end
+    local newId, err = RestoreVehicle(imp.blob, beside(source), 0)
+    if not newId then
+        if fee > 0 then core:AddMoney(id, 'bank', fee, 'impound refund ' .. plate) end
+        return notify(source, 'Could not: ' .. tostring(err), 'error')
+    end
+    if fee > 0 and Config.Impound.society then core:AddSocietyMoney(Config.Impound.society, fee, 'impound ' .. plate) end
+    DeleteResourceKvp('impound:' .. plate)
+    setEntry(id, plate, function(x) x.impounded, x.entityId = nil, newId end)
+    notify(source, plate .. ' is next to you', 'success')
+    log(('%s got %s back from the impound lot for %s'):format(nameOf(id), plate, cur(fee)))
+end, { help = 'Get your impounded vehicle back at the impound lot', params = { { name = 'plate' } } })
+
+AddEventHandler('onResourceStart', function(name)
+    if name ~= GetCurrentResourceName() then return end
+    local addI, addB = native('AddInteraction'), native('AddBlip')
+    local function centre(shape) return shape.center or { x = (shape.min.x + shape.max.x) / 2, y = shape.min.y + 1, z = (shape.min.z + shape.max.z) / 2 } end
+    for _, g in ipairs(Config.Garages or {}) do
+        if addB and Config.Blips ~= false then pcall(addB, g.id, { pos = centre(g.shape), icon = 'ui_game_symbol_4x4', label = g.label }) end
+    end
+    if Config.Impound and addB and Config.Blips ~= false then pcall(addB, Config.Impound.id, { pos = centre(Config.Impound.shape), icon = 'ui_game_symbol_lock', label = Config.Impound.label }) end
+end)

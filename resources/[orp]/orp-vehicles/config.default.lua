@@ -45,4 +45,17 @@ Config = {
         { id = 'gas_09', label = 'Gas station (south-east)',  shape = { type = 'sphere', center = { x = 2226,  y = 63, z = -2012 }, radius = 30 } },
         { id = 'gas_11', label = 'Gas station (south-west)',  shape = { type = 'sphere', center = { x = -416,  y = 71, z = -1074 }, radius = 25 } },
     },
+
+    -- Garages (Day8Core 0.7.46+): /garage store puts the vehicle you own (within KeyRange) away, /garage take <plate>
+    -- brings it back next to you, at any garage. /garage lists what is stored. The vehicle keeps its contents, fuel,
+    -- damage, lock and keys. GarageFee is paid from the bank when you take a vehicle out (0 = free).
+    Garages = {
+        { id = 'garage_dealer',   label = 'Garage at Navezgane Motors', shape = { type = 'sphere', center = { x = 913,  y = 62, z = -1812 }, radius = 30 } },
+        { id = 'garage_mechanic', label = 'Garage at the auto mechanic', shape = { type = 'sphere', center = { x = 1403, y = 76, z = 656 },  radius = 25 } },
+    },
+    GarageFee = 0,
+    -- Impound: police on duty tow the vehicle they stand next to with /impound. The owner gets it back at the lot
+    -- with /unimpound <plate>, for fee (from the bank, into the society account of `society`).
+    Impound = { id = 'impound_lot', label = 'Impound lot (police station)', fee = 500, society = 'police',
+                shape = { type = 'sphere', center = { x = -452, y = 77, z = 1742 }, radius = 35 } },
 }

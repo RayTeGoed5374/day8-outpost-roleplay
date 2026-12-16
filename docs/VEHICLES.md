@@ -42,9 +42,20 @@ Keys go with a sale or a transfer. Settings: `LockOnPlace` (true), `KeyRange` (6
 ## Map
 The dealer and the gas stations are on the map and the compass (Day8Core 0.7.44+, `Blips`).
 
+## Garages and impound (Day8Core 0.7.46+)
+| Command | Where | What |
+|---|---|---|
+| `/garage` | anywhere | your stored and impounded vehicles |
+| `/garage store` | at a garage, next to your vehicle | puts it away, with its contents, fuel, damage, lock and keys |
+| `/garage take <plate>` | at any garage | brings it back next to you (`GarageFee` from the bank, 0 by default) |
+| `/impound` | next to a registered vehicle | police on duty tow it to the impound lot |
+| `/unimpound <plate>` | at the impound lot | the owner pays `Impound.fee` (500) into the police account and gets it back |
+
+Garages: Navezgane Motors and the auto mechanic. The impound lot is at the police station. All three are on the
+map. A stored vehicle can only come back once, so it can't be doubled.
+
 ## What comes next
-Garages and impound on Day8's `StoreVehicle` / `RestoreVehicle`, and fuel stations that fill the tank
-directly. The start line in the server log says which natives it still waits for.
+Fuel stations that fill the tank directly, and job vehicles that spawn at the depot.
 
 ## For resource developers
 `BuyVehicle(player, model)`, `SellVehicle(player, plate)` (returns the result, or `true, 'pending'`
