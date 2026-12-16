@@ -1,4 +1,5 @@
 local visible = true
+local vanillaHidden = false
 
 local function call(name, ...)
     local fn = rawget(_G, name)
@@ -11,6 +12,7 @@ end
 local function applyVanilla()
     if not Config.HideVanillaHud then return end
     if not call('SetHudHidden', true) then return end
+    vanillaHidden = true
     for _, part in ipairs(Config.KeepVanilla or {}) do call('SetHudComponentVisible', part, true) end
 end
 
@@ -20,7 +22,7 @@ local function sendConfig()
         vitals = Config.ShowVitals and rawget(_G, 'GetPlayerStats') ~= nil,
         compass = Config.ShowCompass and rawget(_G, 'GetPlayerStats') ~= nil,
         money = Config.ShowMoney,
-        hideVanilla = Config.HideVanillaHud,
+        hideVanilla = vanillaHidden,
         temperature = Config.ShowTemperature,
         clock = Config.ClockFormat,
         unit = Config.TemperatureUnit,
