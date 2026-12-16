@@ -365,3 +365,26 @@ exports('ResetCooldown', function(player)
     DeletePlayerData(id, 'jobcenter')
     return true
 end)
+
+local function blipPos(point, shape)
+    if point then return point end
+    if not shape then return nil end
+    if shape.type == 'sphere' then return shape.center end
+    if shape.type == 'box' then
+        return { x = (shape.min.x + shape.max.x) / 2, y = (shape.min.y + shape.max.y) / 2, z = (shape.min.z + shape.max.z) / 2 }
+    end
+    return nil
+end
+
+local function blip(id, point, shape, icon, label)
+    local add = rawget(_G, 'AddBlip')
+    local pos = blipPos(point, shape)
+    if not add or Config.Blips == false or not pos then return end
+    local ok, err = pcall(add, id, { pos = pos, icon = icon, label = label })
+    if not ok then print(('blip %s: %s'):format(id, tostring(err))) end
+end
+
+AddEventHandler('onResourceStart', function(name)
+    if name ~= GetCurrentResourceName() then return end
+    for _, loc in ipairs(Config.Locations) do blip(loc.id, loc.point, loc.shape, 'ui_game_symbol_barter', loc.label) end
+end)

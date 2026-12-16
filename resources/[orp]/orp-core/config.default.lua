@@ -1,6 +1,8 @@
 -- orp-core settings. Day8 copies this file to config.lua on the first start; change config.lua,
 -- never this file. Missing settings in config.lua fall back to these defaults.
 Config = {
+    -- Map and compass icons for the duty places (Day8Core 0.7.44+): job = game UI sprite. Remove a line to hide it.
+    DutyBlips = { police = 'ui_game_symbol_defense', ems = 'ui_game_symbol_medical', mechanic = 'ui_game_symbol_wrench' },
     -- Shown in front of amounts in chat messages
     Currency = '$',
 

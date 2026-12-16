@@ -2,6 +2,8 @@
 -- shape: { type = 'box', min = {x,y,z}, max = {x,y,z} } or { type = 'sphere', center = {x,y,z}, radius = r }
 -- point: where to stand to press E
 Config = {
+    -- Show the job centre on the map and the compass (Day8Core 0.7.44+)
+    Blips = true,
     Locations = {
         -- the courthouse (courthouse_med_01) next to the Navezgane Bank
         { id = 'jobcenter_navezgane', label = 'Job Centre', point = { x = -1566, y = 82, z = 1828 },

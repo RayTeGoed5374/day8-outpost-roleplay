@@ -3,6 +3,8 @@
 -- shape: { type = 'box', min = {x,y,z}, max = {x,y,z} } or { type = 'sphere', center = {x,y,z}, radius = r }
 -- point: where to stand to press E (a sphere's centre when left out)
 Config = {
+    -- Show the banks on the map and the compass (Day8Core 0.7.44+; ATMs are not shown)
+    Blips = true,
     Locations = {
         { id = 'navezgane_bank', label = 'Navezgane Bank', type = 'bank', point = { x = -1616, y = 82, z = 1822 },
           shape = { type = 'box', min = { x = -1629, y = 70, z = 1810 }, max = { x = -1604, y = 100, z = 1835 } } },

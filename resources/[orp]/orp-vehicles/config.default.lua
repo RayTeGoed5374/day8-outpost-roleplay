@@ -1,6 +1,8 @@
 -- orp-vehicles settings. Positions are for Navezgane; on another map, put your own here.
 -- shape: { type = 'box', min = {x,y,z}, max = {x,y,z} } or { type = 'sphere', center = {x,y,z}, radius = r }
 Config = {
+    -- Show the dealer and the gas stations on the map and the compass (Day8Core 0.7.44+)
+    Blips = true,
     -- The dealer: carlot_02 in the south, near Trader Bob
     -- point: where to press E
     Dealer = { id = 'vehicle_dealer', label = 'Navezgane Motors', point = { x = 913, y = 62, z = -1812 },

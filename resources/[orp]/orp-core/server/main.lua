@@ -589,3 +589,29 @@ RegisterCommand('society', function(source, args)
     local balance, err = getSocietyMoney(job)
     reply(source, balance and ('%s account: %s'):format(job, money(balance)) or tostring(err))
 end, { help = 'Shows your job\'s society account (bosses)', params = { { name = 'job', help = 'optional, admins only' } } })
+
+local function blipPos(point, shape)
+    if point then return point end
+    if not shape then return nil end
+    if shape.type == 'sphere' then return shape.center end
+    if shape.type == 'box' then
+        return { x = (shape.min.x + shape.max.x) / 2, y = (shape.min.y + shape.max.y) / 2, z = (shape.min.z + shape.max.z) / 2 }
+    end
+    return nil
+end
+
+local function blip(id, point, shape, icon, label)
+    local add = rawget(_G, 'AddBlip')
+    local pos = blipPos(point, shape)
+    if not add or Config.Blips == false or not pos then return end
+    local ok, err = pcall(add, id, { pos = pos, icon = icon, label = label })
+    if not ok then print(('blip %s: %s'):format(id, tostring(err))) end
+end
+
+AddEventHandler('onResourceStart', function(name)
+    if name ~= GetCurrentResourceName() then return end
+    local icons = Config.DutyBlips or {}
+    for name, def in pairs(Config.Jobs) do
+        if def.duty and icons[name] then blip('duty_' .. name, def.duty.point, def.duty.shape, icons[name], def.duty.label or def.label) end
+    end
+end)

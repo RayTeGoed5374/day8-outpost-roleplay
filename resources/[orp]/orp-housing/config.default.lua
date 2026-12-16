@@ -6,6 +6,8 @@
 local function box(x, y, z, sx, sy, sz) return { type = 'box', min = { x = x, y = y - 12, z = z }, max = { x = x + sx, y = y + sy, z = z + sz } } end
 
 Config = {
+    -- Show the properties (with their rent) on the map and the compass (Day8Core 0.7.44+)
+    Blips = true,
     Properties = {
         -- the south-west town, next to the bank and the job centre
         { id = 'sw_bungalow',   label = 'Bungalow, Bank Street',     kind = 'house', rent = 200, price = 45000, shape = box(-1693, 81, 1728, 42, 25, 42) },
