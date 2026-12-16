@@ -66,7 +66,7 @@ local function unregister(id, plate)
         end
         return list
     end)
-    if removed then DeleteResourceKvp('plate:' .. plate) end
+    if removed then DeleteResourceKvp('plate:' .. plate); DeleteResourceKvp('keys:' .. plate) end
     return removed
 end
 
@@ -265,6 +265,8 @@ AddEventHandler('vehiclePlaced', function(player, vehicle)
     local setOwner, setPlate = native('SetVehicleOwner'), native('SetVehiclePlate')
     if setOwner then setOwner(vehicle.entityId, id) end
     if setPlate then setPlate(vehicle.entityId, plate) end
+    local lock = native('SetVehicleLocked')
+    if lock and Config.LockOnPlace ~= false then lock(vehicle.entityId, true, {}) end
 end)
 
 AddEventHandler('interactionPressed', function(player, id)
@@ -355,3 +357,69 @@ AddEventHandler('onResourceStart', function(name)
     blip(Config.Dealer.id, Config.Dealer.point, Config.Dealer.shape, 'ui_game_symbol_4x4', Config.Dealer.label)
     for _, g in ipairs(Config.GasStations) do blip(g.id, g.point, g.shape, 'ui_game_symbol_gas', g.label) end
 end)
+
+local function keysOf(plate) return GetResourceKvp('keys:' .. plate) or {} end
+
+local function allowedFor(plate, owner)
+    local list = {}
+    if owner then list[#list + 1] = owner end
+    for k in pairs(keysOf(plate)) do list[#list + 1] = k end
+    return list
+end
+
+local function ownerOfPlate(plate)
+    local reg = GetResourceKvp('plate:' .. plate)
+    return reg and reg.owner or nil
+end
+
+local function nearestVehicle(source, mayUse)
+    local me = GetPlayer(source)
+    local get = native('GetVehicles')
+    if not me or not me.position or not get then return nil end
+    local best, bestD
+    for _, v in ipairs(get({ near = me.position, radius = Config.KeyRange or 6 })) do
+        if v.plate and mayUse(v) then
+            local dx, dz = v.position.x - me.position.x, v.position.z - me.position.z
+            local d = dx * dx + dz * dz
+            if not bestD or d < bestD then best, bestD = v, d end
+        end
+    end
+    return best
+end
+
+local function notify(source, text, kind)
+    local n = native('Notify')
+    if n then n(source, text, { type = kind or 'info' }) else reply(source, text) end
+end
+
+RegisterCommand('lock', function(source)
+    local id = charId(source)
+    if not id or not native('SetVehicleLocked') then return notify(source, 'Vehicle locks need a newer Day8', 'error') end
+    local v = nearestVehicle(source, function(v) return ownerOfPlate(v.plate) == id or keysOf(v.plate)[id] ~= nil end)
+    if not v then return notify(source, 'No vehicle of yours (or with your key) nearby', 'error') end
+    local ok, err = SetVehicleLocked(v.entityId, not v.locked, allowedFor(v.plate, ownerOfPlate(v.plate)))
+    if not ok then return notify(source, 'Could not: ' .. tostring(err), 'error') end
+    notify(source, ('%s %s'):format(v.plate, v.locked and 'unlocked' or 'locked'), 'success')
+end, { help = 'Lock or unlock the nearest vehicle you own or have a key for' })
+
+local function keyCommand(give)
+    return function(source, args)
+        local id = charId(source)
+        local target = charId(tonumber(args[1]) or args[1])
+        if not id or not target then return notify(source, ('Usage: /%s <player id>'):format(give and 'givekeys' or 'takekeys'), 'error') end
+        local v = nearestVehicle(source, function(v) return ownerOfPlate(v.plate) == id end)
+        if not v then return notify(source, 'Stand next to a vehicle you own', 'error') end
+        local keys = keysOf(v.plate)
+        keys[target] = give and true or nil
+        SetResourceKvp('keys:' .. v.plate, keys)
+        local lock = native('SetVehicleLocked')
+        if lock then lock(v.entityId, v.locked, allowedFor(v.plate, id)) end
+        notify(source, ('%s %s %s'):format(give and 'Gave a key of' or 'Took the key of', v.plate, give and ('to ' .. nameOf(target)) or ('from ' .. nameOf(target))), 'success')
+        local ts = sourceOf(target)
+        if ts then notify(ts, ('%s %s of %s'):format(nameOf(id), give and 'gave you a key' or 'took back your key', v.plate), 'info') end
+        log(('%s %s key of %s %s %s'):format(nameOf(id), give and 'gave' or 'took', v.plate, give and 'to' or 'from', nameOf(target)))
+    end
+end
+
+RegisterCommand('givekeys', keyCommand(true), { help = 'Give a key of the vehicle you stand next to', params = { { name = 'player', help = 'player id' } } })
+RegisterCommand('takekeys', keyCommand(false), { help = 'Take a key of your vehicle back', params = { { name = 'player', help = 'player id' } } })

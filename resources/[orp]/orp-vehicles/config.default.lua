@@ -1,6 +1,10 @@
 -- orp-vehicles settings. Positions are for Navezgane; on another map, put your own here.
 -- shape: { type = 'box', min = {x,y,z}, max = {x,y,z} } or { type = 'sphere', center = {x,y,z}, radius = r }
 Config = {
+    -- Vehicles are locked when they are placed; the owner and key holders (/givekeys) can still use them
+    -- (Day8Core 0.7.45+). /lock locks or unlocks the nearest vehicle you own or have a key for, within KeyRange metres.
+    LockOnPlace = true,
+    KeyRange = 6,
     -- Show the dealer and the gas stations on the map and the compass (Day8Core 0.7.44+)
     Blips = true,
     -- The dealer: carlot_02 in the south, near Trader Bob
