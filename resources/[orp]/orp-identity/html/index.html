@@ -7,35 +7,40 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="app" class="app" hidden>
-  <section class="side orp-panel" aria-live="polite">
-    <header class="side-head">
-      <div class="orp-eyebrow" id="server">Server</div>
-      <h1 class="orp-title" id="title">Choose your character</h1>
-      <p class="orp-subtitle" id="subtitle">Pick a character to play, or create a new one.</p>
-    </header>
+<div id="app" class="app" data-view="select" hidden>
+  <header class="top" aria-live="polite">
+    <div class="top-server" id="server">Server</div>
+    <h1 class="top-title" id="title">Choose your character</h1>
+    <p class="top-sub" id="subtitle">Pick a character to play, or create a new one.</p>
+  </header>
 
-    <div class="view" id="view-select">
-      <div class="slots" id="slots"></div>
-      <div class="side-foot">
-        <button class="orp-btn orp-btn-primary orp-btn-block" id="play" disabled>Play</button>
-      </div>
-    </div>
-
-    <div class="view" id="view-create" hidden>
-      <ol class="steps" id="steps"></ol>
-      <div class="step-body orp-scroll" id="step-body"></div>
-      <div class="side-foot row">
-        <button class="orp-btn orp-btn-ghost" id="back">Back</button>
-        <span class="orp-error" id="create-error"></span>
-        <button class="orp-btn orp-btn-primary" id="next">Next</button>
-      </div>
+  <section class="view view-select" id="view-select">
+    <div class="slots" id="slots"></div>
+    <div class="select-foot">
+      <button class="orp-btn orp-btn-primary big-btn" id="play" disabled>Play</button>
     </div>
   </section>
 
-  <aside class="stage" id="stage" aria-hidden="true">
-    <div class="stage-hint" id="stage-hint">Drag to turn</div>
-  </aside>
+  <section class="view view-create" id="view-create" hidden>
+    <aside class="idcard" id="idcard" aria-label="Identity card preview"></aside>
+
+    <div class="form-card">
+      <ol class="steps" id="steps"></ol>
+      <div class="step-body orp-scroll" id="step-body"></div>
+      <div class="form-foot">
+        <span class="orp-error" id="create-error"></span>
+        <div class="form-actions">
+          <button class="orp-btn orp-btn-ghost" id="back">Back</button>
+          <button class="orp-btn orp-btn-primary big-btn" id="next">Next</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="stage" id="stage" aria-hidden="true">
+      <div class="figure" id="figure"></div>
+      <div class="stage-hint" id="stage-hint" hidden>Drag to turn</div>
+    </aside>
+  </section>
 </div>
 
 <template id="tpl-modal">

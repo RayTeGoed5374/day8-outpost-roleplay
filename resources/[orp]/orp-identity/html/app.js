@@ -88,6 +88,31 @@
     return svg;
   };
 
+  const ICONS = {
+    user: ['M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2', 'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'],
+    card: ['M3 5h18v14H3z', 'M7 9h4', 'M7 13h6', 'M15 9h2v4h-2z'],
+    calendar: ['M3 6h18v15H3z', 'M3 10h18', 'M8 3v5', 'M16 3v5'],
+    male: ['M10 20a6 6 0 1 0 0-12 6 6 0 0 0 0 12z', 'M14.5 9.5 21 3', 'M15 3h6v6'],
+    female: ['M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z', 'M12 15v7', 'M9 19h6'],
+  };
+  function icon(name) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    for (const d of ICONS[name]) {
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', d);
+      svg.append(path);
+    }
+    return svg;
+  }
+
   function renderSlots() {
     const box = $('slots');
     box.replaceChildren();
@@ -187,8 +212,8 @@
       $('title').textContent = 'Choose your character';
       $('subtitle').textContent = state.slots.some((s) => !s.empty) ? 'Pick a character to play, or create a new one.' : 'Create your first character to start.';
     } else {
-      $('title').textContent = 'New character';
-      $('subtitle').textContent = `Slot ${state.draft.slot} · ${STEPS[state.step].label}`;
+      $('title').textContent = 'Character creation';
+      $('subtitle').textContent = `Step ${state.step + 1} of ${STEPS.length} · ${STEPS[state.step].label}`;
     }
   }
 
@@ -196,7 +221,9 @@
     state.view = view;
     $('view-select').hidden = view !== 'select';
     $('view-create').hidden = view !== 'create';
-    $('stage-hint').hidden = view !== 'create';
+    $('app').dataset.view = view;
+    $('app').classList.toggle('live-model', !!state.liveModel);
+    $('stage-hint').hidden = view !== 'create' || !state.liveModel;
     setHeader();
   }
 
@@ -230,7 +257,8 @@
     STEPS.forEach((s, i) => {
       const cls = i === state.step ? 'current' : i < state.step || i <= state.reached ? 'done' : '';
       box.append(el('li', { class: cls },
-        el('button', { text: `${i + 1}. ${s.label}`, disabled: i > state.reached, 'aria-current': i === state.step ? 'step' : null, onclick: () => goStep(i) })));
+        el('button', { type: 'button', disabled: i > state.reached, 'aria-current': i === state.step ? 'step' : null, onclick: () => goStep(i) },
+          el('span', { text: i < state.step || (i <= state.reached && i !== state.step) ? '✓' : String(i + 1) }), s.label)));
     });
   }
 
@@ -241,9 +269,13 @@
     renderStep();
   }
 
+  function head(label, id, extra) {
+    return el('div', { class: 'field-head' }, el('label', { class: 'orp-label', for: id, text: label }), extra || null);
+  }
+
   function field(label, control, hint, id) {
     return el('div', { class: 'field' },
-      label ? el('label', { class: 'orp-label', for: id, text: label }) : null,
+      label ? head(label, id) : null,
       control,
       hint ? el('div', { class: 'orp-hint swatch-name', text: hint }) : null);
   }
@@ -281,19 +313,22 @@
     return box;
   }
 
-  function slider(label, value, lowText, highText, onInput, id) {
+  function signed(v) { return v > 0 ? `+${v}` : String(v); }
+
+  function slider(label, value, lowText, highText, onInput, id, show = signed) {
     const pct = (v) => `${(v + 100) / 2}%`;
-    const out = el('output', { text: value > 0 ? `+${value}` : String(value) });
+    const out = el('output', { text: show(value) });
     const input = el('input', { class: 'orp-range', type: 'range', min: '-100', max: '100', step: '5', value: String(value), id, style: `--fill:${pct(value)}` });
     input.addEventListener('input', () => {
       const v = Number(input.value);
       input.style.setProperty('--fill', pct(v));
-      out.textContent = v > 0 ? `+${v}` : String(v);
+      out.textContent = show(v);
       onInput(v);
       sendLook();
+      renderCard();
     });
     return el('div', { class: 'field' },
-      el('div', { class: 'range-head' }, el('label', { class: 'orp-label', for: id, text: label }), out),
+      head(label, id, out),
       input,
       el('div', { class: 'range-ends orp-hint' }, el('span', { text: lowText }), el('span', { text: highText })));
   }
@@ -333,26 +368,27 @@
     return ok;
   }
 
-  function textField(key, label, placeholder) {
+  function textField(key, label, placeholder, iconName) {
     const d = state.draft;
     const input = el('input', {
       class: `orp-input${errors[key] ? ' is-invalid' : ''}`, id: `f-${key}`, value: d[key], placeholder,
       maxlength: String(state.rules.nameMax), autocomplete: 'off', spellcheck: 'false',
     });
-    const err = el('div', { class: 'orp-error', text: errors[key] || '' });
+    const err = el('span', { class: 'orp-error', text: errors[key] || '' });
     input.addEventListener('input', () => {
       d[key] = input.value;
+      renderCard();
       if (errors[key]) { errors[key] = checkName(input.value); err.textContent = errors[key]; input.classList.toggle('is-invalid', !!errors[key]); }
     });
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') next(); });
-    return el('div', { class: 'field' }, el('label', { class: 'orp-label', for: `f-${key}`, text: label }), input, err);
+    return el('div', { class: 'field' }, head(label, `f-${key}`, err), el('div', { class: 'icon-input' }, input, icon(iconName)));
   }
 
   function dropdown(id, values, current, placeholder, onPick) {
     const s = el('select', { class: `orp-select${errors.dob ? ' is-invalid' : ''}`, id, 'aria-label': placeholder });
     s.append(el('option', { value: '', text: placeholder, disabled: true, selected: !current }));
     for (const v of values) s.append(el('option', { value: String(v.value), text: v.label, selected: String(v.value) === String(current) }));
-    s.addEventListener('change', () => { onPick(s.value); if (errors.dob) { errors.dob = ''; renderStep(); } });
+    s.addEventListener('change', () => { onPick(s.value); if (errors.dob) { errors.dob = ''; renderStep(); } else renderCard(); });
     return s;
   }
 
@@ -364,19 +400,23 @@
       const years = [];
       for (let y = r.year - r.minAge; y >= r.year - r.maxAge; y--) years.push({ value: y, label: String(y) });
       return [
-        el('div', { class: 'field-row' }, textField('firstname', 'First name', 'Mia'), textField('lastname', 'Last name', 'Kowalski')),
+        el('div', { class: 'field-row' }, textField('firstname', 'First name', 'Mia', 'user'), textField('lastname', 'Last name', 'Kowalski', 'card')),
         el('div', { class: 'field' },
-          el('label', { class: 'orp-label', for: 'f-day', text: 'Date of birth' }),
+          head('Date of birth', 'f-day', el('span', { class: 'orp-error', text: errors.dob || '' })),
           el('div', { class: 'field-row three' },
             dropdown('f-day', days, d.day, 'Day', (v) => { d.day = v; }),
             dropdown('f-month', months, d.month, 'Month', (v) => { d.month = v; }),
-            dropdown('f-year', years, d.year, 'Year', (v) => { d.year = v; })),
-          el('div', { class: 'orp-error', text: errors.dob || '' })),
-        field('Body type', segmented([true, false], d.male, (v) => {
-          d.male = v;
-          if (!v) { d.appearance.mustache = 0; d.appearance.chops = 0; d.appearance.beard = 0; }
-          sendLook();
-        }, (v) => (v ? 'Male' : 'Female'))),
+            dropdown('f-year', years, d.year, 'Year', (v) => { d.year = v; }))),
+        el('div', { class: 'field' }, head('Gender', null),
+          el('div', { class: 'gender', role: 'group' }, [true, false].map((m) => el('button', {
+            type: 'button', 'aria-pressed': String(d.male === m),
+            onclick: () => {
+              d.male = m;
+              if (!m) { d.appearance.mustache = 0; d.appearance.chops = 0; d.appearance.beard = 0; }
+              sendLook();
+              renderStep();
+            },
+          }, icon(m ? 'male' : 'female'), m ? 'Male' : 'Female')))),
         el('div', { class: 'review-note', text: 'Your name and date of birth stay with this character. Choose them the way you want to be known in the city.' }),
       ];
     },
@@ -399,7 +439,7 @@
       const b = state.draft.body;
       return [
         slider('Weight', b.weight, 'Slim', 'Heavy', (v) => { b.weight = v; }, 'f-weight'),
-        slider('Height', b.height, 'Shorter', 'Taller', (v) => { b.height = v; }, 'f-height'),
+        slider('Height', b.height, 'Shorter', 'Taller', (v) => { b.height = v; }, 'f-height', (v) => `${heightCm(v)} cm`),
         slider('Build', b.muscle, 'Lean', 'Strong', (v) => { b.muscle = v; }, 'f-muscle'),
         el('div', { class: 'review-note', text: 'Your body changes with how you live in the city: what you eat and how much you move.' }),
       ];
@@ -419,13 +459,13 @@
       const rows = [
         ['Name', `${d.firstname.trim()} ${d.lastname.trim()}`],
         ['Date of birth', dob],
-        ['Body type', d.male ? 'Male' : 'Female'],
+        ['Gender', d.male ? 'Male' : 'Female'],
         ['Skin', labelOf(o.races, a.race)],
         ['Face', `Face ${a.variant}`],
         ['Eyes', labelOf(o.eyeColors, a.eyeColor)],
         ['Hair', `${labelOf(o.hair, a.hair)}, ${labelOf(o.hairColors, a.hairColor).toLowerCase()}`],
         ['Weight', shape(b.weight, 'Slim', 'Heavy')],
-        ['Height', shape(b.height, 'Shorter', 'Taller')],
+        ['Height', `${heightCm(b.height)} cm`],
         ['Build', shape(b.muscle, 'Lean', 'Strong')],
         ['Clothing', ['head', 'body', 'hands', 'feet'].map((k) => labelOf(o.outfits && o.outfits[k], d.clothing[k])).filter((l) => l !== '—').join(', ') || 'Standard'],
       ];
@@ -444,10 +484,86 @@
     body.scrollTop = STEPS[state.step].id === body.dataset.step ? keepScroll : 0;
     body.dataset.step = STEPS[state.step].id;
     $('back').textContent = state.step === 0 ? 'Cancel' : 'Back';
-    $('next').textContent = state.step === STEPS.length - 1 ? 'Create character' : 'Next';
+    $('next').textContent = state.busy ? 'Creating…' : state.step === STEPS.length - 1 ? 'Create my character' : 'Continue';
     $('next').disabled = state.busy;
     $('create-error').textContent = '';
     setHeader();
+    renderCard();
+  }
+
+  function heightCm(v) { return Math.round((state.draft && state.draft.male === false ? 166 : 178) + v * 0.14); }
+
+  function ageOf(d) {
+    if (!d.year || !d.month || !d.day) return null;
+    const r = state.rules;
+    return r.year - Number(d.year);
+  }
+
+  function colorOf(list, id, fallback) { const f = (list || []).find((x) => x.id === id); return (f && f.color) || fallback; }
+
+  function figureSvg(d, mode) {
+    const o = state.options || {}, a = d.appearance, b = d.body;
+    const skin = colorOf(o.races, a.race, '#c9a184');
+    const hair = colorOf(o.hairColors, a.hairColor, '#3b2717');
+    const cloth = d.clothing.body ? '#3b4450' : '#2c333b';
+    const female = !d.male;
+    const w = 1 + b.weight / 400 + b.muscle / 600;
+    const sh = (female ? 30 : 36) * w, hip = (female ? 30 : 27) * w, waist = (female ? 22 : 26) * w;
+    const cx = 100;
+    const shade = (hex, f) => {
+      const n = parseInt(hex.slice(1), 16);
+      const c = (x) => Math.max(0, Math.min(255, Math.round(x * f)));
+      return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`;
+    };
+    const longHair = /long|ponytail|dreads|midpart_mid/.test(a.hair || '');
+    const beard = d.male && a.beard ? `<path d="M${cx - 15} 64 q15 26 30 0 q-4 14 -15 15 q-11 -1 -15 -15z" fill="${hair}" opacity="0.9"/>` : '';
+    const body = mode === 'photo' ? '' : `
+      <path d="M${cx - hip} 214 L${cx - 24} 372 L${cx - 6} 372 L${cx} 236 L${cx + 6} 372 L${cx + 24} 372 L${cx + hip} 214 Z" fill="${d.clothing.feet ? '#262b31' : '#2f3843'}"/>
+      <rect x="${cx - 26}" y="366" width="22" height="10" rx="4" fill="#15181c"/><rect x="${cx + 4}" y="366" width="22" height="10" rx="4" fill="#15181c"/>
+      <path d="M${cx - sh - 4} 104 q-10 50 -6 104 l11 0 q2 -46 9 -80 z" fill="${skin}"/>
+      <path d="M${cx + sh + 4} 104 q10 50 6 104 l-11 0 q-2 -46 -9 -80 z" fill="${skin}"/>`;
+    const torsoBottom = mode === 'photo' ? 240 : 220;
+    return `<svg viewBox="0 0 200 ${mode === 'photo' ? 200 : 380}" xmlns="http://www.w3.org/2000/svg">
+      ${body}
+      <path d="M${cx - sh} 98 Q${cx - sh - 8} 104 ${cx - sh - 6} 130 L${cx - waist} 170 L${cx - hip} ${torsoBottom} L${cx + hip} ${torsoBottom} L${cx + waist} 170 L${cx + sh + 6} 130 Q${cx + sh + 8} 104 ${cx + sh} 98 Q${cx} 86 ${cx - sh} 98Z" fill="${cloth}"/>
+      <path d="M${cx - 9} 76 h18 v18 q-9 8 -18 0z" fill="${shade(skin, 0.85)}"/>
+      ${longHair ? `<path d="M${cx - 26} 40 q-4 50 4 66 h44 q8 -16 4 -66z" fill="${shade(hair, 0.85)}"/>` : ''}
+      <ellipse cx="${cx}" cy="52" rx="${female ? 21 : 22}" ry="27" fill="${skin}"/>
+      ${beard}
+      <path d="M${cx - 23} 50 q0 -30 23 -30 q23 0 23 30 q-6 -14 -23 -14 q-17 0 -23 14z" fill="${hair}"/>
+      <circle cx="${cx - 8}" cy="52" r="2.2" fill="${shade(colorOf(o.eyeColors, a.eyeColor, '#4a3420'), 1)}"/>
+      <circle cx="${cx + 8}" cy="52" r="2.2" fill="${shade(colorOf(o.eyeColors, a.eyeColor, '#4a3420'), 1)}"/>
+    </svg>`;
+  }
+
+  function renderCard() {
+    const d = state.draft;
+    if (!d || state.view !== 'create') return;
+    const card = $('idcard');
+    const age = ageOf(d);
+    const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    const dob = d.year && d.month && d.day ? `${String(d.day).padStart(2, '0')} ${months[d.month - 1]} ${d.year}` : '';
+    const f = (label, value, wide) => el('div', { class: `id-f${wide ? ' wide' : ''}` },
+      el('small', { text: label }), el('div', { class: value ? '' : 'empty', text: value || '—' }));
+    const first = d.firstname.trim(), last = d.lastname.trim();
+    const mrz = `ID<${(last || 'SURNAME').toUpperCase().replace(/[^A-Z]/g, '<')}<<${(first || 'GIVEN').toUpperCase().replace(/[^A-Z]/g, '<')}`.padEnd(44, '<').slice(0, 44);
+    const photo = el('div', { class: 'id-photo' });
+    photo.innerHTML = figureSvg(d, 'photo');
+    card.replaceChildren(
+      el('div', { class: 'id-head' }, el('b', { text: 'Citizen ID' }), el('span', { text: state.server || 'Outpost Roleplay' })),
+      el('div', { class: 'id-body' }, photo,
+        el('div', { class: 'id-fields' },
+          f('Last name', last, true), f('First name', first, true),
+          f('Date of birth', dob, true),
+          f('Sex', d.male ? 'M' : 'F'), f('Age', age != null ? String(age) : ''),
+          f('Height', `${heightCm(d.body.height)} cm`), f('Slot', String(d.slot)))),
+      el('div', { class: 'id-foot' },
+        el('div', { class: 'id-sign', text: first || last ? `${first} ${last}`.trim() : '' }),
+        el('div', { class: 'id-no', text: `No. ${String(d.slot).padStart(2, '0')}-${String(state.rules.year).slice(2)}` })),
+      el('div', { class: 'id-mrz', text: mrz }));
+    if (!state.liveModel) $('figure').innerHTML = figureSvg(d, 'full');
+    const fig = $('figure').firstElementChild;
+    if (fig) fig.style.transform = `scale(${0.93 + (d.body.height + 100) / 2800})`;
   }
 
   async function next() {
@@ -500,6 +616,7 @@
       if (m.options.outfits) for (const k of Object.keys(m.options.outfits)) m.options.outfits[k] = list(m.options.outfits[k]);
     }
     state.options = m.options || state.options;
+    if (m.liveModel !== undefined) state.liveModel = !!m.liveModel;
     Object.assign(state.rules, m.rules || {});
     const playable = state.slots.filter((s) => !s.empty);
     state.selected = m.selected ?? (playable.length ? playable.sort((a, b) => (b.lastPlayed || 0) - (a.lastPlayed || 0))[0].slot : null);
