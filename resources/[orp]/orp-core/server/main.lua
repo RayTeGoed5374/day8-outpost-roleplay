@@ -436,10 +436,16 @@ end
 
 local function applyVanillaSystems()
     local set = rawget(_G, 'SetWorldSystem')
-    if not set or type(Config.VanillaSystems) ~= 'table' then return end
-    for system, on in pairs(Config.VanillaSystems) do
-        local ok, err = pcall(set, system, on == true)
-        if not ok then print(('vanilla system %s: %s'):format(tostring(system), tostring(err))) end
+    if set and type(Config.VanillaSystems) == 'table' then
+        for system, on in pairs(Config.VanillaSystems) do
+            local ok, err = pcall(set, system, on == true)
+            if not ok then print(('vanilla system %s: %s'):format(tostring(system), tostring(err))) end
+        end
+    end
+    local setSync = rawget(_G, 'SetSyncRange')
+    if setSync and type(Config.SyncRange) == 'number' and Config.SyncRange >= 0 then
+        local ok, err = pcall(setSync, Config.SyncRange)
+        if not ok then print(('sync range: %s'):format(tostring(err))) end
     end
 end
 

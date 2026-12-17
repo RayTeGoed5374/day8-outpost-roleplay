@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  html, body { width: 100%; height: 100%; background: transparent; overflow: hidden; user-select: none; }
+  #wrap {
+    display: none;
+    position: fixed;
+    left: 52%;
+    top: 48%;
+    min-width: 210px;
+    background: rgba(15, 20, 28, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    padding: 8px;
+    color: #eef2f7;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  }
+  #title {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8fa3bf;
+    padding: 4px 8px 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 6px;
+  }
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: #eef2f7;
+    padding: 8px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .opt:hover { background: rgba(80, 160, 255, 0.22); }
+  .icon { width: 16px; text-align: center; opacity: 0.85; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="title">Target</div>
+  <div id="list"></div>
+</div>
+<script>
+  const wrap = document.getElementById('wrap');
+  const titleEl = document.getElementById('title');
+  const listEl = document.getElementById('list');
+
+  function post(name, data) {
+    fetch(`https://orp-target/${name}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data || {})
+    }).catch(() => {});
+  }
+
+  window.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.action === 'open') {
+      titleEl.textContent = d.title || 'Target';
+      listEl.innerHTML = '';
+      (d.options || []).forEach((o) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt';
+        btn.innerHTML = `<span class="icon"></span><span class="lbl"></span>`;
+        btn.querySelector('.icon').textContent = o.icon || '•';
+        btn.querySelector('.lbl').textContent = o.label || 'Interact';
+        btn.onclick = () => post('select', { index: o.index });
+        listEl.appendChild(btn);
+      });
+      wrap.style.display = 'block';
+    } else if (d.action === 'close') {
+      wrap.style.display = 'none';
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && wrap.style.display === 'block') post('close');
+  });
+</script>
+</body>
+</html>

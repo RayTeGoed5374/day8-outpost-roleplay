@@ -47,7 +47,13 @@ Config = {
         quests = false,
         xp = false,
         books = false,
+        loot = false,
+        party = false,
+        sleepers = false,
+        bloodmoon = false,
     },
+    -- OneSync-style spatial sync range in metres (0 = vanilla unlimited, 160 = recommended for RP servers; Day8Core 0.7.84+)
+    SyncRange = 160,
     -- How many characters one player may have (character slots; needs Day8Core 0.7.57 or newer, else 1)
     MaxSlots = 3,
 
