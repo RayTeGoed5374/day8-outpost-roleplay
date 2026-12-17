@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Select Spawn</title>
+<style>
+  :root {
+    --bg: rgba(10, 11, 13, 0.88);
+    --panel-2: #1b1e23;
+    --panel-3: #23272d;
+    --line: rgba(255,255,255,0.08);
+    --line-strong: rgba(255,255,255,0.16);
+    --text: #eceef1;
+    --muted: #9aa1ab;
+    --faint: #646b75;
+    --accent: #e3541a;
+    --accent-soft: rgba(227, 84, 26, 0.16);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+  html, body { width: 100%; height: 100%; background: transparent; overflow: hidden; user-select: none; color: var(--text); }
+  #wrap {
+    display: none; position: fixed; inset: 0;
+    background: linear-gradient(90deg, rgba(6,7,9,0.78) 0%, rgba(6,7,9,0.25) 55%, transparent 100%);
+    padding: 48px; align-items: center;
+  }
+  .card {
+    width: 360px; background: var(--bg); border: 1px solid var(--line);
+    border-radius: 12px; padding: 22px; backdrop-filter: blur(14px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); }
+  h1 { font-size: 22px; font-weight: 650; }
+  .list { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+  .loc {
+    border: 1px solid var(--line); background: var(--panel-2); border-radius: 9px;
+    padding: 12px 14px; text-align: left; color: var(--text); cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .loc:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .loc .n { font-size: 14px; font-weight: 600; }
+  .loc .s { font-size: 12px; color: var(--muted); margin-top: 2px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div class="card">
+    <div class="eyebrow">Outpost Roleplay</div>
+    <h1>Choose Spawn</h1>
+    <div class="list" id="list"></div>
+  </div>
+</div>
+<script>
+  const wrap = document.getElementById('wrap');
+  const listEl = document.getElementById('list');
+  window.addEventListener('message', e => {
+    const d = e.data || {};
+    if (d.action === 'open') {
+      listEl.innerHTML = '';
+      (d.locations || []).forEach(loc => {
+        const b = document.createElement('button');
+        b.className = 'loc';
+        b.innerHTML = '<div class="n"></div><div class="s"></div>';
+        b.querySelector('.n').textContent = loc.name;
+        b.querySelector('.s').textContent = loc.subtitle || '';
+        b.onclick = () => fetch('https://orp-spawn/choose', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: loc.id })
+        }).catch(() => {});
+        listEl.appendChild(b);
+      });
+      wrap.style.display = 'flex';
+    } else if (d.action === 'close') {
+      wrap.style.display = 'none';
+    }
+  });
+</script>
+</body>
+</html>

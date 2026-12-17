@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crafting</title>
+<style>
+  :root {
+    --bg: rgba(10, 11, 13, 0.90);
+    --panel-2: #1b1e23;
+    --panel-3: #23272d;
+    --line: rgba(255,255,255,0.08);
+    --line-strong: rgba(255,255,255,0.16);
+    --text: #eceef1;
+    --muted: #9aa1ab;
+    --faint: #646b75;
+    --accent: #e3541a;
+    --ok: #3fb97f;
+    --danger: #e5484d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+  html, body { width: 100%; height: 100%; background: transparent; overflow: hidden; user-select: none; color: var(--text); }
+  #overlay {
+    display: none; position: fixed; inset: 0; background: rgba(6,7,9,0.52);
+    align-items: center; justify-content: center; padding: 24px;
+  }
+  .panel {
+    width: 560px; max-height: 82vh; background: var(--bg); border: 1px solid var(--line);
+    border-radius: 12px; padding: 20px; backdrop-filter: blur(14px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.55); display: flex; flex-direction: column; gap: 14px;
+  }
+  .hdr { display: flex; justify-content: space-between; align-items: center; }
+  .hdr h1 { font-size: 16px; font-weight: 650; }
+  .close { border: 0; background: transparent; color: var(--muted); font-size: 18px; cursor: pointer; padding: 4px 8px; }
+  .close:hover { color: var(--text); }
+  .list { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+  .recipe {
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px;
+    padding: 12px 14px; display: flex; align-items: center; gap: 14px;
+  }
+  .recipe img { width: 42px; height: 42px; object-fit: contain; flex-shrink: 0; }
+  .meta { flex: 1; min-width: 0; }
+  .rname { font-size: 14px; font-weight: 600; }
+  .ings { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .ing { font-size: 11px; padding: 2px 7px; border-radius: 99px; background: var(--panel-3); color: var(--muted); }
+  .ing.ok { color: var(--ok); }
+  .ing.miss { color: var(--danger); }
+  .btn {
+    height: 34px; padding: 0 14px; border-radius: 7px; border: 0;
+    background: var(--accent); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .btn:disabled { opacity: 0.35; cursor: default; }
+  .prog { display: none; flex-direction: column; gap: 5px; }
+  .prog-lbl { font-size: 12px; color: var(--muted); }
+  .bar { height: 6px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--accent); width: 0%; }
+</style>
+</head>
+<body>
+<div id="overlay">
+  <div class="panel">
+    <div class="hdr">
+      <h1 id="title">Workbench</h1>
+      <button class="close" id="btnClose">✕</button>
+    </div>
+    <div class="prog" id="prog">
+      <div class="prog-lbl" id="progLbl">Crafting...</div>
+      <div class="bar"><div id="progBar"></div></div>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+</div>
+<script>
+  const overlay = document.getElementById('overlay');
+  const titleEl = document.getElementById('title');
+  const listEl = document.getElementById('list');
+  const progEl = document.getElementById('prog');
+  const progLbl = document.getElementById('progLbl');
+  const progBar = document.getElementById('progBar');
+  const iconCache = {};
+  let current = null;
+
+  function post(name, data) {
+    return fetch(`https://orp-crafting/${name}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data || {})
+    }).then(r => r.json()).catch(() => ({}));
+  }
+
+  function fetchIcons(st) {
+    const names = [];
+    (st.recipes || []).forEach(r => names.push(r.icon || r.item));
+    const missing = [...new Set(names.filter(n => n && !(n in iconCache)))];
+    if (!missing.length) return;
+    missing.forEach(n => iconCache[n] = null);
+    post('__day8_icons', { icons: missing }).then(res => {
+      if (res && res.icons) { Object.assign(iconCache, res.icons); if (current) render(current); }
+    });
+  }
+
+  function render(st) {
+    current = st;
+    titleEl.textContent = st.label || 'Workbench';
+    listEl.innerHTML = '';
+    (st.recipes || []).forEach(r => {
+      const card = document.createElement('div'); card.className = 'recipe';
+      const src = iconCache[r.icon || r.item];
+      if (src) { const img = document.createElement('img'); img.src = src; card.appendChild(img); }
+      const meta = document.createElement('div'); meta.className = 'meta';
+      const rn = document.createElement('div'); rn.className = 'rname'; rn.textContent = `${r.label} (x${r.count || 1})`; meta.appendChild(rn);
+      const ings = document.createElement('div'); ings.className = 'ings';
+      (r.ingredients || []).forEach(ing => {
+        const sp = document.createElement('span');
+        sp.className = 'ing ' + (ing.have >= ing.need ? 'ok' : 'miss');
+        sp.textContent = `${ing.label || ing.item}: ${ing.have}/${ing.need}`;
+        ings.appendChild(sp);
+      });
+      meta.appendChild(ings);
+      card.appendChild(meta);
+      const btn = document.createElement('button'); btn.className = 'btn';
+      btn.textContent = `Craft (${((r.timeMs || 3000) / 1000).toFixed(1)}s)`;
+      btn.disabled = !r.canCraft;
+      btn.onclick = () => post('craft', { stationId: st.id, recipeId: r.id });
+      card.appendChild(btn);
+      listEl.appendChild(card);
+    });
+  }
+
+  document.getElementById('btnClose').onclick = () => post('close');
+  window.addEventListener('message', e => {
+    const d = e.data || {};
+    if (d.action === 'open') { overlay.style.display = 'flex'; fetchIcons(d.station); render(d.station); }
+    else if (d.action === 'refresh') { progEl.style.display = 'none'; fetchIcons(d.station); render(d.station); }
+    else if (d.action === 'close') { overlay.style.display = 'none'; progEl.style.display = 'none'; }
+    else if (d.action === 'progress') {
+      progLbl.textContent = 'Crafting ' + (d.label || '') + '...';
+      progBar.style.transition = 'none'; progBar.style.width = '0%';
+      progEl.style.display = 'flex';
+      requestAnimationFrame(() => {
+        progBar.style.transition = `width ${d.ms || 3000}ms linear`;
+        progBar.style.width = '100%';
+      });
+    }
+  });
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && overlay.style.display === 'flex') post('close');
+  });
+</script>
+</body>
+</html>
