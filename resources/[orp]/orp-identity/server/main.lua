@@ -93,6 +93,11 @@ end
 
 local chosen = {}
 
+local function hold(src, on)
+    local f = rawget(_G, 'SetPlayerHeld')
+    if f then f(src, on) end
+end
+
 local function slotList(src)
     local list, firstEmpty, any = {}, nil, false
     for _, s in ipairs(core:GetCharacterSlots(src) or {}) do
@@ -124,7 +129,10 @@ local function openScreen(src)
     if not Config.UseScreen then return end
     local p = GetPlayer(src)
     if not p or (p.entityId or -1) < 0 then return end
-    TriggerClientEvent('orp-identity:open', src, screenPayload(src))
+    local payload = screenPayload(src)
+    payload.mustChoose = not chosen[src]
+    hold(src, true)
+    TriggerClientEvent('orp-identity:open', src, payload)
 end
 
 local function pick(list, value, fallback)
@@ -179,6 +187,7 @@ RegisterNetEvent('orp-identity:create', function(data)
     end
     SetPlayerData(idOf(src), 'look', cleanLook(data))
     chosen[src] = true
+    hold(src, false)
     answer(src, 'create', { ok = true, name = res })
     SendChatMessage(src, ('You are now [ffffff]%s[-]. Welcome to the city.'):format(res))
 end)
@@ -189,6 +198,7 @@ RegisterNetEvent('orp-identity:play', function(slot)
     if ok and not isRegistered(src) then ok, err = false, 'that slot has no character yet' end
     if not ok then return answer(src, 'play', { ok = false, error = err or 'not possible' }) end
     chosen[src] = true
+    hold(src, false)
     local c = core:GetCharacter(src)
     answer(src, 'play', { ok = true })
     SendChatMessage(src, ('You are now [ffffff]%s %s[-].'):format(c.firstname, c.lastname))
@@ -210,6 +220,11 @@ RegisterNetEvent('orp-identity:delete', function(slot)
 end)
 
 AddEventHandler('playerDropped', function(player) chosen[player.source] = nil end)
+
+RegisterNetEvent('orp-identity:closed', function()
+    local src = source
+    if chosen[src] then hold(src, false) end
+end)
 
 RegisterNetEvent('orp-identity:menu', function()
     openScreen(source)

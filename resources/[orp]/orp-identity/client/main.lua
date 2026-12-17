@@ -8,6 +8,7 @@ local previewFailed = false
 local selectRect = { x = 0.6, y = 0.12, w = 0.4, h = 0.88 }
 
 local open = false
+local mustChoose = false
 local waiting = {}
 local looks = {}
 local selected
@@ -45,6 +46,7 @@ end
 
 RegisterNetEvent('orp-identity:open', function(payload)
     open = true
+    mustChoose = payload.mustChoose == true
     remember(payload.slots)
     selected = payload.selected
     payload.action = 'open'
@@ -58,6 +60,7 @@ RegisterNetEvent('orp-identity:reply', function(name, result)
     if cb then cb(result) end
     if not result.ok then return end
     if name == 'create' or name == 'play' then
+        mustChoose = false
         close()
     elseif name == 'delete' and result.slots then
         remember(result.slots)
@@ -73,7 +76,12 @@ end)
 
 RegisterNUICallback('escape', function(_, cb)
     cb({ ok = true })
+    if mustChoose then
+        Notify('Choose or create a character first.', { type = 'info', seconds = 4 })
+        return
+    end
     close()
+    TriggerServerEvent('orp-identity:closed')
     Notify('Type /character to open the character screen again.', { type = 'info', seconds = 6 })
 end)
 
