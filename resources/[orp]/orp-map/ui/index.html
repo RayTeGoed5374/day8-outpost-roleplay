@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Map</title>
+<style>
+  :root {
+    --bg: rgba(10, 11, 13, 0.92);
+    --panel-2: #1b1e23;
+    --line: rgba(255,255,255,0.08);
+    --text: #eceef1;
+    --muted: #9aa1ab;
+    --accent: #e3541a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+  html, body { width: 100%; height: 100%; background: transparent; overflow: hidden; user-select: none; color: var(--text); }
+  #wrap {
+    display: none; position: fixed; inset: 0; background: rgba(6,7,9,0.62);
+    align-items: center; justify-content: center; padding: 28px;
+  }
+  .shell {
+    width: min(960px, 92vw); height: min(720px, 88vh);
+    background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
+    overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.6); backdrop-filter: blur(14px);
+  }
+  .top {
+    display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .top h1 { font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .search {
+    margin-left: auto; width: 220px; height: 32px; padding: 0 10px;
+    border-radius: 7px; border: 1px solid var(--line); background: var(--panel-2);
+    color: var(--text); font-size: 12px;
+  }
+  .coords { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 140px; text-align: right; }
+  .close { border: 0; background: transparent; color: var(--muted); font-size: 18px; cursor: pointer; padding: 2px 6px; }
+  .close:hover { color: var(--text); }
+  .stage { position: relative; flex: 1; background: #0d1117; cursor: grab; }
+  .stage:active { cursor: grabbing; }
+  canvas { width: 100%; height: 100%; display: block; }
+  .legend {
+    position: absolute; bottom: 12px; left: 12px; display: flex; gap: 10px;
+    background: rgba(10,11,13,0.82); border: 1px solid var(--line); border-radius: 8px;
+    padding: 6px 10px; font-size: 11px; color: var(--muted);
+  }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div class="shell">
+    <div class="top">
+      <h1 id="worldName">Map</h1>
+      <input class="search" id="search" placeholder="Filter POIs (e.g. trader, hospital)...">
+      <span class="coords" id="coords">0, 0</span>
+      <button class="close" id="btnClose">✕</button>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="cv"></canvas>
+      <div class="legend">
+        <span><i class="dot" style="background:#e3541a"></i>You</span>
+        <span><i class="dot" style="background:#3fb97f"></i>Tier 0-1</span>
+        <span><i class="dot" style="background:#f5c542"></i>Tier 2-3</span>
+        <span><i class="dot" style="background:#e5484d"></i>Tier 4-5</span>
+        <span>Scroll to zoom · Drag to pan</span>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const wrap = document.getElementById('wrap');
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const searchEl = document.getElementById('search');
+  const coordsEl = document.getElementById('coords');
+  const worldEl = document.getElementById('worldName');
+
+  let mapInfo = { world: 'Navezgane', minX: -3072, maxX: 3072, minZ: -3072, maxZ: 3072, size: 6144 };
+  let pois = [];
+  let player = { x: 0, z: 0, heading: 0 };
+  let camX = 0, camZ = 0, zoom = 1;
+  let dragging = false, lx = 0, ly = 0;
+
+  function resize() {
+    cv.width = cv.clientWidth * devicePixelRatio;
+    cv.height = cv.clientHeight * devicePixelRatio;
+    draw();
+  }
+
+  function worldToScreen(wx, wz) {
+    const scale = (Math.min(cv.width, cv.height) / (mapInfo.size || 6144)) * zoom;
+    return [cv.width / 2 + (wx - camX) * scale, cv.height / 2 - (wz - camZ) * scale, scale];
+  }
+
+  function tierColor(t) {
+    if (t >= 4) return '#e5484d';
+    if (t >= 2) return '#f5c542';
+    return '#3fb97f';
+  }
+
+  function draw() {
+    if (wrap.style.display !== 'flex') return;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    const dpr = devicePixelRatio || 1;
+    const scale = (Math.min(cv.width, cv.height) / (mapInfo.size || 6144)) * zoom;
+
+    // Grid lines every 500m
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+    ctx.lineWidth = 1;
+    for (let g = -4000; g <= 4000; g += 500) {
+      const [sx1, sy1] = worldToScreen(g, -4000);
+      const [sx2, sy2] = worldToScreen(g, 4000);
+      ctx.beginPath(); ctx.moveTo(sx1, sy1); ctx.lineTo(sx2, sy2); ctx.stroke();
+      const [hx1, hy1] = worldToScreen(-4000, g);
+      const [hx2, hy2] = worldToScreen(4000, g);
+      ctx.beginPath(); ctx.moveTo(hx1, hy1); ctx.lineTo(hx2, hy2); ctx.stroke();
+    }
+
+    // World bounds rectangle
+    const [bx1, by1] = worldToScreen(mapInfo.minX, mapInfo.maxZ);
+    const [bx2, by2] = worldToScreen(mapInfo.maxX, mapInfo.minZ);
+    ctx.strokeStyle = 'rgba(227,84,26,0.35)';
+    ctx.lineWidth = 1.5 * dpr;
+    ctx.strokeRect(bx1, by1, bx2 - bx1, by2 - by1);
+
+    // POIs
+    const q = (searchEl.value || '').trim().toLowerCase();
+    ctx.font = `${10 * dpr}px system-ui, sans-serif`;
+    for (const p of pois) {
+      if (q && !(p.name || '').toLowerCase().includes(q) && !(p.raw || '').toLowerCase().includes(q)) continue;
+      const [sx, sy] = worldToScreen(p.x, p.z);
+      if (sx < -20 || sy < -20 || sx > cv.width + 20 || sy > cv.height + 20) continue;
+      ctx.fillStyle = tierColor(p.tier || 0);
+      ctx.beginPath(); ctx.arc(sx, sy, (q ? 4 : 2.8) * dpr, 0, Math.PI * 2); ctx.fill();
+      if (zoom >= 2.2 || q) {
+        ctx.fillStyle = 'rgba(236,238,241,0.85)';
+        ctx.fillText(p.name || p.raw, sx + 6 * dpr, sy + 3 * dpr);
+      }
+    }
+
+    // Player arrow
+    const [px, py] = worldToScreen(player.x, player.z);
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(((player.heading || 0) * Math.PI) / 180);
+    ctx.fillStyle = '#e3541a';
+    ctx.beginPath();
+    ctx.moveTo(0, -8 * dpr);
+    ctx.lineTo(6 * dpr, 7 * dpr);
+    ctx.lineTo(0, 3 * dpr);
+    ctx.lineTo(-6 * dpr, 7 * dpr);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  cv.addEventListener('wheel', e => {
+    e.preventDefault();
+    zoom = Math.max(0.6, Math.min(12, zoom * (e.deltaY < 0 ? 1.18 : 0.85)));
+    draw();
+  });
+  cv.addEventListener('mousedown', e => { dragging = true; lx = e.clientX; ly = e.clientY; });
+  window.addEventListener('mouseup', () => dragging = false);
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const scale = (Math.min(cv.width, cv.height) / (mapInfo.size || 6144)) * zoom / (devicePixelRatio || 1);
+    camX -= (e.clientX - lx) / scale;
+    camZ += (e.clientY - ly) / scale;
+    lx = e.clientX; ly = e.clientY;
+    draw();
+  });
+  searchEl.addEventListener('input', draw);
+  window.addEventListener('resize', resize);
+
+  function closeMap() {
+    fetch('https://orp-map/close', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
+  }
+  document.getElementById('btnClose').onclick = closeMap;
+
+  window.addEventListener('message', e => {
+    const d = e.data || {};
+    if (d.action === 'data' && d.map) {
+      mapInfo = d.map.info || mapInfo;
+      pois = d.map.pois || [];
+      worldEl.textContent = (mapInfo.world || 'Map') + ` (${pois.length} POIs)`;
+      draw();
+    } else if (d.action === 'pos' && d.loc && d.loc.pos) {
+      player = { x: d.loc.pos.x || 0, z: d.loc.pos.z || 0, heading: d.loc.heading || 0 };
+      coordsEl.textContent = `${Math.round(player.x)}, ${Math.round(player.z)}`;
+      draw();
+    } else if (d.action === 'open') {
+      if (d.loc && d.loc.pos) {
+        player = { x: d.loc.pos.x || 0, z: d.loc.pos.z || 0, heading: d.loc.heading || 0 };
+        camX = player.x; camZ = player.z;
+        coordsEl.textContent = `${Math.round(player.x)}, ${Math.round(player.z)}`;
+      }
+      wrap.style.display = 'flex';
+      resize();
+    } else if (d.action === 'close') {
+      wrap.style.display = 'none';
+    }
+  });
+  window.addEventListener('keydown', e => {
+    if ((e.key === 'Escape' || (e.key.toLowerCase() === 'm' && document.activeElement !== searchEl)) && wrap.style.display === 'flex') {
+      e.preventDefault();
+      closeMap();
+    }
+  });
+</script>
+</body>
+</html>

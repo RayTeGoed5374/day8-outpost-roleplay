@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scoreboard</title>
+<style>
+  :root {
+    --bg: rgba(10, 11, 13, 0.90);
+    --panel-2: #1b1e23;
+    --line: rgba(255,255,255,0.08);
+    --text: #eceef1;
+    --muted: #9aa1ab;
+    --faint: #646b75;
+    --accent: #e3541a;
+    --ok: #3fb97f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+  html, body { width: 100%; height: 100%; background: transparent; overflow: hidden; user-select: none; color: var(--text); }
+  #wrap {
+    display: none; position: fixed; inset: 0; padding: 36px;
+    align-items: flex-start; justify-content: flex-end;
+  }
+  .card {
+    width: 360px; max-height: 82vh; background: var(--bg); border: 1px solid var(--line);
+    border-radius: 12px; padding: 18px; backdrop-filter: blur(14px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.55); display: flex; flex-direction: column; gap: 12px;
+  }
+  .hdr { display: flex; justify-content: space-between; align-items: baseline; }
+  .hdr h1 { font-size: 15px; font-weight: 650; }
+  .cnt { font-size: 12px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .duty { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pill { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px; text-align: center; }
+  .pill .v { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pill .k { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-top: 2px; }
+  .rows { display: flex; flex-direction: column; gap: 5px; overflow-y: auto; max-height: 460px; }
+  .row {
+    display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+    background: var(--panel-2); border-radius: 7px; font-size: 12px;
+  }
+  .row .id { color: var(--faint); font-variant-numeric: tabular-nums; width: 28px; }
+  .row .nm { flex: 1; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .jb { font-size: 11px; color: var(--muted); }
+  .row .jb.on { color: var(--ok); }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div class="card">
+    <div class="hdr"><h1 id="host">Day8 Server</h1><span class="cnt" id="cnt">0 / 64</span></div>
+    <div class="duty">
+      <div class="pill"><div class="v" id="dPol">0</div><div class="k">Police</div></div>
+      <div class="pill"><div class="v" id="dEms">0</div><div class="k">EMS</div></div>
+      <div class="pill"><div class="v" id="dMec">0</div><div class="k">Mechanic</div></div>
+    </div>
+    <div class="rows" id="rows"></div>
+  </div>
+</div>
+<script>
+  const wrap = document.getElementById('wrap');
+  const rowsEl = document.getElementById('rows');
+  function closeBoard() {
+    fetch('https://orp-scoreboard/close', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
+  }
+  window.addEventListener('message', e => {
+    const d = e.data || {};
+    if (d.action === 'open' && d.data) {
+      const s = d.data;
+      document.getElementById('host').textContent = s.hostname || 'Day8 Server';
+      document.getElementById('cnt').textContent = `${s.total || 0} / ${s.maxPlayers || 64}`;
+      document.getElementById('dPol').textContent = (s.duty && s.duty.police) || 0;
+      document.getElementById('dEms').textContent = (s.duty && s.duty.ems) || 0;
+      document.getElementById('dMec').textContent = (s.duty && s.duty.mechanic) || 0;
+      rowsEl.innerHTML = '';
+      (s.players || []).forEach(p => {
+        const div = document.createElement('div'); div.className = 'row';
+        div.innerHTML = '<span class="id"></span><span class="nm"></span><span class="jb"></span>';
+        div.querySelector('.id').textContent = '#' + p.id;
+        div.querySelector('.nm').textContent = p.name;
+        const jb = div.querySelector('.jb');
+        jb.textContent = p.job;
+        if (p.onDuty) jb.classList.add('on');
+        rowsEl.appendChild(div);
+      });
+      wrap.style.display = 'flex';
+    } else if (d.action === 'close') {
+      wrap.style.display = 'none';
+    }
+  });
+  window.addEventListener('keydown', e => {
+    if ((e.key === 'Escape' || e.key === 'F9') && wrap.style.display === 'flex') {
+      e.preventDefault();
+      closeBoard();
+    }
+  });
+</script>
+</body>
+</html>
