@@ -17,4 +17,8 @@ Config = {
     MaxCalls = 20,
     -- Seconds between two calls of the same player
     CallCooldown = 60,
+
+    -- A map and compass blip per open call, for the job on duty; the icon per kind of call (game UI sprites)
+    CallBlips = true,
+    CallBlipIcons = { down = 'ui_game_symbol_medical', PANIC = 'ui_game_symbol_skull', default = 'ui_game_symbol_exclamation' },
 }

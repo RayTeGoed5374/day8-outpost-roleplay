@@ -37,10 +37,25 @@ local function whereFrom(source, pos)
     return (' %d m %s'):format(d, dir)
 end
 
+local function callBlip(c)
+    local add = rawget(_G, 'AddBlip')
+    if not add or not Config.CallBlips or not c.pos then return end
+    local ok, err = pcall(add, 'call_' .. c.id, {
+        pos = c.pos, icon = Config.CallBlipIcons[c.kind] or Config.CallBlipIcons.default,
+        label = ('#%d %s'):format(c.id, c.message:sub(1, 40)), visibleTo = core:GetPlayersOnDuty(c.job),
+    })
+    if not ok then print('call blip: ' .. tostring(err)) end
+end
+
+local function dropBlip(id)
+    local remove = rawget(_G, 'RemoveBlip')
+    if remove then pcall(remove, 'call_' .. id) end
+end
+
 local function expire()
     local now = os.time()
     for id, c in pairs(calls) do
-        if now - c.t > Config.CallMinutes * 60 then calls[id] = nil end
+        if now - c.t > Config.CallMinutes * 60 then calls[id] = nil; dropBlip(id) end
     end
 end
 
@@ -62,6 +77,7 @@ local function addCall(job, caller, message, pos, kind)
     local c = { id = n, job = job, t = os.time(), caller = id, callerName = id and nameOf(id) or 'alarm',
                 message = tostring(message or ''):sub(1, 160), pos = pos, kind = kind or 'call', responders = {} }
     calls[n] = c
+    callBlip(c)
     local receivers = core:GetPlayersOnDuty(job)
     for _, src in ipairs(receivers) do
         if src ~= caller then
@@ -102,6 +118,16 @@ local function closeCall(player, callId)
     if not c then return false, 'no such call' end
     if player ~= 0 and not mayHandle(player, c) then return false, 'not your job, or you are off duty' end
     calls[c.id] = nil
+    dropBlip(c.id)
+    return true
+end
+
+local function moveCall(callId, pos)
+    local c = calls[tonumber(callId)]
+    if not c or type(pos) ~= 'table' or not tonumber(pos.x) or not tonumber(pos.z) then return false, 'no such call' end
+    c.pos = { x = tonumber(pos.x), y = tonumber(pos.y) or 0, z = tonumber(pos.z) }
+    callBlip(c)
+    TriggerEvent('orp:dispatchMoved', c.job, c)
     return true
 end
 
@@ -162,3 +188,4 @@ exports('AddCall', addCall)
 exports('GetCalls', getCalls)
 exports('Respond', respond)
 exports('CloseCall', closeCall)
+exports('MoveCall', moveCall)

@@ -1,4 +1,5 @@
 local core, dispatch = exports['orp-core'], exports['orp-dispatch']
+local calls = {}
 local downed = {}
 local supplied = {}
 
@@ -50,7 +51,8 @@ local function reportDeath(player, pos, cause)
     SetPlayerData(id, 'lastDeath', { t = os.time(), pos = pos, cause = cause or 'unknown', billed = false })
     log(('%s died (%s)%s'):format(nameOf(id), cause or 'unknown', pos and (' at %d, %d'):format(math.floor(pos.x), math.floor(pos.z)) or ''))
     if not Config.DeathAlert then return true, 0 end
-    local ok, _, count = dispatch:AddCall(Config.Job, id, ('Person down (%s)'):format(cause or 'unknown'), pos, 'down')
+    local ok, callId, count = dispatch:AddCall(Config.Job, id, ('Person down (%s)'):format(cause or 'unknown'), pos, 'down')
+    if ok then calls[id] = callId end
     return true, ok and count or 0
 end
 
@@ -227,6 +229,14 @@ AddEventHandler('playerDied', function(player, killer)
     if ok and Config.DeathAlert then
         reply(player.source, count > 0 and ('%d medics on duty got your position.'):format(count) or 'No medics are on duty.')
     end
+end)
+
+AddEventHandler('playerDownedMoved', function(player, pos)
+    local id = charId(player.source)
+    local call = id and calls[id]
+    if not call or not downed[id] then return end
+    downed[id].pos = pos
+    dispatch:MoveCall(call, pos)
 end)
 
 AddEventHandler('playerDowned', function(player, killer)
