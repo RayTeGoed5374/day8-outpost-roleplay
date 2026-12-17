@@ -1,5 +1,20 @@
 local visible = true
+local ready = Config.WaitForCharacter == false
 local vanillaHidden = false
+
+local function applyShown()
+    SendNUIMessage({ action = (visible and ready) and 'show' or 'hide' })
+end
+
+AddEventHandler('orp:characterSelecting', function()
+    ready = false
+    applyShown()
+end)
+
+AddEventHandler('orp:characterReady', function()
+    ready = true
+    applyShown()
+end)
 
 local function call(name, ...)
     local fn = rawget(_G, name)
@@ -9,9 +24,17 @@ local function call(name, ...)
     return ok
 end
 
+local diag = {}
+
 local function applyVanilla()
+    diag.natives = rawget(_G, 'SetHudHidden') ~= nil and rawget(_G, 'SetHudComponentVisible') ~= nil
     if not Config.HideVanillaHud then return end
-    if not call('SetHudHidden', true) then return end
+    local fn = rawget(_G, 'SetHudHidden')
+    if fn then
+        local ok, err = pcall(fn, true)
+        diag.hidden, diag.err = ok, err and tostring(err) or nil
+    end
+    if not diag.hidden then return end
     vanillaHidden = true
     for _, part in ipairs(Config.KeepVanilla or {}) do call('SetHudComponentVisible', part, true) end
 end
@@ -33,6 +56,7 @@ local function sendConfig()
         local ok, s = pcall(stats)
         if ok and type(s) == 'table' then SendNUIMessage({ action = 'stats', stats = s }) end
     end
+    applyShown()
 end
 
 AddEventHandler('playerStatsChanged', function(s)
@@ -46,7 +70,7 @@ end)
 RegisterNetEvent('orp-hud:update', function(data)
     data.action = 'hud'
     SendNUIMessage(data)
-    if not visible then SendNUIMessage({ action = 'hide' }) end
+    if not (visible and ready) then SendNUIMessage({ action = 'hide' }) end
 end)
 
 RegisterNetEvent('orp-hud:money', function(data)
@@ -56,7 +80,7 @@ end)
 
 RegisterCommand('hud', function()
     visible = not visible
-    SendNUIMessage({ action = visible and 'show' or 'hide' })
+    applyShown()
 end)
 
 RegisterNUICallback('ready', function(_, cb)
@@ -71,4 +95,9 @@ CreateThread(function()
     Wait(2000)
     sendConfig()
     TriggerServerEvent('orp-hud:ready')
+    local stats = rawget(_G, 'GetPlayerStats')
+    local ok, s = false, nil
+    if stats then ok, s = pcall(stats) end
+    diag.stats = ok and type(s) == 'table' and (tostring(s.health) .. '/' .. tostring(s.maxHealth)) or tostring(s)
+    TriggerServerEvent('orp-hud:diag', diag)
 end)

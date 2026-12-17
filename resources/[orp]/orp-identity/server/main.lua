@@ -270,8 +270,9 @@ end
 AddEventHandler('playerSpawned', function(player)
     if Config.UseScreen then
         if not chosen[player.source] then openScreen(player.source) end
-    elseif core:GetCharacter(player.source) and not isRegistered(player.source) then
-        remind(player.source)
+    else
+        TriggerClientEvent('orp-identity:noScreen', player.source)
+        if core:GetCharacter(player.source) and not isRegistered(player.source) then remind(player.source) end
     end
 end)
 

@@ -46,6 +46,7 @@ end
 
 RegisterNetEvent('orp-identity:open', function(payload)
     open = true
+    TriggerEvent('orp:characterSelecting')
     mustChoose = payload.mustChoose == true
     remember(payload.slots)
     selected = payload.selected
@@ -62,6 +63,7 @@ RegisterNetEvent('orp-identity:reply', function(name, result)
     if name == 'create' or name == 'play' then
         mustChoose = false
         close()
+        TriggerEvent('orp:characterReady')
     elseif name == 'delete' and result.slots then
         remember(result.slots)
         SendNUIMessage({ action = 'slots', slots = result.slots })
@@ -82,6 +84,7 @@ RegisterNUICallback('escape', function(_, cb)
     end
     close()
     TriggerServerEvent('orp-identity:closed')
+    TriggerEvent('orp:characterReady')
     Notify('Type /character to open the character screen again.', { type = 'info', seconds = 6 })
 end)
 
@@ -133,6 +136,10 @@ RegisterNUICallback('cancelCreate', function(_, cb)
     cb({ ok = true })
     view = 1
     showLook(selected and looks[selected])
+end)
+
+RegisterNetEvent('orp-identity:noScreen', function()
+    TriggerEvent('orp:characterReady')
 end)
 
 RegisterCommand('character', function()

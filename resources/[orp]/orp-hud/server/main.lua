@@ -41,3 +41,8 @@ AddEventHandler('orp:moneyChanged', function(player, account, delta, balance)
     local src = sourceOf(player)
     if src then TriggerClientEvent('orp-hud:money', src, { account = account, delta = delta, balance = balance }) end
 end)
+
+RegisterNetEvent('orp-hud:diag', function(d)
+    if type(d) ~= 'table' then return end
+    print(('hud check from %s: natives %s, hidden %s%s, stats %s'):format(GetPlayerName(source) or source, tostring(d.natives), tostring(d.hidden), d.err and (' (' .. d.err .. ')') or '', tostring(d.stats)))
+end)

@@ -24,4 +24,6 @@ Config = {
     TemperatureUnit = 'C',
     -- Below this share (0-1) a vital bar warns
     LowVital = 0.25,
+    -- true: the HUD appears only once the player is in the world with a character (orp-identity says so); false without orp-identity
+    WaitForCharacter = true,
 }
