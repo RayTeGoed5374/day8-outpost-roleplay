@@ -46,9 +46,9 @@ AddEventHandler('onResourceStart', function(name)
     for _, st in ipairs(Config.Stations or {}) do
         stationById[st.id] = st
         if st.pos then
-            AddInteraction('craft:' .. st.id, st.pos, st.radius or 3.0, 'Open ' .. st.label)
+            AddInteraction('craft:' .. st.id, { pos = st.pos, radius = st.radius or 3.0, text = 'Press {key} to open ' .. st.label })
             if st.blip then
-                AddBlip('craft:' .. st.id, st.pos, st.blip, st.label)
+                AddBlip('craft:' .. st.id, { pos = st.pos, icon = st.blip, label = st.label })
             end
         end
     end

@@ -79,9 +79,9 @@ AddEventHandler('onResourceStart', function(name)
     for _, st in ipairs(Config.Stations or {}) do
         stations[st.id] = st
         if st.pos then
-            AddInteraction('fuel:' .. st.id, st.pos, 3.5, 'Refuel at ' .. st.name)
+            AddInteraction('fuel:' .. st.id, { pos = st.pos, radius = 3.5, text = 'Press {key} to refuel at ' .. st.name })
             if Config.BlipIcon then
-                AddBlip('fuel:' .. st.id, st.pos, Config.BlipIcon, st.name)
+                AddBlip('fuel:' .. st.id, { pos = st.pos, icon = Config.BlipIcon, label = st.name })
             end
         end
     end
