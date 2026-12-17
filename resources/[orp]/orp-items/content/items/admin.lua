@@ -1,4 +1,4 @@
-ReplaceItem('adminQuestTicketMaster', {
+Item('adminQuestTicketMaster', {
     properties = {
         CreativeMode = 'None',
         DescriptionKey = 'adminQuestTicketDesc',
@@ -21,7 +21,7 @@ ReplaceItem('adminQuestTicketMaster', {
     },
 })
 
-ReplaceItem('adminT1QuestTicket', {
+Item('adminT1QuestTicket', {
     extends = 'adminQuestTicketMaster',
     properties = {
         CreativeMode = 'Dev',
@@ -32,7 +32,7 @@ ReplaceItem('adminT1QuestTicket', {
     },
 })
 
-ReplaceItem('adminT2QuestTicket', {
+Item('adminT2QuestTicket', {
     extends = 'adminQuestTicketMaster',
     properties = {
         CreativeMode = 'Dev',
@@ -43,7 +43,7 @@ ReplaceItem('adminT2QuestTicket', {
     },
 })
 
-ReplaceItem('adminT3QuestTicket', {
+Item('adminT3QuestTicket', {
     extends = 'adminQuestTicketMaster',
     properties = {
         CreativeMode = 'Dev',
@@ -54,7 +54,7 @@ ReplaceItem('adminT3QuestTicket', {
     },
 })
 
-ReplaceItem('adminT4QuestTicket', {
+Item('adminT4QuestTicket', {
     extends = 'adminQuestTicketMaster',
     properties = {
         CreativeMode = 'Dev',
@@ -65,7 +65,7 @@ ReplaceItem('adminT4QuestTicket', {
     },
 })
 
-ReplaceItem('adminT5QuestTicket', {
+Item('adminT5QuestTicket', {
     extends = 'adminQuestTicketMaster',
     properties = {
         CreativeMode = 'Dev',
@@ -76,7 +76,7 @@ ReplaceItem('adminT5QuestTicket', {
     },
 })
 
-ReplaceItem('adminT6QuestTicket', {
+Item('adminT6QuestTicket', {
     extends = 'adminQuestTicketMaster',
     properties = {
         CreativeMode = 'Dev',
@@ -87,7 +87,7 @@ ReplaceItem('adminT6QuestTicket', {
     },
 })
 
-ReplaceItem('adminPerkBook', {
+Item('adminPerkBook', {
     extends = 'masterSkillMagazine',
     tags = 'admin',
     properties = {
@@ -267,7 +267,7 @@ ReplaceItem('adminPerkBook', {
     },
 })
 
-ReplaceItem('adminSkillMagazine', {
+Item('adminSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'admin',
     properties = {
@@ -311,7 +311,7 @@ ReplaceItem('adminSkillMagazine', {
     },
 })
 
-ReplaceItem('adminModSchematic', {
+Item('adminModSchematic', {
     extends = 'masterSkillMagazine',
     tags = 'admin',
     properties = {
@@ -398,7 +398,7 @@ ReplaceItem('adminModSchematic', {
     },
 })
 
-ReplaceItem('adminPrimitiveQualityArmorBundle', {
+Item('adminPrimitiveQualityArmorBundle', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -411,7 +411,7 @@ ReplaceItem('adminPrimitiveQualityArmorBundle', {
     },
 })
 
-ReplaceItem('adminLumberjackQualityArmorBundle', {
+Item('adminLumberjackQualityArmorBundle', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -424,7 +424,7 @@ ReplaceItem('adminLumberjackQualityArmorBundle', {
     },
 })
 
-ReplaceItem('adminPreacherQualityArmorBundle', {
+Item('adminPreacherQualityArmorBundle', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -437,7 +437,7 @@ ReplaceItem('adminPreacherQualityArmorBundle', {
     },
 })
 
-ReplaceItem('adminRogueQualityArmorBundle', {
+Item('adminRogueQualityArmorBundle', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -450,7 +450,7 @@ ReplaceItem('adminRogueQualityArmorBundle', {
     },
 })
 
-ReplaceItem('adminAthleticQualityArmorBundle', {
+Item('adminAthleticQualityArmorBundle', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -463,7 +463,7 @@ ReplaceItem('adminAthleticQualityArmorBundle', {
     },
 })
 
-ReplaceItem('adminEnforcerQualityArmorBundle', {
+Item('adminEnforcerQualityArmorBundle', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -476,7 +476,7 @@ ReplaceItem('adminEnforcerQualityArmorBundle', {
     },
 })
 
-ReplaceItem('adminFarmerQualityArmorBundle', {
+Item('adminFarmerQualityArmorBundle', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -489,7 +489,7 @@ ReplaceItem('adminFarmerQualityArmorBundle', {
     },
 })
 
-ReplaceItem('adminBikerQualityArmorBundle', {
+Item('adminBikerQualityArmorBundle', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -502,7 +502,7 @@ ReplaceItem('adminBikerQualityArmorBundle', {
     },
 })
 
-ReplaceItem('adminScavengerQualityArmorBundle', {
+Item('adminScavengerQualityArmorBundle', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -515,7 +515,7 @@ ReplaceItem('adminScavengerQualityArmorBundle', {
     },
 })
 
-ReplaceItem('adminRangerQualityArmorBundle', {
+Item('adminRangerQualityArmorBundle', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -528,7 +528,7 @@ ReplaceItem('adminRangerQualityArmorBundle', {
     },
 })
 
-ReplaceItem('adminCommandoQualityArmorBundle', {
+Item('adminCommandoQualityArmorBundle', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -541,7 +541,7 @@ ReplaceItem('adminCommandoQualityArmorBundle', {
     },
 })
 
-ReplaceItem('adminAssassinQualityArmorBundle', {
+Item('adminAssassinQualityArmorBundle', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -554,7 +554,7 @@ ReplaceItem('adminAssassinQualityArmorBundle', {
     },
 })
 
-ReplaceItem('adminMinerQualityArmorBundle', {
+Item('adminMinerQualityArmorBundle', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -567,7 +567,7 @@ ReplaceItem('adminMinerQualityArmorBundle', {
     },
 })
 
-ReplaceItem('adminNomadQualityArmorBundle', {
+Item('adminNomadQualityArmorBundle', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -580,7 +580,7 @@ ReplaceItem('adminNomadQualityArmorBundle', {
     },
 })
 
-ReplaceItem('adminNerdQualityArmorBundle', {
+Item('adminNerdQualityArmorBundle', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -593,7 +593,7 @@ ReplaceItem('adminNerdQualityArmorBundle', {
     },
 })
 
-ReplaceItem('adminRaiderQualityArmorBundle', {
+Item('adminRaiderQualityArmorBundle', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -606,7 +606,7 @@ ReplaceItem('adminRaiderQualityArmorBundle', {
     },
 })
 
-ReplaceItem('adminGiveBuffInfection', {
+Item('adminGiveBuffInfection', {
     properties = {
         CreativeMode = 'Dev',
         DescriptionKey = 'adminGiveBuffDesc',
@@ -638,7 +638,7 @@ ReplaceItem('adminGiveBuffInfection', {
     },
 })
 
-ReplaceItem('adminGiveBuffAbrasion', {
+Item('adminGiveBuffAbrasion', {
     extends = 'adminGiveBuffInfection',
     properties = {
         CreativeMode = 'Dev',
@@ -653,7 +653,7 @@ ReplaceItem('adminGiveBuffAbrasion', {
     },
 })
 
-ReplaceItem('adminGiveBuffAbrasion1800', {
+Item('adminGiveBuffAbrasion1800', {
     extends = 'adminGiveBuffInfection',
     properties = {
         CreativeMode = 'Dev',
@@ -669,7 +669,7 @@ ReplaceItem('adminGiveBuffAbrasion1800', {
     },
 })
 
-ReplaceItem('adminGiveBuffAbrasion2400', {
+Item('adminGiveBuffAbrasion2400', {
     extends = 'adminGiveBuffInfection',
     properties = {
         CreativeMode = 'Dev',
@@ -685,7 +685,7 @@ ReplaceItem('adminGiveBuffAbrasion2400', {
     },
 })
 
-ReplaceItem('adminGiveBuffAbrasion3200', {
+Item('adminGiveBuffAbrasion3200', {
     extends = 'adminGiveBuffInfection',
     properties = {
         CreativeMode = 'Dev',
@@ -701,7 +701,7 @@ ReplaceItem('adminGiveBuffAbrasion3200', {
     },
 })
 
-ReplaceItem('adminGiveBuffFatigued', {
+Item('adminGiveBuffFatigued', {
     extends = 'adminGiveBuffInfection',
     properties = {
         CreativeMode = 'Dev',
@@ -716,7 +716,7 @@ ReplaceItem('adminGiveBuffFatigued', {
     },
 })
 
-ReplaceItem('adminGiveBuffLaceration', {
+Item('adminGiveBuffLaceration', {
     extends = 'adminGiveBuffInfection',
     properties = {
         CreativeMode = 'Dev',
@@ -731,7 +731,7 @@ ReplaceItem('adminGiveBuffLaceration', {
     },
 })
 
-ReplaceItem('adminGiveBuffConcussion', {
+Item('adminGiveBuffConcussion', {
     extends = 'adminGiveBuffInfection',
     properties = {
         CreativeMode = 'Dev',
@@ -746,7 +746,7 @@ ReplaceItem('adminGiveBuffConcussion', {
     },
 })
 
-ReplaceItem('adminGiveBuffDysentery', {
+Item('adminGiveBuffDysentery', {
     extends = 'adminGiveBuffInfection',
     properties = {
         CreativeMode = 'Dev',
@@ -761,7 +761,7 @@ ReplaceItem('adminGiveBuffDysentery', {
     },
 })
 
-ReplaceItem('adminGiveBuffSprainedLeg', {
+Item('adminGiveBuffSprainedLeg', {
     extends = 'adminGiveBuffInfection',
     properties = {
         CreativeMode = 'Dev',
@@ -776,7 +776,7 @@ ReplaceItem('adminGiveBuffSprainedLeg', {
     },
 })
 
-ReplaceItem('adminGiveBuffBrokenLeg', {
+Item('adminGiveBuffBrokenLeg', {
     extends = 'adminGiveBuffInfection',
     properties = {
         CreativeMode = 'Dev',
@@ -791,7 +791,7 @@ ReplaceItem('adminGiveBuffBrokenLeg', {
     },
 })
 
-ReplaceItem('adminGiveBuffSprainedArm', {
+Item('adminGiveBuffSprainedArm', {
     extends = 'adminGiveBuffInfection',
     properties = {
         CreativeMode = 'Dev',
@@ -806,7 +806,7 @@ ReplaceItem('adminGiveBuffSprainedArm', {
     },
 })
 
-ReplaceItem('adminGiveBuffBrokenArm', {
+Item('adminGiveBuffBrokenArm', {
     extends = 'adminGiveBuffInfection',
     properties = {
         CreativeMode = 'Dev',

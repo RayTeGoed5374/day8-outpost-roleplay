@@ -1,4 +1,4 @@
-ReplaceItem('tier01Bow01', {
+Item('tier01Bow01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -11,7 +11,7 @@ ReplaceItem('tier01Bow01', {
     },
 })
 
-ReplaceItem('tier01PerceptionWeapons', {
+Item('tier01PerceptionWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -24,7 +24,7 @@ ReplaceItem('tier01PerceptionWeapons', {
     },
 })
 
-ReplaceItem('tier01StrengthWeapons', {
+Item('tier01StrengthWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -37,7 +37,7 @@ ReplaceItem('tier01StrengthWeapons', {
     },
 })
 
-ReplaceItem('tier01FortitudeWeapons', {
+Item('tier01FortitudeWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -50,7 +50,7 @@ ReplaceItem('tier01FortitudeWeapons', {
     },
 })
 
-ReplaceItem('tier01AgilityWeapons', {
+Item('tier01AgilityWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -63,7 +63,7 @@ ReplaceItem('tier01AgilityWeapons', {
     },
 })
 
-ReplaceItem('tier01IntellectWeapons', {
+Item('tier01IntellectWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -76,7 +76,7 @@ ReplaceItem('tier01IntellectWeapons', {
     },
 })
 
-ReplaceItem('tier01Weapons', {
+Item('tier01Weapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -92,7 +92,7 @@ ReplaceItem('tier01Weapons', {
     },
 })
 
-ReplaceItem('tier01Armor', {
+Item('tier01Armor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -105,7 +105,7 @@ ReplaceItem('tier01Armor', {
     },
 })
 
-ReplaceItem('tier01Loadout', {
+Item('tier01Loadout', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -118,7 +118,7 @@ ReplaceItem('tier01Loadout', {
     },
 })
 
-ReplaceItem('tier02Lumberjack01', {
+Item('tier02Lumberjack01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -131,7 +131,7 @@ ReplaceItem('tier02Lumberjack01', {
     },
 })
 
-ReplaceItem('tier02Preacher01', {
+Item('tier02Preacher01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -144,7 +144,7 @@ ReplaceItem('tier02Preacher01', {
     },
 })
 
-ReplaceItem('tier02Rogue01', {
+Item('tier02Rogue01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -157,7 +157,7 @@ ReplaceItem('tier02Rogue01', {
     },
 })
 
-ReplaceItem('tier02Athletic01', {
+Item('tier02Athletic01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -170,7 +170,7 @@ ReplaceItem('tier02Athletic01', {
     },
 })
 
-ReplaceItem('tier02Enforcer01', {
+Item('tier02Enforcer01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -183,7 +183,7 @@ ReplaceItem('tier02Enforcer01', {
     },
 })
 
-ReplaceItem('tier02Farmer01', {
+Item('tier02Farmer01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -196,7 +196,7 @@ ReplaceItem('tier02Farmer01', {
     },
 })
 
-ReplaceItem('tier02Biker01', {
+Item('tier02Biker01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -209,7 +209,7 @@ ReplaceItem('tier02Biker01', {
     },
 })
 
-ReplaceItem('tier02Scavenger01', {
+Item('tier02Scavenger01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -222,7 +222,7 @@ ReplaceItem('tier02Scavenger01', {
     },
 })
 
-ReplaceItem('tier02Ranger01', {
+Item('tier02Ranger01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -235,7 +235,7 @@ ReplaceItem('tier02Ranger01', {
     },
 })
 
-ReplaceItem('tier02Commando01', {
+Item('tier02Commando01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -248,7 +248,7 @@ ReplaceItem('tier02Commando01', {
     },
 })
 
-ReplaceItem('tier02Assassin01', {
+Item('tier02Assassin01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -261,7 +261,7 @@ ReplaceItem('tier02Assassin01', {
     },
 })
 
-ReplaceItem('tier02Miner01', {
+Item('tier02Miner01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -274,7 +274,7 @@ ReplaceItem('tier02Miner01', {
     },
 })
 
-ReplaceItem('tier02Nomad01', {
+Item('tier02Nomad01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -287,7 +287,7 @@ ReplaceItem('tier02Nomad01', {
     },
 })
 
-ReplaceItem('tier02Nerd01', {
+Item('tier02Nerd01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -300,7 +300,7 @@ ReplaceItem('tier02Nerd01', {
     },
 })
 
-ReplaceItem('tier02Raider01', {
+Item('tier02Raider01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -313,7 +313,7 @@ ReplaceItem('tier02Raider01', {
     },
 })
 
-ReplaceItem('tier02LightPerception01', {
+Item('tier02LightPerception01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -329,7 +329,7 @@ ReplaceItem('tier02LightPerception01', {
     },
 })
 
-ReplaceItem('tier02MediumPerception01', {
+Item('tier02MediumPerception01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -345,7 +345,7 @@ ReplaceItem('tier02MediumPerception01', {
     },
 })
 
-ReplaceItem('tier02HeavyPerception01', {
+Item('tier02HeavyPerception01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -361,7 +361,7 @@ ReplaceItem('tier02HeavyPerception01', {
     },
 })
 
-ReplaceItem('tier02PerceptionArmor', {
+Item('tier02PerceptionArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -377,7 +377,7 @@ ReplaceItem('tier02PerceptionArmor', {
     },
 })
 
-ReplaceItem('tier02LightStrength01', {
+Item('tier02LightStrength01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -393,7 +393,7 @@ ReplaceItem('tier02LightStrength01', {
     },
 })
 
-ReplaceItem('tier02MediumStrength01', {
+Item('tier02MediumStrength01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -409,7 +409,7 @@ ReplaceItem('tier02MediumStrength01', {
     },
 })
 
-ReplaceItem('tier02HeavyStrength01', {
+Item('tier02HeavyStrength01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -425,7 +425,7 @@ ReplaceItem('tier02HeavyStrength01', {
     },
 })
 
-ReplaceItem('tier02StrengthArmor', {
+Item('tier02StrengthArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -441,7 +441,7 @@ ReplaceItem('tier02StrengthArmor', {
     },
 })
 
-ReplaceItem('tier02LightFortitude01', {
+Item('tier02LightFortitude01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -457,7 +457,7 @@ ReplaceItem('tier02LightFortitude01', {
     },
 })
 
-ReplaceItem('tier02MediumFortitude01', {
+Item('tier02MediumFortitude01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -473,7 +473,7 @@ ReplaceItem('tier02MediumFortitude01', {
     },
 })
 
-ReplaceItem('tier02HeavyFortitude01', {
+Item('tier02HeavyFortitude01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -489,7 +489,7 @@ ReplaceItem('tier02HeavyFortitude01', {
     },
 })
 
-ReplaceItem('tier02FortitudeArmor', {
+Item('tier02FortitudeArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -505,7 +505,7 @@ ReplaceItem('tier02FortitudeArmor', {
     },
 })
 
-ReplaceItem('tier02LightAgility01', {
+Item('tier02LightAgility01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -521,7 +521,7 @@ ReplaceItem('tier02LightAgility01', {
     },
 })
 
-ReplaceItem('tier02MediumAgility01', {
+Item('tier02MediumAgility01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -537,7 +537,7 @@ ReplaceItem('tier02MediumAgility01', {
     },
 })
 
-ReplaceItem('tier02HeavyAgility01', {
+Item('tier02HeavyAgility01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -553,7 +553,7 @@ ReplaceItem('tier02HeavyAgility01', {
     },
 })
 
-ReplaceItem('tier02AgilityArmor', {
+Item('tier02AgilityArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -569,7 +569,7 @@ ReplaceItem('tier02AgilityArmor', {
     },
 })
 
-ReplaceItem('tier02LightIntellect01', {
+Item('tier02LightIntellect01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -585,7 +585,7 @@ ReplaceItem('tier02LightIntellect01', {
     },
 })
 
-ReplaceItem('tier02MediumIntellect01', {
+Item('tier02MediumIntellect01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -601,7 +601,7 @@ ReplaceItem('tier02MediumIntellect01', {
     },
 })
 
-ReplaceItem('tier02HeavyIntellect01', {
+Item('tier02HeavyIntellect01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -617,7 +617,7 @@ ReplaceItem('tier02HeavyIntellect01', {
     },
 })
 
-ReplaceItem('tier02IntellectArmor', {
+Item('tier02IntellectArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -633,7 +633,7 @@ ReplaceItem('tier02IntellectArmor', {
     },
 })
 
-ReplaceItem('tier02PerceptionMeleeMods', {
+Item('tier02PerceptionMeleeMods', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -649,7 +649,7 @@ ReplaceItem('tier02PerceptionMeleeMods', {
     },
 })
 
-ReplaceItem('tier02PerceptionMelee', {
+Item('tier02PerceptionMelee', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -665,7 +665,7 @@ ReplaceItem('tier02PerceptionMelee', {
     },
 })
 
-ReplaceItem('tier02PerceptionRangedMods', {
+Item('tier02PerceptionRangedMods', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -681,7 +681,7 @@ ReplaceItem('tier02PerceptionRangedMods', {
     },
 })
 
-ReplaceItem('tier02PerceptionRanged', {
+Item('tier02PerceptionRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -697,7 +697,7 @@ ReplaceItem('tier02PerceptionRanged', {
     },
 })
 
-ReplaceItem('tier02PerceptionWeapons', {
+Item('tier02PerceptionWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -713,7 +713,7 @@ ReplaceItem('tier02PerceptionWeapons', {
     },
 })
 
-ReplaceItem('tier02StrengthMeleeMods', {
+Item('tier02StrengthMeleeMods', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -729,7 +729,7 @@ ReplaceItem('tier02StrengthMeleeMods', {
     },
 })
 
-ReplaceItem('tier02StrengthMelee01', {
+Item('tier02StrengthMelee01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -745,7 +745,7 @@ ReplaceItem('tier02StrengthMelee01', {
     },
 })
 
-ReplaceItem('tier02StrengthMelee02', {
+Item('tier02StrengthMelee02', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -761,7 +761,7 @@ ReplaceItem('tier02StrengthMelee02', {
     },
 })
 
-ReplaceItem('tier02StrengthMelee', {
+Item('tier02StrengthMelee', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -774,7 +774,7 @@ ReplaceItem('tier02StrengthMelee', {
     },
 })
 
-ReplaceItem('tier02StrengthRangedMods', {
+Item('tier02StrengthRangedMods', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -790,7 +790,7 @@ ReplaceItem('tier02StrengthRangedMods', {
     },
 })
 
-ReplaceItem('tier02StrengthRanged', {
+Item('tier02StrengthRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -806,7 +806,7 @@ ReplaceItem('tier02StrengthRanged', {
     },
 })
 
-ReplaceItem('tier02StrengthWeapons', {
+Item('tier02StrengthWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -822,7 +822,7 @@ ReplaceItem('tier02StrengthWeapons', {
     },
 })
 
-ReplaceItem('tier02FortitudeMeleeMods', {
+Item('tier02FortitudeMeleeMods', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -838,7 +838,7 @@ ReplaceItem('tier02FortitudeMeleeMods', {
     },
 })
 
-ReplaceItem('tier02FortitudeMelee', {
+Item('tier02FortitudeMelee', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -854,7 +854,7 @@ ReplaceItem('tier02FortitudeMelee', {
     },
 })
 
-ReplaceItem('tier02FortitudeRangedMods', {
+Item('tier02FortitudeRangedMods', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -870,7 +870,7 @@ ReplaceItem('tier02FortitudeRangedMods', {
     },
 })
 
-ReplaceItem('tier02FortitudeRanged', {
+Item('tier02FortitudeRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -886,7 +886,7 @@ ReplaceItem('tier02FortitudeRanged', {
     },
 })
 
-ReplaceItem('tier02FortitudeWeapons', {
+Item('tier02FortitudeWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -902,7 +902,7 @@ ReplaceItem('tier02FortitudeWeapons', {
     },
 })
 
-ReplaceItem('tier02AgilityMeleeMods', {
+Item('tier02AgilityMeleeMods', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -918,7 +918,7 @@ ReplaceItem('tier02AgilityMeleeMods', {
     },
 })
 
-ReplaceItem('tier02AgilityMelee', {
+Item('tier02AgilityMelee', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -934,7 +934,7 @@ ReplaceItem('tier02AgilityMelee', {
     },
 })
 
-ReplaceItem('tier02AgilityRanged01Mods', {
+Item('tier02AgilityRanged01Mods', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -950,7 +950,7 @@ ReplaceItem('tier02AgilityRanged01Mods', {
     },
 })
 
-ReplaceItem('tier02AgilityRanged01', {
+Item('tier02AgilityRanged01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -966,7 +966,7 @@ ReplaceItem('tier02AgilityRanged01', {
     },
 })
 
-ReplaceItem('tier02AgilityRanged02', {
+Item('tier02AgilityRanged02', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -982,7 +982,7 @@ ReplaceItem('tier02AgilityRanged02', {
     },
 })
 
-ReplaceItem('tier02AgilityRanged03', {
+Item('tier02AgilityRanged03', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -998,7 +998,7 @@ ReplaceItem('tier02AgilityRanged03', {
     },
 })
 
-ReplaceItem('tier02AgilityRanged04', {
+Item('tier02AgilityRanged04', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1014,7 +1014,7 @@ ReplaceItem('tier02AgilityRanged04', {
     },
 })
 
-ReplaceItem('tier02AgilityRanged', {
+Item('tier02AgilityRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1030,7 +1030,7 @@ ReplaceItem('tier02AgilityRanged', {
     },
 })
 
-ReplaceItem('tier02AgilityWeapons', {
+Item('tier02AgilityWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1043,7 +1043,7 @@ ReplaceItem('tier02AgilityWeapons', {
     },
 })
 
-ReplaceItem('tier02IntellectMelee', {
+Item('tier02IntellectMelee', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1059,7 +1059,7 @@ ReplaceItem('tier02IntellectMelee', {
     },
 })
 
-ReplaceItem('tier02IntellectRangedMods', {
+Item('tier02IntellectRangedMods', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1075,7 +1075,7 @@ ReplaceItem('tier02IntellectRangedMods', {
     },
 })
 
-ReplaceItem('tier02IntellectRanged', {
+Item('tier02IntellectRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1091,7 +1091,7 @@ ReplaceItem('tier02IntellectRanged', {
     },
 })
 
-ReplaceItem('tier02IntellectWeapons', {
+Item('tier02IntellectWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1107,7 +1107,7 @@ ReplaceItem('tier02IntellectWeapons', {
     },
 })
 
-ReplaceItem('tier02Perception', {
+Item('tier02Perception', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1120,7 +1120,7 @@ ReplaceItem('tier02Perception', {
     },
 })
 
-ReplaceItem('tier02Strength', {
+Item('tier02Strength', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1133,7 +1133,7 @@ ReplaceItem('tier02Strength', {
     },
 })
 
-ReplaceItem('tier02Fortitude', {
+Item('tier02Fortitude', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1146,7 +1146,7 @@ ReplaceItem('tier02Fortitude', {
     },
 })
 
-ReplaceItem('tier02Agility', {
+Item('tier02Agility', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1159,7 +1159,7 @@ ReplaceItem('tier02Agility', {
     },
 })
 
-ReplaceItem('tier02Intellect', {
+Item('tier02Intellect', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1172,7 +1172,7 @@ ReplaceItem('tier02Intellect', {
     },
 })
 
-ReplaceItem('tier02Loadout', {
+Item('tier02Loadout', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -1188,7 +1188,7 @@ ReplaceItem('tier02Loadout', {
     },
 })
 
-ReplaceItem('tier03Lumberjack01', {
+Item('tier03Lumberjack01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1201,7 +1201,7 @@ ReplaceItem('tier03Lumberjack01', {
     },
 })
 
-ReplaceItem('tier03Preacher01', {
+Item('tier03Preacher01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1214,7 +1214,7 @@ ReplaceItem('tier03Preacher01', {
     },
 })
 
-ReplaceItem('tier03Rogue01', {
+Item('tier03Rogue01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1227,7 +1227,7 @@ ReplaceItem('tier03Rogue01', {
     },
 })
 
-ReplaceItem('tier03Athletic01', {
+Item('tier03Athletic01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1240,7 +1240,7 @@ ReplaceItem('tier03Athletic01', {
     },
 })
 
-ReplaceItem('tier03Enforcer01', {
+Item('tier03Enforcer01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1253,7 +1253,7 @@ ReplaceItem('tier03Enforcer01', {
     },
 })
 
-ReplaceItem('tier03Farmer01', {
+Item('tier03Farmer01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1266,7 +1266,7 @@ ReplaceItem('tier03Farmer01', {
     },
 })
 
-ReplaceItem('tier03Biker01', {
+Item('tier03Biker01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1279,7 +1279,7 @@ ReplaceItem('tier03Biker01', {
     },
 })
 
-ReplaceItem('tier03Scavenger01', {
+Item('tier03Scavenger01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1292,7 +1292,7 @@ ReplaceItem('tier03Scavenger01', {
     },
 })
 
-ReplaceItem('tier03Ranger01', {
+Item('tier03Ranger01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1305,7 +1305,7 @@ ReplaceItem('tier03Ranger01', {
     },
 })
 
-ReplaceItem('tier03Commando01', {
+Item('tier03Commando01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1318,7 +1318,7 @@ ReplaceItem('tier03Commando01', {
     },
 })
 
-ReplaceItem('tier03Assassin01', {
+Item('tier03Assassin01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1331,7 +1331,7 @@ ReplaceItem('tier03Assassin01', {
     },
 })
 
-ReplaceItem('tier03Miner01', {
+Item('tier03Miner01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1344,7 +1344,7 @@ ReplaceItem('tier03Miner01', {
     },
 })
 
-ReplaceItem('tier03Nomad01', {
+Item('tier03Nomad01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1357,7 +1357,7 @@ ReplaceItem('tier03Nomad01', {
     },
 })
 
-ReplaceItem('tier03Nerd01', {
+Item('tier03Nerd01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1370,7 +1370,7 @@ ReplaceItem('tier03Nerd01', {
     },
 })
 
-ReplaceItem('tier03Raider01', {
+Item('tier03Raider01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1383,7 +1383,7 @@ ReplaceItem('tier03Raider01', {
     },
 })
 
-ReplaceItem('tier03LightPerception01', {
+Item('tier03LightPerception01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1399,7 +1399,7 @@ ReplaceItem('tier03LightPerception01', {
     },
 })
 
-ReplaceItem('tier03MediumPerception01', {
+Item('tier03MediumPerception01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1415,7 +1415,7 @@ ReplaceItem('tier03MediumPerception01', {
     },
 })
 
-ReplaceItem('tier03HeavyPerception01', {
+Item('tier03HeavyPerception01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1431,7 +1431,7 @@ ReplaceItem('tier03HeavyPerception01', {
     },
 })
 
-ReplaceItem('tier03PerceptionArmor', {
+Item('tier03PerceptionArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1447,7 +1447,7 @@ ReplaceItem('tier03PerceptionArmor', {
     },
 })
 
-ReplaceItem('tier03LightStrength01', {
+Item('tier03LightStrength01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1463,7 +1463,7 @@ ReplaceItem('tier03LightStrength01', {
     },
 })
 
-ReplaceItem('tier03MediumStrength01', {
+Item('tier03MediumStrength01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1479,7 +1479,7 @@ ReplaceItem('tier03MediumStrength01', {
     },
 })
 
-ReplaceItem('tier03HeavyStrength01', {
+Item('tier03HeavyStrength01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1495,7 +1495,7 @@ ReplaceItem('tier03HeavyStrength01', {
     },
 })
 
-ReplaceItem('tier03StrengthArmor', {
+Item('tier03StrengthArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1511,7 +1511,7 @@ ReplaceItem('tier03StrengthArmor', {
     },
 })
 
-ReplaceItem('tier03LightFortitude01', {
+Item('tier03LightFortitude01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1527,7 +1527,7 @@ ReplaceItem('tier03LightFortitude01', {
     },
 })
 
-ReplaceItem('tier03MediumFortitude01', {
+Item('tier03MediumFortitude01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1543,7 +1543,7 @@ ReplaceItem('tier03MediumFortitude01', {
     },
 })
 
-ReplaceItem('tier03HeavyFortitude01', {
+Item('tier03HeavyFortitude01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1559,7 +1559,7 @@ ReplaceItem('tier03HeavyFortitude01', {
     },
 })
 
-ReplaceItem('tier03FortitudeArmor', {
+Item('tier03FortitudeArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1575,7 +1575,7 @@ ReplaceItem('tier03FortitudeArmor', {
     },
 })
 
-ReplaceItem('tier03LightAgility01', {
+Item('tier03LightAgility01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1591,7 +1591,7 @@ ReplaceItem('tier03LightAgility01', {
     },
 })
 
-ReplaceItem('tier03MediumAgility01', {
+Item('tier03MediumAgility01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1607,7 +1607,7 @@ ReplaceItem('tier03MediumAgility01', {
     },
 })
 
-ReplaceItem('tier03HeavyAgility01', {
+Item('tier03HeavyAgility01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1623,7 +1623,7 @@ ReplaceItem('tier03HeavyAgility01', {
     },
 })
 
-ReplaceItem('tier03AgilityArmor', {
+Item('tier03AgilityArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1639,7 +1639,7 @@ ReplaceItem('tier03AgilityArmor', {
     },
 })
 
-ReplaceItem('tier03LightIntellect01', {
+Item('tier03LightIntellect01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1655,7 +1655,7 @@ ReplaceItem('tier03LightIntellect01', {
     },
 })
 
-ReplaceItem('tier03MediumIntellect01', {
+Item('tier03MediumIntellect01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1671,7 +1671,7 @@ ReplaceItem('tier03MediumIntellect01', {
     },
 })
 
-ReplaceItem('tier03HeavyIntellect01', {
+Item('tier03HeavyIntellect01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1687,7 +1687,7 @@ ReplaceItem('tier03HeavyIntellect01', {
     },
 })
 
-ReplaceItem('tier03IntellectArmor', {
+Item('tier03IntellectArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1703,7 +1703,7 @@ ReplaceItem('tier03IntellectArmor', {
     },
 })
 
-ReplaceItem('tier03PerceptionMelee', {
+Item('tier03PerceptionMelee', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1720,7 +1720,7 @@ ReplaceItem('tier03PerceptionMelee', {
     },
 })
 
-ReplaceItem('tier03PerceptionRangedMods', {
+Item('tier03PerceptionRangedMods', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1737,7 +1737,7 @@ ReplaceItem('tier03PerceptionRangedMods', {
     },
 })
 
-ReplaceItem('tier03PerceptionRanged', {
+Item('tier03PerceptionRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1753,7 +1753,7 @@ ReplaceItem('tier03PerceptionRanged', {
     },
 })
 
-ReplaceItem('tier03PerceptionWeapons', {
+Item('tier03PerceptionWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1770,7 +1770,7 @@ ReplaceItem('tier03PerceptionWeapons', {
     },
 })
 
-ReplaceItem('tier03StrengthMelee01', {
+Item('tier03StrengthMelee01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1787,7 +1787,7 @@ ReplaceItem('tier03StrengthMelee01', {
     },
 })
 
-ReplaceItem('tier03StrengthMelee02', {
+Item('tier03StrengthMelee02', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1804,7 +1804,7 @@ ReplaceItem('tier03StrengthMelee02', {
     },
 })
 
-ReplaceItem('tier03StrengthMelee', {
+Item('tier03StrengthMelee', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1817,7 +1817,7 @@ ReplaceItem('tier03StrengthMelee', {
     },
 })
 
-ReplaceItem('tier03StrengthRanged01', {
+Item('tier03StrengthRanged01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1834,7 +1834,7 @@ ReplaceItem('tier03StrengthRanged01', {
     },
 })
 
-ReplaceItem('tier03StrengthRanged02', {
+Item('tier03StrengthRanged02', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1851,7 +1851,7 @@ ReplaceItem('tier03StrengthRanged02', {
     },
 })
 
-ReplaceItem('tier03StrengthRanged', {
+Item('tier03StrengthRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1867,7 +1867,7 @@ ReplaceItem('tier03StrengthRanged', {
     },
 })
 
-ReplaceItem('tier03StrengthWeapons', {
+Item('tier03StrengthWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1884,7 +1884,7 @@ ReplaceItem('tier03StrengthWeapons', {
     },
 })
 
-ReplaceItem('tier03FortitudeMelee', {
+Item('tier03FortitudeMelee', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1901,7 +1901,7 @@ ReplaceItem('tier03FortitudeMelee', {
     },
 })
 
-ReplaceItem('tier03FortitudeRangedMods', {
+Item('tier03FortitudeRangedMods', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1918,7 +1918,7 @@ ReplaceItem('tier03FortitudeRangedMods', {
     },
 })
 
-ReplaceItem('tier03FortitudeRanged', {
+Item('tier03FortitudeRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1934,7 +1934,7 @@ ReplaceItem('tier03FortitudeRanged', {
     },
 })
 
-ReplaceItem('tier03FortitudeWeapons', {
+Item('tier03FortitudeWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1951,7 +1951,7 @@ ReplaceItem('tier03FortitudeWeapons', {
     },
 })
 
-ReplaceItem('tier03AgilityMelee', {
+Item('tier03AgilityMelee', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1968,7 +1968,7 @@ ReplaceItem('tier03AgilityMelee', {
     },
 })
 
-ReplaceItem('tier03AgilityRanged01', {
+Item('tier03AgilityRanged01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -1985,7 +1985,7 @@ ReplaceItem('tier03AgilityRanged01', {
     },
 })
 
-ReplaceItem('tier03AgilityRanged02', {
+Item('tier03AgilityRanged02', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2002,7 +2002,7 @@ ReplaceItem('tier03AgilityRanged02', {
     },
 })
 
-ReplaceItem('tier03AgilityRanged03', {
+Item('tier03AgilityRanged03', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2019,7 +2019,7 @@ ReplaceItem('tier03AgilityRanged03', {
     },
 })
 
-ReplaceItem('tier03AgilityRanged04', {
+Item('tier03AgilityRanged04', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2036,7 +2036,7 @@ ReplaceItem('tier03AgilityRanged04', {
     },
 })
 
-ReplaceItem('tier03AgilityRangedA', {
+Item('tier03AgilityRangedA', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2052,7 +2052,7 @@ ReplaceItem('tier03AgilityRangedA', {
     },
 })
 
-ReplaceItem('tier03AgilityRangedB', {
+Item('tier03AgilityRangedB', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2068,7 +2068,7 @@ ReplaceItem('tier03AgilityRangedB', {
     },
 })
 
-ReplaceItem('tier03AgilityRanged', {
+Item('tier03AgilityRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2081,7 +2081,7 @@ ReplaceItem('tier03AgilityRanged', {
     },
 })
 
-ReplaceItem('tier03AgilityWeapons', {
+Item('tier03AgilityWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2094,7 +2094,7 @@ ReplaceItem('tier03AgilityWeapons', {
     },
 })
 
-ReplaceItem('tier03IntellectMelee01', {
+Item('tier03IntellectMelee01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2111,7 +2111,7 @@ ReplaceItem('tier03IntellectMelee01', {
     },
 })
 
-ReplaceItem('tier03IntellectMelee02', {
+Item('tier03IntellectMelee02', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2128,7 +2128,7 @@ ReplaceItem('tier03IntellectMelee02', {
     },
 })
 
-ReplaceItem('tier03IntellectRanged', {
+Item('tier03IntellectRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2145,7 +2145,7 @@ ReplaceItem('tier03IntellectRanged', {
     },
 })
 
-ReplaceItem('tier03IntellectWeapons', {
+Item('tier03IntellectWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2162,7 +2162,7 @@ ReplaceItem('tier03IntellectWeapons', {
     },
 })
 
-ReplaceItem('tier03Perception', {
+Item('tier03Perception', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2175,7 +2175,7 @@ ReplaceItem('tier03Perception', {
     },
 })
 
-ReplaceItem('tier03Strength', {
+Item('tier03Strength', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2188,7 +2188,7 @@ ReplaceItem('tier03Strength', {
     },
 })
 
-ReplaceItem('tier03Fortitude', {
+Item('tier03Fortitude', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2201,7 +2201,7 @@ ReplaceItem('tier03Fortitude', {
     },
 })
 
-ReplaceItem('tier03Agility', {
+Item('tier03Agility', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2214,7 +2214,7 @@ ReplaceItem('tier03Agility', {
     },
 })
 
-ReplaceItem('tier03Intellect', {
+Item('tier03Intellect', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2227,7 +2227,7 @@ ReplaceItem('tier03Intellect', {
     },
 })
 
-ReplaceItem('tier03Loadout', {
+Item('tier03Loadout', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -2243,7 +2243,7 @@ ReplaceItem('tier03Loadout', {
     },
 })
 
-ReplaceItem('tier04Lumberjack01', {
+Item('tier04Lumberjack01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2256,7 +2256,7 @@ ReplaceItem('tier04Lumberjack01', {
     },
 })
 
-ReplaceItem('tier04Preacher01', {
+Item('tier04Preacher01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2269,7 +2269,7 @@ ReplaceItem('tier04Preacher01', {
     },
 })
 
-ReplaceItem('tier04Rogue01', {
+Item('tier04Rogue01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2282,7 +2282,7 @@ ReplaceItem('tier04Rogue01', {
     },
 })
 
-ReplaceItem('tier04Athletic01', {
+Item('tier04Athletic01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2295,7 +2295,7 @@ ReplaceItem('tier04Athletic01', {
     },
 })
 
-ReplaceItem('tier04Enforcer01', {
+Item('tier04Enforcer01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2308,7 +2308,7 @@ ReplaceItem('tier04Enforcer01', {
     },
 })
 
-ReplaceItem('tier04Farmer01', {
+Item('tier04Farmer01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2321,7 +2321,7 @@ ReplaceItem('tier04Farmer01', {
     },
 })
 
-ReplaceItem('tier04Biker01', {
+Item('tier04Biker01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2334,7 +2334,7 @@ ReplaceItem('tier04Biker01', {
     },
 })
 
-ReplaceItem('tier04Scavenger01', {
+Item('tier04Scavenger01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2347,7 +2347,7 @@ ReplaceItem('tier04Scavenger01', {
     },
 })
 
-ReplaceItem('tier04Ranger01', {
+Item('tier04Ranger01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2360,7 +2360,7 @@ ReplaceItem('tier04Ranger01', {
     },
 })
 
-ReplaceItem('tier04Commando01', {
+Item('tier04Commando01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2373,7 +2373,7 @@ ReplaceItem('tier04Commando01', {
     },
 })
 
-ReplaceItem('tier04Assassin01', {
+Item('tier04Assassin01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2386,7 +2386,7 @@ ReplaceItem('tier04Assassin01', {
     },
 })
 
-ReplaceItem('tier04Miner01', {
+Item('tier04Miner01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2399,7 +2399,7 @@ ReplaceItem('tier04Miner01', {
     },
 })
 
-ReplaceItem('tier04Nomad01', {
+Item('tier04Nomad01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2412,7 +2412,7 @@ ReplaceItem('tier04Nomad01', {
     },
 })
 
-ReplaceItem('tier04Nerd01', {
+Item('tier04Nerd01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2425,7 +2425,7 @@ ReplaceItem('tier04Nerd01', {
     },
 })
 
-ReplaceItem('tier04Raider01', {
+Item('tier04Raider01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2438,7 +2438,7 @@ ReplaceItem('tier04Raider01', {
     },
 })
 
-ReplaceItem('tier04LightPerception01', {
+Item('tier04LightPerception01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2454,7 +2454,7 @@ ReplaceItem('tier04LightPerception01', {
     },
 })
 
-ReplaceItem('tier04MediumPerception01', {
+Item('tier04MediumPerception01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2470,7 +2470,7 @@ ReplaceItem('tier04MediumPerception01', {
     },
 })
 
-ReplaceItem('tier04HeavyPerception01', {
+Item('tier04HeavyPerception01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2486,7 +2486,7 @@ ReplaceItem('tier04HeavyPerception01', {
     },
 })
 
-ReplaceItem('tier04PerceptionArmor', {
+Item('tier04PerceptionArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2502,7 +2502,7 @@ ReplaceItem('tier04PerceptionArmor', {
     },
 })
 
-ReplaceItem('tier04LightStrength01', {
+Item('tier04LightStrength01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2518,7 +2518,7 @@ ReplaceItem('tier04LightStrength01', {
     },
 })
 
-ReplaceItem('tier04MediumStrength01', {
+Item('tier04MediumStrength01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2534,7 +2534,7 @@ ReplaceItem('tier04MediumStrength01', {
     },
 })
 
-ReplaceItem('tier04HeavyStrength01', {
+Item('tier04HeavyStrength01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2550,7 +2550,7 @@ ReplaceItem('tier04HeavyStrength01', {
     },
 })
 
-ReplaceItem('tier04StrengthArmor', {
+Item('tier04StrengthArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2566,7 +2566,7 @@ ReplaceItem('tier04StrengthArmor', {
     },
 })
 
-ReplaceItem('tier04LightFortitude01', {
+Item('tier04LightFortitude01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2582,7 +2582,7 @@ ReplaceItem('tier04LightFortitude01', {
     },
 })
 
-ReplaceItem('tier04MediumFortitude01', {
+Item('tier04MediumFortitude01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2598,7 +2598,7 @@ ReplaceItem('tier04MediumFortitude01', {
     },
 })
 
-ReplaceItem('tier04HeavyFortitude01', {
+Item('tier04HeavyFortitude01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2614,7 +2614,7 @@ ReplaceItem('tier04HeavyFortitude01', {
     },
 })
 
-ReplaceItem('tier04FortitudeArmor', {
+Item('tier04FortitudeArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2630,7 +2630,7 @@ ReplaceItem('tier04FortitudeArmor', {
     },
 })
 
-ReplaceItem('tier04LightAgility01', {
+Item('tier04LightAgility01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2646,7 +2646,7 @@ ReplaceItem('tier04LightAgility01', {
     },
 })
 
-ReplaceItem('tier04MediumAgility01', {
+Item('tier04MediumAgility01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2662,7 +2662,7 @@ ReplaceItem('tier04MediumAgility01', {
     },
 })
 
-ReplaceItem('tier04HeavyAgility01', {
+Item('tier04HeavyAgility01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2678,7 +2678,7 @@ ReplaceItem('tier04HeavyAgility01', {
     },
 })
 
-ReplaceItem('tier04AgilityArmor', {
+Item('tier04AgilityArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2694,7 +2694,7 @@ ReplaceItem('tier04AgilityArmor', {
     },
 })
 
-ReplaceItem('tier04LightIntellect01', {
+Item('tier04LightIntellect01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2710,7 +2710,7 @@ ReplaceItem('tier04LightIntellect01', {
     },
 })
 
-ReplaceItem('tier04MediumIntellect01', {
+Item('tier04MediumIntellect01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2726,7 +2726,7 @@ ReplaceItem('tier04MediumIntellect01', {
     },
 })
 
-ReplaceItem('tier04HeavyIntellect01', {
+Item('tier04HeavyIntellect01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2742,7 +2742,7 @@ ReplaceItem('tier04HeavyIntellect01', {
     },
 })
 
-ReplaceItem('tier04IntellectArmor', {
+Item('tier04IntellectArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2758,7 +2758,7 @@ ReplaceItem('tier04IntellectArmor', {
     },
 })
 
-ReplaceItem('tier04PerceptionMeleeMods', {
+Item('tier04PerceptionMeleeMods', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2775,7 +2775,7 @@ ReplaceItem('tier04PerceptionMeleeMods', {
     },
 })
 
-ReplaceItem('tier04PerceptionMelee', {
+Item('tier04PerceptionMelee', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2791,7 +2791,7 @@ ReplaceItem('tier04PerceptionMelee', {
     },
 })
 
-ReplaceItem('tier04PerceptionRanged01', {
+Item('tier04PerceptionRanged01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2808,7 +2808,7 @@ ReplaceItem('tier04PerceptionRanged01', {
     },
 })
 
-ReplaceItem('tier04PerceptionRanged02', {
+Item('tier04PerceptionRanged02', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2825,7 +2825,7 @@ ReplaceItem('tier04PerceptionRanged02', {
     },
 })
 
-ReplaceItem('tier04PerceptionRanged', {
+Item('tier04PerceptionRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2841,7 +2841,7 @@ ReplaceItem('tier04PerceptionRanged', {
     },
 })
 
-ReplaceItem('tier04PerceptionWeapons', {
+Item('tier04PerceptionWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2858,7 +2858,7 @@ ReplaceItem('tier04PerceptionWeapons', {
     },
 })
 
-ReplaceItem('tier04StrengthMelee01Mods', {
+Item('tier04StrengthMelee01Mods', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2875,7 +2875,7 @@ ReplaceItem('tier04StrengthMelee01Mods', {
     },
 })
 
-ReplaceItem('tier04StrengthMelee01', {
+Item('tier04StrengthMelee01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2891,7 +2891,7 @@ ReplaceItem('tier04StrengthMelee01', {
     },
 })
 
-ReplaceItem('tier04StrengthMelee02Mods', {
+Item('tier04StrengthMelee02Mods', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2908,7 +2908,7 @@ ReplaceItem('tier04StrengthMelee02Mods', {
     },
 })
 
-ReplaceItem('tier04StrengthMelee02', {
+Item('tier04StrengthMelee02', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2924,7 +2924,7 @@ ReplaceItem('tier04StrengthMelee02', {
     },
 })
 
-ReplaceItem('tier04StrengthMelee', {
+Item('tier04StrengthMelee', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2937,7 +2937,7 @@ ReplaceItem('tier04StrengthMelee', {
     },
 })
 
-ReplaceItem('tier04StrengthRanged01', {
+Item('tier04StrengthRanged01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2954,7 +2954,7 @@ ReplaceItem('tier04StrengthRanged01', {
     },
 })
 
-ReplaceItem('tier04StrengthRanged02', {
+Item('tier04StrengthRanged02', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2971,7 +2971,7 @@ ReplaceItem('tier04StrengthRanged02', {
     },
 })
 
-ReplaceItem('tier04StrengthRanged', {
+Item('tier04StrengthRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -2987,7 +2987,7 @@ ReplaceItem('tier04StrengthRanged', {
     },
 })
 
-ReplaceItem('tier04StrengthWeapons', {
+Item('tier04StrengthWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3004,7 +3004,7 @@ ReplaceItem('tier04StrengthWeapons', {
     },
 })
 
-ReplaceItem('tier04FortitudeMelee01', {
+Item('tier04FortitudeMelee01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3021,7 +3021,7 @@ ReplaceItem('tier04FortitudeMelee01', {
     },
 })
 
-ReplaceItem('tier04FortitudeMelee02', {
+Item('tier04FortitudeMelee02', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3038,7 +3038,7 @@ ReplaceItem('tier04FortitudeMelee02', {
     },
 })
 
-ReplaceItem('tier04FortitudeMelee', {
+Item('tier04FortitudeMelee', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3054,7 +3054,7 @@ ReplaceItem('tier04FortitudeMelee', {
     },
 })
 
-ReplaceItem('tier04FortitudeRanged01', {
+Item('tier04FortitudeRanged01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3071,7 +3071,7 @@ ReplaceItem('tier04FortitudeRanged01', {
     },
 })
 
-ReplaceItem('tier04FortitudeRanged02', {
+Item('tier04FortitudeRanged02', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3088,7 +3088,7 @@ ReplaceItem('tier04FortitudeRanged02', {
     },
 })
 
-ReplaceItem('tier04FortitudeRanged', {
+Item('tier04FortitudeRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3104,7 +3104,7 @@ ReplaceItem('tier04FortitudeRanged', {
     },
 })
 
-ReplaceItem('tier04FortitudeWeapons', {
+Item('tier04FortitudeWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3121,7 +3121,7 @@ ReplaceItem('tier04FortitudeWeapons', {
     },
 })
 
-ReplaceItem('tier04AgilityMelee01', {
+Item('tier04AgilityMelee01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3138,7 +3138,7 @@ ReplaceItem('tier04AgilityMelee01', {
     },
 })
 
-ReplaceItem('tier04AgilityMelee02', {
+Item('tier04AgilityMelee02', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3155,7 +3155,7 @@ ReplaceItem('tier04AgilityMelee02', {
     },
 })
 
-ReplaceItem('tier04AgilityMelee', {
+Item('tier04AgilityMelee', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3171,7 +3171,7 @@ ReplaceItem('tier04AgilityMelee', {
     },
 })
 
-ReplaceItem('tier04AgilityRanged01', {
+Item('tier04AgilityRanged01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3188,7 +3188,7 @@ ReplaceItem('tier04AgilityRanged01', {
     },
 })
 
-ReplaceItem('tier04AgilityRanged02', {
+Item('tier04AgilityRanged02', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3205,7 +3205,7 @@ ReplaceItem('tier04AgilityRanged02', {
     },
 })
 
-ReplaceItem('tier04AgilityRanged03', {
+Item('tier04AgilityRanged03', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3222,7 +3222,7 @@ ReplaceItem('tier04AgilityRanged03', {
     },
 })
 
-ReplaceItem('tier04AgilityRanged04', {
+Item('tier04AgilityRanged04', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3239,7 +3239,7 @@ ReplaceItem('tier04AgilityRanged04', {
     },
 })
 
-ReplaceItem('tier04AgilityRanged05', {
+Item('tier04AgilityRanged05', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3256,7 +3256,7 @@ ReplaceItem('tier04AgilityRanged05', {
     },
 })
 
-ReplaceItem('tier04AgilityRangedA', {
+Item('tier04AgilityRangedA', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3272,7 +3272,7 @@ ReplaceItem('tier04AgilityRangedA', {
     },
 })
 
-ReplaceItem('tier04AgilityRangedB', {
+Item('tier04AgilityRangedB', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3288,7 +3288,7 @@ ReplaceItem('tier04AgilityRangedB', {
     },
 })
 
-ReplaceItem('tier04AgilityRanged', {
+Item('tier04AgilityRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3301,7 +3301,7 @@ ReplaceItem('tier04AgilityRanged', {
     },
 })
 
-ReplaceItem('tier04AgilityWeapons', {
+Item('tier04AgilityWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3314,7 +3314,7 @@ ReplaceItem('tier04AgilityWeapons', {
     },
 })
 
-ReplaceItem('tier04IntellectMelee01', {
+Item('tier04IntellectMelee01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3331,7 +3331,7 @@ ReplaceItem('tier04IntellectMelee01', {
     },
 })
 
-ReplaceItem('tier04IntellectMelee02', {
+Item('tier04IntellectMelee02', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3348,7 +3348,7 @@ ReplaceItem('tier04IntellectMelee02', {
     },
 })
 
-ReplaceItem('tier04IntellectMelee03', {
+Item('tier04IntellectMelee03', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3365,7 +3365,7 @@ ReplaceItem('tier04IntellectMelee03', {
     },
 })
 
-ReplaceItem('tier04IntellectMelee04', {
+Item('tier04IntellectMelee04', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3382,7 +3382,7 @@ ReplaceItem('tier04IntellectMelee04', {
     },
 })
 
-ReplaceItem('tier04IntellectMelee', {
+Item('tier04IntellectMelee', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3395,7 +3395,7 @@ ReplaceItem('tier04IntellectMelee', {
     },
 })
 
-ReplaceItem('tier04IntellectRanged', {
+Item('tier04IntellectRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3412,7 +3412,7 @@ ReplaceItem('tier04IntellectRanged', {
     },
 })
 
-ReplaceItem('tier04IntellectWeapons', {
+Item('tier04IntellectWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3429,7 +3429,7 @@ ReplaceItem('tier04IntellectWeapons', {
     },
 })
 
-ReplaceItem('tier04Perception', {
+Item('tier04Perception', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3442,7 +3442,7 @@ ReplaceItem('tier04Perception', {
     },
 })
 
-ReplaceItem('tier04Strength', {
+Item('tier04Strength', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3455,7 +3455,7 @@ ReplaceItem('tier04Strength', {
     },
 })
 
-ReplaceItem('tier04Fortitude', {
+Item('tier04Fortitude', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3468,7 +3468,7 @@ ReplaceItem('tier04Fortitude', {
     },
 })
 
-ReplaceItem('tier04Agility', {
+Item('tier04Agility', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3481,7 +3481,7 @@ ReplaceItem('tier04Agility', {
     },
 })
 
-ReplaceItem('tier04Intellect', {
+Item('tier04Intellect', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3494,7 +3494,7 @@ ReplaceItem('tier04Intellect', {
     },
 })
 
-ReplaceItem('tier04Loadout', {
+Item('tier04Loadout', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -3510,7 +3510,7 @@ ReplaceItem('tier04Loadout', {
     },
 })
 
-ReplaceItem('tier05Lumberjack01', {
+Item('tier05Lumberjack01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3523,7 +3523,7 @@ ReplaceItem('tier05Lumberjack01', {
     },
 })
 
-ReplaceItem('tier05Preacher01', {
+Item('tier05Preacher01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3536,7 +3536,7 @@ ReplaceItem('tier05Preacher01', {
     },
 })
 
-ReplaceItem('tier05Rogue01', {
+Item('tier05Rogue01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3549,7 +3549,7 @@ ReplaceItem('tier05Rogue01', {
     },
 })
 
-ReplaceItem('tier05Athletic01', {
+Item('tier05Athletic01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3562,7 +3562,7 @@ ReplaceItem('tier05Athletic01', {
     },
 })
 
-ReplaceItem('tier05Enforcer01', {
+Item('tier05Enforcer01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3575,7 +3575,7 @@ ReplaceItem('tier05Enforcer01', {
     },
 })
 
-ReplaceItem('tier05Farmer01', {
+Item('tier05Farmer01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3588,7 +3588,7 @@ ReplaceItem('tier05Farmer01', {
     },
 })
 
-ReplaceItem('tier05Biker01', {
+Item('tier05Biker01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3601,7 +3601,7 @@ ReplaceItem('tier05Biker01', {
     },
 })
 
-ReplaceItem('tier05Scavenger01', {
+Item('tier05Scavenger01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3614,7 +3614,7 @@ ReplaceItem('tier05Scavenger01', {
     },
 })
 
-ReplaceItem('tier05Ranger01', {
+Item('tier05Ranger01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3627,7 +3627,7 @@ ReplaceItem('tier05Ranger01', {
     },
 })
 
-ReplaceItem('tier05Commando01', {
+Item('tier05Commando01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3640,7 +3640,7 @@ ReplaceItem('tier05Commando01', {
     },
 })
 
-ReplaceItem('tier05Assassin01', {
+Item('tier05Assassin01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3653,7 +3653,7 @@ ReplaceItem('tier05Assassin01', {
     },
 })
 
-ReplaceItem('tier05Miner01', {
+Item('tier05Miner01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3666,7 +3666,7 @@ ReplaceItem('tier05Miner01', {
     },
 })
 
-ReplaceItem('tier05Nomad01', {
+Item('tier05Nomad01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3679,7 +3679,7 @@ ReplaceItem('tier05Nomad01', {
     },
 })
 
-ReplaceItem('tier05Nerd01', {
+Item('tier05Nerd01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3692,7 +3692,7 @@ ReplaceItem('tier05Nerd01', {
     },
 })
 
-ReplaceItem('tier05Raider01', {
+Item('tier05Raider01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3705,7 +3705,7 @@ ReplaceItem('tier05Raider01', {
     },
 })
 
-ReplaceItem('tier05LightPerception01', {
+Item('tier05LightPerception01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3721,7 +3721,7 @@ ReplaceItem('tier05LightPerception01', {
     },
 })
 
-ReplaceItem('tier05MediumPerception01', {
+Item('tier05MediumPerception01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3737,7 +3737,7 @@ ReplaceItem('tier05MediumPerception01', {
     },
 })
 
-ReplaceItem('tier05HeavyPerception01', {
+Item('tier05HeavyPerception01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3753,7 +3753,7 @@ ReplaceItem('tier05HeavyPerception01', {
     },
 })
 
-ReplaceItem('tier05PerceptionArmor', {
+Item('tier05PerceptionArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3769,7 +3769,7 @@ ReplaceItem('tier05PerceptionArmor', {
     },
 })
 
-ReplaceItem('tier05LightStrength01', {
+Item('tier05LightStrength01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3785,7 +3785,7 @@ ReplaceItem('tier05LightStrength01', {
     },
 })
 
-ReplaceItem('tier05MediumStrength01', {
+Item('tier05MediumStrength01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3801,7 +3801,7 @@ ReplaceItem('tier05MediumStrength01', {
     },
 })
 
-ReplaceItem('tier05HeavyStrength01', {
+Item('tier05HeavyStrength01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3817,7 +3817,7 @@ ReplaceItem('tier05HeavyStrength01', {
     },
 })
 
-ReplaceItem('tier05StrengthArmor', {
+Item('tier05StrengthArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3833,7 +3833,7 @@ ReplaceItem('tier05StrengthArmor', {
     },
 })
 
-ReplaceItem('tier05LightFortitude01', {
+Item('tier05LightFortitude01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3849,7 +3849,7 @@ ReplaceItem('tier05LightFortitude01', {
     },
 })
 
-ReplaceItem('tier05MediumFortitude01', {
+Item('tier05MediumFortitude01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3865,7 +3865,7 @@ ReplaceItem('tier05MediumFortitude01', {
     },
 })
 
-ReplaceItem('tier05HeavyFortitude01', {
+Item('tier05HeavyFortitude01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3881,7 +3881,7 @@ ReplaceItem('tier05HeavyFortitude01', {
     },
 })
 
-ReplaceItem('tier05FortitudeArmor', {
+Item('tier05FortitudeArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3897,7 +3897,7 @@ ReplaceItem('tier05FortitudeArmor', {
     },
 })
 
-ReplaceItem('tier05LightAgility01', {
+Item('tier05LightAgility01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3913,7 +3913,7 @@ ReplaceItem('tier05LightAgility01', {
     },
 })
 
-ReplaceItem('tier05MediumAgility01', {
+Item('tier05MediumAgility01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3929,7 +3929,7 @@ ReplaceItem('tier05MediumAgility01', {
     },
 })
 
-ReplaceItem('tier05HeavyAgility01', {
+Item('tier05HeavyAgility01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3945,7 +3945,7 @@ ReplaceItem('tier05HeavyAgility01', {
     },
 })
 
-ReplaceItem('tier05AgilityArmor', {
+Item('tier05AgilityArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3961,7 +3961,7 @@ ReplaceItem('tier05AgilityArmor', {
     },
 })
 
-ReplaceItem('tier05LightIntellect01', {
+Item('tier05LightIntellect01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3977,7 +3977,7 @@ ReplaceItem('tier05LightIntellect01', {
     },
 })
 
-ReplaceItem('tier05MediumIntellect01', {
+Item('tier05MediumIntellect01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -3993,7 +3993,7 @@ ReplaceItem('tier05MediumIntellect01', {
     },
 })
 
-ReplaceItem('tier05HeavyIntellect01', {
+Item('tier05HeavyIntellect01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4009,7 +4009,7 @@ ReplaceItem('tier05HeavyIntellect01', {
     },
 })
 
-ReplaceItem('tier05IntellectArmor', {
+Item('tier05IntellectArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4025,7 +4025,7 @@ ReplaceItem('tier05IntellectArmor', {
     },
 })
 
-ReplaceItem('tier05PerceptionMelee', {
+Item('tier05PerceptionMelee', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4042,7 +4042,7 @@ ReplaceItem('tier05PerceptionMelee', {
     },
 })
 
-ReplaceItem('tier05PerceptionRanged', {
+Item('tier05PerceptionRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4059,7 +4059,7 @@ ReplaceItem('tier05PerceptionRanged', {
     },
 })
 
-ReplaceItem('tier05PerceptionWeapons', {
+Item('tier05PerceptionWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4076,7 +4076,7 @@ ReplaceItem('tier05PerceptionWeapons', {
     },
 })
 
-ReplaceItem('tier05StrengthMelee01', {
+Item('tier05StrengthMelee01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4093,7 +4093,7 @@ ReplaceItem('tier05StrengthMelee01', {
     },
 })
 
-ReplaceItem('tier05StrengthMelee02', {
+Item('tier05StrengthMelee02', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4110,7 +4110,7 @@ ReplaceItem('tier05StrengthMelee02', {
     },
 })
 
-ReplaceItem('tier05StrengthRanged', {
+Item('tier05StrengthRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4127,7 +4127,7 @@ ReplaceItem('tier05StrengthRanged', {
     },
 })
 
-ReplaceItem('tier05StrengthWeapons', {
+Item('tier05StrengthWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4144,7 +4144,7 @@ ReplaceItem('tier05StrengthWeapons', {
     },
 })
 
-ReplaceItem('tier05FortitudeMelee', {
+Item('tier05FortitudeMelee', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4161,7 +4161,7 @@ ReplaceItem('tier05FortitudeMelee', {
     },
 })
 
-ReplaceItem('tier05FortitudeRanged', {
+Item('tier05FortitudeRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4178,7 +4178,7 @@ ReplaceItem('tier05FortitudeRanged', {
     },
 })
 
-ReplaceItem('tier05FortitudeWeapons', {
+Item('tier05FortitudeWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4195,7 +4195,7 @@ ReplaceItem('tier05FortitudeWeapons', {
     },
 })
 
-ReplaceItem('tier05AgilityMelee', {
+Item('tier05AgilityMelee', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4212,7 +4212,7 @@ ReplaceItem('tier05AgilityMelee', {
     },
 })
 
-ReplaceItem('tier05AgilityRanged01', {
+Item('tier05AgilityRanged01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4229,7 +4229,7 @@ ReplaceItem('tier05AgilityRanged01', {
     },
 })
 
-ReplaceItem('tier05AgilityRanged02', {
+Item('tier05AgilityRanged02', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4246,7 +4246,7 @@ ReplaceItem('tier05AgilityRanged02', {
     },
 })
 
-ReplaceItem('tier05AgilityRanged03', {
+Item('tier05AgilityRanged03', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4263,7 +4263,7 @@ ReplaceItem('tier05AgilityRanged03', {
     },
 })
 
-ReplaceItem('tier05AgilityRanged04', {
+Item('tier05AgilityRanged04', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4280,7 +4280,7 @@ ReplaceItem('tier05AgilityRanged04', {
     },
 })
 
-ReplaceItem('tier05AgilityRangedA', {
+Item('tier05AgilityRangedA', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4296,7 +4296,7 @@ ReplaceItem('tier05AgilityRangedA', {
     },
 })
 
-ReplaceItem('tier05AgilityRangedB', {
+Item('tier05AgilityRangedB', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4312,7 +4312,7 @@ ReplaceItem('tier05AgilityRangedB', {
     },
 })
 
-ReplaceItem('tier05AgilityRanged', {
+Item('tier05AgilityRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4325,7 +4325,7 @@ ReplaceItem('tier05AgilityRanged', {
     },
 })
 
-ReplaceItem('tier05AgilityWeapons', {
+Item('tier05AgilityWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4338,7 +4338,7 @@ ReplaceItem('tier05AgilityWeapons', {
     },
 })
 
-ReplaceItem('tier05IntellectMelee01', {
+Item('tier05IntellectMelee01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4355,7 +4355,7 @@ ReplaceItem('tier05IntellectMelee01', {
     },
 })
 
-ReplaceItem('tier05IntellectMelee02', {
+Item('tier05IntellectMelee02', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4372,7 +4372,7 @@ ReplaceItem('tier05IntellectMelee02', {
     },
 })
 
-ReplaceItem('tier05IntellectMelee03', {
+Item('tier05IntellectMelee03', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4389,7 +4389,7 @@ ReplaceItem('tier05IntellectMelee03', {
     },
 })
 
-ReplaceItem('tier05IntellectMelee04', {
+Item('tier05IntellectMelee04', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4406,7 +4406,7 @@ ReplaceItem('tier05IntellectMelee04', {
     },
 })
 
-ReplaceItem('tier05IntellectMelee', {
+Item('tier05IntellectMelee', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4419,7 +4419,7 @@ ReplaceItem('tier05IntellectMelee', {
     },
 })
 
-ReplaceItem('tier05IntellectRanged', {
+Item('tier05IntellectRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4436,7 +4436,7 @@ ReplaceItem('tier05IntellectRanged', {
     },
 })
 
-ReplaceItem('tier05IntellectWeapons', {
+Item('tier05IntellectWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4453,7 +4453,7 @@ ReplaceItem('tier05IntellectWeapons', {
     },
 })
 
-ReplaceItem('tier05Perception', {
+Item('tier05Perception', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4466,7 +4466,7 @@ ReplaceItem('tier05Perception', {
     },
 })
 
-ReplaceItem('tier05Strength', {
+Item('tier05Strength', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4479,7 +4479,7 @@ ReplaceItem('tier05Strength', {
     },
 })
 
-ReplaceItem('tier05Fortitude', {
+Item('tier05Fortitude', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4492,7 +4492,7 @@ ReplaceItem('tier05Fortitude', {
     },
 })
 
-ReplaceItem('tier05Agility', {
+Item('tier05Agility', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4505,7 +4505,7 @@ ReplaceItem('tier05Agility', {
     },
 })
 
-ReplaceItem('tier05Intellect', {
+Item('tier05Intellect', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4518,7 +4518,7 @@ ReplaceItem('tier05Intellect', {
     },
 })
 
-ReplaceItem('tier05Loadout', {
+Item('tier05Loadout', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -4534,7 +4534,7 @@ ReplaceItem('tier05Loadout', {
     },
 })
 
-ReplaceItem('tier06Lumberjack01', {
+Item('tier06Lumberjack01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4547,7 +4547,7 @@ ReplaceItem('tier06Lumberjack01', {
     },
 })
 
-ReplaceItem('tier06Preacher01', {
+Item('tier06Preacher01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4560,7 +4560,7 @@ ReplaceItem('tier06Preacher01', {
     },
 })
 
-ReplaceItem('tier06Rogue01', {
+Item('tier06Rogue01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4573,7 +4573,7 @@ ReplaceItem('tier06Rogue01', {
     },
 })
 
-ReplaceItem('tier06Athletic01', {
+Item('tier06Athletic01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4586,7 +4586,7 @@ ReplaceItem('tier06Athletic01', {
     },
 })
 
-ReplaceItem('tier06Enforcer01', {
+Item('tier06Enforcer01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4599,7 +4599,7 @@ ReplaceItem('tier06Enforcer01', {
     },
 })
 
-ReplaceItem('tier06Farmer01', {
+Item('tier06Farmer01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4612,7 +4612,7 @@ ReplaceItem('tier06Farmer01', {
     },
 })
 
-ReplaceItem('tier06Biker01', {
+Item('tier06Biker01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4625,7 +4625,7 @@ ReplaceItem('tier06Biker01', {
     },
 })
 
-ReplaceItem('tier06Scavenger01', {
+Item('tier06Scavenger01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4638,7 +4638,7 @@ ReplaceItem('tier06Scavenger01', {
     },
 })
 
-ReplaceItem('tier06Ranger01', {
+Item('tier06Ranger01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4651,7 +4651,7 @@ ReplaceItem('tier06Ranger01', {
     },
 })
 
-ReplaceItem('tier06Commando01', {
+Item('tier06Commando01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4664,7 +4664,7 @@ ReplaceItem('tier06Commando01', {
     },
 })
 
-ReplaceItem('tier06Assassin01', {
+Item('tier06Assassin01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4677,7 +4677,7 @@ ReplaceItem('tier06Assassin01', {
     },
 })
 
-ReplaceItem('tier06Miner01', {
+Item('tier06Miner01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4690,7 +4690,7 @@ ReplaceItem('tier06Miner01', {
     },
 })
 
-ReplaceItem('tier06Nomad01', {
+Item('tier06Nomad01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4703,7 +4703,7 @@ ReplaceItem('tier06Nomad01', {
     },
 })
 
-ReplaceItem('tier06Nerd01', {
+Item('tier06Nerd01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4716,7 +4716,7 @@ ReplaceItem('tier06Nerd01', {
     },
 })
 
-ReplaceItem('tier06Raider01', {
+Item('tier06Raider01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4729,7 +4729,7 @@ ReplaceItem('tier06Raider01', {
     },
 })
 
-ReplaceItem('tier06LightPerception01', {
+Item('tier06LightPerception01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4745,7 +4745,7 @@ ReplaceItem('tier06LightPerception01', {
     },
 })
 
-ReplaceItem('tier06MediumPerception01', {
+Item('tier06MediumPerception01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4761,7 +4761,7 @@ ReplaceItem('tier06MediumPerception01', {
     },
 })
 
-ReplaceItem('tier06HeavyPerception01', {
+Item('tier06HeavyPerception01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4777,7 +4777,7 @@ ReplaceItem('tier06HeavyPerception01', {
     },
 })
 
-ReplaceItem('tier06PerceptionArmor', {
+Item('tier06PerceptionArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4793,7 +4793,7 @@ ReplaceItem('tier06PerceptionArmor', {
     },
 })
 
-ReplaceItem('tier06LightStrength01', {
+Item('tier06LightStrength01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4809,7 +4809,7 @@ ReplaceItem('tier06LightStrength01', {
     },
 })
 
-ReplaceItem('tier06MediumStrength01', {
+Item('tier06MediumStrength01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4825,7 +4825,7 @@ ReplaceItem('tier06MediumStrength01', {
     },
 })
 
-ReplaceItem('tier06HeavyStrength01', {
+Item('tier06HeavyStrength01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4841,7 +4841,7 @@ ReplaceItem('tier06HeavyStrength01', {
     },
 })
 
-ReplaceItem('tier06StrengthArmor', {
+Item('tier06StrengthArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4857,7 +4857,7 @@ ReplaceItem('tier06StrengthArmor', {
     },
 })
 
-ReplaceItem('tier06LightFortitude01', {
+Item('tier06LightFortitude01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4873,7 +4873,7 @@ ReplaceItem('tier06LightFortitude01', {
     },
 })
 
-ReplaceItem('tier06MediumFortitude01', {
+Item('tier06MediumFortitude01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4889,7 +4889,7 @@ ReplaceItem('tier06MediumFortitude01', {
     },
 })
 
-ReplaceItem('tier06HeavyFortitude01', {
+Item('tier06HeavyFortitude01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4905,7 +4905,7 @@ ReplaceItem('tier06HeavyFortitude01', {
     },
 })
 
-ReplaceItem('tier06FortitudeArmor', {
+Item('tier06FortitudeArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4921,7 +4921,7 @@ ReplaceItem('tier06FortitudeArmor', {
     },
 })
 
-ReplaceItem('tier06LightAgility01', {
+Item('tier06LightAgility01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4937,7 +4937,7 @@ ReplaceItem('tier06LightAgility01', {
     },
 })
 
-ReplaceItem('tier06MediumAgility01', {
+Item('tier06MediumAgility01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4953,7 +4953,7 @@ ReplaceItem('tier06MediumAgility01', {
     },
 })
 
-ReplaceItem('tier06HeavyAgility01', {
+Item('tier06HeavyAgility01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4969,7 +4969,7 @@ ReplaceItem('tier06HeavyAgility01', {
     },
 })
 
-ReplaceItem('tier06AgilityArmor', {
+Item('tier06AgilityArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -4985,7 +4985,7 @@ ReplaceItem('tier06AgilityArmor', {
     },
 })
 
-ReplaceItem('tier06LightIntellect01', {
+Item('tier06LightIntellect01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5001,7 +5001,7 @@ ReplaceItem('tier06LightIntellect01', {
     },
 })
 
-ReplaceItem('tier06MediumIntellect01', {
+Item('tier06MediumIntellect01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5017,7 +5017,7 @@ ReplaceItem('tier06MediumIntellect01', {
     },
 })
 
-ReplaceItem('tier06HeavyIntellect01', {
+Item('tier06HeavyIntellect01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5033,7 +5033,7 @@ ReplaceItem('tier06HeavyIntellect01', {
     },
 })
 
-ReplaceItem('tier06IntellectArmor', {
+Item('tier06IntellectArmor', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5049,7 +5049,7 @@ ReplaceItem('tier06IntellectArmor', {
     },
 })
 
-ReplaceItem('tier06PerceptionMelee', {
+Item('tier06PerceptionMelee', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5066,7 +5066,7 @@ ReplaceItem('tier06PerceptionMelee', {
     },
 })
 
-ReplaceItem('tier06PerceptionRanged', {
+Item('tier06PerceptionRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5083,7 +5083,7 @@ ReplaceItem('tier06PerceptionRanged', {
     },
 })
 
-ReplaceItem('tier06PerceptionWeapons', {
+Item('tier06PerceptionWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5100,7 +5100,7 @@ ReplaceItem('tier06PerceptionWeapons', {
     },
 })
 
-ReplaceItem('tier06StrengthMelee01', {
+Item('tier06StrengthMelee01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5117,7 +5117,7 @@ ReplaceItem('tier06StrengthMelee01', {
     },
 })
 
-ReplaceItem('tier06StrengthMelee02', {
+Item('tier06StrengthMelee02', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5134,7 +5134,7 @@ ReplaceItem('tier06StrengthMelee02', {
     },
 })
 
-ReplaceItem('tier06StrengthRanged', {
+Item('tier06StrengthRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5151,7 +5151,7 @@ ReplaceItem('tier06StrengthRanged', {
     },
 })
 
-ReplaceItem('tier06StrengthWeapons', {
+Item('tier06StrengthWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5168,7 +5168,7 @@ ReplaceItem('tier06StrengthWeapons', {
     },
 })
 
-ReplaceItem('tier06FortitudeMelee', {
+Item('tier06FortitudeMelee', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5185,7 +5185,7 @@ ReplaceItem('tier06FortitudeMelee', {
     },
 })
 
-ReplaceItem('tier06FortitudeRanged', {
+Item('tier06FortitudeRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5202,7 +5202,7 @@ ReplaceItem('tier06FortitudeRanged', {
     },
 })
 
-ReplaceItem('tier06FortitudeWeapons', {
+Item('tier06FortitudeWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5219,7 +5219,7 @@ ReplaceItem('tier06FortitudeWeapons', {
     },
 })
 
-ReplaceItem('tier06AgilityMelee', {
+Item('tier06AgilityMelee', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5236,7 +5236,7 @@ ReplaceItem('tier06AgilityMelee', {
     },
 })
 
-ReplaceItem('tier06AgilityRanged01', {
+Item('tier06AgilityRanged01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5253,7 +5253,7 @@ ReplaceItem('tier06AgilityRanged01', {
     },
 })
 
-ReplaceItem('tier06AgilityRanged02', {
+Item('tier06AgilityRanged02', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5270,7 +5270,7 @@ ReplaceItem('tier06AgilityRanged02', {
     },
 })
 
-ReplaceItem('tier06AgilityRanged03', {
+Item('tier06AgilityRanged03', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5287,7 +5287,7 @@ ReplaceItem('tier06AgilityRanged03', {
     },
 })
 
-ReplaceItem('tier06AgilityRanged04', {
+Item('tier06AgilityRanged04', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5304,7 +5304,7 @@ ReplaceItem('tier06AgilityRanged04', {
     },
 })
 
-ReplaceItem('tier06AgilityRangedA', {
+Item('tier06AgilityRangedA', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5320,7 +5320,7 @@ ReplaceItem('tier06AgilityRangedA', {
     },
 })
 
-ReplaceItem('tier06AgilityRangedB', {
+Item('tier06AgilityRangedB', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5336,7 +5336,7 @@ ReplaceItem('tier06AgilityRangedB', {
     },
 })
 
-ReplaceItem('tier06AgilityRanged', {
+Item('tier06AgilityRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5349,7 +5349,7 @@ ReplaceItem('tier06AgilityRanged', {
     },
 })
 
-ReplaceItem('tier06AgilityWeapons', {
+Item('tier06AgilityWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5362,7 +5362,7 @@ ReplaceItem('tier06AgilityWeapons', {
     },
 })
 
-ReplaceItem('tier06IntellectMelee01', {
+Item('tier06IntellectMelee01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5379,7 +5379,7 @@ ReplaceItem('tier06IntellectMelee01', {
     },
 })
 
-ReplaceItem('tier06IntellectMelee02', {
+Item('tier06IntellectMelee02', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5396,7 +5396,7 @@ ReplaceItem('tier06IntellectMelee02', {
     },
 })
 
-ReplaceItem('tier06IntellectMelee03', {
+Item('tier06IntellectMelee03', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5413,7 +5413,7 @@ ReplaceItem('tier06IntellectMelee03', {
     },
 })
 
-ReplaceItem('tier06IntellectMelee04', {
+Item('tier06IntellectMelee04', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5430,7 +5430,7 @@ ReplaceItem('tier06IntellectMelee04', {
     },
 })
 
-ReplaceItem('tier06IntellectMelee', {
+Item('tier06IntellectMelee', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5443,7 +5443,7 @@ ReplaceItem('tier06IntellectMelee', {
     },
 })
 
-ReplaceItem('tier06IntellectRanged', {
+Item('tier06IntellectRanged', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5460,7 +5460,7 @@ ReplaceItem('tier06IntellectRanged', {
     },
 })
 
-ReplaceItem('tier06IntellectWeapons', {
+Item('tier06IntellectWeapons', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5477,7 +5477,7 @@ ReplaceItem('tier06IntellectWeapons', {
     },
 })
 
-ReplaceItem('tier06ToolMods', {
+Item('tier06ToolMods', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5494,7 +5494,7 @@ ReplaceItem('tier06ToolMods', {
     },
 })
 
-ReplaceItem('tier06Throwables01', {
+Item('tier06Throwables01', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5510,7 +5510,7 @@ ReplaceItem('tier06Throwables01', {
     },
 })
 
-ReplaceItem('tier06Perception', {
+Item('tier06Perception', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5523,7 +5523,7 @@ ReplaceItem('tier06Perception', {
     },
 })
 
-ReplaceItem('tier06Strength', {
+Item('tier06Strength', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5536,7 +5536,7 @@ ReplaceItem('tier06Strength', {
     },
 })
 
-ReplaceItem('tier06Fortitude', {
+Item('tier06Fortitude', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5549,7 +5549,7 @@ ReplaceItem('tier06Fortitude', {
     },
 })
 
-ReplaceItem('tier06Agility', {
+Item('tier06Agility', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5562,7 +5562,7 @@ ReplaceItem('tier06Agility', {
     },
 })
 
-ReplaceItem('tier06Intellect', {
+Item('tier06Intellect', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'None',
@@ -5575,7 +5575,7 @@ ReplaceItem('tier06Intellect', {
     },
 })
 
-ReplaceItem('tier06Loadout', {
+Item('tier06Loadout', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',

@@ -1,4 +1,4 @@
-ReplaceItem('schematicMaster', {
+Item('schematicMaster', {
     properties = {
         DescriptionKey = 'schematicGeneralGroupDesc',
         ItemTypeIcon = 'book',
@@ -26,7 +26,7 @@ ReplaceItem('schematicMaster', {
     },
 })
 
-ReplaceItem('schematicNoQualityMaster', {
+Item('schematicNoQualityMaster', {
     extends = 'schematicMaster',
     tags = 'books',
     properties = {
@@ -36,7 +36,7 @@ ReplaceItem('schematicNoQualityMaster', {
     },
 })
 
-ReplaceItem('schematicNoQualityRecipeMaster', {
+Item('schematicNoQualityRecipeMaster', {
     extends = 'schematicMaster',
     tags = 'books',
     properties = {

@@ -1,4 +1,4 @@
-ReplaceItem('thrownAmmoPipeBomb', {
+Item('thrownAmmoPipeBomb', {
     tags = 'T1,ammo,weapon,attPerception,perkDemolitionsExpert,explosivesSkill',
     properties = {
         PreviousTechItem = 'thrownAmmoMolotovCocktail',
@@ -64,7 +64,7 @@ ReplaceItem('thrownAmmoPipeBomb', {
     },
 })
 
-ReplaceItem('thrownGrenadeContact', {
+Item('thrownGrenadeContact', {
     tags = 'T2,ammo,weapon,attPerception,perkDemolitionsExpert,explosivesSkill',
     properties = {
         PreviousTechItem = 'thrownGrenade',
@@ -132,7 +132,7 @@ ReplaceItem('thrownGrenadeContact', {
     },
 })
 
-ReplaceItem('thrownGrenade', {
+Item('thrownGrenade', {
     tags = 'T1,ammo,weapon,attPerception,perkDemolitionsExpert,explosivesSkill',
     properties = {
         PreviousTechItem = 'thrownAmmoMolotovCocktail',
@@ -165,7 +165,7 @@ ReplaceItem('thrownGrenade', {
     },
 })
 
-ReplaceItem('thrownTimedCharge', {
+Item('thrownTimedCharge', {
     tags = 'T3,ammo,weapon,attPerception,perkDemolitionsExpert,explosivesSkill,perkGreatHeistSafes',
     properties = {
         PreviousTechItem = 'resourceLockPick',
@@ -240,7 +240,7 @@ ReplaceItem('thrownTimedCharge', {
     },
 })
 
-ReplaceItem('thrownDynamite', {
+Item('thrownDynamite', {
     tags = 'T2,ammo,weapon,attPerception,perkDemolitionsExpert,explosivesSkill',
     properties = {
         PreviousTechItem = 'thrownAmmoPipeBomb',
@@ -301,7 +301,7 @@ ReplaceItem('thrownDynamite', {
     },
 })
 
-ReplaceItem('thrownAmmoMolotovCocktail', {
+Item('thrownAmmoMolotovCocktail', {
     tags = 'T0,ammo,weapon,attPerception,perkDemolitionsExpert,explosivesSkill,molotov',
     properties = {
         ItemTypeIcon = 'explosion',
@@ -401,7 +401,7 @@ ReplaceItem('thrownAmmoMolotovCocktail', {
     },
 })
 
-ReplaceItem('thrownGrenadeNukeAdmin', {
+Item('thrownGrenadeNukeAdmin', {
     extends = 'thrownGrenadeContact',
     properties = {
         CreativeMode = 'Dev',

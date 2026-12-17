@@ -1,4 +1,4 @@
-ReplaceItem('ammoProjectileZombieVomit', {
+Item('ammoProjectileZombieVomit', {
     properties = {
         Meshfile = '@:Other/Items/Weapons/Ranged/Vomit/vomitBulbPrefab.prefab',
         Material = 'Morganic',
@@ -36,7 +36,7 @@ ReplaceItem('ammoProjectileZombieVomit', {
     },
 })
 
-ReplaceItem('ammoProjectileZombieVomitFeral', {
+Item('ammoProjectileZombieVomitFeral', {
     extends = 'ammoProjectileZombieVomit',
     properties = {
         CreativeMode = 'None',
@@ -74,7 +74,7 @@ ReplaceItem('ammoProjectileZombieVomitFeral', {
     },
 })
 
-ReplaceItem('ammoProjectileZombieVomitRadiated', {
+Item('ammoProjectileZombieVomitRadiated', {
     extends = 'ammoProjectileZombieVomit',
     properties = {
         CreativeMode = 'None',
@@ -112,7 +112,7 @@ ReplaceItem('ammoProjectileZombieVomitRadiated', {
     },
 })
 
-ReplaceItem('ammoProjectileZombieMutated', {
+Item('ammoProjectileZombieMutated', {
     properties = {
         Meshfile = '@:Other/Items/Weapons/Ranged/Vomit/vomitRadPrefab.prefab',
         Material = 'Morganic',
@@ -152,7 +152,7 @@ ReplaceItem('ammoProjectileZombieMutated', {
     },
 })
 
-ReplaceItem('ammoProjectileZombieMutatedFast', {
+Item('ammoProjectileZombieMutatedFast', {
     extends = 'ammoProjectileZombieMutated',
     properties = {
         CreativeMode = 'None',
@@ -177,7 +177,7 @@ ReplaceItem('ammoProjectileZombieMutatedFast', {
     },
 })
 
-ReplaceItem('ammoProjectileZombieBoulder', {
+Item('ammoProjectileZombieBoulder', {
     properties = {
         Meshfile = '@:Other/Items/Weapons/Ranged/Boulder/BoulderThrownPrefab.prefab',
         Material = 'Morganic',
@@ -216,7 +216,7 @@ ReplaceItem('ammoProjectileZombieBoulder', {
     },
 })
 
-ReplaceItem('ammoProjectileZombieBoulderFeral', {
+Item('ammoProjectileZombieBoulderFeral', {
     extends = 'ammoProjectileZombieBoulder',
     properties = {
         Material = 'Morganic',
@@ -255,7 +255,7 @@ ReplaceItem('ammoProjectileZombieBoulderFeral', {
     },
 })
 
-ReplaceItem('ammoProjectileZombieBoulderCharged', {
+Item('ammoProjectileZombieBoulderCharged', {
     extends = 'ammoProjectileZombieBoulder',
     properties = {
         Material = 'Morganic',
@@ -294,7 +294,7 @@ ReplaceItem('ammoProjectileZombieBoulderCharged', {
     },
 })
 
-ReplaceItem('ammoProjectileZombieBoulderInfernal', {
+Item('ammoProjectileZombieBoulderInfernal', {
     extends = 'ammoProjectileZombieBoulder',
     properties = {
         Material = 'Morganic',
@@ -333,7 +333,7 @@ ReplaceItem('ammoProjectileZombieBoulderInfernal', {
     },
 })
 
-ReplaceItem('ammoProjectileVultureVomit', {
+Item('ammoProjectileVultureVomit', {
     properties = {
         Meshfile = '@:Other/Items/Weapons/Ranged/Vomit/vomitBulbPrefab.prefab',
         Material = 'Morganic',
@@ -367,7 +367,7 @@ ReplaceItem('ammoProjectileVultureVomit', {
     },
 })
 
-ReplaceItem('ammo9mmBulletBall', {
+Item('ammo9mmBulletBall', {
     tags = 'ammo,ammo9mm,scrap100',
     properties = {
         DisplayType = 'ammoBullet',
@@ -394,7 +394,7 @@ ReplaceItem('ammo9mmBulletBall', {
     },
 })
 
-ReplaceItem('ammo9mmBulletHP', {
+Item('ammo9mmBulletHP', {
     extends = 'ammo9mmBulletBall',
     tags = 'ammo,ammo9mm,scrap100',
     properties = {
@@ -417,7 +417,7 @@ ReplaceItem('ammo9mmBulletHP', {
     },
 })
 
-ReplaceItem('ammo9mmBulletAP', {
+Item('ammo9mmBulletAP', {
     extends = 'ammo9mmBulletBall',
     tags = 'ammo,ammo9mm,scrap100',
     properties = {
@@ -461,7 +461,7 @@ ReplaceItem('ammo9mmBulletAP', {
     },
 })
 
-ReplaceItem('ammo44MagnumBulletBall', {
+Item('ammo44MagnumBulletBall', {
     extends = 'ammo9mmBulletBall',
     tags = 'T2,ammo,ammo44Mag,scrap100',
     properties = {
@@ -505,7 +505,7 @@ ReplaceItem('ammo44MagnumBulletBall', {
     },
 })
 
-ReplaceItem('ammo44MagnumBulletHP', {
+Item('ammo44MagnumBulletHP', {
     extends = 'ammo44MagnumBulletBall',
     tags = 'T2,ammo,ammo44Mag,scrap100',
     properties = {
@@ -552,7 +552,7 @@ ReplaceItem('ammo44MagnumBulletHP', {
     },
 })
 
-ReplaceItem('ammo44MagnumBulletAP', {
+Item('ammo44MagnumBulletAP', {
     extends = 'ammo44MagnumBulletBall',
     tags = 'T2,ammo,ammo44Mag,scrap100',
     properties = {
@@ -617,7 +617,7 @@ ReplaceItem('ammo44MagnumBulletAP', {
     },
 })
 
-ReplaceItem('ammo762mmBulletBall', {
+Item('ammo762mmBulletBall', {
     extends = 'ammo9mmBulletBall',
     tags = 'ammo,ammo762mm,scrap100',
     properties = {
@@ -638,7 +638,7 @@ ReplaceItem('ammo762mmBulletBall', {
     },
 })
 
-ReplaceItem('ammo762mmBulletHP', {
+Item('ammo762mmBulletHP', {
     extends = 'ammo762mmBulletBall',
     tags = 'ammo,ammo762mm,scrap100',
     properties = {
@@ -664,7 +664,7 @@ ReplaceItem('ammo762mmBulletHP', {
     },
 })
 
-ReplaceItem('ammo762mmBulletAP', {
+Item('ammo762mmBulletAP', {
     extends = 'ammo762mmBulletBall',
     tags = 'ammo,ammo762mm,scrap100',
     properties = {
@@ -711,7 +711,7 @@ ReplaceItem('ammo762mmBulletAP', {
     },
 })
 
-ReplaceItem('ammoShotgunShell', {
+Item('ammoShotgunShell', {
     tags = 'ammo,shotgun,ammoShells,scrap100',
     properties = {
         DisplayType = 'ammoShotgun',
@@ -746,7 +746,7 @@ ReplaceItem('ammoShotgunShell', {
     },
 })
 
-ReplaceItem('ammoShotgunSlug', {
+Item('ammoShotgunSlug', {
     tags = 'ammo,shotgun,ammoShells',
     properties = {
         DisplayType = 'ammoShotgunSlug',
@@ -802,7 +802,7 @@ ReplaceItem('ammoShotgunSlug', {
     },
 })
 
-ReplaceItem('ammoShotgunBreachingSlug', {
+Item('ammoShotgunBreachingSlug', {
     tags = 'ammo,shotgun,ammoShells',
     properties = {
         DisplayType = 'ammoShotgunBreaching',
@@ -839,7 +839,7 @@ ReplaceItem('ammoShotgunBreachingSlug', {
     },
 })
 
-ReplaceItem('ammoJunkTurretRegular', {
+Item('ammoJunkTurretRegular', {
     tags = 'T2,ammo,scrap100',
     properties = {
         DisplayType = 'ammoJunkTurretRegular',
@@ -869,7 +869,7 @@ ReplaceItem('ammoJunkTurretRegular', {
     },
 })
 
-ReplaceItem('ammoJunkTurretShell', {
+Item('ammoJunkTurretShell', {
     extends = 'ammoJunkTurretRegular',
     properties = {
         UnlockedBy = 'perkTechJunkie4Shells',
@@ -897,7 +897,7 @@ ReplaceItem('ammoJunkTurretShell', {
     },
 })
 
-ReplaceItem('ammoJunkTurretAP', {
+Item('ammoJunkTurretAP', {
     extends = 'ammoJunkTurretRegular',
     properties = {
         UnlockedBy = 'perkTechJunkie3APAmmo',
@@ -945,7 +945,7 @@ ReplaceItem('ammoJunkTurretAP', {
     },
 })
 
-ReplaceItem('ammoRocketHE', {
+Item('ammoRocketHE', {
     tags = 'T3,ammo,perkDemolitionsExpert,scrap100,explosivesSkill',
     properties = {
         DisplayType = 'ammoLauncher',
@@ -991,7 +991,7 @@ ReplaceItem('ammoRocketHE', {
     },
 })
 
-ReplaceItem('ammoRocketFrag', {
+Item('ammoRocketFrag', {
     extends = 'ammoRocketHE',
     properties = {
         TraderStageTemplate = 'ammoTier3',
@@ -1023,7 +1023,7 @@ ReplaceItem('ammoRocketFrag', {
     },
 })
 
-ReplaceItem('ammoGasCan', {
+Item('ammoGasCan', {
     tags = 'gasoline',
     properties = {
         HoldType = '45',
@@ -1042,7 +1042,7 @@ ReplaceItem('ammoGasCan', {
     },
 })
 
-ReplaceItem('ammoArrowStone', {
+Item('ammoArrowStone', {
     tags = 'ammo,ranged,attAgility,perkArchery,perkPenetrator',
     properties = {
         DisplayType = 'ammoArrow',
@@ -1098,7 +1098,7 @@ ReplaceItem('ammoArrowStone', {
     },
 })
 
-ReplaceItem('ammoArrowIron', {
+Item('ammoArrowIron', {
     extends = 'ammoArrowStone',
     tags = 'ammo,ranged,attAgility,perkArchery,perkPenetrator,scrap100',
     properties = {
@@ -1162,7 +1162,7 @@ ReplaceItem('ammoArrowIron', {
     },
 })
 
-ReplaceItem('ammoArrowSteelAP', {
+Item('ammoArrowSteelAP', {
     extends = 'ammoArrowIron',
     properties = {
         DisplayType = 'ammoArrowAP',
@@ -1222,7 +1222,7 @@ ReplaceItem('ammoArrowSteelAP', {
     },
 })
 
-ReplaceItem('ammoArrowFlaming', {
+Item('ammoArrowFlaming', {
     extends = 'ammoArrowIron',
     properties = {
         DisplayType = 'ammoArrowFlaming',
@@ -1307,7 +1307,7 @@ ReplaceItem('ammoArrowFlaming', {
     },
 })
 
-ReplaceItem('ammoArrowExploding', {
+Item('ammoArrowExploding', {
     extends = 'ammoArrowIron',
     tags = 'ammo,ranged,attAgility,perkArchery,perkPenetrator,perkDemolitionsExpert',
     properties = {
@@ -1384,7 +1384,7 @@ ReplaceItem('ammoArrowExploding', {
     },
 })
 
-ReplaceItem('ammoCrossbowBoltStone', {
+Item('ammoCrossbowBoltStone', {
     tags = 'T1,ammo,ranged,attAgility,perkArchery,perkPenetrator',
     properties = {
         PreviousTechItem = 'ammoArrowStone',
@@ -1428,7 +1428,7 @@ ReplaceItem('ammoCrossbowBoltStone', {
     },
 })
 
-ReplaceItem('ammoCrossbowBoltIron', {
+Item('ammoCrossbowBoltIron', {
     tags = 'T1,ammo,ranged,attAgility,perkArchery,perkPenetrator,scrap100',
     properties = {
         PreviousTechItem = 'ammoArrowStone',
@@ -1494,7 +1494,7 @@ ReplaceItem('ammoCrossbowBoltIron', {
     },
 })
 
-ReplaceItem('ammoCrossbowBoltSteelAP', {
+Item('ammoCrossbowBoltSteelAP', {
     extends = 'ammoCrossbowBoltIron',
     properties = {
         DisplayType = 'ammoArrowAP',
@@ -1543,7 +1543,7 @@ ReplaceItem('ammoCrossbowBoltSteelAP', {
     },
 })
 
-ReplaceItem('ammoCrossbowBoltFlaming', {
+Item('ammoCrossbowBoltFlaming', {
     extends = 'ammoCrossbowBoltIron',
     properties = {
         DisplayType = 'ammoArrowFlaming',
@@ -1604,7 +1604,7 @@ ReplaceItem('ammoCrossbowBoltFlaming', {
     },
 })
 
-ReplaceItem('ammoCrossbowBoltExploding', {
+Item('ammoCrossbowBoltExploding', {
     extends = 'ammoCrossbowBoltIron',
     tags = 'T1,ammo,ranged,attAgility,perkArchery,perkPenetrator,perkDemolitionsExpert',
     properties = {
@@ -1667,7 +1667,7 @@ ReplaceItem('ammoCrossbowBoltExploding', {
     },
 })
 
-ReplaceItem('ammoBundleMaster', {
+Item('ammoBundleMaster', {
     properties = {
         CreativeMode = 'None',
         CustomIcon = 'ammo9mmBulletBall',
@@ -1694,7 +1694,7 @@ ReplaceItem('ammoBundleMaster', {
     },
 })
 
-ReplaceItem('ammoBundle9mmBulletBall', {
+Item('ammoBundle9mmBulletBall', {
     extends = 'ammoBundleMaster',
     properties = {
         CustomIcon = 'ammo9mmBulletBall',
@@ -1707,7 +1707,7 @@ ReplaceItem('ammoBundle9mmBulletBall', {
     },
 })
 
-ReplaceItem('ammoBundle9mmBulletHP', {
+Item('ammoBundle9mmBulletHP', {
     extends = 'ammoBundleMaster',
     properties = {
         CustomIcon = 'ammo9mmBulletHP',
@@ -1720,7 +1720,7 @@ ReplaceItem('ammoBundle9mmBulletHP', {
     },
 })
 
-ReplaceItem('ammoBundle9mmBulletAP', {
+Item('ammoBundle9mmBulletAP', {
     extends = 'ammoBundleMaster',
     properties = {
         CustomIcon = 'ammo9mmBulletAP',
@@ -1733,7 +1733,7 @@ ReplaceItem('ammoBundle9mmBulletAP', {
     },
 })
 
-ReplaceItem('ammoBundle44MagnumBulletBall', {
+Item('ammoBundle44MagnumBulletBall', {
     extends = 'ammoBundleMaster',
     properties = {
         CustomIcon = 'ammo44MagnumBulletBall',
@@ -1747,7 +1747,7 @@ ReplaceItem('ammoBundle44MagnumBulletBall', {
     },
 })
 
-ReplaceItem('ammoBundle44MagnumBulletHP', {
+Item('ammoBundle44MagnumBulletHP', {
     extends = 'ammoBundle44MagnumBulletBall',
     properties = {
         Stacknumber = '10',
@@ -1760,7 +1760,7 @@ ReplaceItem('ammoBundle44MagnumBulletHP', {
     },
 })
 
-ReplaceItem('ammoBundle44MagnumBulletAP', {
+Item('ammoBundle44MagnumBulletAP', {
     extends = 'ammoBundle44MagnumBulletBall',
     properties = {
         CustomIcon = 'ammo44MagnumBulletAP',
@@ -1773,7 +1773,7 @@ ReplaceItem('ammoBundle44MagnumBulletAP', {
     },
 })
 
-ReplaceItem('ammoBundle762mmBulletBall', {
+Item('ammoBundle762mmBulletBall', {
     extends = 'ammoBundleMaster',
     properties = {
         CustomIcon = 'ammo762mmBulletBall',
@@ -1786,7 +1786,7 @@ ReplaceItem('ammoBundle762mmBulletBall', {
     },
 })
 
-ReplaceItem('ammoBundle762mmBulletHP', {
+Item('ammoBundle762mmBulletHP', {
     extends = 'ammoBundle762mmBulletBall',
     properties = {
         CustomIcon = 'ammo762mmBulletHp',
@@ -1799,7 +1799,7 @@ ReplaceItem('ammoBundle762mmBulletHP', {
     },
 })
 
-ReplaceItem('ammoBundle762mmBulletAP', {
+Item('ammoBundle762mmBulletAP', {
     extends = 'ammoBundle762mmBulletBall',
     properties = {
         CustomIcon = 'ammo762mmBulletAP',
@@ -1812,7 +1812,7 @@ ReplaceItem('ammoBundle762mmBulletAP', {
     },
 })
 
-ReplaceItem('ammoBundleShotgunShell', {
+Item('ammoBundleShotgunShell', {
     extends = 'ammoBundleMaster',
     properties = {
         CustomIcon = 'ammoShotgunShell',
@@ -1825,7 +1825,7 @@ ReplaceItem('ammoBundleShotgunShell', {
     },
 })
 
-ReplaceItem('ammoBundleShotgunSlug', {
+Item('ammoBundleShotgunSlug', {
     extends = 'ammoBundleShotgunShell',
     properties = {
         CustomIcon = 'ammoShotgunSlug',
@@ -1837,7 +1837,7 @@ ReplaceItem('ammoBundleShotgunSlug', {
     },
 })
 
-ReplaceItem('ammoBundleShotgunBreachingSlug', {
+Item('ammoBundleShotgunBreachingSlug', {
     extends = 'ammoBundleShotgunShell',
     properties = {
         CustomIcon = 'ammoShotgunBreachingSlug',
@@ -1849,7 +1849,7 @@ ReplaceItem('ammoBundleShotgunBreachingSlug', {
     },
 })
 
-ReplaceItem('ammoBundleJunkTurretRegular', {
+Item('ammoBundleJunkTurretRegular', {
     extends = 'ammoBundleMaster',
     properties = {
         CustomIcon = 'ammoJunkTurretRegular',
@@ -1863,7 +1863,7 @@ ReplaceItem('ammoBundleJunkTurretRegular', {
     },
 })
 
-ReplaceItem('ammoBundleJunkTurretShell', {
+Item('ammoBundleJunkTurretShell', {
     extends = 'ammoBundleJunkTurretRegular',
     properties = {
         TraderStageTemplate = 'ammoTier2',
@@ -1875,7 +1875,7 @@ ReplaceItem('ammoBundleJunkTurretShell', {
     },
 })
 
-ReplaceItem('ammoBundleJunkTurretAP', {
+Item('ammoBundleJunkTurretAP', {
     extends = 'ammoBundleJunkTurretRegular',
     properties = {
         TraderStageTemplate = 'ammoTier3',
@@ -1887,7 +1887,7 @@ ReplaceItem('ammoBundleJunkTurretAP', {
     },
 })
 
-ReplaceItem('ammoBundleArrowStone', {
+Item('ammoBundleArrowStone', {
     extends = 'ammoBundleMaster',
     properties = {
         CustomIcon = 'ammoArrowStone',
@@ -1900,7 +1900,7 @@ ReplaceItem('ammoBundleArrowStone', {
     },
 })
 
-ReplaceItem('ammoBundleArrowIron', {
+Item('ammoBundleArrowIron', {
     extends = 'ammoBundleArrowStone',
     properties = {
         CustomIcon = 'ammoArrowIron',
@@ -1912,7 +1912,7 @@ ReplaceItem('ammoBundleArrowIron', {
     },
 })
 
-ReplaceItem('ammoBundleArrowSteelAP', {
+Item('ammoBundleArrowSteelAP', {
     extends = 'ammoBundleArrowStone',
     properties = {
         CustomIcon = 'ammoArrowSteelAP',
@@ -1924,7 +1924,7 @@ ReplaceItem('ammoBundleArrowSteelAP', {
     },
 })
 
-ReplaceItem('ammoBundleArrowFlaming', {
+Item('ammoBundleArrowFlaming', {
     extends = 'ammoBundleArrowStone',
     properties = {
         CustomIcon = 'ammoArrowFlaming',
@@ -1936,7 +1936,7 @@ ReplaceItem('ammoBundleArrowFlaming', {
     },
 })
 
-ReplaceItem('ammoBundleArrowExploding', {
+Item('ammoBundleArrowExploding', {
     extends = 'ammoBundleArrowStone',
     properties = {
         CustomIcon = 'ammoArrowExploding',
@@ -1949,7 +1949,7 @@ ReplaceItem('ammoBundleArrowExploding', {
     },
 })
 
-ReplaceItem('ammoBundleCrossbowBoltStone', {
+Item('ammoBundleCrossbowBoltStone', {
     extends = 'ammoBundleArrowStone',
     properties = {
         CustomIcon = 'ammoCrossbowBoltStone',
@@ -1961,7 +1961,7 @@ ReplaceItem('ammoBundleCrossbowBoltStone', {
     },
 })
 
-ReplaceItem('ammoBundleCrossbowBoltIron', {
+Item('ammoBundleCrossbowBoltIron', {
     extends = 'ammoBundleCrossbowBoltStone',
     properties = {
         CustomIcon = 'ammoCrossbowBoltIron',
@@ -1973,7 +1973,7 @@ ReplaceItem('ammoBundleCrossbowBoltIron', {
     },
 })
 
-ReplaceItem('ammoBundleCrossbowBoltSteelAP', {
+Item('ammoBundleCrossbowBoltSteelAP', {
     extends = 'ammoBundleCrossbowBoltStone',
     properties = {
         CustomIcon = 'ammoCrossbowBoltSteelAP',
@@ -1985,7 +1985,7 @@ ReplaceItem('ammoBundleCrossbowBoltSteelAP', {
     },
 })
 
-ReplaceItem('ammoBundleCrossbowBoltFlaming', {
+Item('ammoBundleCrossbowBoltFlaming', {
     extends = 'ammoBundleCrossbowBoltStone',
     properties = {
         CustomIcon = 'ammoCrossbowBoltFlaming',
@@ -1997,7 +1997,7 @@ ReplaceItem('ammoBundleCrossbowBoltFlaming', {
     },
 })
 
-ReplaceItem('ammoBundleCrossbowBoltExploding', {
+Item('ammoBundleCrossbowBoltExploding', {
     extends = 'ammoBundleCrossbowBoltStone',
     properties = {
         CustomIcon = 'ammoCrossbowBoltExploding',
@@ -2010,7 +2010,7 @@ ReplaceItem('ammoBundleCrossbowBoltExploding', {
     },
 })
 
-ReplaceItem('ammoGasCanBundle', {
+Item('ammoGasCanBundle', {
     extends = 'resourceRockSmallBundle',
     properties = {
         CustomIcon = 'ammoGasCan',
@@ -2026,7 +2026,7 @@ ReplaceItem('ammoGasCanBundle', {
     },
 })
 
-ReplaceItem('ammoDartIron', {
+Item('ammoDartIron', {
     properties = {
         Meshfile = '@:Entities/Electrical/steel_dartPrefab.prefab',
         HoldType = '45',

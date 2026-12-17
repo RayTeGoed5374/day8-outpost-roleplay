@@ -1,4 +1,4 @@
-ReplaceItem('vehicleWheels', {
+Item('vehicleWheels', {
     tags = 'vehiclesSkill',
     properties = {
         DescriptionKey = 'vehiclePartsGroupDesc',
@@ -14,7 +14,7 @@ ReplaceItem('vehicleWheels', {
     },
 })
 
-ReplaceItem('vehicleMinibikeChassis', {
+Item('vehicleMinibikeChassis', {
     extends = 'vehicleWheels',
     tags = 'vehiclesSkill',
     properties = {
@@ -26,7 +26,7 @@ ReplaceItem('vehicleMinibikeChassis', {
     },
 })
 
-ReplaceItem('vehicleMinibikeHandlebars', {
+Item('vehicleMinibikeHandlebars', {
     extends = 'vehicleWheels',
     tags = 'vehiclesSkill',
     properties = {
@@ -38,7 +38,7 @@ ReplaceItem('vehicleMinibikeHandlebars', {
     },
 })
 
-ReplaceItem('vehicleMinibikePlaceable', {
+Item('vehicleMinibikePlaceable', {
     tags = 'T1,vehicle,vengine,vfuel,vlight,vseat,vstorage,canHaveCosmetic',
     properties = {
         DescriptionKey = 'vehiclePlaceableGroupDesc',
@@ -69,7 +69,7 @@ ReplaceItem('vehicleMinibikePlaceable', {
     },
 })
 
-ReplaceItem('vehicleBicycleChassis', {
+Item('vehicleBicycleChassis', {
     extends = 'vehicleWheels',
     tags = 'vehiclesSkill',
     properties = {
@@ -81,7 +81,7 @@ ReplaceItem('vehicleBicycleChassis', {
     },
 })
 
-ReplaceItem('vehicleBicycleHandlebars', {
+Item('vehicleBicycleHandlebars', {
     extends = 'vehicleWheels',
     tags = 'vehiclesSkill',
     properties = {
@@ -93,7 +93,7 @@ ReplaceItem('vehicleBicycleHandlebars', {
     },
 })
 
-ReplaceItem('vehicleBicyclePlaceable', {
+Item('vehicleBicyclePlaceable', {
     extends = 'vehicleMinibikePlaceable',
     tags = 'T0,vehicle,vlight,vstorage,canHaveCosmetic',
     properties = {
@@ -116,7 +116,7 @@ ReplaceItem('vehicleBicyclePlaceable', {
     },
 })
 
-ReplaceItem('vehicleMotorcycleChassis', {
+Item('vehicleMotorcycleChassis', {
     extends = 'vehicleWheels',
     tags = 'vehiclesSkill',
     properties = {
@@ -128,7 +128,7 @@ ReplaceItem('vehicleMotorcycleChassis', {
     },
 })
 
-ReplaceItem('vehicleMotorcycleHandlebars', {
+Item('vehicleMotorcycleHandlebars', {
     extends = 'vehicleWheels',
     tags = 'vehiclesSkill',
     properties = {
@@ -140,7 +140,7 @@ ReplaceItem('vehicleMotorcycleHandlebars', {
     },
 })
 
-ReplaceItem('vehicleMotorcyclePlaceable', {
+Item('vehicleMotorcyclePlaceable', {
     extends = 'vehicleMinibikePlaceable',
     tags = 'T2,vehicle,varmor,vengine,vfuel,vlight,vseat,vstorage,canHaveCosmetic',
     properties = {
@@ -163,7 +163,7 @@ ReplaceItem('vehicleMotorcyclePlaceable', {
     },
 })
 
-ReplaceItem('vehicleTruck4x4Chassis', {
+Item('vehicleTruck4x4Chassis', {
     extends = 'vehicleWheels',
     tags = 'vehiclesSkill',
     properties = {
@@ -175,7 +175,7 @@ ReplaceItem('vehicleTruck4x4Chassis', {
     },
 })
 
-ReplaceItem('vehicleTruck4x4Accessories', {
+Item('vehicleTruck4x4Accessories', {
     extends = 'vehicleBicycleHandlebars',
     tags = 'vehiclesSkill',
     properties = {
@@ -185,7 +185,7 @@ ReplaceItem('vehicleTruck4x4Accessories', {
     },
 })
 
-ReplaceItem('vehicleTruck4x4Placeable', {
+Item('vehicleTruck4x4Placeable', {
     extends = 'vehicleMinibikePlaceable',
     tags = 'T3,vehicle,vengine,vfuel,vlight,vplow,vseat,vstorage,canHaveCosmetic',
     properties = {
@@ -206,7 +206,7 @@ ReplaceItem('vehicleTruck4x4Placeable', {
     },
 })
 
-ReplaceItem('vehicleGyroCopterChassis', {
+Item('vehicleGyroCopterChassis', {
     extends = 'vehicleWheels',
     tags = 'vehiclesSkill',
     properties = {
@@ -218,7 +218,7 @@ ReplaceItem('vehicleGyroCopterChassis', {
     },
 })
 
-ReplaceItem('vehicleGyroCopterAccessories', {
+Item('vehicleGyroCopterAccessories', {
     extends = 'vehicleBicycleHandlebars',
     tags = 'vehiclesSkill',
     properties = {
@@ -228,7 +228,7 @@ ReplaceItem('vehicleGyroCopterAccessories', {
     },
 })
 
-ReplaceItem('vehicleGyrocopterPlaceable', {
+Item('vehicleGyrocopterPlaceable', {
     extends = 'vehicleMinibikePlaceable',
     tags = 'T4,vehicle,varmor,vengine,vfuel,vlight,vstorage,canHaveCosmetic',
     properties = {

@@ -1,4 +1,4 @@
-ReplaceItem('resourceRockSmallBundle', {
+Item('resourceRockSmallBundle', {
     properties = {
         CustomIcon = 'resourceRockSmall',
         ItemTypeIcon = 'bundle',
@@ -23,7 +23,7 @@ ReplaceItem('resourceRockSmallBundle', {
     },
 })
 
-ReplaceItem('resourceWoodBundle', {
+Item('resourceWoodBundle', {
     extends = 'resourceRockSmallBundle',
     properties = {
         CustomIcon = 'resourceWood',
@@ -37,7 +37,7 @@ ReplaceItem('resourceWoodBundle', {
     },
 })
 
-ReplaceItem('resourceScrapIronBundle', {
+Item('resourceScrapIronBundle', {
     extends = 'resourceRockSmallBundle',
     properties = {
         CustomIcon = 'resourceScrapIron',
@@ -50,7 +50,7 @@ ReplaceItem('resourceScrapIronBundle', {
     },
 })
 
-ReplaceItem('resourcePotassiumNitratePowderBundle', {
+Item('resourcePotassiumNitratePowderBundle', {
     extends = 'resourceRockSmallBundle',
     properties = {
         CustomIcon = 'resourcePotassiumNitratePowder',
@@ -63,7 +63,7 @@ ReplaceItem('resourcePotassiumNitratePowderBundle', {
     },
 })
 
-ReplaceItem('resourceLeadBundle', {
+Item('resourceLeadBundle', {
     extends = 'resourceRockSmallBundle',
     properties = {
         CustomIcon = 'resourceScrapLead',
@@ -76,7 +76,7 @@ ReplaceItem('resourceLeadBundle', {
     },
 })
 
-ReplaceItem('resourceScrapBrassBundle', {
+Item('resourceScrapBrassBundle', {
     extends = 'resourceRockSmallBundle',
     properties = {
         CustomIcon = 'resourceScrapBrass',
@@ -89,7 +89,7 @@ ReplaceItem('resourceScrapBrassBundle', {
     },
 })
 
-ReplaceItem('resourceCoalBundle', {
+Item('resourceCoalBundle', {
     extends = 'resourceRockSmallBundle',
     properties = {
         CustomIcon = 'resourceCoal',
@@ -102,7 +102,7 @@ ReplaceItem('resourceCoalBundle', {
     },
 })
 
-ReplaceItem('resourceOilShaleBundle', {
+Item('resourceOilShaleBundle', {
     extends = 'resourceRockSmallBundle',
     properties = {
         CustomIcon = 'resourceOilShale',
@@ -115,7 +115,7 @@ ReplaceItem('resourceOilShaleBundle', {
     },
 })
 
-ReplaceItem('resourceGunPowderBundle', {
+Item('resourceGunPowderBundle', {
     extends = 'resourceRockSmallBundle',
     tags = 'T3',
     properties = {
@@ -132,7 +132,7 @@ ReplaceItem('resourceGunPowderBundle', {
     },
 })
 
-ReplaceItem('resourceRockSmall', {
+Item('resourceRockSmall', {
     properties = {
         HoldType = '40',
         Meshfile = '@:Other/Items/Crafting/rock_smallPrefab.prefab',
@@ -170,7 +170,7 @@ ReplaceItem('resourceRockSmall', {
     },
 })
 
-ReplaceItem('resourceSnowBall', {
+Item('resourceSnowBall', {
     properties = {
         HoldType = '40',
         Meshfile = '@:Other/Items/Misc/snowballPrefab.prefab',
@@ -206,7 +206,7 @@ ReplaceItem('resourceSnowBall', {
     },
 })
 
-ReplaceItem('resourceAcid', {
+Item('resourceAcid', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -222,7 +222,7 @@ ReplaceItem('resourceAcid', {
     },
 })
 
-ReplaceItem('resourceYuccaFibers', {
+Item('resourceYuccaFibers', {
     properties = {
         HoldType = '16',
         Meshfile = '@:Other/Items/Crafting/plant_fibersPrefab.prefab',
@@ -243,7 +243,7 @@ ReplaceItem('resourceYuccaFibers', {
     },
 })
 
-ReplaceItem('resourceWood', {
+Item('resourceWood', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -264,7 +264,7 @@ ReplaceItem('resourceWood', {
     },
 })
 
-ReplaceItem('resourceCrushedSand', {
+Item('resourceCrushedSand', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -281,7 +281,7 @@ ReplaceItem('resourceCrushedSand', {
     },
 })
 
-ReplaceItem('resourceBrokenGlass', {
+Item('resourceBrokenGlass', {
     properties = {
         DisplayType = 'foodRaw',
         HoldType = '21',
@@ -312,7 +312,7 @@ ReplaceItem('resourceBrokenGlass', {
     },
 })
 
-ReplaceItem('resourceScrapIron', {
+Item('resourceScrapIron', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -331,7 +331,7 @@ ReplaceItem('resourceScrapIron', {
     },
 })
 
-ReplaceItem('resourceForgedIron', {
+Item('resourceForgedIron', {
     tags = 'scrap100',
     properties = {
         CustomIconTint = 'c2d6d6',
@@ -350,7 +350,7 @@ ReplaceItem('resourceForgedIron', {
     },
 })
 
-ReplaceItem('resourceMetalPipe', {
+Item('resourceMetalPipe', {
     tags = 'scrap100',
     properties = {
         HoldType = '45',
@@ -367,7 +367,7 @@ ReplaceItem('resourceMetalPipe', {
     },
 })
 
-ReplaceItem('resourceForgedSteel', {
+Item('resourceForgedSteel', {
     tags = 'scrap100',
     properties = {
         HoldType = '45',
@@ -385,7 +385,7 @@ ReplaceItem('resourceForgedSteel', {
     },
 })
 
-ReplaceItem('resourceScrapPolymers', {
+Item('resourceScrapPolymers', {
     tags = 'junk',
     properties = {
         HoldType = '45',
@@ -402,7 +402,7 @@ ReplaceItem('resourceScrapPolymers', {
     },
 })
 
-ReplaceItem('resourceScopeLens', {
+Item('resourceScopeLens', {
     tags = 'scrap100',
     properties = {
         HoldType = '21',
@@ -420,7 +420,7 @@ ReplaceItem('resourceScopeLens', {
     },
 })
 
-ReplaceItem('resourceSewingKit', {
+Item('resourceSewingKit', {
     tags = 'junk,medical,armorLightSkill,armorMediumSkill,armorHeavySkill',
     properties = {
         DisplayType = 'sewingKit',
@@ -453,7 +453,7 @@ ReplaceItem('resourceSewingKit', {
     },
 })
 
-ReplaceItem('resourceOilShale', {
+Item('resourceOilShale', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -469,7 +469,7 @@ ReplaceItem('resourceOilShale', {
     },
 })
 
-ReplaceItem('resourceBone', {
+Item('resourceBone', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -487,7 +487,7 @@ ReplaceItem('resourceBone', {
     },
 })
 
-ReplaceItem('resourceLeather', {
+Item('resourceLeather', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -505,7 +505,7 @@ ReplaceItem('resourceLeather', {
     },
 })
 
-ReplaceItem('resourceAnimalFat', {
+Item('resourceAnimalFat', {
     tags = 'farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -538,7 +538,7 @@ ReplaceItem('resourceAnimalFat', {
     },
 })
 
-ReplaceItem('resourceTestosteroneExtract', {
+Item('resourceTestosteroneExtract', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -554,7 +554,7 @@ ReplaceItem('resourceTestosteroneExtract', {
     },
 })
 
-ReplaceItem('resourceQueenBee', {
+Item('resourceQueenBee', {
     properties = {
         CreativeMode = 'None',
         HoldType = '45',
@@ -571,7 +571,7 @@ ReplaceItem('resourceQueenBee', {
     },
 })
 
-ReplaceItem('resourceBeeswax', {
+Item('resourceBeeswax', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -587,7 +587,7 @@ ReplaceItem('resourceBeeswax', {
     },
 })
 
-ReplaceItem('resourceChickenFeed', {
+Item('resourceChickenFeed', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -602,7 +602,7 @@ ReplaceItem('resourceChickenFeed', {
     },
 })
 
-ReplaceItem('resourceCropHopsFlower', {
+Item('resourceCropHopsFlower', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -619,7 +619,7 @@ ReplaceItem('resourceCropHopsFlower', {
     },
 })
 
-ReplaceItem('resourceCropAloeLeaf', {
+Item('resourceCropAloeLeaf', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -634,7 +634,7 @@ ReplaceItem('resourceCropAloeLeaf', {
     },
 })
 
-ReplaceItem('resourceCropChrysanthemumPlant', {
+Item('resourceCropChrysanthemumPlant', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -650,7 +650,7 @@ ReplaceItem('resourceCropChrysanthemumPlant', {
     },
 })
 
-ReplaceItem('resourceCropCottonPlant', {
+Item('resourceCropCottonPlant', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -666,7 +666,7 @@ ReplaceItem('resourceCropCottonPlant', {
     },
 })
 
-ReplaceItem('resourceCropGoldenrodPlant', {
+Item('resourceCropGoldenrodPlant', {
     properties = {
         DescriptionKey = 'resourceCropChrysanthemumPlantDesc',
         HoldType = '45',
@@ -683,7 +683,7 @@ ReplaceItem('resourceCropGoldenrodPlant', {
     },
 })
 
-ReplaceItem('resourceCropCoffeeBeans', {
+Item('resourceCropCoffeeBeans', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -698,7 +698,7 @@ ReplaceItem('resourceCropCoffeeBeans', {
     },
 })
 
-ReplaceItem('resourceScrapBrass', {
+Item('resourceScrapBrass', {
     tags = 'brass',
     properties = {
         HoldType = '45',
@@ -717,7 +717,7 @@ ReplaceItem('resourceScrapBrass', {
     },
 })
 
-ReplaceItem('resourceScrapLead', {
+Item('resourceScrapLead', {
     tags = 'lead',
     properties = {
         HoldType = '45',
@@ -735,7 +735,7 @@ ReplaceItem('resourceScrapLead', {
     },
 })
 
-ReplaceItem('resourceClayLump', {
+Item('resourceClayLump', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -752,7 +752,7 @@ ReplaceItem('resourceClayLump', {
     },
 })
 
-ReplaceItem('resourceCobblestones', {
+Item('resourceCobblestones', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -768,7 +768,7 @@ ReplaceItem('resourceCobblestones', {
     },
 })
 
-ReplaceItem('resourceCement', {
+Item('resourceCement', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -783,7 +783,7 @@ ReplaceItem('resourceCement', {
     },
 })
 
-ReplaceItem('resourceConcreteMix', {
+Item('resourceConcreteMix', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -800,7 +800,7 @@ ReplaceItem('resourceConcreteMix', {
     },
 })
 
-ReplaceItem('resourceCloth', {
+Item('resourceCloth', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -820,7 +820,7 @@ ReplaceItem('resourceCloth', {
     },
 })
 
-ReplaceItem('resourcePaper', {
+Item('resourcePaper', {
     tags = 'junk',
     properties = {
         HoldType = '45',
@@ -839,7 +839,7 @@ ReplaceItem('resourcePaper', {
     },
 })
 
-ReplaceItem('resourceElectricParts', {
+Item('resourceElectricParts', {
     tags = 'junk',
     properties = {
         HoldType = '45',
@@ -856,7 +856,7 @@ ReplaceItem('resourceElectricParts', {
     },
 })
 
-ReplaceItem('resourceHeadlight', {
+Item('resourceHeadlight', {
     tags = 'junk',
     properties = {
         HoldType = '45',
@@ -872,7 +872,7 @@ ReplaceItem('resourceHeadlight', {
     },
 })
 
-ReplaceItem('resourceMechanicalParts', {
+Item('resourceMechanicalParts', {
     tags = 'junk',
     properties = {
         HoldType = '45',
@@ -889,7 +889,7 @@ ReplaceItem('resourceMechanicalParts', {
     },
 })
 
-ReplaceItem('resourceSpring', {
+Item('resourceSpring', {
     tags = 'junk,scrap100',
     properties = {
         HoldType = '45',
@@ -905,7 +905,7 @@ ReplaceItem('resourceSpring', {
     },
 })
 
-ReplaceItem('resourceGlue', {
+Item('resourceGlue', {
     tags = 'junk',
     properties = {
         HoldType = '45',
@@ -921,7 +921,7 @@ ReplaceItem('resourceGlue', {
     },
 })
 
-ReplaceItem('resourceDuctTape', {
+Item('resourceDuctTape', {
     tags = 'junk',
     properties = {
         HoldType = '45',
@@ -937,7 +937,7 @@ ReplaceItem('resourceDuctTape', {
     },
 })
 
-ReplaceItem('resourceFeather', {
+Item('resourceFeather', {
     tags = 'junk',
     properties = {
         HoldType = '45',
@@ -955,7 +955,7 @@ ReplaceItem('resourceFeather', {
     },
 })
 
-ReplaceItem('resourceArrowHeadIron', {
+Item('resourceArrowHeadIron', {
     tags = 'scrap100',
     properties = {
         HoldType = '45',
@@ -971,7 +971,7 @@ ReplaceItem('resourceArrowHeadIron', {
     },
 })
 
-ReplaceItem('resourceArrowHeadSteelAP', {
+Item('resourceArrowHeadSteelAP', {
     tags = 'scrap100',
     properties = {
         HoldType = '45',
@@ -987,7 +987,7 @@ ReplaceItem('resourceArrowHeadSteelAP', {
     },
 })
 
-ReplaceItem('resourceCoal', {
+Item('resourceCoal', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -1004,7 +1004,7 @@ ReplaceItem('resourceCoal', {
     },
 })
 
-ReplaceItem('resourcePotassiumNitratePowder', {
+Item('resourcePotassiumNitratePowder', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -1020,7 +1020,7 @@ ReplaceItem('resourcePotassiumNitratePowder', {
     },
 })
 
-ReplaceItem('resourceGunPowder', {
+Item('resourceGunPowder', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -1035,7 +1035,7 @@ ReplaceItem('resourceGunPowder', {
     },
 })
 
-ReplaceItem('resourceBuckshot', {
+Item('resourceBuckshot', {
     tags = 'scrap100',
     properties = {
         HoldType = '45',
@@ -1051,7 +1051,7 @@ ReplaceItem('resourceBuckshot', {
     },
 })
 
-ReplaceItem('resourceBulletCasing', {
+Item('resourceBulletCasing', {
     tags = 'scrap100',
     properties = {
         HoldType = '45',
@@ -1068,7 +1068,7 @@ ReplaceItem('resourceBulletCasing', {
     },
 })
 
-ReplaceItem('resourceBulletTip', {
+Item('resourceBulletTip', {
     tags = 'scrap100',
     properties = {
         HoldType = '45',
@@ -1084,7 +1084,7 @@ ReplaceItem('resourceBulletTip', {
     },
 })
 
-ReplaceItem('resourceNail', {
+Item('resourceNail', {
     tags = 'ammo,ranged,attStrength,perkMiner69r,scrap100',
     properties = {
         Meshfile = '@:Other/Items/Tools/nailProjectilePrefab.prefab',
@@ -1119,7 +1119,7 @@ ReplaceItem('resourceNail', {
     },
 })
 
-ReplaceItem('resourceRocketTip', {
+Item('resourceRocketTip', {
     tags = 'T3,scrap100',
     properties = {
         PreviousTechItem = 'resourceArrowHeadIron',
@@ -1136,7 +1136,7 @@ ReplaceItem('resourceRocketTip', {
     },
 })
 
-ReplaceItem('resourceRocketCasing', {
+Item('resourceRocketCasing', {
     tags = 'T3,scrap100',
     properties = {
         PreviousTechItem = 'resourceArrowHeadIron',
@@ -1153,7 +1153,7 @@ ReplaceItem('resourceRocketCasing', {
     },
 })
 
-ReplaceItem('resourceWaterFilter', {
+Item('resourceWaterFilter', {
     properties = {
         CreativeMode = 'None',
         HoldType = '45',
@@ -1166,7 +1166,7 @@ ReplaceItem('resourceWaterFilter', {
     },
 })
 
-ReplaceItem('resourceRepairKit', {
+Item('resourceRepairKit', {
     tags = 'junk,scrap100',
     properties = {
         HoldType = '45',
@@ -1183,7 +1183,7 @@ ReplaceItem('resourceRepairKit', {
     },
 })
 
-ReplaceItem('resourceArmorCraftingKit', {
+Item('resourceArmorCraftingKit', {
     tags = 'junk',
     properties = {
         HoldType = '45',
@@ -1198,7 +1198,7 @@ ReplaceItem('resourceArmorCraftingKit', {
     },
 })
 
-ReplaceItem('resourceLegendaryParts', {
+Item('resourceLegendaryParts', {
     tags = 'WasteTreasuresCompleteHarvest,armorLightSkill,armorMediumSkill,armorHeavySkill',
     properties = {
         HoldType = '45',
@@ -1213,7 +1213,7 @@ ReplaceItem('resourceLegendaryParts', {
     },
 })
 
-ReplaceItem('resourceOil', {
+Item('resourceOil', {
     tags = 'junk',
     properties = {
         UnlockedBy = 'craftingVehicles',
@@ -1229,7 +1229,7 @@ ReplaceItem('resourceOil', {
     },
 })
 
-ReplaceItem('resourcePaint', {
+Item('resourcePaint', {
     tags = 'junk',
     properties = {
         CreativeMode = 'Player',
@@ -1248,7 +1248,7 @@ ReplaceItem('resourcePaint', {
     },
 })
 
-ReplaceItem('resourceDoorKnob', {
+Item('resourceDoorKnob', {
     tags = 'junk,scrap100',
     properties = {
         CreativeMode = 'None',
@@ -1267,7 +1267,7 @@ ReplaceItem('resourceDoorKnob', {
     },
 })
 
-ReplaceItem('resourceCandleStick', {
+Item('resourceCandleStick', {
     tags = 'junk,scrap100',
     properties = {
         CreativeMode = 'None',
@@ -1284,7 +1284,7 @@ ReplaceItem('resourceCandleStick', {
     },
 })
 
-ReplaceItem('resourceRadiator', {
+Item('resourceRadiator', {
     tags = 'junk,scrap100',
     properties = {
         DescriptionKey = 'resourceBrassObjectGroupDesc',
@@ -1302,7 +1302,7 @@ ReplaceItem('resourceRadiator', {
     },
 })
 
-ReplaceItem('resourceFishingWeight', {
+Item('resourceFishingWeight', {
     tags = 'junk,scrap100',
     properties = {
         CreativeMode = 'None',
@@ -1318,7 +1318,7 @@ ReplaceItem('resourceFishingWeight', {
     },
 })
 
-ReplaceItem('resourceTrophy1', {
+Item('resourceTrophy1', {
     tags = 'junk,scrap100',
     properties = {
         CreativeMode = 'None',
@@ -1337,7 +1337,7 @@ ReplaceItem('resourceTrophy1', {
     },
 })
 
-ReplaceItem('resourceTrophy2', {
+Item('resourceTrophy2', {
     tags = 'junk,scrap100',
     properties = {
         CreativeMode = 'None',
@@ -1355,7 +1355,7 @@ ReplaceItem('resourceTrophy2', {
     },
 })
 
-ReplaceItem('resourceSilverNugget', {
+Item('resourceSilverNugget', {
     tags = 'gems',
     properties = {
         HoldType = '45',
@@ -1372,7 +1372,7 @@ ReplaceItem('resourceSilverNugget', {
     },
 })
 
-ReplaceItem('resourceGoldNugget', {
+Item('resourceGoldNugget', {
     extends = 'resourceSilverNugget',
     tags = 'gems',
     properties = {
@@ -1384,7 +1384,7 @@ ReplaceItem('resourceGoldNugget', {
     },
 })
 
-ReplaceItem('resourceRawDiamond', {
+Item('resourceRawDiamond', {
     extends = 'resourceSilverNugget',
     tags = 'gems',
     properties = {
@@ -1396,7 +1396,7 @@ ReplaceItem('resourceRawDiamond', {
     },
 })
 
-ReplaceItem('resourceLockPick', {
+Item('resourceLockPick', {
     tags = 'junk,explosivesSkill,resourceLockPick,lockPickSkill,scrap100',
     properties = {
         HoldType = '45',
@@ -1414,7 +1414,7 @@ ReplaceItem('resourceLockPick', {
     },
 })
 
-ReplaceItem('resourceLockPickBundle', {
+Item('resourceLockPickBundle', {
     properties = {
         CustomIcon = 'resourceLockPick',
         ItemTypeIcon = 'bundle',

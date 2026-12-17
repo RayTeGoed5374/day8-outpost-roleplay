@@ -1,4 +1,4 @@
-ReplaceItem('armorParts', {
+Item('armorParts', {
     extends = 'gunMGT1AK47Parts',
     tags = 'parts,armorParts,armorLightSkill,armorMediumSkill,armorHeavySkill',
     properties = {
@@ -9,7 +9,7 @@ ReplaceItem('armorParts', {
     },
 })
 
-ReplaceItem('armorPrimitiveMaster', {
+Item('armorPrimitiveMaster', {
     properties = {
         CreativeMode = 'None',
         Class = 'ItemClassArmor',
@@ -33,7 +33,7 @@ ReplaceItem('armorPrimitiveMaster', {
     },
 })
 
-ReplaceItem('armorPrimitiveHelmet', {
+Item('armorPrimitiveHelmet', {
     tags = 'head,armor,armorHead,lightArmor,lightArmorDeg',
     properties = {
         DescriptionKey = 'armorPrimitiveHelmetDesc',
@@ -67,7 +67,7 @@ ReplaceItem('armorPrimitiveHelmet', {
     },
 })
 
-ReplaceItem('armorPrimitiveOutfit', {
+Item('armorPrimitiveOutfit', {
     tags = 'upperbody,chest,armor,armorChest,lightArmor,lightArmorDeg',
     properties = {
         DescriptionKey = 'armorPrimitiveOutfitDesc',
@@ -100,7 +100,7 @@ ReplaceItem('armorPrimitiveOutfit', {
     },
 })
 
-ReplaceItem('armorPrimitiveGloves', {
+Item('armorPrimitiveGloves', {
     tags = 'upperbody,hands,armor,armorHands,lightArmor,lightArmorDeg',
     properties = {
         DescriptionKey = 'armorPrimitiveGlovesDesc',
@@ -133,7 +133,7 @@ ReplaceItem('armorPrimitiveGloves', {
     },
 })
 
-ReplaceItem('armorPrimitiveBoots', {
+Item('armorPrimitiveBoots', {
     tags = 'lowerbody,feet,armor,armorFeet,lightArmor,lightArmorDeg',
     properties = {
         DescriptionKey = 'armorPrimitiveBootsDesc',
@@ -166,7 +166,7 @@ ReplaceItem('armorPrimitiveBoots', {
     },
 })
 
-ReplaceItem('armorLightMaster', {
+Item('armorLightMaster', {
     properties = {
         CreativeMode = 'None',
         Class = 'ItemClassArmor',
@@ -192,7 +192,7 @@ ReplaceItem('armorLightMaster', {
     },
 })
 
-ReplaceItem('armorLumberjackHelmet', {
+Item('armorLumberjackHelmet', {
     tags = 'head,armor,armorHead,lightArmor,lightArmorDeg,armorLightSkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorLumberjackHelmetDesc',
@@ -230,7 +230,7 @@ ReplaceItem('armorLumberjackHelmet', {
     },
 })
 
-ReplaceItem('armorLumberjackOutfit', {
+Item('armorLumberjackOutfit', {
     tags = 'upperbody,chest,armor,armorChest,lightArmor,lightArmorDeg,armorLightSkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorLumberjackOutfitDesc',
@@ -267,7 +267,7 @@ ReplaceItem('armorLumberjackOutfit', {
     },
 })
 
-ReplaceItem('armorLumberjackGloves', {
+Item('armorLumberjackGloves', {
     tags = 'upperbody,hands,armor,armorHands,lightArmor,lightArmorDeg,armorLightSkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorLumberjackGlovesDesc',
@@ -304,7 +304,7 @@ ReplaceItem('armorLumberjackGloves', {
     },
 })
 
-ReplaceItem('armorLumberjackBoots', {
+Item('armorLumberjackBoots', {
     tags = 'lowerbody,feet,armor,armorFeet,lightArmor,lightArmorDeg,armorLightSkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorLumberjackBootsDesc',
@@ -341,7 +341,7 @@ ReplaceItem('armorLumberjackBoots', {
     },
 })
 
-ReplaceItem('armorPreacherHelmet', {
+Item('armorPreacherHelmet', {
     tags = 'head,armor,armorHead,lightArmor,lightArmorDeg,armorLightSkill,biomeChallenge,armorPrecherHelmetCritChance',
     properties = {
         DescriptionKey = 'armorPreacherHelmetDesc',
@@ -379,7 +379,7 @@ ReplaceItem('armorPreacherHelmet', {
     },
 })
 
-ReplaceItem('armorPreacherOutfit', {
+Item('armorPreacherOutfit', {
     tags = 'upperbody,chest,armor,armorChest,lightArmor,lightArmorDeg,armorLightSkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorPreacherOutfitDesc',
@@ -417,7 +417,7 @@ ReplaceItem('armorPreacherOutfit', {
     },
 })
 
-ReplaceItem('armorPreacherGloves', {
+Item('armorPreacherGloves', {
     tags = 'upperbody,hands,armor,armorHands,lightArmor,lightArmorDeg,armorLightSkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorPreacherGlovesDesc',
@@ -455,7 +455,7 @@ ReplaceItem('armorPreacherGloves', {
     },
 })
 
-ReplaceItem('armorPreacherBoots', {
+Item('armorPreacherBoots', {
     tags = 'lowerbody,feet,armor,armorFeet,lightArmor,lightArmorDeg,armorLightSkill,biomeChallenge,armorPreacherBootsHealing',
     properties = {
         DescriptionKey = 'armorPreacherBootsDesc',
@@ -495,7 +495,7 @@ ReplaceItem('armorPreacherBoots', {
     },
 })
 
-ReplaceItem('armorRogueHelmet', {
+Item('armorRogueHelmet', {
     tags = 'head,armor,armorHead,lightArmor,lightArmorDeg,armorLightSkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorRogueHelmetDesc',
@@ -533,7 +533,7 @@ ReplaceItem('armorRogueHelmet', {
     },
 })
 
-ReplaceItem('armorRogueOutfit', {
+Item('armorRogueOutfit', {
     tags = 'upperbody,chest,armor,armorChest,lightArmor,lightArmorDeg,armorLightSkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorRogueOutfitDesc',
@@ -576,7 +576,7 @@ ReplaceItem('armorRogueOutfit', {
     },
 })
 
-ReplaceItem('armorRogueGloves', {
+Item('armorRogueGloves', {
     tags = 'upperbody,hands,armor,armorHands,lightArmor,lightArmorDeg,armorLightSkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorRogueGlovesDesc',
@@ -615,7 +615,7 @@ ReplaceItem('armorRogueGloves', {
     },
 })
 
-ReplaceItem('armorRogueBoots', {
+Item('armorRogueBoots', {
     tags = 'lowerbody,feet,armor,armorFeet,lightArmor,lightArmorDeg,armorLightSkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorRogueBootsDesc',
@@ -676,7 +676,7 @@ ReplaceItem('armorRogueBoots', {
     },
 })
 
-ReplaceItem('armorAthleticHelmet', {
+Item('armorAthleticHelmet', {
     tags = 'head,armor,armorHead,lightArmor,lightArmorDeg,armorLightSkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorAthleticHelmetDesc',
@@ -714,7 +714,7 @@ ReplaceItem('armorAthleticHelmet', {
     },
 })
 
-ReplaceItem('armorAthleticOutfit', {
+Item('armorAthleticOutfit', {
     tags = 'upperbody,chest,armor,armorChest,lightArmor,lightArmorDeg,armorLightSkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorAthleticOutfitDesc',
@@ -751,7 +751,7 @@ ReplaceItem('armorAthleticOutfit', {
     },
 })
 
-ReplaceItem('armorAthleticGloves', {
+Item('armorAthleticGloves', {
     tags = 'upperbody,hands,armor,armorHands,lightArmor,lightArmorDeg,armorLightSkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorAthleticGlovesDesc',
@@ -788,7 +788,7 @@ ReplaceItem('armorAthleticGloves', {
     },
 })
 
-ReplaceItem('armorAthleticBoots', {
+Item('armorAthleticBoots', {
     tags = 'lowerbody,feet,armor,armorFeet,lightArmor,lightArmorDeg,armorLightSkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorAthleticBootsDesc',
@@ -825,7 +825,7 @@ ReplaceItem('armorAthleticBoots', {
     },
 })
 
-ReplaceItem('armorEnforcerHelmet', {
+Item('armorEnforcerHelmet', {
     tags = 'head,armor,armorHead,lightArmor,lightArmorDeg,armorLightSkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorEnforcerHelmetDesc',
@@ -863,7 +863,7 @@ ReplaceItem('armorEnforcerHelmet', {
     },
 })
 
-ReplaceItem('armorEnforcerOutfit', {
+Item('armorEnforcerOutfit', {
     tags = 'upperbody,chest,armor,armorChest,lightArmor,lightArmorDeg,armorLightSkill,biomeChallenge,armorEnforcerCritResist',
     properties = {
         DescriptionKey = 'armorEnforcerOutfitDesc',
@@ -908,7 +908,7 @@ ReplaceItem('armorEnforcerOutfit', {
     },
 })
 
-ReplaceItem('armorEnforcerGloves', {
+Item('armorEnforcerGloves', {
     tags = 'upperbody,hands,armor,armorHands,lightArmor,lightArmorDeg,armorLightSkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorEnforcerGlovesDesc',
@@ -945,7 +945,7 @@ ReplaceItem('armorEnforcerGloves', {
     },
 })
 
-ReplaceItem('armorEnforcerBoots', {
+Item('armorEnforcerBoots', {
     tags = 'lowerbody,feet,armor,armorFeet,lightArmor,lightArmorDeg,armorLightSkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorEnforcerBootsDesc',
@@ -982,7 +982,7 @@ ReplaceItem('armorEnforcerBoots', {
     },
 })
 
-ReplaceItem('armorMediumMaster', {
+Item('armorMediumMaster', {
     properties = {
         CreativeMode = 'None',
         Class = 'ItemClassArmor',
@@ -1008,7 +1008,7 @@ ReplaceItem('armorMediumMaster', {
     },
 })
 
-ReplaceItem('armorFarmerHelmet', {
+Item('armorFarmerHelmet', {
     tags = 'head,armor,armorHead,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorFarmerBonus',
     properties = {
         DescriptionKey = 'armorFarmerHelmetDesc',
@@ -1050,7 +1050,7 @@ ReplaceItem('armorFarmerHelmet', {
     },
 })
 
-ReplaceItem('armorFarmerOutfit', {
+Item('armorFarmerOutfit', {
     tags = 'upperbody,chest,armor,armorChest,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorFarmerBonus',
     properties = {
         DescriptionKey = 'armorFarmerOutfitDesc',
@@ -1119,7 +1119,7 @@ ReplaceItem('armorFarmerOutfit', {
     },
 })
 
-ReplaceItem('armorFarmerGloves', {
+Item('armorFarmerGloves', {
     tags = 'upperbody,hands,armor,armorHands,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorFarmerBonus',
     properties = {
         DescriptionKey = 'armorFarmerGlovesDesc',
@@ -1163,7 +1163,7 @@ ReplaceItem('armorFarmerGloves', {
     },
 })
 
-ReplaceItem('armorFarmerBoots', {
+Item('armorFarmerBoots', {
     tags = 'lowerbody,feet,armor,armorFeet,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorFarmerBonus',
     properties = {
         DescriptionKey = 'armorFarmerBootsDesc',
@@ -1233,7 +1233,7 @@ ReplaceItem('armorFarmerBoots', {
     },
 })
 
-ReplaceItem('armorBikerHelmet', {
+Item('armorBikerHelmet', {
     tags = 'head,armor,armorHead,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorBikerBonus',
     properties = {
         DescriptionKey = 'armorBikerHelmetDesc',
@@ -1277,7 +1277,7 @@ ReplaceItem('armorBikerHelmet', {
     },
 })
 
-ReplaceItem('armorBikerOutfit', {
+Item('armorBikerOutfit', {
     tags = 'upperbody,chest,armor,armorChest,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorBikerBonus',
     properties = {
         DescriptionKey = 'armorBikerOutfitDesc',
@@ -1320,7 +1320,7 @@ ReplaceItem('armorBikerOutfit', {
     },
 })
 
-ReplaceItem('armorBikerGloves', {
+Item('armorBikerGloves', {
     tags = 'upperbody,hands,armor,armorHands,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorBikerBonus',
     properties = {
         DescriptionKey = 'armorBikerGlovesDesc',
@@ -1364,7 +1364,7 @@ ReplaceItem('armorBikerGloves', {
     },
 })
 
-ReplaceItem('armorBikerBoots', {
+Item('armorBikerBoots', {
     tags = 'lowerbody,feet,armor,armorFeet,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorBikerBonus',
     properties = {
         DescriptionKey = 'armorBikerBootsDesc',
@@ -1408,7 +1408,7 @@ ReplaceItem('armorBikerBoots', {
     },
 })
 
-ReplaceItem('armorScavengerHelmet', {
+Item('armorScavengerHelmet', {
     tags = 'head,armor,armorHead,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorScavengerBonus',
     properties = {
         DescriptionKey = 'armorScavengerHelmetDesc',
@@ -1453,7 +1453,7 @@ ReplaceItem('armorScavengerHelmet', {
     },
 })
 
-ReplaceItem('armorScavengerOutfit', {
+Item('armorScavengerOutfit', {
     tags = 'upperbody,chest,armor,armorChest,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorScavengerBonus',
     properties = {
         DescriptionKey = 'armorScavengerOutfitDesc',
@@ -1494,7 +1494,7 @@ ReplaceItem('armorScavengerOutfit', {
     },
 })
 
-ReplaceItem('armorScavengerGloves', {
+Item('armorScavengerGloves', {
     tags = 'upperbody,hands,armor,armorHands,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorScavengerBonus',
     properties = {
         DescriptionKey = 'armorScavengerGlovesDesc',
@@ -1570,7 +1570,7 @@ ReplaceItem('armorScavengerGloves', {
     },
 })
 
-ReplaceItem('armorScavengerBoots', {
+Item('armorScavengerBoots', {
     tags = 'lowerbody,feet,armor,armorFeet,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorScavengerBonus',
     properties = {
         DescriptionKey = 'armorScavengerBootsDesc',
@@ -1614,7 +1614,7 @@ ReplaceItem('armorScavengerBoots', {
     },
 })
 
-ReplaceItem('armorRangerHelmet', {
+Item('armorRangerHelmet', {
     tags = 'head,armor,armorHead,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorRangerBonus',
     properties = {
         DescriptionKey = 'armorRangerHelmetDesc',
@@ -1658,7 +1658,7 @@ ReplaceItem('armorRangerHelmet', {
     },
 })
 
-ReplaceItem('armorRangerOutfit', {
+Item('armorRangerOutfit', {
     tags = 'upperbody,chest,armor,armorChest,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorRangerBonus',
     properties = {
         DescriptionKey = 'armorRangerOutfitDesc',
@@ -1701,7 +1701,7 @@ ReplaceItem('armorRangerOutfit', {
     },
 })
 
-ReplaceItem('armorRangerGloves', {
+Item('armorRangerGloves', {
     tags = 'upperbody,hands,armor,armorHands,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorRangerBonus',
     properties = {
         DescriptionKey = 'armorRangerGlovesDesc',
@@ -1745,7 +1745,7 @@ ReplaceItem('armorRangerGloves', {
     },
 })
 
-ReplaceItem('armorRangerBoots', {
+Item('armorRangerBoots', {
     tags = 'lowerbody,feet,armor,armorFeet,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorRangerBonus',
     properties = {
         DescriptionKey = 'armorRangerBootsDesc',
@@ -1788,7 +1788,7 @@ ReplaceItem('armorRangerBoots', {
     },
 })
 
-ReplaceItem('armorCommandoHelmet', {
+Item('armorCommandoHelmet', {
     tags = 'head,armor,armorHead,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorCommandoBonus',
     properties = {
         DescriptionKey = 'armorCommandoHelmetDesc',
@@ -1832,7 +1832,7 @@ ReplaceItem('armorCommandoHelmet', {
     },
 })
 
-ReplaceItem('armorCommandoOutfit', {
+Item('armorCommandoOutfit', {
     tags = 'upperbody,chest,armor,armorChest,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorCommandoBonus',
     properties = {
         DescriptionKey = 'armorCommandoOutfitDesc',
@@ -1878,7 +1878,7 @@ ReplaceItem('armorCommandoOutfit', {
     },
 })
 
-ReplaceItem('armorCommandoGloves', {
+Item('armorCommandoGloves', {
     tags = 'upperbody,hands,armor,armorHands,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorCommandoBonus',
     properties = {
         DescriptionKey = 'armorCommandoGlovesDesc',
@@ -1922,7 +1922,7 @@ ReplaceItem('armorCommandoGloves', {
     },
 })
 
-ReplaceItem('armorCommandoBoots', {
+Item('armorCommandoBoots', {
     tags = 'lowerbody,feet,armor,armorFeet,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorCommandoBonus',
     properties = {
         DescriptionKey = 'armorCommandoBootsDesc',
@@ -1965,7 +1965,7 @@ ReplaceItem('armorCommandoBoots', {
     },
 })
 
-ReplaceItem('armorAssassinHelmet', {
+Item('armorAssassinHelmet', {
     tags = 'head,armor,armorHead,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorAssassinBonus,assassin',
     properties = {
         DescriptionKey = 'armorAssassinHelmetDesc',
@@ -2011,7 +2011,7 @@ ReplaceItem('armorAssassinHelmet', {
     },
 })
 
-ReplaceItem('armorAssassinOutfit', {
+Item('armorAssassinOutfit', {
     tags = 'upperbody,chest,armor,armorChest,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorAssassinBonus,assassin',
     properties = {
         DescriptionKey = 'armorAssassinOutfitDesc',
@@ -2058,7 +2058,7 @@ ReplaceItem('armorAssassinOutfit', {
     },
 })
 
-ReplaceItem('armorAssassinGloves', {
+Item('armorAssassinGloves', {
     tags = 'upperbody,hands,armor,armorHands,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorAssassinBonus,assassin',
     properties = {
         DescriptionKey = 'armorAssassinGlovesDesc',
@@ -2104,7 +2104,7 @@ ReplaceItem('armorAssassinGloves', {
     },
 })
 
-ReplaceItem('armorAssassinBoots', {
+Item('armorAssassinBoots', {
     tags = 'lowerbody,feet,armor,armorFeet,mediumArmor,mediumArmorPenalty,mediumArmorDeg,armorMediumSkill,biomeChallenge,armorAssassinBonus,assassin',
     properties = {
         DescriptionKey = 'armorAssassinBootsDesc',
@@ -2148,7 +2148,7 @@ ReplaceItem('armorAssassinBoots', {
     },
 })
 
-ReplaceItem('armorHeavyMaster', {
+Item('armorHeavyMaster', {
     properties = {
         CreativeMode = 'None',
         Class = 'ItemClassArmor',
@@ -2174,7 +2174,7 @@ ReplaceItem('armorHeavyMaster', {
     },
 })
 
-ReplaceItem('armorMinerHelmet', {
+Item('armorMinerHelmet', {
     tags = 'head,armor,armorHead,heavyArmor,heavyArmorPenalty,heavyArmorDeg,armorHeavySkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorMinerHelmetDesc',
@@ -2221,7 +2221,7 @@ ReplaceItem('armorMinerHelmet', {
     },
 })
 
-ReplaceItem('armorMinerOutfit', {
+Item('armorMinerOutfit', {
     tags = 'upperbody,chest,armor,armorChest,heavyArmor,heavyArmorPenalty,heavyArmorDeg,armorHeavySkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorMinerOutfitDesc',
@@ -2265,7 +2265,7 @@ ReplaceItem('armorMinerOutfit', {
     },
 })
 
-ReplaceItem('armorMinerGloves', {
+Item('armorMinerGloves', {
     tags = 'upperbody,hands,armor,armorHands,heavyArmor,heavyArmorPenalty,heavyArmorDeg,armorHeavySkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorMinerGlovesDesc',
@@ -2309,7 +2309,7 @@ ReplaceItem('armorMinerGloves', {
     },
 })
 
-ReplaceItem('armorMinerBoots', {
+Item('armorMinerBoots', {
     tags = 'lowerbody,feet,armor,armorFeet,heavyArmor,heavyArmorPenalty,heavyArmorDeg,armorHeavySkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorMinerBootsDesc',
@@ -2376,7 +2376,7 @@ ReplaceItem('armorMinerBoots', {
     },
 })
 
-ReplaceItem('armorNomadHelmet', {
+Item('armorNomadHelmet', {
     tags = 'head,armor,armorHead,heavyArmor,heavyArmorPenalty,heavyArmorDeg,armorHeavySkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorNomadHelmetDesc',
@@ -2422,7 +2422,7 @@ ReplaceItem('armorNomadHelmet', {
     },
 })
 
-ReplaceItem('armorNomadOutfit', {
+Item('armorNomadOutfit', {
     tags = 'upperbody,chest,armor,armorChest,heavyArmor,heavyArmorPenalty,heavyArmorDeg,armorHeavySkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorNomadOutfitDesc',
@@ -2463,7 +2463,7 @@ ReplaceItem('armorNomadOutfit', {
     },
 })
 
-ReplaceItem('armorNomadGloves', {
+Item('armorNomadGloves', {
     tags = 'upperbody,hands,armor,armorHands,heavyArmor,heavyArmorPenalty,heavyArmorDeg,armorHeavySkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorNomadGlovesDesc',
@@ -2507,7 +2507,7 @@ ReplaceItem('armorNomadGloves', {
     },
 })
 
-ReplaceItem('armorNomadBoots', {
+Item('armorNomadBoots', {
     tags = 'lowerbody,feet,armor,armorFeet,heavyArmor,heavyArmorPenalty,heavyArmorDeg,armorHeavySkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorNomadBootsDesc',
@@ -2550,7 +2550,7 @@ ReplaceItem('armorNomadBoots', {
     },
 })
 
-ReplaceItem('armorNerdHelmet', {
+Item('armorNerdHelmet', {
     tags = 'head,armor,armorHead,heavyArmor,heavyArmorPenalty,heavyArmorDeg,armorHeavySkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorNerdHelmetDesc',
@@ -2592,7 +2592,7 @@ ReplaceItem('armorNerdHelmet', {
     },
 })
 
-ReplaceItem('armorNerdOutfit', {
+Item('armorNerdOutfit', {
     tags = 'upperbody,chest,armor,armorChest,heavyArmor,heavyArmorPenalty,heavyArmorDeg,armorHeavySkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorNerdOutfitDesc',
@@ -2727,7 +2727,7 @@ ReplaceItem('armorNerdOutfit', {
     },
 })
 
-ReplaceItem('armorNerdGloves', {
+Item('armorNerdGloves', {
     tags = 'upperbody,hands,armor,armorHands,heavyArmor,heavyArmorPenalty,heavyArmorDeg,armorHeavySkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorNerdGlovesDesc',
@@ -2771,7 +2771,7 @@ ReplaceItem('armorNerdGloves', {
     },
 })
 
-ReplaceItem('armorNerdBoots', {
+Item('armorNerdBoots', {
     tags = 'lowerbody,feet,armor,armorFeet,heavyArmor,heavyArmorPenalty,heavyArmorDeg,armorHeavySkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorNerdBootsDesc',
@@ -2838,7 +2838,7 @@ ReplaceItem('armorNerdBoots', {
     },
 })
 
-ReplaceItem('armorRaiderHelmet', {
+Item('armorRaiderHelmet', {
     tags = 'head,armor,armorHead,heavyArmor,heavyArmorPenalty,heavyArmorDeg,armorHeavySkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorRaiderHelmetDesc',
@@ -2883,7 +2883,7 @@ ReplaceItem('armorRaiderHelmet', {
     },
 })
 
-ReplaceItem('armorRaiderOutfit', {
+Item('armorRaiderOutfit', {
     tags = 'upperbody,chest,armor,armorChest,heavyArmor,heavyArmorPenalty,heavyArmorDeg,armorHeavySkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorRaiderOutfitDesc',
@@ -2929,7 +2929,7 @@ ReplaceItem('armorRaiderOutfit', {
     },
 })
 
-ReplaceItem('armorRaiderGloves', {
+Item('armorRaiderGloves', {
     tags = 'upperbody,hands,armor,armorHands,heavyArmor,heavyArmorPenalty,heavyArmorDeg,armorHeavySkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorRaiderGlovesDesc',
@@ -2973,7 +2973,7 @@ ReplaceItem('armorRaiderGloves', {
     },
 })
 
-ReplaceItem('armorRaiderBoots', {
+Item('armorRaiderBoots', {
     tags = 'lowerbody,feet,armor,armorFeet,heavyArmor,heavyArmorPenalty,heavyArmorDeg,armorHeavySkill,biomeChallenge',
     properties = {
         DescriptionKey = 'armorRaiderBootsDesc',
@@ -3040,7 +3040,7 @@ ReplaceItem('armorRaiderBoots', {
     },
 })
 
-ReplaceItem('armorSantaHatHelmet', {
+Item('armorSantaHatHelmet', {
     tags = 'head,armor,armorHead,lightArmor,lightArmorDeg',
     properties = {
         DescriptionKey = 'armorSantaHatHelmetDesc',
@@ -3077,7 +3077,7 @@ ReplaceItem('armorSantaHatHelmet', {
     },
 })
 
-ReplaceItem('armorDLCMaster', {
+Item('armorDLCMaster', {
     properties = {
         CreativeMode = 'None',
         Class = 'ItemClassArmor',
@@ -3100,7 +3100,7 @@ ReplaceItem('armorDLCMaster', {
     },
 })
 
-ReplaceItem('armorDesertHelmet', {
+Item('armorDesertHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -3122,7 +3122,7 @@ ReplaceItem('armorDesertHelmet', {
     },
 })
 
-ReplaceItem('armorDesertOutfit', {
+Item('armorDesertOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -3143,7 +3143,7 @@ ReplaceItem('armorDesertOutfit', {
     },
 })
 
-ReplaceItem('armorDesertGloves', {
+Item('armorDesertGloves', {
     tags = 'upperbody,hands,armor,armorHands',
     properties = {
         CreativeMode = 'None',
@@ -3164,7 +3164,7 @@ ReplaceItem('armorDesertGloves', {
     },
 })
 
-ReplaceItem('armorDesertBoots', {
+Item('armorDesertBoots', {
     tags = 'lowerbody,feet,armor,armorFeet',
     properties = {
         CreativeMode = 'None',
@@ -3185,7 +3185,7 @@ ReplaceItem('armorDesertBoots', {
     },
 })
 
-ReplaceItem('armorHoarderHelmet', {
+Item('armorHoarderHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -3207,7 +3207,7 @@ ReplaceItem('armorHoarderHelmet', {
     },
 })
 
-ReplaceItem('armorHoarderOutfit', {
+Item('armorHoarderOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -3228,7 +3228,7 @@ ReplaceItem('armorHoarderOutfit', {
     },
 })
 
-ReplaceItem('armorHoarderGloves', {
+Item('armorHoarderGloves', {
     tags = 'upperbody,hands,armor,armorHands',
     properties = {
         CreativeMode = 'None',
@@ -3249,7 +3249,7 @@ ReplaceItem('armorHoarderGloves', {
     },
 })
 
-ReplaceItem('armorHoarderBoots', {
+Item('armorHoarderBoots', {
     tags = 'lowerbody,feet,armor,armorFeet',
     properties = {
         CreativeMode = 'None',
@@ -3270,7 +3270,7 @@ ReplaceItem('armorHoarderBoots', {
     },
 })
 
-ReplaceItem('armorMarauderHelmet', {
+Item('armorMarauderHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -3293,7 +3293,7 @@ ReplaceItem('armorMarauderHelmet', {
     },
 })
 
-ReplaceItem('armorMarauderOutfit', {
+Item('armorMarauderOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -3314,7 +3314,7 @@ ReplaceItem('armorMarauderOutfit', {
     },
 })
 
-ReplaceItem('armorMarauderGloves', {
+Item('armorMarauderGloves', {
     tags = 'upperbody,hands,armor,armorHands',
     properties = {
         CreativeMode = 'None',
@@ -3335,7 +3335,7 @@ ReplaceItem('armorMarauderGloves', {
     },
 })
 
-ReplaceItem('armorMarauderBoots', {
+Item('armorMarauderBoots', {
     tags = 'lowerbody,feet,armor,armorFeet',
     properties = {
         CreativeMode = 'None',
@@ -3356,7 +3356,7 @@ ReplaceItem('armorMarauderBoots', {
     },
 })
 
-ReplaceItem('armorPirateHelmet', {
+Item('armorPirateHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -3376,7 +3376,7 @@ ReplaceItem('armorPirateHelmet', {
     },
 })
 
-ReplaceItem('armorPirateOutfit', {
+Item('armorPirateOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -3395,7 +3395,7 @@ ReplaceItem('armorPirateOutfit', {
     },
 })
 
-ReplaceItem('armorPirateGloves', {
+Item('armorPirateGloves', {
     tags = 'upperbody,hands,armor,armorHands',
     properties = {
         CreativeMode = 'None',
@@ -3414,7 +3414,7 @@ ReplaceItem('armorPirateGloves', {
     },
 })
 
-ReplaceItem('armorPirateBoots', {
+Item('armorPirateBoots', {
     tags = 'lowerbody,feet,armor,armorFeet',
     properties = {
         CreativeMode = 'None',
@@ -3433,7 +3433,7 @@ ReplaceItem('armorPirateBoots', {
     },
 })
 
-ReplaceItem('armorHellreaverHelmet', {
+Item('armorHellreaverHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -3456,7 +3456,7 @@ ReplaceItem('armorHellreaverHelmet', {
     },
 })
 
-ReplaceItem('armorHellreaverOutfit', {
+Item('armorHellreaverOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -3477,7 +3477,7 @@ ReplaceItem('armorHellreaverOutfit', {
     },
 })
 
-ReplaceItem('armorHellreaverGloves', {
+Item('armorHellreaverGloves', {
     tags = 'upperbody,hands,armor,armorHands',
     properties = {
         CreativeMode = 'None',
@@ -3498,7 +3498,7 @@ ReplaceItem('armorHellreaverGloves', {
     },
 })
 
-ReplaceItem('armorHellreaverBoots', {
+Item('armorHellreaverBoots', {
     tags = 'lowerbody,feet,armor,armorFeet',
     properties = {
         CreativeMode = 'None',
@@ -3519,7 +3519,7 @@ ReplaceItem('armorHellreaverBoots', {
     },
 })
 
-ReplaceItem('armorButcherHelmet', {
+Item('armorButcherHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -3542,7 +3542,7 @@ ReplaceItem('armorButcherHelmet', {
     },
 })
 
-ReplaceItem('armorButcherOutfit', {
+Item('armorButcherOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -3563,7 +3563,7 @@ ReplaceItem('armorButcherOutfit', {
     },
 })
 
-ReplaceItem('armorButcherGloves', {
+Item('armorButcherGloves', {
     tags = 'upperbody,hands,armor,armorHands',
     properties = {
         CreativeMode = 'None',
@@ -3584,7 +3584,7 @@ ReplaceItem('armorButcherGloves', {
     },
 })
 
-ReplaceItem('armorButcherBoots', {
+Item('armorButcherBoots', {
     tags = 'lowerbody,feet,armor,armorFeet',
     properties = {
         CreativeMode = 'None',
@@ -3605,7 +3605,7 @@ ReplaceItem('armorButcherBoots', {
     },
 })
 
-ReplaceItem('armorClassicSurvivorHelmet', {
+Item('armorClassicSurvivorHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -3627,7 +3627,7 @@ ReplaceItem('armorClassicSurvivorHelmet', {
     },
 })
 
-ReplaceItem('armorClassicSurvivorOutfit', {
+Item('armorClassicSurvivorOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -3648,7 +3648,7 @@ ReplaceItem('armorClassicSurvivorOutfit', {
     },
 })
 
-ReplaceItem('armorClassicSurvivorBoots', {
+Item('armorClassicSurvivorBoots', {
     tags = 'lowerbody,feet,armor,armorFeet',
     properties = {
         CreativeMode = 'None',
@@ -3669,7 +3669,7 @@ ReplaceItem('armorClassicSurvivorBoots', {
     },
 })
 
-ReplaceItem('armorWinterHelmet', {
+Item('armorWinterHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -3691,7 +3691,7 @@ ReplaceItem('armorWinterHelmet', {
     },
 })
 
-ReplaceItem('armorWinterOutfit', {
+Item('armorWinterOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -3712,7 +3712,7 @@ ReplaceItem('armorWinterOutfit', {
     },
 })
 
-ReplaceItem('armorWinterGloves', {
+Item('armorWinterGloves', {
     tags = 'upperbody,hands,armor,armorHands',
     properties = {
         CreativeMode = 'None',
@@ -3733,7 +3733,7 @@ ReplaceItem('armorWinterGloves', {
     },
 })
 
-ReplaceItem('armorWinterBoots', {
+Item('armorWinterBoots', {
     tags = 'lowerbody,feet,armor,armorFeet',
     properties = {
         CreativeMode = 'None',
@@ -3754,7 +3754,7 @@ ReplaceItem('armorWinterBoots', {
     },
 })
 
-ReplaceItem('armorWorkingStiffHelmet', {
+Item('armorWorkingStiffHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -3776,7 +3776,7 @@ ReplaceItem('armorWorkingStiffHelmet', {
     },
 })
 
-ReplaceItem('armorWorkingStiffOutfit', {
+Item('armorWorkingStiffOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -3797,7 +3797,7 @@ ReplaceItem('armorWorkingStiffOutfit', {
     },
 })
 
-ReplaceItem('armorWorkingStiffGloves', {
+Item('armorWorkingStiffGloves', {
     tags = 'upperbody,hands,armor,armorHands',
     properties = {
         CreativeMode = 'None',
@@ -3818,7 +3818,7 @@ ReplaceItem('armorWorkingStiffGloves', {
     },
 })
 
-ReplaceItem('armorWorkingStiffBoots', {
+Item('armorWorkingStiffBoots', {
     tags = 'lowerbody,feet,armor,armorFeet',
     properties = {
         CreativeMode = 'None',
@@ -3839,7 +3839,7 @@ ReplaceItem('armorWorkingStiffBoots', {
     },
 })
 
-ReplaceItem('armorCasualOutfit', {
+Item('armorCasualOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -3860,7 +3860,7 @@ ReplaceItem('armorCasualOutfit', {
     },
 })
 
-ReplaceItem('armorCasualGloves', {
+Item('armorCasualGloves', {
     tags = 'upperbody,hands,armor,armorHands',
     properties = {
         CreativeMode = 'None',
@@ -3881,7 +3881,7 @@ ReplaceItem('armorCasualGloves', {
     },
 })
 
-ReplaceItem('armorCasualBoots', {
+Item('armorCasualBoots', {
     tags = 'lowerbody,feet,armor,armorFeet',
     properties = {
         CreativeMode = 'None',
@@ -3902,7 +3902,7 @@ ReplaceItem('armorCasualBoots', {
     },
 })
 
-ReplaceItem('armorBeachHelmet', {
+Item('armorBeachHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -3924,7 +3924,7 @@ ReplaceItem('armorBeachHelmet', {
     },
 })
 
-ReplaceItem('armorBeachHelmet02', {
+Item('armorBeachHelmet02', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -3946,7 +3946,7 @@ ReplaceItem('armorBeachHelmet02', {
     },
 })
 
-ReplaceItem('armorBeachOutfit', {
+Item('armorBeachOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -3967,7 +3967,7 @@ ReplaceItem('armorBeachOutfit', {
     },
 })
 
-ReplaceItem('armorBeachGloves', {
+Item('armorBeachGloves', {
     tags = 'upperbody,hands,armor,armorHands',
     properties = {
         CreativeMode = 'None',
@@ -3988,7 +3988,7 @@ ReplaceItem('armorBeachGloves', {
     },
 })
 
-ReplaceItem('armorBeachBoots', {
+Item('armorBeachBoots', {
     tags = 'lowerbody,feet,armor,armorFeet',
     properties = {
         CreativeMode = 'None',
@@ -4009,7 +4009,7 @@ ReplaceItem('armorBeachBoots', {
     },
 })
 
-ReplaceItem('armorElfHatHelmet', {
+Item('armorElfHatHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -4031,7 +4031,7 @@ ReplaceItem('armorElfHatHelmet', {
     },
 })
 
-ReplaceItem('armorReindeerHatHelmet', {
+Item('armorReindeerHatHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -4053,7 +4053,7 @@ ReplaceItem('armorReindeerHatHelmet', {
     },
 })
 
-ReplaceItem('armorSnowmanHatHelmet', {
+Item('armorSnowmanHatHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -4075,7 +4075,7 @@ ReplaceItem('armorSnowmanHatHelmet', {
     },
 })
 
-ReplaceItem('armorTreeHatHelmet', {
+Item('armorTreeHatHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -4098,7 +4098,7 @@ ReplaceItem('armorTreeHatHelmet', {
     },
 })
 
-ReplaceItem('armorCrimsonWarlordHelmet', {
+Item('armorCrimsonWarlordHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -4119,7 +4119,7 @@ ReplaceItem('armorCrimsonWarlordHelmet', {
     },
 })
 
-ReplaceItem('armorCrimsonWarlordOutfit', {
+Item('armorCrimsonWarlordOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -4138,7 +4138,7 @@ ReplaceItem('armorCrimsonWarlordOutfit', {
     },
 })
 
-ReplaceItem('armorCrimsonWarlordGloves', {
+Item('armorCrimsonWarlordGloves', {
     tags = 'upperbody,hands,armor,armorHands',
     properties = {
         CreativeMode = 'None',
@@ -4157,7 +4157,7 @@ ReplaceItem('armorCrimsonWarlordGloves', {
     },
 })
 
-ReplaceItem('armorCrimsonWarlordBoots', {
+Item('armorCrimsonWarlordBoots', {
     tags = 'lowerbody,feet,armor,armorFeet',
     properties = {
         CreativeMode = 'None',
@@ -4176,7 +4176,7 @@ ReplaceItem('armorCrimsonWarlordBoots', {
     },
 })
 
-ReplaceItem('armorSamuraiHelmet', {
+Item('armorSamuraiHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -4197,7 +4197,7 @@ ReplaceItem('armorSamuraiHelmet', {
     },
 })
 
-ReplaceItem('armorSamuraiOutfit', {
+Item('armorSamuraiOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -4216,7 +4216,7 @@ ReplaceItem('armorSamuraiOutfit', {
     },
 })
 
-ReplaceItem('armorSamuraiGloves', {
+Item('armorSamuraiGloves', {
     tags = 'upperbody,hands,armor,armorHands',
     properties = {
         CreativeMode = 'None',
@@ -4235,7 +4235,7 @@ ReplaceItem('armorSamuraiGloves', {
     },
 })
 
-ReplaceItem('armorSamuraiBoots', {
+Item('armorSamuraiBoots', {
     tags = 'lowerbody,feet,armor,armorFeet',
     properties = {
         CreativeMode = 'None',
@@ -4254,7 +4254,7 @@ ReplaceItem('armorSamuraiBoots', {
     },
 })
 
-ReplaceItem('armorKegBreakerHelmet', {
+Item('armorKegBreakerHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -4275,7 +4275,7 @@ ReplaceItem('armorKegBreakerHelmet', {
     },
 })
 
-ReplaceItem('armorKegBreakerOutfit', {
+Item('armorKegBreakerOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -4294,7 +4294,7 @@ ReplaceItem('armorKegBreakerOutfit', {
     },
 })
 
-ReplaceItem('armorKegBreakerGloves', {
+Item('armorKegBreakerGloves', {
     tags = 'upperbody,hands,armor,armorHands',
     properties = {
         CreativeMode = 'None',
@@ -4313,7 +4313,7 @@ ReplaceItem('armorKegBreakerGloves', {
     },
 })
 
-ReplaceItem('armorKegBreakerBoots', {
+Item('armorKegBreakerBoots', {
     tags = 'lowerbody,feet,armor,armorFeet',
     properties = {
         CreativeMode = 'None',
@@ -4332,7 +4332,7 @@ ReplaceItem('armorKegBreakerBoots', {
     },
 })
 
-ReplaceItem('armorWraithWoodWitchHelmet', {
+Item('armorWraithWoodWitchHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -4353,7 +4353,7 @@ ReplaceItem('armorWraithWoodWitchHelmet', {
     },
 })
 
-ReplaceItem('armorWraithWoodWitchOutfit', {
+Item('armorWraithWoodWitchOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -4372,7 +4372,7 @@ ReplaceItem('armorWraithWoodWitchOutfit', {
     },
 })
 
-ReplaceItem('armorWraithWoodWitchGloves', {
+Item('armorWraithWoodWitchGloves', {
     tags = 'upperbody,hands,armor,armorHands',
     properties = {
         CreativeMode = 'None',
@@ -4391,7 +4391,7 @@ ReplaceItem('armorWraithWoodWitchGloves', {
     },
 })
 
-ReplaceItem('armorWraithWoodWitchBoots', {
+Item('armorWraithWoodWitchBoots', {
     tags = 'lowerbody,feet,armor,armorFeet',
     properties = {
         CreativeMode = 'None',
@@ -4410,7 +4410,7 @@ ReplaceItem('armorWraithWoodWitchBoots', {
     },
 })
 
-ReplaceItem('armorScarletScoundrelHelmet', {
+Item('armorScarletScoundrelHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -4431,7 +4431,7 @@ ReplaceItem('armorScarletScoundrelHelmet', {
     },
 })
 
-ReplaceItem('armorScarletScoundrelOutfit', {
+Item('armorScarletScoundrelOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -4450,7 +4450,7 @@ ReplaceItem('armorScarletScoundrelOutfit', {
     },
 })
 
-ReplaceItem('armorScarletScoundrelGloves', {
+Item('armorScarletScoundrelGloves', {
     tags = 'upperbody,hands,armor,armorHands',
     properties = {
         CreativeMode = 'None',
@@ -4469,7 +4469,7 @@ ReplaceItem('armorScarletScoundrelGloves', {
     },
 })
 
-ReplaceItem('armorScarletScoundrelBoots', {
+Item('armorScarletScoundrelBoots', {
     tags = 'lowerbody,feet,armor,armorFeet',
     properties = {
         CreativeMode = 'None',
@@ -4488,7 +4488,7 @@ ReplaceItem('armorScarletScoundrelBoots', {
     },
 })
 
-ReplaceItem('armorRedRidingRogueHelmet', {
+Item('armorRedRidingRogueHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -4509,7 +4509,7 @@ ReplaceItem('armorRedRidingRogueHelmet', {
     },
 })
 
-ReplaceItem('armorRedRidingRogueOutfit', {
+Item('armorRedRidingRogueOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -4528,7 +4528,7 @@ ReplaceItem('armorRedRidingRogueOutfit', {
     },
 })
 
-ReplaceItem('armorRedRidingRogueGloves', {
+Item('armorRedRidingRogueGloves', {
     tags = 'upperbody,hands,armor,armorHands',
     properties = {
         CreativeMode = 'None',
@@ -4547,7 +4547,7 @@ ReplaceItem('armorRedRidingRogueGloves', {
     },
 })
 
-ReplaceItem('armorRedRidingRogueBoots', {
+Item('armorRedRidingRogueBoots', {
     tags = 'lowerbody,feet,armor,armorFeet',
     properties = {
         CreativeMode = 'None',
@@ -4566,7 +4566,7 @@ ReplaceItem('armorRedRidingRogueBoots', {
     },
 })
 
-ReplaceItem('armorNaughtyListHelmet', {
+Item('armorNaughtyListHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -4587,7 +4587,7 @@ ReplaceItem('armorNaughtyListHelmet', {
     },
 })
 
-ReplaceItem('armorNaughtyListOutfit', {
+Item('armorNaughtyListOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -4606,7 +4606,7 @@ ReplaceItem('armorNaughtyListOutfit', {
     },
 })
 
-ReplaceItem('armorNaughtyListGloves', {
+Item('armorNaughtyListGloves', {
     tags = 'upperbody,hands,armor,armorHands',
     properties = {
         CreativeMode = 'None',
@@ -4625,7 +4625,7 @@ ReplaceItem('armorNaughtyListGloves', {
     },
 })
 
-ReplaceItem('armorNaughtyListBoots', {
+Item('armorNaughtyListBoots', {
     tags = 'lowerbody,feet,armor,armorFeet',
     properties = {
         CreativeMode = 'None',
@@ -4644,7 +4644,7 @@ ReplaceItem('armorNaughtyListBoots', {
     },
 })
 
-ReplaceItem('armorMolassesMarauderHelmet', {
+Item('armorMolassesMarauderHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -4666,7 +4666,7 @@ ReplaceItem('armorMolassesMarauderHelmet', {
     },
 })
 
-ReplaceItem('armorMolassesMarauderOutfit', {
+Item('armorMolassesMarauderOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -4685,7 +4685,7 @@ ReplaceItem('armorMolassesMarauderOutfit', {
     },
 })
 
-ReplaceItem('armorMolassesMarauderGloves', {
+Item('armorMolassesMarauderGloves', {
     tags = 'upperbody,hands,armor,armorHands',
     properties = {
         CreativeMode = 'None',
@@ -4704,7 +4704,7 @@ ReplaceItem('armorMolassesMarauderGloves', {
     },
 })
 
-ReplaceItem('armorMolassesMarauderBoots', {
+Item('armorMolassesMarauderBoots', {
     tags = 'lowerbody,feet,armor,armorFeet',
     properties = {
         CreativeMode = 'None',
@@ -4723,7 +4723,7 @@ ReplaceItem('armorMolassesMarauderBoots', {
     },
 })
 
-ReplaceItem('armorMolassesMarauder02Helmet', {
+Item('armorMolassesMarauder02Helmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -4745,7 +4745,7 @@ ReplaceItem('armorMolassesMarauder02Helmet', {
     },
 })
 
-ReplaceItem('armorMolassesMarauder03Helmet', {
+Item('armorMolassesMarauder03Helmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -4767,7 +4767,7 @@ ReplaceItem('armorMolassesMarauder03Helmet', {
     },
 })
 
-ReplaceItem('armorCreepyTheSnowmanHelmet', {
+Item('armorCreepyTheSnowmanHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -4789,7 +4789,7 @@ ReplaceItem('armorCreepyTheSnowmanHelmet', {
     },
 })
 
-ReplaceItem('armorCreepyTheSnowmanOutfit', {
+Item('armorCreepyTheSnowmanOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -4808,7 +4808,7 @@ ReplaceItem('armorCreepyTheSnowmanOutfit', {
     },
 })
 
-ReplaceItem('armorCreepyTheSnowmanGloves', {
+Item('armorCreepyTheSnowmanGloves', {
     tags = 'upperbody,hands,armor,armorHands',
     properties = {
         CreativeMode = 'None',
@@ -4827,7 +4827,7 @@ ReplaceItem('armorCreepyTheSnowmanGloves', {
     },
 })
 
-ReplaceItem('armorCreepyTheSnowmanBoots', {
+Item('armorCreepyTheSnowmanBoots', {
     tags = 'lowerbody,feet,armor,armorFeet',
     properties = {
         CreativeMode = 'None',
@@ -4846,7 +4846,7 @@ ReplaceItem('armorCreepyTheSnowmanBoots', {
     },
 })
 
-ReplaceItem('armorCreepyTheSnowman02Helmet', {
+Item('armorCreepyTheSnowman02Helmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -4866,7 +4866,7 @@ ReplaceItem('armorCreepyTheSnowman02Helmet', {
     },
 })
 
-ReplaceItem('armorBigbeakHelmet', {
+Item('armorBigbeakHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -4888,7 +4888,7 @@ ReplaceItem('armorBigbeakHelmet', {
     },
 })
 
-ReplaceItem('armorBigbeakOutfit', {
+Item('armorBigbeakOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -4907,7 +4907,7 @@ ReplaceItem('armorBigbeakOutfit', {
     },
 })
 
-ReplaceItem('armorBigbeakGloves', {
+Item('armorBigbeakGloves', {
     tags = 'upperbody,hands,armor,armorHands',
     properties = {
         CreativeMode = 'None',
@@ -4926,7 +4926,7 @@ ReplaceItem('armorBigbeakGloves', {
     },
 })
 
-ReplaceItem('armorBigbeakBoots', {
+Item('armorBigbeakBoots', {
     tags = 'lowerbody,feet,armor,armorFeet',
     properties = {
         CreativeMode = 'None',
@@ -4945,7 +4945,7 @@ ReplaceItem('armorBigbeakBoots', {
     },
 })
 
-ReplaceItem('armorMonsterMaskHelmet', {
+Item('armorMonsterMaskHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -4968,7 +4968,7 @@ ReplaceItem('armorMonsterMaskHelmet', {
     },
 })
 
-ReplaceItem('armorVampireMaskHelmet', {
+Item('armorVampireMaskHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -4991,7 +4991,7 @@ ReplaceItem('armorVampireMaskHelmet', {
     },
 })
 
-ReplaceItem('armorWerewolfMaskHelmet', {
+Item('armorWerewolfMaskHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -5014,7 +5014,7 @@ ReplaceItem('armorWerewolfMaskHelmet', {
     },
 })
 
-ReplaceItem('armorZombieMaskHelmet', {
+Item('armorZombieMaskHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -5037,7 +5037,7 @@ ReplaceItem('armorZombieMaskHelmet', {
     },
 })
 
-ReplaceItem('armorInspectorMaskHelmet', {
+Item('armorInspectorMaskHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -5060,7 +5060,7 @@ ReplaceItem('armorInspectorMaskHelmet', {
     },
 })
 
-ReplaceItem('armorNobleThiefMaskHelmet', {
+Item('armorNobleThiefMaskHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -5083,7 +5083,7 @@ ReplaceItem('armorNobleThiefMaskHelmet', {
     },
 })
 
-ReplaceItem('armorPennyPincherMaskHelmet', {
+Item('armorPennyPincherMaskHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -5106,7 +5106,7 @@ ReplaceItem('armorPennyPincherMaskHelmet', {
     },
 })
 
-ReplaceItem('armorTheHatterMaskHelmet', {
+Item('armorTheHatterMaskHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -5129,7 +5129,7 @@ ReplaceItem('armorTheHatterMaskHelmet', {
     },
 })
 
-ReplaceItem('armorPimpHatBlueHelmet', {
+Item('armorPimpHatBlueHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -5151,7 +5151,7 @@ ReplaceItem('armorPimpHatBlueHelmet', {
     },
 })
 
-ReplaceItem('armorPimpHatPurpleHelmet', {
+Item('armorPimpHatPurpleHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -5173,7 +5173,7 @@ ReplaceItem('armorPimpHatPurpleHelmet', {
     },
 })
 
-ReplaceItem('armorWatcherHelmet', {
+Item('armorWatcherHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -5194,7 +5194,7 @@ ReplaceItem('armorWatcherHelmet', {
     },
 })
 
-ReplaceItem('armorWatcher02Helmet', {
+Item('armorWatcher02Helmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -5215,7 +5215,7 @@ ReplaceItem('armorWatcher02Helmet', {
     },
 })
 
-ReplaceItem('armorWatcherOutfit', {
+Item('armorWatcherOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -5234,7 +5234,7 @@ ReplaceItem('armorWatcherOutfit', {
     },
 })
 
-ReplaceItem('armorWatcherGloves', {
+Item('armorWatcherGloves', {
     tags = 'upperbody,hands,armor,armorHands',
     properties = {
         CreativeMode = 'None',
@@ -5253,7 +5253,7 @@ ReplaceItem('armorWatcherGloves', {
     },
 })
 
-ReplaceItem('armorWatcherBoots', {
+Item('armorWatcherBoots', {
     tags = 'lowerbody,feet,armor,armorFeet',
     properties = {
         CreativeMode = 'None',
@@ -5272,7 +5272,7 @@ ReplaceItem('armorWatcherBoots', {
     },
 })
 
-ReplaceItem('armorCrackABookHelmet', {
+Item('armorCrackABookHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -5292,7 +5292,7 @@ ReplaceItem('armorCrackABookHelmet', {
     },
 })
 
-ReplaceItem('armorCrackABookOutfit', {
+Item('armorCrackABookOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -5311,7 +5311,7 @@ ReplaceItem('armorCrackABookOutfit', {
     },
 })
 
-ReplaceItem('armorMoPowerHelmet', {
+Item('armorMoPowerHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -5331,7 +5331,7 @@ ReplaceItem('armorMoPowerHelmet', {
     },
 })
 
-ReplaceItem('armorMoPowerOutfit', {
+Item('armorMoPowerOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -5350,7 +5350,7 @@ ReplaceItem('armorMoPowerOutfit', {
     },
 })
 
-ReplaceItem('armorPassNGasHelmet', {
+Item('armorPassNGasHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -5370,7 +5370,7 @@ ReplaceItem('armorPassNGasHelmet', {
     },
 })
 
-ReplaceItem('armorPassNGasOutfit', {
+Item('armorPassNGasOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -5389,7 +5389,7 @@ ReplaceItem('armorPassNGasOutfit', {
     },
 })
 
-ReplaceItem('armorPopNPillsHelmet', {
+Item('armorPopNPillsHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -5409,7 +5409,7 @@ ReplaceItem('armorPopNPillsHelmet', {
     },
 })
 
-ReplaceItem('armorPopNPillsOutfit', {
+Item('armorPopNPillsOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -5428,7 +5428,7 @@ ReplaceItem('armorPopNPillsOutfit', {
     },
 })
 
-ReplaceItem('armorSavageCountryHelmet', {
+Item('armorSavageCountryHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -5448,7 +5448,7 @@ ReplaceItem('armorSavageCountryHelmet', {
     },
 })
 
-ReplaceItem('armorSavageCountryOutfit', {
+Item('armorSavageCountryOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -5467,7 +5467,7 @@ ReplaceItem('armorSavageCountryOutfit', {
     },
 })
 
-ReplaceItem('armorShamwayHelmet', {
+Item('armorShamwayHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -5487,7 +5487,7 @@ ReplaceItem('armorShamwayHelmet', {
     },
 })
 
-ReplaceItem('armorShamwayOutfit', {
+Item('armorShamwayOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -5506,7 +5506,7 @@ ReplaceItem('armorShamwayOutfit', {
     },
 })
 
-ReplaceItem('armorShotgunMessiahHelmet', {
+Item('armorShotgunMessiahHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -5526,7 +5526,7 @@ ReplaceItem('armorShotgunMessiahHelmet', {
     },
 })
 
-ReplaceItem('armorShotgunMessiahOutfit', {
+Item('armorShotgunMessiahOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -5545,7 +5545,7 @@ ReplaceItem('armorShotgunMessiahOutfit', {
     },
 })
 
-ReplaceItem('armorWorkingStiffsHelmet', {
+Item('armorWorkingStiffsHelmet', {
     tags = 'head,armor,armorHead',
     properties = {
         CreativeMode = 'None',
@@ -5565,7 +5565,7 @@ ReplaceItem('armorWorkingStiffsHelmet', {
     },
 })
 
-ReplaceItem('armorWorkingStiffsOutfit', {
+Item('armorWorkingStiffsOutfit', {
     tags = 'upperbody,chest,armor,armorChest',
     properties = {
         CreativeMode = 'None',
@@ -5584,7 +5584,7 @@ ReplaceItem('armorWorkingStiffsOutfit', {
     },
 })
 
-ReplaceItem('armorSkillMagazine', {
+Item('armorSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'armorCSM,csm',
     properties = {
@@ -5614,7 +5614,7 @@ ReplaceItem('armorSkillMagazine', {
     },
 })
 
-ReplaceItem('armorLumberjackHelmetDemo', {
+Item('armorLumberjackHelmetDemo', {
     tags = 'head,armor,armorHead,lightArmor,lightArmorDeg',
     properties = {
         CreativeMode = 'None',

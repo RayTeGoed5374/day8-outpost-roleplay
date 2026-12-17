@@ -1,4 +1,4 @@
-ReplaceItem('medicalAloeCream', {
+Item('medicalAloeCream', {
     tags = 'medical,medicalSkill',
     properties = {
         DisplayType = 'medical',
@@ -61,7 +61,7 @@ ReplaceItem('medicalAloeCream', {
     },
 })
 
-ReplaceItem('medicalBandage', {
+Item('medicalBandage', {
     tags = 'medical,medicalSkill,stopsBleeding',
     properties = {
         DisplayType = 'medical',
@@ -136,7 +136,7 @@ ReplaceItem('medicalBandage', {
     },
 })
 
-ReplaceItem('medicalFirstAidBandage', {
+Item('medicalFirstAidBandage', {
     extends = 'medicalBandage',
     properties = {
         Group = 'Science,Medical,TCMedical',
@@ -232,7 +232,7 @@ ReplaceItem('medicalFirstAidBandage', {
     },
 })
 
-ReplaceItem('medicalFirstAidKit', {
+Item('medicalFirstAidKit', {
     properties = {
         DisplayType = 'medicalFirstAidKit',
         Group = 'Science,Medical,TCMedical',
@@ -334,7 +334,7 @@ ReplaceItem('medicalFirstAidKit', {
     },
 })
 
-ReplaceItem('medicalSplint', {
+Item('medicalSplint', {
     tags = 'medical',
     properties = {
         HoldType = '64',
@@ -443,7 +443,7 @@ ReplaceItem('medicalSplint', {
     },
 })
 
-ReplaceItem('medicalPlasterCast', {
+Item('medicalPlasterCast', {
     extends = 'medicalSplint',
     tags = 'medical,cast',
     properties = {
@@ -582,7 +582,7 @@ ReplaceItem('medicalPlasterCast', {
     },
 })
 
-ReplaceItem('medicalBloodBag', {
+Item('medicalBloodBag', {
     tags = 'medical,medicalSkill',
     properties = {
         HoldType = '45',
@@ -598,7 +598,7 @@ ReplaceItem('medicalBloodBag', {
     },
 })
 
-ReplaceItem('medicalSkillMagazine', {
+Item('medicalSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'medicalCSM,csm',
     properties = {

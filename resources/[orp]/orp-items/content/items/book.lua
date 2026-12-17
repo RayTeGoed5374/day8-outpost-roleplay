@@ -1,4 +1,4 @@
-ReplaceItem('bookFiremansAlmanacHeat', {
+Item('bookFiremansAlmanacHeat', {
     extends = 'schematicMaster',
     tags = 'books,firemansProb',
     properties = {
@@ -33,7 +33,7 @@ ReplaceItem('bookFiremansAlmanacHeat', {
     },
 })
 
-ReplaceItem('bookFiremansAlmanacAxes', {
+Item('bookFiremansAlmanacAxes', {
     extends = 'bookFiremansAlmanacHeat',
     properties = {
         DescriptionKey = 'perkFiremansAlmanacAxesLongDesc',
@@ -56,7 +56,7 @@ ReplaceItem('bookFiremansAlmanacAxes', {
     },
 })
 
-ReplaceItem('bookFiremansAlmanacSpeed', {
+Item('bookFiremansAlmanacSpeed', {
     extends = 'bookFiremansAlmanacHeat',
     properties = {
         DescriptionKey = 'perkFiremansAlmanacSpeedLongDesc',
@@ -79,7 +79,7 @@ ReplaceItem('bookFiremansAlmanacSpeed', {
     },
 })
 
-ReplaceItem('bookFiremansAlmanacMolotov', {
+Item('bookFiremansAlmanacMolotov', {
     extends = 'bookFiremansAlmanacHeat',
     properties = {
         DescriptionKey = 'perkFiremansAlmanacMolotovLongDesc',
@@ -102,7 +102,7 @@ ReplaceItem('bookFiremansAlmanacMolotov', {
     },
 })
 
-ReplaceItem('bookFiremansAlmanacPrevention', {
+Item('bookFiremansAlmanacPrevention', {
     extends = 'bookFiremansAlmanacHeat',
     properties = {
         DescriptionKey = 'perkFiremansAlmanacPreventionLongDesc',
@@ -125,7 +125,7 @@ ReplaceItem('bookFiremansAlmanacPrevention', {
     },
 })
 
-ReplaceItem('bookFiremansAlmanacHarvest', {
+Item('bookFiremansAlmanacHarvest', {
     extends = 'bookFiremansAlmanacHeat',
     properties = {
         DescriptionKey = 'perkFiremansAlmanacHarvestLongDesc',
@@ -148,7 +148,7 @@ ReplaceItem('bookFiremansAlmanacHarvest', {
     },
 })
 
-ReplaceItem('bookFiremansAlmanacEquipment', {
+Item('bookFiremansAlmanacEquipment', {
     extends = 'bookFiremansAlmanacHeat',
     properties = {
         DescriptionKey = 'perkFiremansAlmanacEquipmentLongDesc',
@@ -171,7 +171,7 @@ ReplaceItem('bookFiremansAlmanacEquipment', {
     },
 })
 
-ReplaceItem('bookNightStalkerStealthDamage', {
+Item('bookNightStalkerStealthDamage', {
     extends = 'bookFiremansAlmanacHeat',
     tags = 'books,nightStalkerProb',
     properties = {
@@ -197,7 +197,7 @@ ReplaceItem('bookNightStalkerStealthDamage', {
     },
 })
 
-ReplaceItem('bookNightStalkerSilentNight', {
+Item('bookNightStalkerSilentNight', {
     extends = 'bookNightStalkerStealthDamage',
     properties = {
         DescriptionKey = 'perkNightStalkerSilentNightLongDesc',
@@ -220,7 +220,7 @@ ReplaceItem('bookNightStalkerSilentNight', {
     },
 })
 
-ReplaceItem('bookNightStalkerBlades', {
+Item('bookNightStalkerBlades', {
     extends = 'bookNightStalkerStealthDamage',
     properties = {
         DescriptionKey = 'perkNightStalkerBladesLongDesc',
@@ -243,7 +243,7 @@ ReplaceItem('bookNightStalkerBlades', {
     },
 })
 
-ReplaceItem('bookNightStalkerThiefAdrenaline', {
+Item('bookNightStalkerThiefAdrenaline', {
     extends = 'bookNightStalkerStealthDamage',
     properties = {
         DescriptionKey = 'perkNightStalkerThiefAdrenalineLongDesc',
@@ -266,7 +266,7 @@ ReplaceItem('bookNightStalkerThiefAdrenaline', {
     },
 })
 
-ReplaceItem('bookNightStalkerArchery', {
+Item('bookNightStalkerArchery', {
     extends = 'bookNightStalkerStealthDamage',
     properties = {
         DescriptionKey = 'perkNightStalkerArcheryLongDesc',
@@ -289,7 +289,7 @@ ReplaceItem('bookNightStalkerArchery', {
     },
 })
 
-ReplaceItem('bookNightStalkerTwilightThief', {
+Item('bookNightStalkerTwilightThief', {
     extends = 'bookNightStalkerStealthDamage',
     properties = {
         DescriptionKey = 'perkNightStalkerTwilightThiefLongDesc',
@@ -312,7 +312,7 @@ ReplaceItem('bookNightStalkerTwilightThief', {
     },
 })
 
-ReplaceItem('bookNightStalkerSlumberParty', {
+Item('bookNightStalkerSlumberParty', {
     extends = 'bookNightStalkerStealthDamage',
     properties = {
         DescriptionKey = 'perkNightStalkerSlumberPartyLongDesc',
@@ -335,7 +335,7 @@ ReplaceItem('bookNightStalkerSlumberParty', {
     },
 })
 
-ReplaceItem('bookLuckyLooterDukes', {
+Item('bookLuckyLooterDukes', {
     extends = 'bookFiremansAlmanacHeat',
     tags = 'books,luckyProb',
     properties = {
@@ -361,7 +361,7 @@ ReplaceItem('bookLuckyLooterDukes', {
     },
 })
 
-ReplaceItem('bookLuckyLooterAmmunition', {
+Item('bookLuckyLooterAmmunition', {
     extends = 'bookLuckyLooterDukes',
     properties = {
         DescriptionKey = 'perkLuckyLooterAmmoLongDesc',
@@ -384,7 +384,7 @@ ReplaceItem('bookLuckyLooterAmmunition', {
     },
 })
 
-ReplaceItem('bookLuckyLooterBrass', {
+Item('bookLuckyLooterBrass', {
     extends = 'bookLuckyLooterDukes',
     properties = {
         DescriptionKey = 'perkLuckyLooterBrassLongDesc',
@@ -407,7 +407,7 @@ ReplaceItem('bookLuckyLooterBrass', {
     },
 })
 
-ReplaceItem('bookLuckyLooterLead', {
+Item('bookLuckyLooterLead', {
     extends = 'bookLuckyLooterDukes',
     properties = {
         DescriptionKey = 'perkLuckyLooterLeadLongDesc',
@@ -430,7 +430,7 @@ ReplaceItem('bookLuckyLooterLead', {
     },
 })
 
-ReplaceItem('bookLuckyLooterBooks', {
+Item('bookLuckyLooterBooks', {
     extends = 'bookLuckyLooterDukes',
     properties = {
         DescriptionKey = 'perkLuckyLooterBooksLongDesc',
@@ -453,7 +453,7 @@ ReplaceItem('bookLuckyLooterBooks', {
     },
 })
 
-ReplaceItem('bookLuckyLooterFood', {
+Item('bookLuckyLooterFood', {
     extends = 'bookLuckyLooterDukes',
     properties = {
         DescriptionKey = 'perkLuckyLooterFoodLongDesc',
@@ -476,7 +476,7 @@ ReplaceItem('bookLuckyLooterFood', {
     },
 })
 
-ReplaceItem('bookLuckyLooterMedical', {
+Item('bookLuckyLooterMedical', {
     extends = 'bookLuckyLooterDukes',
     properties = {
         DescriptionKey = 'perkLuckyLooterMedicalLongDesc',
@@ -499,7 +499,7 @@ ReplaceItem('bookLuckyLooterMedical', {
     },
 })
 
-ReplaceItem('bookEnforcerDamage', {
+Item('bookEnforcerDamage', {
     extends = 'bookFiremansAlmanacHeat',
     tags = 'books,enforcerProb',
     properties = {
@@ -525,7 +525,7 @@ ReplaceItem('bookEnforcerDamage', {
     },
 })
 
-ReplaceItem('bookEnforcerApparel', {
+Item('bookEnforcerApparel', {
     extends = 'bookEnforcerDamage',
     properties = {
         DescriptionKey = 'perkEnforcerApparelLongDesc',
@@ -548,7 +548,7 @@ ReplaceItem('bookEnforcerApparel', {
     },
 })
 
-ReplaceItem('bookEnforcerPunks', {
+Item('bookEnforcerPunks', {
     extends = 'bookEnforcerDamage',
     properties = {
         DescriptionKey = 'perkEnforcerPunksLongDesc',
@@ -571,7 +571,7 @@ ReplaceItem('bookEnforcerPunks', {
     },
 })
 
-ReplaceItem('bookEnforcerIntimidation', {
+Item('bookEnforcerIntimidation', {
     extends = 'bookEnforcerDamage',
     properties = {
         DescriptionKey = 'perkEnforcerIntimidationLongDesc',
@@ -594,7 +594,7 @@ ReplaceItem('bookEnforcerIntimidation', {
     },
 })
 
-ReplaceItem('bookEnforcerAPAmmo', {
+Item('bookEnforcerAPAmmo', {
     extends = 'bookEnforcerDamage',
     properties = {
         DescriptionKey = 'perkEnforcerAPAmmoLongDesc',
@@ -617,7 +617,7 @@ ReplaceItem('bookEnforcerAPAmmo', {
     },
 })
 
-ReplaceItem('bookEnforcerHPAmmo', {
+Item('bookEnforcerHPAmmo', {
     extends = 'bookEnforcerDamage',
     properties = {
         DescriptionKey = 'perkEnforcerHPAmmoLongDesc',
@@ -640,7 +640,7 @@ ReplaceItem('bookEnforcerHPAmmo', {
     },
 })
 
-ReplaceItem('bookEnforcerCriminalPursuit', {
+Item('bookEnforcerCriminalPursuit', {
     extends = 'bookEnforcerDamage',
     properties = {
         DescriptionKey = 'perkEnforcerCriminalPursuitLongDesc',
@@ -663,7 +663,7 @@ ReplaceItem('bookEnforcerCriminalPursuit', {
     },
 })
 
-ReplaceItem('bookBatterUpBigHits', {
+Item('bookBatterUpBigHits', {
     extends = 'bookFiremansAlmanacHeat',
     tags = 'books,batterUpProb',
     properties = {
@@ -689,7 +689,7 @@ ReplaceItem('bookBatterUpBigHits', {
     },
 })
 
-ReplaceItem('bookBatterUpStealingBases', {
+Item('bookBatterUpStealingBases', {
     extends = 'bookBatterUpBigHits',
     properties = {
         DescriptionKey = 'perkBatterUpStealingBasesLongDesc',
@@ -712,7 +712,7 @@ ReplaceItem('bookBatterUpStealingBases', {
     },
 })
 
-ReplaceItem('bookBatterUpSlowPitch', {
+Item('bookBatterUpSlowPitch', {
     extends = 'bookBatterUpBigHits',
     properties = {
         DescriptionKey = 'perkBatterUpSlowPitchLongDesc',
@@ -735,7 +735,7 @@ ReplaceItem('bookBatterUpSlowPitch', {
     },
 })
 
-ReplaceItem('bookBatterUpKnockdown', {
+Item('bookBatterUpKnockdown', {
     extends = 'bookBatterUpBigHits',
     properties = {
         DescriptionKey = 'perkBatterUpKnockdownLongDesc',
@@ -758,7 +758,7 @@ ReplaceItem('bookBatterUpKnockdown', {
     },
 })
 
-ReplaceItem('bookBatterUpMaintenance', {
+Item('bookBatterUpMaintenance', {
     extends = 'bookBatterUpBigHits',
     properties = {
         DescriptionKey = 'perkBatterUpMaintenanceLongDesc',
@@ -781,7 +781,7 @@ ReplaceItem('bookBatterUpMaintenance', {
     },
 })
 
-ReplaceItem('bookBatterUpFoulBalls', {
+Item('bookBatterUpFoulBalls', {
     extends = 'bookBatterUpBigHits',
     properties = {
         DescriptionKey = 'perkBatterUpFoulBallsLongDesc',
@@ -804,7 +804,7 @@ ReplaceItem('bookBatterUpFoulBalls', {
     },
 })
 
-ReplaceItem('bookBatterUpMetalChain', {
+Item('bookBatterUpMetalChain', {
     extends = 'bookBatterUpBigHits',
     properties = {
         DescriptionKey = 'perkBatterUpMetalChainLongDesc',
@@ -827,7 +827,7 @@ ReplaceItem('bookBatterUpMetalChain', {
     },
 })
 
-ReplaceItem('bookSledgeSagaKnockdown', {
+Item('bookSledgeSagaKnockdown', {
     extends = 'bookFiremansAlmanacHeat',
     tags = 'books,sledgeSagaProb',
     properties = {
@@ -853,7 +853,7 @@ ReplaceItem('bookSledgeSagaKnockdown', {
     },
 })
 
-ReplaceItem('bookSledgeSagaDegradation', {
+Item('bookSledgeSagaDegradation', {
     extends = 'bookSledgeSagaKnockdown',
     properties = {
         DescriptionKey = 'perkSledgeSagaDegradationLongDesc',
@@ -876,7 +876,7 @@ ReplaceItem('bookSledgeSagaDegradation', {
     },
 })
 
-ReplaceItem('bookSledgeSagaCrippledMorale', {
+Item('bookSledgeSagaCrippledMorale', {
     extends = 'bookSledgeSagaKnockdown',
     properties = {
         DescriptionKey = 'perkSledgeSagaCrippledMoraleLongDesc',
@@ -899,7 +899,7 @@ ReplaceItem('bookSledgeSagaCrippledMorale', {
     },
 })
 
-ReplaceItem('bookSledgeSagaPulverizingFinishers', {
+Item('bookSledgeSagaPulverizingFinishers', {
     extends = 'bookSledgeSagaKnockdown',
     properties = {
         DescriptionKey = 'perkSledgeSagaPulverizingFinishersLongDesc',
@@ -922,7 +922,7 @@ ReplaceItem('bookSledgeSagaPulverizingFinishers', {
     },
 })
 
-ReplaceItem('bookSledgeSagaSavageReaper', {
+Item('bookSledgeSagaSavageReaper', {
     extends = 'bookSledgeSagaKnockdown',
     properties = {
         DescriptionKey = 'perkSledgeSagaSavageReaperLongDesc',
@@ -945,7 +945,7 @@ ReplaceItem('bookSledgeSagaSavageReaper', {
     },
 })
 
-ReplaceItem('bookSledgeSagaConcussiveStrike', {
+Item('bookSledgeSagaConcussiveStrike', {
     extends = 'bookSledgeSagaKnockdown',
     properties = {
         DescriptionKey = 'perkSledgeSagaConcussiveStrikeLongDesc',
@@ -968,7 +968,7 @@ ReplaceItem('bookSledgeSagaConcussiveStrike', {
     },
 })
 
-ReplaceItem('bookSledgeSagaArmorCrusher', {
+Item('bookSledgeSagaArmorCrusher', {
     extends = 'bookSledgeSagaKnockdown',
     properties = {
         DescriptionKey = 'perkSledgeSagaArmorCrusherLongDesc',
@@ -991,7 +991,7 @@ ReplaceItem('bookSledgeSagaArmorCrusher', {
     },
 })
 
-ReplaceItem('bookGreatHeistSafes', {
+Item('bookGreatHeistSafes', {
     extends = 'bookFiremansAlmanacHeat',
     tags = 'books,greatHeistProb',
     properties = {
@@ -1017,7 +1017,7 @@ ReplaceItem('bookGreatHeistSafes', {
     },
 })
 
-ReplaceItem('bookGreatHeistGems', {
+Item('bookGreatHeistGems', {
     extends = 'bookGreatHeistSafes',
     properties = {
         DescriptionKey = 'perkGreatHeistGemsLongDesc',
@@ -1040,7 +1040,7 @@ ReplaceItem('bookGreatHeistGems', {
     },
 })
 
-ReplaceItem('bookGreatHeistGoldRush', {
+Item('bookGreatHeistGoldRush', {
     extends = 'bookGreatHeistSafes',
     properties = {
         DescriptionKey = 'perkGreatHeistGoldRushLongDesc',
@@ -1063,7 +1063,7 @@ ReplaceItem('bookGreatHeistGoldRush', {
     },
 })
 
-ReplaceItem('bookGreatHeistClaimed', {
+Item('bookGreatHeistClaimed', {
     extends = 'bookGreatHeistSafes',
     properties = {
         DescriptionKey = 'perkGreatHeistClaimedLongDesc',
@@ -1086,7 +1086,7 @@ ReplaceItem('bookGreatHeistClaimed', {
     },
 })
 
-ReplaceItem('bookGreatHeistAdrenalineFall', {
+Item('bookGreatHeistAdrenalineFall', {
     extends = 'bookGreatHeistSafes',
     properties = {
         DescriptionKey = 'perkGreatHeistAdrenalineFallLongDesc',
@@ -1109,7 +1109,7 @@ ReplaceItem('bookGreatHeistAdrenalineFall', {
     },
 })
 
-ReplaceItem('bookGreatHeistSprintSneak', {
+Item('bookGreatHeistSprintSneak', {
     extends = 'bookGreatHeistSafes',
     properties = {
         DescriptionKey = 'perkGreatHeistSprintSneakLongDesc',
@@ -1132,7 +1132,7 @@ ReplaceItem('bookGreatHeistSprintSneak', {
     },
 })
 
-ReplaceItem('bookGreatHeistMotionDetection', {
+Item('bookGreatHeistMotionDetection', {
     extends = 'bookGreatHeistSafes',
     properties = {
         DescriptionKey = 'perkGreatHeistMotionDetectionLongDesc',
@@ -1155,7 +1155,7 @@ ReplaceItem('bookGreatHeistMotionDetection', {
     },
 })
 
-ReplaceItem('bookWasteTreasuresHoney', {
+Item('bookWasteTreasuresHoney', {
     extends = 'bookFiremansAlmanacHeat',
     tags = 'books,wastelandProb',
     properties = {
@@ -1181,7 +1181,7 @@ ReplaceItem('bookWasteTreasuresHoney', {
     },
 })
 
-ReplaceItem('bookWasteTreasuresCoffins', {
+Item('bookWasteTreasuresCoffins', {
     extends = 'bookWasteTreasuresHoney',
     properties = {
         DescriptionKey = 'perkWasteTreasuresCoffinsLongDesc',
@@ -1204,7 +1204,7 @@ ReplaceItem('bookWasteTreasuresCoffins', {
     },
 })
 
-ReplaceItem('bookWasteTreasuresAcid', {
+Item('bookWasteTreasuresAcid', {
     extends = 'bookWasteTreasuresHoney',
     properties = {
         DescriptionKey = 'perkWasteTreasuresAcidLongDesc',
@@ -1227,7 +1227,7 @@ ReplaceItem('bookWasteTreasuresAcid', {
     },
 })
 
-ReplaceItem('bookWasteTreasuresWater', {
+Item('bookWasteTreasuresWater', {
     extends = 'bookWasteTreasuresHoney',
     properties = {
         DescriptionKey = 'perkWasteTreasuresWaterLongDesc',
@@ -1250,7 +1250,7 @@ ReplaceItem('bookWasteTreasuresWater', {
     },
 })
 
-ReplaceItem('bookWasteTreasuresDoors', {
+Item('bookWasteTreasuresDoors', {
     extends = 'bookWasteTreasuresHoney',
     properties = {
         DescriptionKey = 'perkWasteTreasuresDoorsLongDesc',
@@ -1273,7 +1273,7 @@ ReplaceItem('bookWasteTreasuresDoors', {
     },
 })
 
-ReplaceItem('bookWasteTreasuresCloth', {
+Item('bookWasteTreasuresCloth', {
     extends = 'bookWasteTreasuresHoney',
     properties = {
         DescriptionKey = 'perkWasteTreasuresClothLongDesc',
@@ -1296,7 +1296,7 @@ ReplaceItem('bookWasteTreasuresCloth', {
     },
 })
 
-ReplaceItem('bookWasteTreasuresSinks', {
+Item('bookWasteTreasuresSinks', {
     extends = 'bookWasteTreasuresHoney',
     properties = {
         DescriptionKey = 'perkWasteTreasuresSinksLongDesc',
@@ -1319,7 +1319,7 @@ ReplaceItem('bookWasteTreasuresSinks', {
     },
 })
 
-ReplaceItem('bookHuntingJournalBears', {
+Item('bookHuntingJournalBears', {
     extends = 'bookFiremansAlmanacHeat',
     tags = 'books,huntingProb',
     properties = {
@@ -1345,7 +1345,7 @@ ReplaceItem('bookHuntingJournalBears', {
     },
 })
 
-ReplaceItem('bookHuntingJournalWolves', {
+Item('bookHuntingJournalWolves', {
     extends = 'bookHuntingJournalBears',
     properties = {
         DescriptionKey = 'perkHuntingJournalWolvesLongDesc',
@@ -1368,7 +1368,7 @@ ReplaceItem('bookHuntingJournalWolves', {
     },
 })
 
-ReplaceItem('bookHuntingJournalCoyotes', {
+Item('bookHuntingJournalCoyotes', {
     extends = 'bookHuntingJournalBears',
     properties = {
         DescriptionKey = 'perkHuntingJournalCoyotesLongDesc',
@@ -1391,7 +1391,7 @@ ReplaceItem('bookHuntingJournalCoyotes', {
     },
 })
 
-ReplaceItem('bookHuntingJournalMountainLions', {
+Item('bookHuntingJournalMountainLions', {
     extends = 'bookHuntingJournalBears',
     properties = {
         DescriptionKey = 'perkHuntingJournalMountainLionsLongDesc',
@@ -1414,7 +1414,7 @@ ReplaceItem('bookHuntingJournalMountainLions', {
     },
 })
 
-ReplaceItem('bookHuntingJournalDeer', {
+Item('bookHuntingJournalDeer', {
     extends = 'bookHuntingJournalBears',
     properties = {
         DescriptionKey = 'perkHuntingJournalDeerLongDesc',
@@ -1437,7 +1437,7 @@ ReplaceItem('bookHuntingJournalDeer', {
     },
 })
 
-ReplaceItem('bookHuntingJournalVultures', {
+Item('bookHuntingJournalVultures', {
     extends = 'bookHuntingJournalBears',
     properties = {
         DescriptionKey = 'perkHuntingJournalVulturesLongDesc',
@@ -1460,7 +1460,7 @@ ReplaceItem('bookHuntingJournalVultures', {
     },
 })
 
-ReplaceItem('bookHuntingJournalSelfDefense', {
+Item('bookHuntingJournalSelfDefense', {
     extends = 'bookHuntingJournalBears',
     properties = {
         DescriptionKey = 'perkHuntingJournalSelfDefenseLongDesc',
@@ -1483,7 +1483,7 @@ ReplaceItem('bookHuntingJournalSelfDefense', {
     },
 })
 
-ReplaceItem('bookArtOfMiningLuckyStrike', {
+Item('bookArtOfMiningLuckyStrike', {
     extends = 'bookFiremansAlmanacHeat',
     tags = 'books,artOfMiningProb',
     properties = {
@@ -1509,7 +1509,7 @@ ReplaceItem('bookArtOfMiningLuckyStrike', {
     },
 })
 
-ReplaceItem('bookArtOfMiningDiamondTools', {
+Item('bookArtOfMiningDiamondTools', {
     extends = 'bookArtOfMiningLuckyStrike',
     properties = {
         DescriptionKey = 'perkArtOfMiningDiamondToolsLongDesc',
@@ -1532,7 +1532,7 @@ ReplaceItem('bookArtOfMiningDiamondTools', {
     },
 })
 
-ReplaceItem('bookArtOfMiningCoffee', {
+Item('bookArtOfMiningCoffee', {
     extends = 'bookArtOfMiningLuckyStrike',
     properties = {
         DescriptionKey = 'perkArtOfMiningCoffeeLongDesc',
@@ -1555,7 +1555,7 @@ ReplaceItem('bookArtOfMiningCoffee', {
     },
 })
 
-ReplaceItem('bookArtOfMiningBlackStrap', {
+Item('bookArtOfMiningBlackStrap', {
     extends = 'bookArtOfMiningLuckyStrike',
     properties = {
         DescriptionKey = 'perkArtOfMiningBlackStrapLongDesc',
@@ -1578,7 +1578,7 @@ ReplaceItem('bookArtOfMiningBlackStrap', {
     },
 })
 
-ReplaceItem('bookArtOfMiningPallets', {
+Item('bookArtOfMiningPallets', {
     extends = 'bookArtOfMiningLuckyStrike',
     properties = {
         DescriptionKey = 'perkArtOfMiningPalletsLongDesc',
@@ -1601,7 +1601,7 @@ ReplaceItem('bookArtOfMiningPallets', {
     },
 })
 
-ReplaceItem('bookArtOfMiningAvalanche', {
+Item('bookArtOfMiningAvalanche', {
     extends = 'bookArtOfMiningLuckyStrike',
     properties = {
         DescriptionKey = 'perkArtOfMiningAvalancheLongDesc',
@@ -1624,7 +1624,7 @@ ReplaceItem('bookArtOfMiningAvalanche', {
     },
 })
 
-ReplaceItem('bookArtOfMiningDamage', {
+Item('bookArtOfMiningDamage', {
     extends = 'bookArtOfMiningLuckyStrike',
     properties = {
         DescriptionKey = 'perkArtOfMiningDamageLongDesc',
@@ -1647,7 +1647,7 @@ ReplaceItem('bookArtOfMiningDamage', {
     },
 })
 
-ReplaceItem('bookRangersArrowRecovery', {
+Item('bookRangersArrowRecovery', {
     extends = 'bookFiremansAlmanacHeat',
     tags = 'books,rangersProb',
     properties = {
@@ -1673,7 +1673,7 @@ ReplaceItem('bookRangersArrowRecovery', {
     },
 })
 
-ReplaceItem('bookRangersExplodingBolts', {
+Item('bookRangersExplodingBolts', {
     extends = 'bookRangersArrowRecovery',
     properties = {
         DescriptionKey = 'perkRangersExplodingBoltsLongDesc',
@@ -1696,7 +1696,7 @@ ReplaceItem('bookRangersExplodingBolts', {
     },
 })
 
-ReplaceItem('bookRangersCripplingShot', {
+Item('bookRangersCripplingShot', {
     extends = 'bookRangersArrowRecovery',
     properties = {
         DescriptionKey = 'perkRangersCripplingShotLongDesc',
@@ -1719,7 +1719,7 @@ ReplaceItem('bookRangersCripplingShot', {
     },
 })
 
-ReplaceItem('bookRangersAPAmmo', {
+Item('bookRangersAPAmmo', {
     extends = 'bookRangersArrowRecovery',
     properties = {
         DescriptionKey = 'perkRangersAPAmmoLongDesc',
@@ -1742,7 +1742,7 @@ ReplaceItem('bookRangersAPAmmo', {
     },
 })
 
-ReplaceItem('bookRangersFlamingArrows', {
+Item('bookRangersFlamingArrows', {
     extends = 'bookRangersArrowRecovery',
     properties = {
         DescriptionKey = 'perkRangersFlamingArrowsLongDesc',
@@ -1765,7 +1765,7 @@ ReplaceItem('bookRangersFlamingArrows', {
     },
 })
 
-ReplaceItem('bookRangersForestGuide', {
+Item('bookRangersForestGuide', {
     extends = 'bookRangersArrowRecovery',
     properties = {
         DescriptionKey = 'perkRangersForestGuideLongDesc',
@@ -1788,7 +1788,7 @@ ReplaceItem('bookRangersForestGuide', {
     },
 })
 
-ReplaceItem('bookRangersKnockdown', {
+Item('bookRangersKnockdown', {
     extends = 'bookRangersArrowRecovery',
     properties = {
         DescriptionKey = 'perkRangersKnockdownLongDesc',
@@ -1811,7 +1811,7 @@ ReplaceItem('bookRangersKnockdown', {
     },
 })
 
-ReplaceItem('bookPistolPeteTakeAim', {
+Item('bookPistolPeteTakeAim', {
     extends = 'bookFiremansAlmanacHeat',
     tags = 'books,pistolPeteProb',
     properties = {
@@ -1837,7 +1837,7 @@ ReplaceItem('bookPistolPeteTakeAim', {
     },
 })
 
-ReplaceItem('bookPistolPeteSwissKnees', {
+Item('bookPistolPeteSwissKnees', {
     extends = 'bookPistolPeteTakeAim',
     properties = {
         DescriptionKey = 'perkPistolPeteSwissKneesLongDesc',
@@ -1860,7 +1860,7 @@ ReplaceItem('bookPistolPeteSwissKnees', {
     },
 })
 
-ReplaceItem('bookPistolPeteSteadyHand', {
+Item('bookPistolPeteSteadyHand', {
     extends = 'bookPistolPeteTakeAim',
     properties = {
         DescriptionKey = 'perkPistolPeteSteadyHandLongDesc',
@@ -1883,7 +1883,7 @@ ReplaceItem('bookPistolPeteSteadyHand', {
     },
 })
 
-ReplaceItem('bookPistolPeteMaintenance', {
+Item('bookPistolPeteMaintenance', {
     extends = 'bookPistolPeteTakeAim',
     properties = {
         DescriptionKey = 'perkPistolPeteMaintenanceLongDesc',
@@ -1906,7 +1906,7 @@ ReplaceItem('bookPistolPeteMaintenance', {
     },
 })
 
-ReplaceItem('bookPistolPeteHPAmmo', {
+Item('bookPistolPeteHPAmmo', {
     extends = 'bookPistolPeteTakeAim',
     properties = {
         DescriptionKey = 'perkPistolPeteHPAmmoLongDesc',
@@ -1929,7 +1929,7 @@ ReplaceItem('bookPistolPeteHPAmmo', {
     },
 })
 
-ReplaceItem('bookPistolPeteAPAmmo', {
+Item('bookPistolPeteAPAmmo', {
     extends = 'bookPistolPeteTakeAim',
     properties = {
         DescriptionKey = 'perkPistolPeteAPAmmoLongDesc',
@@ -1952,7 +1952,7 @@ ReplaceItem('bookPistolPeteAPAmmo', {
     },
 })
 
-ReplaceItem('bookPistolPeteDamage', {
+Item('bookPistolPeteDamage', {
     extends = 'bookPistolPeteTakeAim',
     properties = {
         DescriptionKey = 'perkPistolPeteDamageLongDesc',
@@ -1975,7 +1975,7 @@ ReplaceItem('bookPistolPeteDamage', {
     },
 })
 
-ReplaceItem('bookShotgunMessiahDamage', {
+Item('bookShotgunMessiahDamage', {
     extends = 'bookFiremansAlmanacHeat',
     tags = 'books,shotgunMessiahProb',
     properties = {
@@ -2001,7 +2001,7 @@ ReplaceItem('bookShotgunMessiahDamage', {
     },
 })
 
-ReplaceItem('bookShotgunMessiahBreachingSlugs', {
+Item('bookShotgunMessiahBreachingSlugs', {
     extends = 'bookShotgunMessiahDamage',
     properties = {
         DescriptionKey = 'perkShotgunMessiahBreachingSlugsLongDesc',
@@ -2024,7 +2024,7 @@ ReplaceItem('bookShotgunMessiahBreachingSlugs', {
     },
 })
 
-ReplaceItem('bookShotgunMessiahLimbShot', {
+Item('bookShotgunMessiahLimbShot', {
     extends = 'bookShotgunMessiahDamage',
     properties = {
         DescriptionKey = 'perkShotgunMessiahLimbShotLongDesc',
@@ -2047,7 +2047,7 @@ ReplaceItem('bookShotgunMessiahLimbShot', {
     },
 })
 
-ReplaceItem('bookShotgunMessiahSlugs', {
+Item('bookShotgunMessiahSlugs', {
     extends = 'bookShotgunMessiahDamage',
     properties = {
         DescriptionKey = 'perkShotgunMessiahSlugsLongDesc',
@@ -2070,7 +2070,7 @@ ReplaceItem('bookShotgunMessiahSlugs', {
     },
 })
 
-ReplaceItem('bookShotgunMessiahMaintenance', {
+Item('bookShotgunMessiahMaintenance', {
     extends = 'bookShotgunMessiahDamage',
     properties = {
         DescriptionKey = 'perkShotgunMessiahMaintenanceLongDesc',
@@ -2093,7 +2093,7 @@ ReplaceItem('bookShotgunMessiahMaintenance', {
     },
 })
 
-ReplaceItem('bookShotgunMessiahMagazine', {
+Item('bookShotgunMessiahMagazine', {
     extends = 'bookShotgunMessiahDamage',
     properties = {
         DescriptionKey = 'perkShotgunMessiahMagazineLongDesc',
@@ -2116,7 +2116,7 @@ ReplaceItem('bookShotgunMessiahMagazine', {
     },
 })
 
-ReplaceItem('bookShotgunMessiahPartyStarter', {
+Item('bookShotgunMessiahPartyStarter', {
     extends = 'bookShotgunMessiahDamage',
     properties = {
         DescriptionKey = 'perkShotgunMessiahPartyStarterLongDesc',
@@ -2139,7 +2139,7 @@ ReplaceItem('bookShotgunMessiahPartyStarter', {
     },
 })
 
-ReplaceItem('bookSniperDamage', {
+Item('bookSniperDamage', {
     extends = 'bookFiremansAlmanacHeat',
     tags = 'books,sniperProb',
     properties = {
@@ -2165,7 +2165,7 @@ ReplaceItem('bookSniperDamage', {
     },
 })
 
-ReplaceItem('bookSniperCripplingShot', {
+Item('bookSniperCripplingShot', {
     extends = 'bookSniperDamage',
     properties = {
         DescriptionKey = 'perkSniperCripplingShotLongDesc',
@@ -2188,7 +2188,7 @@ ReplaceItem('bookSniperCripplingShot', {
     },
 })
 
-ReplaceItem('bookSniperHeadShot', {
+Item('bookSniperHeadShot', {
     extends = 'bookSniperDamage',
     properties = {
         DescriptionKey = 'perkSniperHeadShotLongDesc',
@@ -2211,7 +2211,7 @@ ReplaceItem('bookSniperHeadShot', {
     },
 })
 
-ReplaceItem('bookSniperReload', {
+Item('bookSniperReload', {
     extends = 'bookSniperDamage',
     properties = {
         DescriptionKey = 'perkSniperReloadLongDesc',
@@ -2234,7 +2234,7 @@ ReplaceItem('bookSniperReload', {
     },
 })
 
-ReplaceItem('bookSniperControlledBreathing', {
+Item('bookSniperControlledBreathing', {
     extends = 'bookSniperDamage',
     properties = {
         DescriptionKey = 'perkSniperControlledBreathingLongDesc',
@@ -2257,7 +2257,7 @@ ReplaceItem('bookSniperControlledBreathing', {
     },
 })
 
-ReplaceItem('bookSniperAPAmmo', {
+Item('bookSniperAPAmmo', {
     extends = 'bookSniperDamage',
     properties = {
         DescriptionKey = 'perkSniperAPAmmoLongDesc',
@@ -2280,7 +2280,7 @@ ReplaceItem('bookSniperAPAmmo', {
     },
 })
 
-ReplaceItem('bookSniperHPAmmo', {
+Item('bookSniperHPAmmo', {
     extends = 'bookSniperDamage',
     properties = {
         DescriptionKey = 'perkSniperHPAmmoLongDesc',
@@ -2303,7 +2303,7 @@ ReplaceItem('bookSniperHPAmmo', {
     },
 })
 
-ReplaceItem('bookAutoWeaponsDamage', {
+Item('bookAutoWeaponsDamage', {
     extends = 'bookFiremansAlmanacHeat',
     tags = 'books,autoWeaponsProb',
     properties = {
@@ -2329,7 +2329,7 @@ ReplaceItem('bookAutoWeaponsDamage', {
     },
 })
 
-ReplaceItem('bookAutoWeaponsUncontrolledBurst', {
+Item('bookAutoWeaponsUncontrolledBurst', {
     extends = 'bookAutoWeaponsDamage',
     properties = {
         DescriptionKey = 'perkAutoWeaponsUncontrolledBurstLongDesc',
@@ -2352,7 +2352,7 @@ ReplaceItem('bookAutoWeaponsUncontrolledBurst', {
     },
 })
 
-ReplaceItem('bookAutoWeaponsMaintenance', {
+Item('bookAutoWeaponsMaintenance', {
     extends = 'bookAutoWeaponsDamage',
     properties = {
         DescriptionKey = 'perkAutoWeaponsMaintenanceLongDesc',
@@ -2375,7 +2375,7 @@ ReplaceItem('bookAutoWeaponsMaintenance', {
     },
 })
 
-ReplaceItem('bookAutoWeaponsDrumMag', {
+Item('bookAutoWeaponsDrumMag', {
     extends = 'bookAutoWeaponsDamage',
     properties = {
         DescriptionKey = 'perkAutoWeaponsDrumMagLongDesc',
@@ -2398,7 +2398,7 @@ ReplaceItem('bookAutoWeaponsDrumMag', {
     },
 })
 
-ReplaceItem('bookAutoWeaponsRecoil', {
+Item('bookAutoWeaponsRecoil', {
     extends = 'bookAutoWeaponsDamage',
     properties = {
         DescriptionKey = 'perkAutoWeaponsRecoilLongDesc',
@@ -2421,7 +2421,7 @@ ReplaceItem('bookAutoWeaponsRecoil', {
     },
 })
 
-ReplaceItem('bookAutoWeaponsRagdoll', {
+Item('bookAutoWeaponsRagdoll', {
     extends = 'bookAutoWeaponsDamage',
     properties = {
         DescriptionKey = 'perkAutoWeaponsRagdollLongDesc',
@@ -2444,7 +2444,7 @@ ReplaceItem('bookAutoWeaponsRagdoll', {
     },
 })
 
-ReplaceItem('bookAutoWeaponsMachineGuns', {
+Item('bookAutoWeaponsMachineGuns', {
     extends = 'bookAutoWeaponsDamage',
     properties = {
         DescriptionKey = 'perkAutoWeaponsMachineGunsLongDesc',
@@ -2467,7 +2467,7 @@ ReplaceItem('bookAutoWeaponsMachineGuns', {
     },
 })
 
-ReplaceItem('bookUrbanCombatLanding', {
+Item('bookUrbanCombatLanding', {
     extends = 'bookFiremansAlmanacHeat',
     tags = 'books,urbanProb',
     properties = {
@@ -2493,7 +2493,7 @@ ReplaceItem('bookUrbanCombatLanding', {
     },
 })
 
-ReplaceItem('bookUrbanCombatCigar', {
+Item('bookUrbanCombatCigar', {
     extends = 'bookUrbanCombatLanding',
     properties = {
         DescriptionKey = 'perkUrbanCombatCigarLongDesc',
@@ -2516,7 +2516,7 @@ ReplaceItem('bookUrbanCombatCigar', {
     },
 })
 
-ReplaceItem('bookUrbanCombatSneaking', {
+Item('bookUrbanCombatSneaking', {
     extends = 'bookUrbanCombatLanding',
     properties = {
         DescriptionKey = 'perkUrbanCombatSneakingLongDesc',
@@ -2539,7 +2539,7 @@ ReplaceItem('bookUrbanCombatSneaking', {
     },
 })
 
-ReplaceItem('bookUrbanCombatJumping', {
+Item('bookUrbanCombatJumping', {
     extends = 'bookUrbanCombatLanding',
     properties = {
         DescriptionKey = 'perkUrbanCombatJumpingLongDesc',
@@ -2562,7 +2562,7 @@ ReplaceItem('bookUrbanCombatJumping', {
     },
 })
 
-ReplaceItem('bookUrbanCombatLandMines', {
+Item('bookUrbanCombatLandMines', {
     extends = 'bookUrbanCombatLanding',
     properties = {
         DescriptionKey = 'perkUrbanCombatLandMinesLongDesc',
@@ -2585,7 +2585,7 @@ ReplaceItem('bookUrbanCombatLandMines', {
     },
 })
 
-ReplaceItem('bookUrbanCombatAdrenalineRush', {
+Item('bookUrbanCombatAdrenalineRush', {
     extends = 'bookUrbanCombatLanding',
     properties = {
         DescriptionKey = 'perkUrbanCombatAdrenalineRushLongDesc',
@@ -2608,7 +2608,7 @@ ReplaceItem('bookUrbanCombatAdrenalineRush', {
     },
 })
 
-ReplaceItem('bookUrbanCombatRoomClearing', {
+Item('bookUrbanCombatRoomClearing', {
     extends = 'bookUrbanCombatLanding',
     properties = {
         DescriptionKey = 'perkUrbanCombatRoomClearingLongDesc',
@@ -2631,7 +2631,7 @@ ReplaceItem('bookUrbanCombatRoomClearing', {
     },
 })
 
-ReplaceItem('bookTechJunkie1Damage', {
+Item('bookTechJunkie1Damage', {
     extends = 'bookFiremansAlmanacHeat',
     tags = 'books,techJunkieProb',
     properties = {
@@ -2657,7 +2657,7 @@ ReplaceItem('bookTechJunkie1Damage', {
     },
 })
 
-ReplaceItem('bookTechJunkie2Maintenance', {
+Item('bookTechJunkie2Maintenance', {
     extends = 'bookTechJunkie1Damage',
     properties = {
         DescriptionKey = 'perkTechJunkie2MaintenanceLongDesc',
@@ -2680,7 +2680,7 @@ ReplaceItem('bookTechJunkie2Maintenance', {
     },
 })
 
-ReplaceItem('bookTechJunkie3APAmmo', {
+Item('bookTechJunkie3APAmmo', {
     extends = 'bookTechJunkie1Damage',
     properties = {
         DescriptionKey = 'perkTechJunkie3APAmmoLongDesc',
@@ -2703,7 +2703,7 @@ ReplaceItem('bookTechJunkie3APAmmo', {
     },
 })
 
-ReplaceItem('bookTechJunkie4Shells', {
+Item('bookTechJunkie4Shells', {
     extends = 'bookTechJunkie1Damage',
     properties = {
         DescriptionKey = 'perkTechJunkie4ShellsLongDesc',
@@ -2726,7 +2726,7 @@ ReplaceItem('bookTechJunkie4Shells', {
     },
 })
 
-ReplaceItem('bookTechJunkie5Repulsor', {
+Item('bookTechJunkie5Repulsor', {
     extends = 'bookTechJunkie1Damage',
     properties = {
         DescriptionKey = 'perkTechJunkie5RepulsorLongDesc',
@@ -2749,7 +2749,7 @@ ReplaceItem('bookTechJunkie5Repulsor', {
     },
 })
 
-ReplaceItem('bookTechJunkie6BatonCharge', {
+Item('bookTechJunkie6BatonCharge', {
     extends = 'bookTechJunkie1Damage',
     properties = {
         DescriptionKey = 'perkTechJunkie6BatonChargeLongDesc',
@@ -2772,7 +2772,7 @@ ReplaceItem('bookTechJunkie6BatonCharge', {
     },
 })
 
-ReplaceItem('bookTechJunkie7Hydraulics', {
+Item('bookTechJunkie7Hydraulics', {
     extends = 'bookTechJunkie1Damage',
     properties = {
         DescriptionKey = 'perkTechJunkie7HydraulicsLongDesc',
@@ -2795,7 +2795,7 @@ ReplaceItem('bookTechJunkie7Hydraulics', {
     },
 })
 
-ReplaceItem('bookBarBrawling1BasicMoves', {
+Item('bookBarBrawling1BasicMoves', {
     extends = 'bookFiremansAlmanacHeat',
     tags = 'books,barBrawlingProb',
     properties = {
@@ -2821,7 +2821,7 @@ ReplaceItem('bookBarBrawling1BasicMoves', {
     },
 })
 
-ReplaceItem('bookBarBrawling2DropABomb', {
+Item('bookBarBrawling2DropABomb', {
     extends = 'bookBarBrawling1BasicMoves',
     properties = {
         DescriptionKey = 'perkBarBrawling2DropABombLongDesc',
@@ -2844,7 +2844,7 @@ ReplaceItem('bookBarBrawling2DropABomb', {
     },
 })
 
-ReplaceItem('bookBarBrawling3KillerInstinct', {
+Item('bookBarBrawling3KillerInstinct', {
     extends = 'bookBarBrawling1BasicMoves',
     properties = {
         DescriptionKey = 'perkBarBrawling3KillerInstinctLongDesc',
@@ -2867,7 +2867,7 @@ ReplaceItem('bookBarBrawling3KillerInstinct', {
     },
 })
 
-ReplaceItem('bookBarBrawling4FinishingMoves', {
+Item('bookBarBrawling4FinishingMoves', {
     extends = 'bookBarBrawling1BasicMoves',
     properties = {
         DescriptionKey = 'perkBarBrawling4FinishingMovesLongDesc',
@@ -2890,7 +2890,7 @@ ReplaceItem('bookBarBrawling4FinishingMoves', {
     },
 })
 
-ReplaceItem('bookBarBrawling5AdrenalineHealing', {
+Item('bookBarBrawling5AdrenalineHealing', {
     extends = 'bookBarBrawling1BasicMoves',
     properties = {
         DescriptionKey = 'perkBarBrawling5AdrenalineHealingLongDesc',
@@ -2913,7 +2913,7 @@ ReplaceItem('bookBarBrawling5AdrenalineHealing', {
     },
 })
 
-ReplaceItem('bookBarBrawling6RageMode', {
+Item('bookBarBrawling6RageMode', {
     extends = 'bookBarBrawling1BasicMoves',
     properties = {
         DescriptionKey = 'perkBarBrawling6RageModeLongDesc',
@@ -2936,7 +2936,7 @@ ReplaceItem('bookBarBrawling6RageMode', {
     },
 })
 
-ReplaceItem('bookBarBrawling7BoozedUp', {
+Item('bookBarBrawling7BoozedUp', {
     extends = 'bookBarBrawling1BasicMoves',
     properties = {
         DescriptionKey = 'perkBarBrawling7BoozedUpLongDesc',
@@ -2959,7 +2959,7 @@ ReplaceItem('bookBarBrawling7BoozedUp', {
     },
 })
 
-ReplaceItem('bookSpearHunter1Damage', {
+Item('bookSpearHunter1Damage', {
     extends = 'bookFiremansAlmanacHeat',
     tags = 'books,spearHunterProb',
     properties = {
@@ -2985,7 +2985,7 @@ ReplaceItem('bookSpearHunter1Damage', {
     },
 })
 
-ReplaceItem('bookSpearHunter2Maintenance', {
+Item('bookSpearHunter2Maintenance', {
     extends = 'bookSpearHunter1Damage',
     properties = {
         DescriptionKey = 'perkSpearHunter2MaintenanceLongDesc',
@@ -3008,7 +3008,7 @@ ReplaceItem('bookSpearHunter2Maintenance', {
     },
 })
 
-ReplaceItem('bookSpearHunter3Bleed', {
+Item('bookSpearHunter3Bleed', {
     extends = 'bookSpearHunter1Damage',
     properties = {
         DescriptionKey = 'perkSpearHunter3BleedLongDesc',
@@ -3031,7 +3031,7 @@ ReplaceItem('bookSpearHunter3Bleed', {
     },
 })
 
-ReplaceItem('bookSpearHunter4KillMove', {
+Item('bookSpearHunter4KillMove', {
     extends = 'bookSpearHunter1Damage',
     properties = {
         DescriptionKey = 'perkSpearHunter4KillMoveLongDesc',
@@ -3054,7 +3054,7 @@ ReplaceItem('bookSpearHunter4KillMove', {
     },
 })
 
-ReplaceItem('bookSpearHunter5RapidStrike', {
+Item('bookSpearHunter5RapidStrike', {
     extends = 'bookSpearHunter1Damage',
     properties = {
         DescriptionKey = 'perkSpearHunter5RapidStrikeLongDesc',
@@ -3077,7 +3077,7 @@ ReplaceItem('bookSpearHunter5RapidStrike', {
     },
 })
 
-ReplaceItem('bookSpearHunter6PenetratingShaft', {
+Item('bookSpearHunter6PenetratingShaft', {
     extends = 'bookSpearHunter1Damage',
     properties = {
         DescriptionKey = 'perkSpearHunter6PenetratingShaftLongDesc',
@@ -3100,7 +3100,7 @@ ReplaceItem('bookSpearHunter6PenetratingShaft', {
     },
 })
 
-ReplaceItem('bookSpearHunter7QuickStrike', {
+Item('bookSpearHunter7QuickStrike', {
     extends = 'bookSpearHunter1Damage',
     properties = {
         DescriptionKey = 'perkSpearHunter7QuickStrikeLongDesc',

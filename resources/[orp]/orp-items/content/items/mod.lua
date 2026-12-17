@@ -1,4 +1,4 @@
-ReplaceItem('modGunBarrelExtenderSchematic', {
+Item('modGunBarrelExtenderSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -13,7 +13,7 @@ ReplaceItem('modGunBarrelExtenderSchematic', {
     },
 })
 
-ReplaceItem('modGunMuzzleBrakeSchematic', {
+Item('modGunMuzzleBrakeSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -28,7 +28,7 @@ ReplaceItem('modGunMuzzleBrakeSchematic', {
     },
 })
 
-ReplaceItem('modGunSoundSuppressorSilencerSchematic', {
+Item('modGunSoundSuppressorSilencerSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -43,7 +43,7 @@ ReplaceItem('modGunSoundSuppressorSilencerSchematic', {
     },
 })
 
-ReplaceItem('modGunLaserSightSchematic', {
+Item('modGunLaserSightSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -58,7 +58,7 @@ ReplaceItem('modGunLaserSightSchematic', {
     },
 })
 
-ReplaceItem('modGunFlashlightSchematic', {
+Item('modGunFlashlightSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -73,7 +73,7 @@ ReplaceItem('modGunFlashlightSchematic', {
     },
 })
 
-ReplaceItem('modGunScopeSmallSchematic', {
+Item('modGunScopeSmallSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -88,7 +88,7 @@ ReplaceItem('modGunScopeSmallSchematic', {
     },
 })
 
-ReplaceItem('modGunScopeMediumSchematic', {
+Item('modGunScopeMediumSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -103,7 +103,7 @@ ReplaceItem('modGunScopeMediumSchematic', {
     },
 })
 
-ReplaceItem('modGunScopeLargeSchematic', {
+Item('modGunScopeLargeSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -118,7 +118,7 @@ ReplaceItem('modGunScopeLargeSchematic', {
     },
 })
 
-ReplaceItem('modGunReflexSightSchematic', {
+Item('modGunReflexSightSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -133,7 +133,7 @@ ReplaceItem('modGunReflexSightSchematic', {
     },
 })
 
-ReplaceItem('modGunTriggerGroupSemiSchematic', {
+Item('modGunTriggerGroupSemiSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -148,7 +148,7 @@ ReplaceItem('modGunTriggerGroupSemiSchematic', {
     },
 })
 
-ReplaceItem('modGunTriggerGroupBurst3Schematic', {
+Item('modGunTriggerGroupBurst3Schematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -163,7 +163,7 @@ ReplaceItem('modGunTriggerGroupBurst3Schematic', {
     },
 })
 
-ReplaceItem('modGunTriggerGroupAutomaticSchematic', {
+Item('modGunTriggerGroupAutomaticSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -178,7 +178,7 @@ ReplaceItem('modGunTriggerGroupAutomaticSchematic', {
     },
 })
 
-ReplaceItem('modGunBipodSchematic', {
+Item('modGunBipodSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -193,7 +193,7 @@ ReplaceItem('modGunBipodSchematic', {
     },
 })
 
-ReplaceItem('modGunForegripSchematic', {
+Item('modGunForegripSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -208,7 +208,7 @@ ReplaceItem('modGunForegripSchematic', {
     },
 })
 
-ReplaceItem('modGunRetractingStockSchematic', {
+Item('modGunRetractingStockSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -223,7 +223,7 @@ ReplaceItem('modGunRetractingStockSchematic', {
     },
 })
 
-ReplaceItem('modGunDuckbillSchematic', {
+Item('modGunDuckbillSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -238,7 +238,7 @@ ReplaceItem('modGunDuckbillSchematic', {
     },
 })
 
-ReplaceItem('modGunChokeSchematic', {
+Item('modGunChokeSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -253,7 +253,7 @@ ReplaceItem('modGunChokeSchematic', {
     },
 })
 
-ReplaceItem('modGunMagazineExtenderSchematic', {
+Item('modGunMagazineExtenderSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -268,7 +268,7 @@ ReplaceItem('modGunMagazineExtenderSchematic', {
     },
 })
 
-ReplaceItem('modShotgunSawedOffBarrelSchematic', {
+Item('modShotgunSawedOffBarrelSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -283,7 +283,7 @@ ReplaceItem('modShotgunSawedOffBarrelSchematic', {
     },
 })
 
-ReplaceItem('modGunCrippleEmSchematic', {
+Item('modGunCrippleEmSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -298,7 +298,7 @@ ReplaceItem('modGunCrippleEmSchematic', {
     },
 })
 
-ReplaceItem('modGunBowPolymerStringSchematic', {
+Item('modGunBowPolymerStringSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -313,7 +313,7 @@ ReplaceItem('modGunBowPolymerStringSchematic', {
     },
 })
 
-ReplaceItem('modGunBowArrowRestSchematic', {
+Item('modGunBowArrowRestSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -328,7 +328,7 @@ ReplaceItem('modGunBowArrowRestSchematic', {
     },
 })
 
-ReplaceItem('modGunMeleeTheHunterSchematic', {
+Item('modGunMeleeTheHunterSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -343,7 +343,7 @@ ReplaceItem('modGunMeleeTheHunterSchematic', {
     },
 })
 
-ReplaceItem('modGunMeleeRadRemoverSchematic', {
+Item('modGunMeleeRadRemoverSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -358,7 +358,7 @@ ReplaceItem('modGunMeleeRadRemoverSchematic', {
     },
 })
 
-ReplaceItem('modMeleeTemperedBladeSchematic', {
+Item('modMeleeTemperedBladeSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -373,7 +373,7 @@ ReplaceItem('modMeleeTemperedBladeSchematic', {
     },
 })
 
-ReplaceItem('modMeleeSerratedBladeSchematic', {
+Item('modMeleeSerratedBladeSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -388,7 +388,7 @@ ReplaceItem('modMeleeSerratedBladeSchematic', {
     },
 })
 
-ReplaceItem('modMeleeWeightedHeadSchematic', {
+Item('modMeleeWeightedHeadSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -403,7 +403,7 @@ ReplaceItem('modMeleeWeightedHeadSchematic', {
     },
 })
 
-ReplaceItem('modMeleeStructuralBraceSchematic', {
+Item('modMeleeStructuralBraceSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -418,7 +418,7 @@ ReplaceItem('modMeleeStructuralBraceSchematic', {
     },
 })
 
-ReplaceItem('modMeleeErgonomicGripSchematic', {
+Item('modMeleeErgonomicGripSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -433,7 +433,7 @@ ReplaceItem('modMeleeErgonomicGripSchematic', {
     },
 })
 
-ReplaceItem('modMeleeFortifyingGripSchematic', {
+Item('modMeleeFortifyingGripSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -448,7 +448,7 @@ ReplaceItem('modMeleeFortifyingGripSchematic', {
     },
 })
 
-ReplaceItem('modMeleeClubBarbedWireSchematic', {
+Item('modMeleeClubBarbedWireSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -463,7 +463,7 @@ ReplaceItem('modMeleeClubBarbedWireSchematic', {
     },
 })
 
-ReplaceItem('modMeleeClubMetalSpikesSchematic', {
+Item('modMeleeClubMetalSpikesSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -478,7 +478,7 @@ ReplaceItem('modMeleeClubMetalSpikesSchematic', {
     },
 })
 
-ReplaceItem('modMeleeGraveDiggerSchematic', {
+Item('modMeleeGraveDiggerSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -493,7 +493,7 @@ ReplaceItem('modMeleeGraveDiggerSchematic', {
     },
 })
 
-ReplaceItem('modMeleeBunkerBusterSchematic', {
+Item('modMeleeBunkerBusterSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -508,7 +508,7 @@ ReplaceItem('modMeleeBunkerBusterSchematic', {
     },
 })
 
-ReplaceItem('modMeleeIronBreakerSchematic', {
+Item('modMeleeIronBreakerSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -523,7 +523,7 @@ ReplaceItem('modMeleeIronBreakerSchematic', {
     },
 })
 
-ReplaceItem('modMeleeWoodSplitterSchematic', {
+Item('modMeleeWoodSplitterSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -538,7 +538,7 @@ ReplaceItem('modMeleeWoodSplitterSchematic', {
     },
 })
 
-ReplaceItem('modMeleeClubBurningShaftSchematic', {
+Item('modMeleeClubBurningShaftSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -553,7 +553,7 @@ ReplaceItem('modMeleeClubBurningShaftSchematic', {
     },
 })
 
-ReplaceItem('modArmorImprovedFittingsSchematic', {
+Item('modArmorImprovedFittingsSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -568,7 +568,7 @@ ReplaceItem('modArmorImprovedFittingsSchematic', {
     },
 })
 
-ReplaceItem('modArmorCustomizedFittingsSchematic', {
+Item('modArmorCustomizedFittingsSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -583,7 +583,7 @@ ReplaceItem('modArmorCustomizedFittingsSchematic', {
     },
 })
 
-ReplaceItem('modArmorPlatingBasicSchematic', {
+Item('modArmorPlatingBasicSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -598,7 +598,7 @@ ReplaceItem('modArmorPlatingBasicSchematic', {
     },
 })
 
-ReplaceItem('modArmorPlatingReinforcedSchematic', {
+Item('modArmorPlatingReinforcedSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -613,7 +613,7 @@ ReplaceItem('modArmorPlatingReinforcedSchematic', {
     },
 })
 
-ReplaceItem('modArmorStoragePocketSchematic', {
+Item('modArmorStoragePocketSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -628,7 +628,7 @@ ReplaceItem('modArmorStoragePocketSchematic', {
     },
 })
 
-ReplaceItem('modArmorDoubleStoragePocketSchematic', {
+Item('modArmorDoubleStoragePocketSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -643,7 +643,7 @@ ReplaceItem('modArmorDoubleStoragePocketSchematic', {
     },
 })
 
-ReplaceItem('modArmorTripleStoragePocketSchematic', {
+Item('modArmorTripleStoragePocketSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -658,7 +658,7 @@ ReplaceItem('modArmorTripleStoragePocketSchematic', {
     },
 })
 
-ReplaceItem('modArmorQuadStoragePocketSchematic', {
+Item('modArmorQuadStoragePocketSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -673,7 +673,7 @@ ReplaceItem('modArmorQuadStoragePocketSchematic', {
     },
 })
 
-ReplaceItem('modArmorMuffledConnectorsSchematic', {
+Item('modArmorMuffledConnectorsSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -688,7 +688,7 @@ ReplaceItem('modArmorMuffledConnectorsSchematic', {
     },
 })
 
-ReplaceItem('modArmorAdvancedMuffledConnectorsSchematic', {
+Item('modArmorAdvancedMuffledConnectorsSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -703,7 +703,7 @@ ReplaceItem('modArmorAdvancedMuffledConnectorsSchematic', {
     },
 })
 
-ReplaceItem('modArmorImpactBracingSchematic', {
+Item('modArmorImpactBracingSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -718,7 +718,7 @@ ReplaceItem('modArmorImpactBracingSchematic', {
     },
 })
 
-ReplaceItem('modArmorBandolierSchematic', {
+Item('modArmorBandolierSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -733,7 +733,7 @@ ReplaceItem('modArmorBandolierSchematic', {
     },
 })
 
-ReplaceItem('modArmorWaterPurifierSchematic', {
+Item('modArmorWaterPurifierSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -748,7 +748,7 @@ ReplaceItem('modArmorWaterPurifierSchematic', {
     },
 })
 
-ReplaceItem('modArmorHelmetLightSchematic', {
+Item('modArmorHelmetLightSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -763,7 +763,7 @@ ReplaceItem('modArmorHelmetLightSchematic', {
     },
 })
 
-ReplaceItem('modFuelTankSmallSchematic', {
+Item('modFuelTankSmallSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -778,7 +778,7 @@ ReplaceItem('modFuelTankSmallSchematic', {
     },
 })
 
-ReplaceItem('modFuelTankLargeSchematic', {
+Item('modFuelTankLargeSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -793,7 +793,7 @@ ReplaceItem('modFuelTankLargeSchematic', {
     },
 })
 
-ReplaceItem('modRoboticDroneCargoModSchematic', {
+Item('modRoboticDroneCargoModSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -808,7 +808,7 @@ ReplaceItem('modRoboticDroneCargoModSchematic', {
     },
 })
 
-ReplaceItem('modRoboticDroneMedicModSchematic', {
+Item('modRoboticDroneMedicModSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -823,7 +823,7 @@ ReplaceItem('modRoboticDroneMedicModSchematic', {
     },
 })
 
-ReplaceItem('modRoboticDroneHeadlampModSchematic', {
+Item('modRoboticDroneHeadlampModSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -838,7 +838,7 @@ ReplaceItem('modRoboticDroneHeadlampModSchematic', {
     },
 })
 
-ReplaceItem('modRoboticDroneArmorPlatingModSchematic', {
+Item('modRoboticDroneArmorPlatingModSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -853,7 +853,7 @@ ReplaceItem('modRoboticDroneArmorPlatingModSchematic', {
     },
 })
 
-ReplaceItem('modRoboticDroneMoraleBoosterModSchematic', {
+Item('modRoboticDroneMoraleBoosterModSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -868,7 +868,7 @@ ReplaceItem('modRoboticDroneMoraleBoosterModSchematic', {
     },
 })
 
-ReplaceItem('modRoboticDroneStunWeaponModSchematic', {
+Item('modRoboticDroneStunWeaponModSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -883,7 +883,7 @@ ReplaceItem('modRoboticDroneStunWeaponModSchematic', {
     },
 })
 
-ReplaceItem('modVehicleFuelSaverSchematic', {
+Item('modVehicleFuelSaverSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -898,7 +898,7 @@ ReplaceItem('modVehicleFuelSaverSchematic', {
     },
 })
 
-ReplaceItem('modVehicleOffRoadHeadlightsSchematic', {
+Item('modVehicleOffRoadHeadlightsSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -913,7 +913,7 @@ ReplaceItem('modVehicleOffRoadHeadlightsSchematic', {
     },
 })
 
-ReplaceItem('modVehicleSuperChargerSchematic', {
+Item('modVehicleSuperChargerSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -928,7 +928,7 @@ ReplaceItem('modVehicleSuperChargerSchematic', {
     },
 })
 
-ReplaceItem('modVehicleExpandedSeatSchematic', {
+Item('modVehicleExpandedSeatSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -943,7 +943,7 @@ ReplaceItem('modVehicleExpandedSeatSchematic', {
     },
 })
 
-ReplaceItem('modVehicleReserveFuelTankSchematic', {
+Item('modVehicleReserveFuelTankSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -958,7 +958,7 @@ ReplaceItem('modVehicleReserveFuelTankSchematic', {
     },
 })
 
-ReplaceItem('modVehiclePlowSchematic', {
+Item('modVehiclePlowSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -973,7 +973,7 @@ ReplaceItem('modVehiclePlowSchematic', {
     },
 })
 
-ReplaceItem('modVehicleArmorSchematic', {
+Item('modVehicleArmorSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',
@@ -988,7 +988,7 @@ ReplaceItem('modVehicleArmorSchematic', {
     },
 })
 
-ReplaceItem('modVehicleStorageSchematic', {
+Item('modVehicleStorageSchematic', {
     extends = 'schematicNoQualityMaster',
     properties = {
         CreativeMode = 'Player',

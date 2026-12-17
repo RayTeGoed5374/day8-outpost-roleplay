@@ -1,4 +1,4 @@
-ReplaceItem('toolCookingGrill', {
+Item('toolCookingGrill', {
     tags = 'toolCookingGrill,scrap100',
     properties = {
         HoldType = '45',
@@ -43,7 +43,7 @@ ReplaceItem('toolCookingGrill', {
     },
 })
 
-ReplaceItem('toolCookingPot', {
+Item('toolCookingPot', {
     tags = 'toolCookingPot,scrap100',
     properties = {
         CreativeMode = 'Player',
@@ -90,7 +90,7 @@ ReplaceItem('toolCookingPot', {
     },
 })
 
-ReplaceItem('toolBeaker', {
+Item('toolBeaker', {
     tags = 'junk',
     properties = {
         HoldType = '45',
@@ -107,7 +107,7 @@ ReplaceItem('toolBeaker', {
     },
 })
 
-ReplaceItem('toolBellows', {
+Item('toolBellows', {
     tags = 'workstationSkill',
     properties = {
         UnlockedBy = 'craftingWorkstations',
@@ -140,7 +140,7 @@ ReplaceItem('toolBellows', {
     },
 })
 
-ReplaceItem('toolAnvil', {
+Item('toolAnvil', {
     tags = 'toolAnvil,workstationSkill,scrap100',
     properties = {
         UnlockedBy = 'craftingWorkstations',
@@ -175,7 +175,7 @@ ReplaceItem('toolAnvil', {
     },
 })
 
-ReplaceItem('toolForgeCrucible', {
+Item('toolForgeCrucible', {
     tags = 'workstationSkill',
     properties = {
         UnlockedBy = 'craftingWorkstations',
@@ -193,7 +193,7 @@ ReplaceItem('toolForgeCrucible', {
     },
 })
 
-ReplaceItem('toolDewGatherer', {
+Item('toolDewGatherer', {
     tags = 'workstationSkill',
     properties = {
         UnlockedBy = 'craftingWorkstations',
@@ -212,7 +212,7 @@ ReplaceItem('toolDewGatherer', {
     },
 })
 
-ReplaceItem('toolDewTarp', {
+Item('toolDewTarp', {
     tags = 'workstationSkill',
     properties = {
         UnlockedBy = 'craftingWorkstations',
@@ -231,7 +231,7 @@ ReplaceItem('toolDewTarp', {
     },
 })
 
-ReplaceItem('toolDewFilter', {
+Item('toolDewFilter', {
     tags = 'workstationSkill',
     properties = {
         CustomIcon = 'resourceWaterFilter',
@@ -251,7 +251,7 @@ ReplaceItem('toolDewFilter', {
     },
 })
 
-ReplaceItem('toolApiaryExtractor', {
+Item('toolApiaryExtractor', {
     tags = 'workstationSkill',
     properties = {
         UnlockedBy = 'craftingWorkstations',
@@ -270,7 +270,7 @@ ReplaceItem('toolApiaryExtractor', {
     },
 })
 
-ReplaceItem('toolApiaryBroodBox', {
+Item('toolApiaryBroodBox', {
     tags = 'workstationSkill',
     properties = {
         UnlockedBy = 'craftingWorkstations',
@@ -289,7 +289,7 @@ ReplaceItem('toolApiaryBroodBox', {
     },
 })
 
-ReplaceItem('toolApiarySmoker', {
+Item('toolApiarySmoker', {
     tags = 'workstationSkill',
     properties = {
         UnlockedBy = 'craftingWorkstations',
@@ -308,7 +308,7 @@ ReplaceItem('toolApiarySmoker', {
     },
 })
 
-ReplaceItem('toolChickenCoopLamp', {
+Item('toolChickenCoopLamp', {
     tags = 'workstationSkill',
     properties = {
         UnlockedBy = 'craftingWorkstations',
@@ -327,7 +327,7 @@ ReplaceItem('toolChickenCoopLamp', {
     },
 })
 
-ReplaceItem('toolChickenCoopRun', {
+Item('toolChickenCoopRun', {
     tags = 'workstationSkill',
     properties = {
         UnlockedBy = 'craftingWorkstations',
@@ -346,7 +346,7 @@ ReplaceItem('toolChickenCoopRun', {
     },
 })
 
-ReplaceItem('toolChickenCoopNestingBox', {
+Item('toolChickenCoopNestingBox', {
     tags = 'workstationSkill',
     properties = {
         UnlockedBy = 'craftingWorkstations',
@@ -365,7 +365,7 @@ ReplaceItem('toolChickenCoopNestingBox', {
     },
 })
 
-ReplaceItem('toolTerrainModelerAdmin', {
+Item('toolTerrainModelerAdmin', {
     properties = {
         CreativeMode = 'Dev',
         DisplayType = 'melee',

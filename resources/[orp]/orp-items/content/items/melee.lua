@@ -1,4 +1,4 @@
-ReplaceItem('meleeToolRepairT0StoneAxe', {
+Item('meleeToolRepairT0StoneAxe', {
     tags = 'T0,axe,melee,light,tool,longShaft,repairTool,miningTool,attStrength,perkMiner69r,perkMotherLode,perkTheHuntsman,canHaveCosmetic,harvestingSkill,corpseRemoval',
     properties = {
         DisplayType = 'meleeRepairTool',
@@ -153,7 +153,7 @@ ReplaceItem('meleeToolRepairT0StoneAxe', {
     },
 })
 
-ReplaceItem('meleeToolRepairT0TazasStoneAxe', {
+Item('meleeToolRepairT0TazasStoneAxe', {
     extends = 'meleeToolRepairT0StoneAxe',
     tags = 'T0,axe,melee,light,tool,longShaft,tazas,repairTool,miningTool,attStrength,perkMiner69r,perkMotherLode,perkTheHuntsman,canHaveCosmetic,harvestingSkill,corpseRemoval',
     properties = {
@@ -265,7 +265,7 @@ ReplaceItem('meleeToolRepairT0TazasStoneAxe', {
     },
 })
 
-ReplaceItem('meleeToolRepairT1ClawHammer', {
+Item('meleeToolRepairT1ClawHammer', {
     tags = 'T1,melee,light,tool,repairTool,longshaft,attStrength,perkMiner69r,perkMotherLode,canHaveCosmetic,repairingTools,scrap100',
     properties = {
         PreviousTechItem = 'meleeToolRepairT0StoneAxe,meleeToolRepairT0TazasStoneAxe',
@@ -378,7 +378,7 @@ ReplaceItem('meleeToolRepairT1ClawHammer', {
     },
 })
 
-ReplaceItem('meleeToolRepairT3Nailgun', {
+Item('meleeToolRepairT3Nailgun', {
     tags = 'T3,tool,nailgun,sideAttachments,repairTool,attStrength,perkMiner69r,canHaveCosmetic,noMods,repairingSkill',
     properties = {
         PreviousTechItem = 'meleeToolRepairT1ClawHammer',
@@ -495,7 +495,7 @@ ReplaceItem('meleeToolRepairT3Nailgun', {
     },
 })
 
-ReplaceItem('meleeToolAxeT1IronFireaxe', {
+Item('meleeToolAxeT1IronFireaxe', {
     tags = 'T1,axe,melee,grunting,medium,tool,longShaft,attStrength,perkMiner69r,perkMotherLode,canHaveCosmetic,harvestingSkill,corpseRemoval,scrap100',
     properties = {
         PreviousTechItem = 'meleeToolRepairT0StoneAxe,meleeToolRepairT0TazasStoneAxe',
@@ -665,7 +665,7 @@ ReplaceItem('meleeToolAxeT1IronFireaxe', {
     },
 })
 
-ReplaceItem('meleeToolAxeT2SteelAxe', {
+Item('meleeToolAxeT2SteelAxe', {
     extends = 'meleeToolAxeT1IronFireaxe',
     tags = 'T2,axe,melee,grunting,medium,tool,longShaft,attStrength,perkMiner69r,perkMotherLode,canHaveCosmetic,harvestingSkill,corpseRemoval',
     properties = {
@@ -793,7 +793,7 @@ ReplaceItem('meleeToolAxeT2SteelAxe', {
     },
 })
 
-ReplaceItem('meleeToolPickT1IronPickaxe', {
+Item('meleeToolPickT1IronPickaxe', {
     tags = 'T1,melee,grunting,medium,tool,longShaft,attStrength,perkMiner69r,perkMotherLode,miningTool,canHaveCosmetic,harvestingSkill,scrap100',
     properties = {
         PreviousTechItem = 'meleeToolRepairT0StoneAxe,meleeToolRepairT0TazasStoneAxe',
@@ -948,7 +948,7 @@ ReplaceItem('meleeToolPickT1IronPickaxe', {
     },
 })
 
-ReplaceItem('meleeToolPickT2SteelPickaxe', {
+Item('meleeToolPickT2SteelPickaxe', {
     extends = 'meleeToolPickT1IronPickaxe',
     tags = 'T2,melee,grunting,medium,tool,longShaft,attStrength,perkMiner69r,perkMotherLode,miningTool,canHaveCosmetic,harvestingSkill',
     properties = {
@@ -1087,7 +1087,7 @@ ReplaceItem('meleeToolPickT2SteelPickaxe', {
     },
 })
 
-ReplaceItem('meleeToolShovelT0StoneShovel', {
+Item('meleeToolShovelT0StoneShovel', {
     tags = 'T0,melee,grunting,medium,tool,longShaft,shovel,attStrength,perkMiner69r,perkMotherLode,canHaveCosmetic,harvestingSkill',
     properties = {
         DisplayType = 'melee',
@@ -1232,7 +1232,7 @@ ReplaceItem('meleeToolShovelT0StoneShovel', {
     },
 })
 
-ReplaceItem('meleeToolShovelT1IronShovel', {
+Item('meleeToolShovelT1IronShovel', {
     extends = 'meleeToolShovelT0StoneShovel',
     tags = 'T1,melee,grunting,medium,tool,longShaft,shovel,attStrength,perkMiner69r,perkMotherLode,canHaveCosmetic,harvestingSkill,scrap100',
     properties = {
@@ -1371,7 +1371,7 @@ ReplaceItem('meleeToolShovelT1IronShovel', {
     },
 })
 
-ReplaceItem('meleeToolShovelT2SteelShovel', {
+Item('meleeToolShovelT2SteelShovel', {
     extends = 'meleeToolShovelT1IronShovel',
     tags = 'T2,melee,grunting,medium,tool,longShaft,shovel,attStrength,perkMiner69r,perkMotherLode,canHaveCosmetic,harvestingSkill',
     properties = {
@@ -1511,7 +1511,7 @@ ReplaceItem('meleeToolShovelT2SteelShovel', {
     },
 })
 
-ReplaceItem('meleeToolAxeT3Chainsaw', {
+Item('meleeToolAxeT3Chainsaw', {
     tags = 'T3,melee,heavy,tool,motorTool,attStrength,perkMiner69r,perkMotherLode,chainsaw,canHaveCosmetic,harvestingSkill,corpseRemoval',
     properties = {
         PreviousTechItem = 'meleeToolAxeT2SteelAxe',
@@ -1677,7 +1677,7 @@ ReplaceItem('meleeToolAxeT3Chainsaw', {
     },
 })
 
-ReplaceItem('meleeToolPickT3Auger', {
+Item('meleeToolPickT3Auger', {
     tags = 'T3,melee,heavy,tool,motorTool,attStrength,perkMiner69r,perkMotherLode,miningTool,canHaveCosmetic,harvestingSkill',
     properties = {
         PreviousTechItem = 'meleeToolPickT2SteelPickaxe',
@@ -1843,7 +1843,7 @@ ReplaceItem('meleeToolPickT3Auger', {
     },
 })
 
-ReplaceItem('meleeToolSalvageT1Wrench', {
+Item('meleeToolSalvageT1Wrench', {
     tags = 'blunt,melee,grunting,light,tool,longShaft,attPerception,perkSalvageOperations,canHaveCosmetic,salvageTool,salvagingSkill,scrap100',
     properties = {
         DisplayType = 'melee',
@@ -1968,7 +1968,7 @@ ReplaceItem('meleeToolSalvageT1Wrench', {
     },
 })
 
-ReplaceItem('meleeToolSalvageT2Ratchet', {
+Item('meleeToolSalvageT2Ratchet', {
     tags = 'T2,blunt,melee,grunting,light,tool,attPerception,perkSalvageOperations,canHaveCosmetic,salvageTool,salvagingSkill',
     properties = {
         PreviousTechItem = 'meleeToolSalvageT1Wrench',
@@ -2089,7 +2089,7 @@ ReplaceItem('meleeToolSalvageT2Ratchet', {
     },
 })
 
-ReplaceItem('meleeToolSalvageT3ImpactDriver', {
+Item('meleeToolSalvageT3ImpactDriver', {
     tags = 'T3,blunt,melee,grunting,light,tool,attPerception,perkSalvageOperations,canHaveCosmetic,salvageTool,salvagingSkill',
     properties = {
         PreviousTechItem = 'meleeToolSalvageT2Ratchet',
@@ -2212,7 +2212,7 @@ ReplaceItem('meleeToolSalvageT3ImpactDriver', {
     },
 })
 
-ReplaceItem('meleeWpnBladeT0BoneKnife', {
+Item('meleeWpnBladeT0BoneKnife', {
     tags = 'T0,knife,melee,grunting,light,perkFlurryOfAgility,weapon,meleeWeapon,attAgility,perkDeepCuts,perkTheHuntsman,canHaveCosmetic,bladeSkill,corpseRemoval',
     properties = {
         DisplayType = 'meleeKnife',
@@ -2362,7 +2362,7 @@ ReplaceItem('meleeWpnBladeT0BoneKnife', {
     },
 })
 
-ReplaceItem('meleeWpnBladeT1HuntingKnife', {
+Item('meleeWpnBladeT1HuntingKnife', {
     tags = 'T1,knife,melee,grunting,light,perkFlurryOfAgility,weapon,meleeWeapon,attAgility,perkDeepCuts,perkTheHuntsman,canHaveCosmetic,bladeSkill,corpseRemoval,scrap100',
     properties = {
         PreviousTechItem = 'meleeWpnBladeT0BoneKnife',
@@ -2514,7 +2514,7 @@ ReplaceItem('meleeWpnBladeT1HuntingKnife', {
     },
 })
 
-ReplaceItem('meleeWpnBladeT1CandyKnife', {
+Item('meleeWpnBladeT1CandyKnife', {
     tags = 'T1,knife,melee,grunting,light,perkFlurryOfAgility,weapon,meleeWeapon,attAgility,perkDeepCuts,perkTheHuntsman,canHaveCosmetic,bladeSkill,corpseRemoval',
     properties = {
         PreviousTechItem = 'meleeWpnBladeT0BoneKnife',
@@ -2664,7 +2664,7 @@ ReplaceItem('meleeWpnBladeT1CandyKnife', {
     },
 })
 
-ReplaceItem('meleeWpnBladeT3Machete', {
+Item('meleeWpnBladeT3Machete', {
     tags = 'T3,machete,melee,grunting,light,longShaft,perkFlurryOfAgility,weapon,meleeWeapon,attAgility,perkDeepCuts,perkTheHuntsman,canHaveCosmetic,bladeSkill,corpseRemoval',
     properties = {
         PreviousTechItem = 'meleeWpnBladeT1HuntingKnife',
@@ -2814,7 +2814,7 @@ ReplaceItem('meleeWpnBladeT3Machete', {
     },
 })
 
-ReplaceItem('meleeWpnClubT0WoodenClub', {
+Item('meleeWpnClubT0WoodenClub', {
     tags = 'T0,blunt,club,melee,grunting,light,longShaft,perkFlurryOfStrength,weapon,meleeWeapon,attStrength,perkPummelPete,canHaveCosmetic,clubSkill',
     properties = {
         DisplayType = 'melee',
@@ -2950,7 +2950,7 @@ ReplaceItem('meleeWpnClubT0WoodenClub', {
     },
 })
 
-ReplaceItem('meleeWpnClubT1BaseballBat', {
+Item('meleeWpnClubT1BaseballBat', {
     tags = 'T1,blunt,club,melee,grunting,light,longShaft,perkFlurryOfStrength,weapon,meleeWeapon,attStrength,perkPummelPete,canHaveCosmetic,clubSkill',
     properties = {
         PreviousTechItem = 'meleeWpnClubT0WoodenClub',
@@ -3087,7 +3087,7 @@ ReplaceItem('meleeWpnClubT1BaseballBat', {
     },
 })
 
-ReplaceItem('meleeWpnClubT1CandyClub', {
+Item('meleeWpnClubT1CandyClub', {
     tags = 'T1,blunt,club,melee,grunting,light,longShaft,perkFlurryOfStrength,weapon,meleeWeapon,attStrength,perkPummelPete,canHaveCosmetic,clubSkill',
     properties = {
         PreviousTechItem = 'meleeWpnClubT0WoodenClub',
@@ -3210,7 +3210,7 @@ ReplaceItem('meleeWpnClubT1CandyClub', {
     },
 })
 
-ReplaceItem('meleeWpnClubT3SteelClub', {
+Item('meleeWpnClubT3SteelClub', {
     tags = 'T3,blunt,club,melee,grunting,light,longShaft,perkFlurryOfStrength,weapon,meleeWeapon,attStrength,perkPummelPete,canHaveCosmetic,clubSkill',
     properties = {
         PreviousTechItem = 'meleeWpnClubT1BaseballBat',
@@ -3348,7 +3348,7 @@ ReplaceItem('meleeWpnClubT3SteelClub', {
     },
 })
 
-ReplaceItem('meleeWpnBatonT0PipeBaton', {
+Item('meleeWpnBatonT0PipeBaton', {
     tags = 'T0,melee,grunting,light,perkFlurryOfIntellect,weapon,meleeWeapon,noStunEffect,attIntellect,perkElectrocutioner,canHaveCosmetic,roboticsSkill,meleeIntellect,batonJunkie,scrap100',
     properties = {
         DisplayType = 'melee',
@@ -3483,7 +3483,7 @@ ReplaceItem('meleeWpnBatonT0PipeBaton', {
     },
 })
 
-ReplaceItem('meleeWpnBatonT2StunBaton', {
+Item('meleeWpnBatonT2StunBaton', {
     tags = 'T2,melee,grunting,light,perkFlurryOfIntellect,weapon,meleeWeapon,attIntellect,perkElectrocutioner,canHaveCosmetic,roboticsSkill,stunBaton,meleeIntellect,batonJunkie',
     properties = {
         PreviousTechItem = 'meleeWpnBatonT0PipeBaton',
@@ -3835,7 +3835,7 @@ ReplaceItem('meleeWpnBatonT2StunBaton', {
     },
 })
 
-ReplaceItem('meleeWpnSpearT0StoneSpear', {
+Item('meleeWpnSpearT0StoneSpear', {
     tags = 'T0,melee,grunting,medium,weapon,meleeWeapon,longShaft,attPerception,perkJavelinMaster,perkFlurryOfPerception,canHaveCosmetic,spearSkill',
     properties = {
         DisplayType = 'meleeSpear',
@@ -3971,7 +3971,7 @@ ReplaceItem('meleeWpnSpearT0StoneSpear', {
     },
 })
 
-ReplaceItem('meleeWpnSpearT1IronSpear', {
+Item('meleeWpnSpearT1IronSpear', {
     extends = 'meleeWpnSpearT0StoneSpear',
     tags = 'T1,melee,grunting,medium,weapon,meleeWeapon,longShaft,attPerception,perkJavelinMaster,perkFlurryOfPerception,canHaveCosmetic,spearSkill,scrap100',
     properties = {
@@ -4081,7 +4081,7 @@ ReplaceItem('meleeWpnSpearT1IronSpear', {
     },
 })
 
-ReplaceItem('meleeWpnSpearT3SteelSpear', {
+Item('meleeWpnSpearT3SteelSpear', {
     extends = 'meleeWpnSpearT1IronSpear',
     tags = 'T3,melee,grunting,medium,weapon,meleeWeapon,longShaft,attPerception,perkJavelinMaster,perkFlurryOfPerception,canHaveCosmetic,spearSkill',
     properties = {
@@ -4190,7 +4190,7 @@ ReplaceItem('meleeWpnSpearT3SteelSpear', {
     },
 })
 
-ReplaceItem('meleeWpnSledgeT0StoneSledgehammer', {
+Item('meleeWpnSledgeT0StoneSledgehammer', {
     tags = 'T0,blunt,melee,grunting,heavy,sledge,weapon,meleeWeapon,longShaft,attStrength,perkSkullCrusher,perkFlurryOfStrength,canHaveCosmetic,sledgeSkill',
     properties = {
         DisplayType = 'meleeHeavy',
@@ -4332,7 +4332,7 @@ ReplaceItem('meleeWpnSledgeT0StoneSledgehammer', {
     },
 })
 
-ReplaceItem('meleeWpnSledgeT1IronSledgehammer', {
+Item('meleeWpnSledgeT1IronSledgehammer', {
     tags = 'T1,blunt,melee,grunting,heavy,sledge,weapon,meleeWeapon,longShaft,attStrength,perkSkullCrusher,perkFlurryOfStrength,canHaveCosmetic,sledgeSkill,scrap100',
     properties = {
         PreviousTechItem = 'meleeWpnSledgeT0StoneSledgehammer',
@@ -4474,7 +4474,7 @@ ReplaceItem('meleeWpnSledgeT1IronSledgehammer', {
     },
 })
 
-ReplaceItem('meleeWpnSledgeT3SteelSledgehammer', {
+Item('meleeWpnSledgeT3SteelSledgehammer', {
     tags = 'T3,blunt,melee,grunting,heavy,sledge,weapon,meleeWeapon,longShaft,attStrength,perkSkullCrusher,perkFlurryOfStrength,canHaveCosmetic,sledgeSkill',
     properties = {
         PreviousTechItem = 'meleeWpnSledgeT1IronSledgehammer',
@@ -4617,7 +4617,7 @@ ReplaceItem('meleeWpnSledgeT3SteelSledgehammer', {
     },
 })
 
-ReplaceItem('meleeWpnKnucklesT0LeatherKnuckles', {
+Item('meleeWpnKnucklesT0LeatherKnuckles', {
     tags = 'T0,blunt,melee,grunting,light,perkFlurryOfFortitude,weapon,attFortitude,perkBrawler,noBlades,canHaveCosmetic,knuckleSkill',
     properties = {
         Material = 'MleatherKnuckles',
@@ -4749,7 +4749,7 @@ ReplaceItem('meleeWpnKnucklesT0LeatherKnuckles', {
     },
 })
 
-ReplaceItem('meleeWpnKnucklesT1IronKnuckles', {
+Item('meleeWpnKnucklesT1IronKnuckles', {
     tags = 'T1,blunt,melee,grunting,light,perkFlurryOfFortitude,weapon,attFortitude,perkBrawler,noBlades,canHaveCosmetic,knuckleSkill,scrap100',
     properties = {
         PreviousTechItem = 'meleeWpnKnucklesT0LeatherKnuckles',
@@ -4889,7 +4889,7 @@ ReplaceItem('meleeWpnKnucklesT1IronKnuckles', {
     },
 })
 
-ReplaceItem('meleeWpnKnucklesT3SteelKnuckles', {
+Item('meleeWpnKnucklesT3SteelKnuckles', {
     extends = 'meleeWpnKnucklesT1IronKnuckles',
     tags = 'T3,blunt,melee,grunting,light,perkFlurryOfFortitude,weapon,attFortitude,perkBrawler,canHaveCosmetic,knuckleSkill,corpseRemoval',
     properties = {
@@ -5008,7 +5008,7 @@ ReplaceItem('meleeWpnKnucklesT3SteelKnuckles', {
     },
 })
 
-ReplaceItem('meleeToolFlashlight02', {
+Item('meleeToolFlashlight02', {
     tags = 'blunt,melee,grunting,light,tool,noMods',
     properties = {
         DisplayType = 'simpleTool',
@@ -5086,7 +5086,7 @@ ReplaceItem('meleeToolFlashlight02', {
     },
 })
 
-ReplaceItem('meleeToolTorch', {
+Item('meleeToolTorch', {
     tags = 'blunt,melee,tool,weapon,meleeWeapon,heldTorch,noMods',
     properties = {
         DisplayType = 'meleeTorch',
@@ -5183,7 +5183,7 @@ ReplaceItem('meleeToolTorch', {
     },
 })
 
-ReplaceItem('meleeToolWireTool', {
+Item('meleeToolWireTool', {
     tags = 'tool,noMods,electricianSkill,scrap100',
     properties = {
         HoldType = '52',
@@ -5220,7 +5220,7 @@ ReplaceItem('meleeToolWireTool', {
     },
 })
 
-ReplaceItem('meleeToolPaintTool', {
+Item('meleeToolPaintTool', {
     tags = 'tool,noMods',
     properties = {
         CreativeMode = 'Player',
@@ -5278,7 +5278,7 @@ ReplaceItem('meleeToolPaintTool', {
     },
 })
 
-ReplaceItem('meleeHandMaster', {
+Item('meleeHandMaster', {
     tags = 'blunt,melee,light,perkFlurryOfFortitude',
     properties = {
         CreativeMode = 'None',
@@ -5305,7 +5305,7 @@ ReplaceItem('meleeHandMaster', {
     },
 })
 
-ReplaceItem('meleeHandPlayer', {
+Item('meleeHandPlayer', {
     extends = 'meleeHandMaster',
     tags = 'blunt,melee,grunting,light,perkFlurryOfFortitude,attFortitude,perkBrawler',
     properties = {
@@ -5380,7 +5380,7 @@ ReplaceItem('meleeHandPlayer', {
     },
 })
 
-ReplaceItem('meleeHandZombie01', {
+Item('meleeHandZombie01', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -5403,7 +5403,7 @@ ReplaceItem('meleeHandZombie01', {
     },
 })
 
-ReplaceItem('meleeHandZombieTest', {
+Item('meleeHandZombieTest', {
     properties = {
         CreativeMode = 'None',
         Action0 = {
@@ -5424,7 +5424,7 @@ ReplaceItem('meleeHandZombieTest', {
     },
 })
 
-ReplaceItem('meleeHandZombieBalancingDummy', {
+Item('meleeHandZombieBalancingDummy', {
     extends = 'meleeHandZombie01',
     properties = {
         CreativeMode = 'None',
@@ -5454,7 +5454,7 @@ ReplaceItem('meleeHandZombieBalancingDummy', {
     },
 })
 
-ReplaceItem('meleeHandZombie02', {
+Item('meleeHandZombie02', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -5477,7 +5477,7 @@ ReplaceItem('meleeHandZombie02', {
     },
 })
 
-ReplaceItem('meleeHandZombieFeral', {
+Item('meleeHandZombieFeral', {
     extends = 'meleeHandZombie01',
     properties = {
         CreativeMode = 'None',
@@ -5498,7 +5498,7 @@ ReplaceItem('meleeHandZombieFeral', {
     },
 })
 
-ReplaceItem('meleeHandZombie02Feral', {
+Item('meleeHandZombie02Feral', {
     extends = 'meleeHandZombie02',
     properties = {
         CreativeMode = 'None',
@@ -5520,7 +5520,7 @@ ReplaceItem('meleeHandZombie02Feral', {
     },
 })
 
-ReplaceItem('meleeHandZombieCharged', {
+Item('meleeHandZombieCharged', {
     extends = 'meleeHandZombie01',
     properties = {
         CreativeMode = 'None',
@@ -5541,7 +5541,7 @@ ReplaceItem('meleeHandZombieCharged', {
     },
 })
 
-ReplaceItem('meleeHandZombieInfernal', {
+Item('meleeHandZombieInfernal', {
     extends = 'meleeHandZombie01',
     properties = {
         CreativeMode = 'None',
@@ -5562,7 +5562,7 @@ ReplaceItem('meleeHandZombieInfernal', {
     },
 })
 
-ReplaceItem('meleeHandZombieShort', {
+Item('meleeHandZombieShort', {
     extends = 'meleeHandZombie01',
     properties = {
         CreativeMode = 'None',
@@ -5585,7 +5585,7 @@ ReplaceItem('meleeHandZombieShort', {
     },
 })
 
-ReplaceItem('meleeHandZombieShortFeral', {
+Item('meleeHandZombieShortFeral', {
     extends = 'meleeHandZombieFeral',
     properties = {
         CreativeMode = 'None',
@@ -5607,7 +5607,7 @@ ReplaceItem('meleeHandZombieShortFeral', {
     },
 })
 
-ReplaceItem('meleeHandZombieBurning', {
+Item('meleeHandZombieBurning', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -5631,7 +5631,7 @@ ReplaceItem('meleeHandZombieBurning', {
     },
 })
 
-ReplaceItem('meleeHandZombieBurningFeral', {
+Item('meleeHandZombieBurningFeral', {
     extends = 'meleeHandZombieBurning',
     properties = {
         CreativeMode = 'None',
@@ -5655,7 +5655,7 @@ ReplaceItem('meleeHandZombieBurningFeral', {
     },
 })
 
-ReplaceItem('meleeHandZombieBurningCharged', {
+Item('meleeHandZombieBurningCharged', {
     extends = 'meleeHandZombie01',
     properties = {
         CreativeMode = 'None',
@@ -5678,7 +5678,7 @@ ReplaceItem('meleeHandZombieBurningCharged', {
     },
 })
 
-ReplaceItem('meleeHandZombieBurningInfernal', {
+Item('meleeHandZombieBurningInfernal', {
     extends = 'meleeHandZombie01',
     properties = {
         CreativeMode = 'None',
@@ -5701,7 +5701,7 @@ ReplaceItem('meleeHandZombieBurningInfernal', {
     },
 })
 
-ReplaceItem('meleeHandZombieBurningCrawler', {
+Item('meleeHandZombieBurningCrawler', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -5725,7 +5725,7 @@ ReplaceItem('meleeHandZombieBurningCrawler', {
     },
 })
 
-ReplaceItem('meleeHandZombieCop', {
+Item('meleeHandZombieCop', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -5772,7 +5772,7 @@ ReplaceItem('meleeHandZombieCop', {
     },
 })
 
-ReplaceItem('meleeHandZombieCopFeral', {
+Item('meleeHandZombieCopFeral', {
     extends = 'meleeHandZombieCop',
     properties = {
         CreativeMode = 'None',
@@ -5799,7 +5799,7 @@ ReplaceItem('meleeHandZombieCopFeral', {
     },
 })
 
-ReplaceItem('meleeHandZombieCopRadiated', {
+Item('meleeHandZombieCopRadiated', {
     extends = 'meleeHandZombieCopFeral',
     properties = {
         CreativeMode = 'None',
@@ -5822,7 +5822,7 @@ ReplaceItem('meleeHandZombieCopRadiated', {
     },
 })
 
-ReplaceItem('meleeHandzombieMutated', {
+Item('meleeHandzombieMutated', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -5872,7 +5872,7 @@ ReplaceItem('meleeHandzombieMutated', {
     },
 })
 
-ReplaceItem('meleeHandzombieMutatedFeral', {
+Item('meleeHandzombieMutatedFeral', {
     extends = 'meleeHandzombieMutated',
     properties = {
         CreativeMode = 'None',
@@ -5919,7 +5919,7 @@ ReplaceItem('meleeHandzombieMutatedFeral', {
     },
 })
 
-ReplaceItem('meleeHandzombieMutatedRadiated', {
+Item('meleeHandzombieMutatedRadiated', {
     extends = 'meleeHandzombieMutated',
     properties = {
         CreativeMode = 'None',
@@ -5967,7 +5967,7 @@ ReplaceItem('meleeHandzombieMutatedRadiated', {
     },
 })
 
-ReplaceItem('meleeHandzombieMutatedCharged', {
+Item('meleeHandzombieMutatedCharged', {
     extends = 'meleeHandzombieMutated',
     properties = {
         CreativeMode = 'None',
@@ -6014,7 +6014,7 @@ ReplaceItem('meleeHandzombieMutatedCharged', {
     },
 })
 
-ReplaceItem('meleeHandzombieMutatedInfernal', {
+Item('meleeHandzombieMutatedInfernal', {
     extends = 'meleeHandzombieMutated',
     properties = {
         CreativeMode = 'None',
@@ -6062,7 +6062,7 @@ ReplaceItem('meleeHandzombieMutatedInfernal', {
     },
 })
 
-ReplaceItem('meleeHandZombieRancher', {
+Item('meleeHandZombieRancher', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -6096,7 +6096,7 @@ ReplaceItem('meleeHandZombieRancher', {
     },
 })
 
-ReplaceItem('meleeHandZombieRancherFeral', {
+Item('meleeHandZombieRancherFeral', {
     extends = 'meleeHandZombieRancher',
     properties = {
         CreativeMode = 'None',
@@ -6107,7 +6107,7 @@ ReplaceItem('meleeHandZombieRancherFeral', {
     },
 })
 
-ReplaceItem('meleeHandZombieRancherCharged', {
+Item('meleeHandZombieRancherCharged', {
     extends = 'meleeHandZombieRancher',
     properties = {
         CreativeMode = 'None',
@@ -6118,7 +6118,7 @@ ReplaceItem('meleeHandZombieRancherCharged', {
     },
 })
 
-ReplaceItem('meleeHandZombieRancherInfernal', {
+Item('meleeHandZombieRancherInfernal', {
     extends = 'meleeHandZombieRancher',
     properties = {
         CreativeMode = 'None',
@@ -6129,7 +6129,7 @@ ReplaceItem('meleeHandZombieRancherInfernal', {
     },
 })
 
-ReplaceItem('meleeHandZombieChuck', {
+Item('meleeHandZombieChuck', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -6171,7 +6171,7 @@ ReplaceItem('meleeHandZombieChuck', {
     },
 })
 
-ReplaceItem('meleeHandZombieChuckFeral', {
+Item('meleeHandZombieChuckFeral', {
     extends = 'meleeHandZombieChuck',
     properties = {
         CreativeMode = 'None',
@@ -6202,7 +6202,7 @@ ReplaceItem('meleeHandZombieChuckFeral', {
     },
 })
 
-ReplaceItem('meleeHandZombieChuckCharged', {
+Item('meleeHandZombieChuckCharged', {
     extends = 'meleeHandZombieChuck',
     properties = {
         CreativeMode = 'None',
@@ -6233,7 +6233,7 @@ ReplaceItem('meleeHandZombieChuckCharged', {
     },
 })
 
-ReplaceItem('meleeHandZombieChuckInfernal', {
+Item('meleeHandZombieChuckInfernal', {
     extends = 'meleeHandZombieChuck',
     properties = {
         CreativeMode = 'None',
@@ -6264,7 +6264,7 @@ ReplaceItem('meleeHandZombieChuckInfernal', {
     },
 })
 
-ReplaceItem('meleeHandAnimalZombieDog', {
+Item('meleeHandAnimalZombieDog', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -6288,7 +6288,7 @@ ReplaceItem('meleeHandAnimalZombieDog', {
     },
 })
 
-ReplaceItem('meleeHandZombieStrong', {
+Item('meleeHandZombieStrong', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -6309,7 +6309,7 @@ ReplaceItem('meleeHandZombieStrong', {
     },
 })
 
-ReplaceItem('meleeHandZombieDemolition', {
+Item('meleeHandZombieDemolition', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -6326,7 +6326,7 @@ ReplaceItem('meleeHandZombieDemolition', {
     },
 })
 
-ReplaceItem('meleeHandZombieStrongFeral', {
+Item('meleeHandZombieStrongFeral', {
     extends = 'meleeHandZombieStrong',
     properties = {
         CreativeMode = 'None',
@@ -6347,7 +6347,7 @@ ReplaceItem('meleeHandZombieStrongFeral', {
     },
 })
 
-ReplaceItem('meleeHandAnimalBear', {
+Item('meleeHandAnimalBear', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -6368,7 +6368,7 @@ ReplaceItem('meleeHandAnimalBear', {
     },
 })
 
-ReplaceItem('meleeHandAnimalLittleBear', {
+Item('meleeHandAnimalLittleBear', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -6389,7 +6389,7 @@ ReplaceItem('meleeHandAnimalLittleBear', {
     },
 })
 
-ReplaceItem('meleeHandAnimalZombieBear', {
+Item('meleeHandAnimalZombieBear', {
     extends = 'meleeHandAnimalBear',
     properties = {
         CreativeMode = 'None',
@@ -6411,7 +6411,7 @@ ReplaceItem('meleeHandAnimalZombieBear', {
     },
 })
 
-ReplaceItem('meleeHandZombieHazMat', {
+Item('meleeHandZombieHazMat', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -6431,7 +6431,7 @@ ReplaceItem('meleeHandZombieHazMat', {
     },
 })
 
-ReplaceItem('meleeHandZombieHazMatFeral', {
+Item('meleeHandZombieHazMatFeral', {
     extends = 'meleeHandZombieHazMat',
     properties = {
         CreativeMode = 'None',
@@ -6452,7 +6452,7 @@ ReplaceItem('meleeHandZombieHazMatFeral', {
     },
 })
 
-ReplaceItem('meleeHandZombieWorker', {
+Item('meleeHandZombieWorker', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -6473,7 +6473,7 @@ ReplaceItem('meleeHandZombieWorker', {
     },
 })
 
-ReplaceItem('meleeHandZombieWorkerFeral', {
+Item('meleeHandZombieWorkerFeral', {
     extends = 'meleeHandZombieWorker',
     properties = {
         CreativeMode = 'None',
@@ -6495,7 +6495,7 @@ ReplaceItem('meleeHandZombieWorkerFeral', {
     },
 })
 
-ReplaceItem('meleeHandZombiePartyGirl', {
+Item('meleeHandZombiePartyGirl', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -6515,7 +6515,7 @@ ReplaceItem('meleeHandZombiePartyGirl', {
     },
 })
 
-ReplaceItem('meleeHandZombiePartyGirlFeral', {
+Item('meleeHandZombiePartyGirlFeral', {
     extends = 'meleeHandZombiePartyGirl',
     properties = {
         CreativeMode = 'None',
@@ -6536,7 +6536,7 @@ ReplaceItem('meleeHandZombiePartyGirlFeral', {
     },
 })
 
-ReplaceItem('meleeHandAnimalCoyote', {
+Item('meleeHandAnimalCoyote', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -6557,7 +6557,7 @@ ReplaceItem('meleeHandAnimalCoyote', {
     },
 })
 
-ReplaceItem('meleeHandAnimalInsectSwarm', {
+Item('meleeHandAnimalInsectSwarm', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -6582,7 +6582,7 @@ ReplaceItem('meleeHandAnimalInsectSwarm', {
     },
 })
 
-ReplaceItem('meleeHandAnimalBeeSwarm', {
+Item('meleeHandAnimalBeeSwarm', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -6603,7 +6603,7 @@ ReplaceItem('meleeHandAnimalBeeSwarm', {
     },
 })
 
-ReplaceItem('meleeHandAnimalZombieVulture', {
+Item('meleeHandAnimalZombieVulture', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -6626,7 +6626,7 @@ ReplaceItem('meleeHandAnimalZombieVulture', {
     },
 })
 
-ReplaceItem('meleeHandAnimalZombieVultureRadiated', {
+Item('meleeHandAnimalZombieVultureRadiated', {
     extends = 'meleeHandAnimalZombieVulture',
     properties = {
         CreativeMode = 'None',
@@ -6669,7 +6669,7 @@ ReplaceItem('meleeHandAnimalZombieVultureRadiated', {
     },
 })
 
-ReplaceItem('meleeHandAnimalSnake', {
+Item('meleeHandAnimalSnake', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -6689,7 +6689,7 @@ ReplaceItem('meleeHandAnimalSnake', {
     },
 })
 
-ReplaceItem('meleeHandAnimalWolf', {
+Item('meleeHandAnimalWolf', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -6710,7 +6710,7 @@ ReplaceItem('meleeHandAnimalWolf', {
     },
 })
 
-ReplaceItem('meleeHandAnimalDireWolf', {
+Item('meleeHandAnimalDireWolf', {
     extends = 'meleeHandAnimalWolf',
     properties = {
         CreativeMode = 'None',
@@ -6733,7 +6733,7 @@ ReplaceItem('meleeHandAnimalDireWolf', {
     },
 })
 
-ReplaceItem('meleeHandAnimalMountainLion', {
+Item('meleeHandAnimalMountainLion', {
     extends = 'meleeHandAnimalWolf',
     properties = {
         CreativeMode = 'None',
@@ -6752,7 +6752,7 @@ ReplaceItem('meleeHandAnimalMountainLion', {
     },
 })
 
-ReplaceItem('meleeHandZombieBoar', {
+Item('meleeHandZombieBoar', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -6776,7 +6776,7 @@ ReplaceItem('meleeHandZombieBoar', {
     },
 })
 
-ReplaceItem('meleeHandBossGrace', {
+Item('meleeHandBossGrace', {
     extends = 'meleeHandMaster',
     properties = {
         CreativeMode = 'None',
@@ -6797,7 +6797,7 @@ ReplaceItem('meleeHandBossGrace', {
     },
 })
 
-ReplaceItem('meleeWpnBatonT2StunBatonParts', {
+Item('meleeWpnBatonT2StunBatonParts', {
     extends = 'gunMGT1AK47Parts',
     tags = 'T2,parts,meleeParts,roboticsSkill',
     properties = {
@@ -6805,7 +6805,7 @@ ReplaceItem('meleeWpnBatonT2StunBatonParts', {
     },
 })
 
-ReplaceItem('meleeWpnKnucklesT3SteelKnucklesParts', {
+Item('meleeWpnKnucklesT3SteelKnucklesParts', {
     extends = 'gunMGT1AK47Parts',
     tags = 'T3,parts,meleeParts,knuckleSkill,craftingKnuckles',
     properties = {
@@ -6814,7 +6814,7 @@ ReplaceItem('meleeWpnKnucklesT3SteelKnucklesParts', {
     },
 })
 
-ReplaceItem('meleeWpnBladeT3MacheteParts', {
+Item('meleeWpnBladeT3MacheteParts', {
     extends = 'gunMGT1AK47Parts',
     tags = 'T3,parts,meleeParts,bladeSkill',
     properties = {
@@ -6823,7 +6823,7 @@ ReplaceItem('meleeWpnBladeT3MacheteParts', {
     },
 })
 
-ReplaceItem('meleeWpnSpearT3SteelSpearParts', {
+Item('meleeWpnSpearT3SteelSpearParts', {
     extends = 'gunMGT1AK47Parts',
     tags = 'T3,parts,meleeParts,spearSkill',
     properties = {
@@ -6832,7 +6832,7 @@ ReplaceItem('meleeWpnSpearT3SteelSpearParts', {
     },
 })
 
-ReplaceItem('meleeWpnClubT3SteelClubParts', {
+Item('meleeWpnClubT3SteelClubParts', {
     extends = 'gunMGT1AK47Parts',
     tags = 'T3,parts,meleeParts,clubSkill',
     properties = {
@@ -6841,7 +6841,7 @@ ReplaceItem('meleeWpnClubT3SteelClubParts', {
     },
 })
 
-ReplaceItem('meleeWpnSledgeT3SteelSledgehammerParts', {
+Item('meleeWpnSledgeT3SteelSledgehammerParts', {
     extends = 'gunMGT1AK47Parts',
     tags = 'T3,parts,meleeParts,sledgeSkill',
     properties = {
@@ -6850,7 +6850,7 @@ ReplaceItem('meleeWpnSledgeT3SteelSledgehammerParts', {
     },
 })
 
-ReplaceItem('meleeToolAllSteelParts', {
+Item('meleeToolAllSteelParts', {
     extends = 'gunMGT1AK47Parts',
     tags = 'T2,parts,meleeParts,harvestingSkill,repairingSkill,salvagingSkill',
     properties = {
@@ -6859,7 +6859,7 @@ ReplaceItem('meleeToolAllSteelParts', {
     },
 })
 
-ReplaceItem('meleeToolAxeT3ChainsawParts', {
+Item('meleeToolAxeT3ChainsawParts', {
     extends = 'gunMGT1AK47Parts',
     tags = 'T3,parts,meleeParts,harvestingSkill,repairingSkill,salvagingSkill',
     properties = {
@@ -6868,7 +6868,7 @@ ReplaceItem('meleeToolAxeT3ChainsawParts', {
     },
 })
 
-ReplaceItem('meleeToolPaintToolAdmin', {
+Item('meleeToolPaintToolAdmin', {
     tags = 'admin,noMods',
     properties = {
         CreativeMode = 'Dev',
@@ -6924,7 +6924,7 @@ ReplaceItem('meleeToolPaintToolAdmin', {
     },
 })
 
-ReplaceItem('meleeToolSalvageWrenchAdmin', {
+Item('meleeToolSalvageWrenchAdmin', {
     extends = 'meleeToolSalvageT1Wrench',
     tags = 'blunt,melee,grunting,light,tool,attPerception,perkSalvageOperations,admin,noMods',
     properties = {
@@ -6957,7 +6957,7 @@ ReplaceItem('meleeToolSalvageWrenchAdmin', {
     },
 })
 
-ReplaceItem('meleeToolBlockReplaceTool', {
+Item('meleeToolBlockReplaceTool', {
     tags = 'tool,noMods',
     properties = {
         CustomIcon = 'meleeToolSalvageT1Wrench',
@@ -7003,7 +7003,7 @@ ReplaceItem('meleeToolBlockReplaceTool', {
     },
 })
 
-ReplaceItem('meleeToolHammerOfGodAdmin', {
+Item('meleeToolHammerOfGodAdmin', {
     tags = 'melee,light,tool,attStrength,perkMiner69r,perkMotherLode,admin,noMods',
     properties = {
         CreativeMode = 'Dev',

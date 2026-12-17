@@ -1,4 +1,4 @@
-ReplaceItem('foodBurntSmoothie', {
+Item('foodBurntSmoothie', {
     tags = 'food,foodSkill,farmerFoodBonus',
     properties = {
         CustomIcon = 'blackLungSerum',
@@ -61,7 +61,7 @@ ReplaceItem('foodBurntSmoothie', {
     },
 })
 
-ReplaceItem('foodOasisSmoothie', {
+Item('foodOasisSmoothie', {
     tags = 'food,foodSkill,farmerFoodBonus',
     properties = {
         CustomIcon = 'sunstrokeTonic',
@@ -134,7 +134,7 @@ ReplaceItem('foodOasisSmoothie', {
     },
 })
 
-ReplaceItem('foodFrostbiteSmoothie', {
+Item('foodFrostbiteSmoothie', {
     tags = 'food,foodSkill,farmerFoodBonus',
     properties = {
         CustomIcon = 'scorcherStew',
@@ -207,7 +207,7 @@ ReplaceItem('foodFrostbiteSmoothie', {
     },
 })
 
-ReplaceItem('foodAtomicSmoothie', {
+Item('foodAtomicSmoothie', {
     tags = 'food,foodSkill,farmerFoodBonus',
     properties = {
         CustomIcon = 'falloutFlush',
@@ -270,7 +270,7 @@ ReplaceItem('foodAtomicSmoothie', {
     },
 })
 
-ReplaceItem('foodHoney', {
+Item('foodHoney', {
     tags = 'food,medical,medicalSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '3',
@@ -307,7 +307,7 @@ ReplaceItem('foodHoney', {
     },
 })
 
-ReplaceItem('foodCanBeef', {
+Item('foodCanBeef', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '14',
@@ -341,7 +341,7 @@ ReplaceItem('foodCanBeef', {
     },
 })
 
-ReplaceItem('foodCanChicken', {
+Item('foodCanChicken', {
     extends = 'foodCanBeef',
     properties = {
         Meshfile = '@:Other/Items/Food/cannedFood_ChickenPrefab.prefab',
@@ -360,7 +360,7 @@ ReplaceItem('foodCanChicken', {
     },
 })
 
-ReplaceItem('foodCanLamb', {
+Item('foodCanLamb', {
     extends = 'foodCanBeef',
     properties = {
         Meshfile = '@:Other/Items/Food/cannedFood_LambPrefab.prefab',
@@ -379,7 +379,7 @@ ReplaceItem('foodCanLamb', {
     },
 })
 
-ReplaceItem('foodCanCatfood', {
+Item('foodCanCatfood', {
     extends = 'foodCanBeef',
     properties = {
         Meshfile = '@:Other/Items/Food/cannedFood_CatFoodPrefab.prefab',
@@ -401,7 +401,7 @@ ReplaceItem('foodCanCatfood', {
     },
 })
 
-ReplaceItem('foodCanDogfood', {
+Item('foodCanDogfood', {
     extends = 'foodCanBeef',
     properties = {
         Meshfile = '@:Other/Items/Food/cannedFood_DogFoodPrefab.prefab',
@@ -423,7 +423,7 @@ ReplaceItem('foodCanDogfood', {
     },
 })
 
-ReplaceItem('foodCanChili', {
+Item('foodCanChili', {
     extends = 'foodCanBeef',
     properties = {
         Meshfile = '@:Other/Items/Food/cannedFood_StashChiliPrefab.prefab',
@@ -444,7 +444,7 @@ ReplaceItem('foodCanChili', {
     },
 })
 
-ReplaceItem('foodCanTuna', {
+Item('foodCanTuna', {
     extends = 'foodCanBeef',
     properties = {
         Meshfile = '@:Other/Items/Food/cannedFood_TunaPrefab.prefab',
@@ -466,7 +466,7 @@ ReplaceItem('foodCanTuna', {
     },
 })
 
-ReplaceItem('foodCanSham', {
+Item('foodCanSham', {
     extends = 'foodCanBeef',
     properties = {
         Meshfile = '@:Other/Items/Food/cannedFood_ShamPrefab.prefab',
@@ -486,7 +486,7 @@ ReplaceItem('foodCanSham', {
     },
 })
 
-ReplaceItem('foodCanPasta', {
+Item('foodCanPasta', {
     extends = 'foodCanBeef',
     properties = {
         Meshfile = '@:Other/Items/Food/cannedFood_SpaghettiPrefab.prefab',
@@ -507,7 +507,7 @@ ReplaceItem('foodCanPasta', {
     },
 })
 
-ReplaceItem('foodCanSalmon', {
+Item('foodCanSalmon', {
     extends = 'foodCanBeef',
     properties = {
         Meshfile = '@:Other/Items/Food/cannedFood_SalmonPrefab.prefab',
@@ -526,7 +526,7 @@ ReplaceItem('foodCanSalmon', {
     },
 })
 
-ReplaceItem('foodCanMiso', {
+Item('foodCanMiso', {
     extends = 'foodCanBeef',
     properties = {
         Meshfile = '@:Other/Items/Food/cannedFood_MisoSoupPrefab.prefab',
@@ -550,7 +550,7 @@ ReplaceItem('foodCanMiso', {
     },
 })
 
-ReplaceItem('foodCanPeas', {
+Item('foodCanPeas', {
     extends = 'foodCanMiso',
     properties = {
         Meshfile = '@:Other/Items/Food/cannedFood_PeasPrefab.prefab',
@@ -573,7 +573,7 @@ ReplaceItem('foodCanPeas', {
     },
 })
 
-ReplaceItem('foodCanPears', {
+Item('foodCanPears', {
     extends = 'foodCanMiso',
     properties = {
         Meshfile = '@:Other/Items/Food/cannedFood_PearsPrefab.prefab',
@@ -596,7 +596,7 @@ ReplaceItem('foodCanPears', {
     },
 })
 
-ReplaceItem('foodCanSoup', {
+Item('foodCanSoup', {
     extends = 'foodCanMiso',
     properties = {
         Meshfile = '@:Other/Items/Food/cannedFood_NoodleSoupPrefab.prefab',
@@ -619,7 +619,7 @@ ReplaceItem('foodCanSoup', {
     },
 })
 
-ReplaceItem('foodCanStock', {
+Item('foodCanStock', {
     extends = 'foodCanMiso',
     properties = {
         Meshfile = '@:Other/Items/Food/cannedFood_01Prefab.prefab',
@@ -642,7 +642,7 @@ ReplaceItem('foodCanStock', {
     },
 })
 
-ReplaceItem('foodCornOnTheCob', {
+Item('foodCornOnTheCob', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -682,7 +682,7 @@ ReplaceItem('foodCornOnTheCob', {
     },
 })
 
-ReplaceItem('foodCornBread', {
+Item('foodCornBread', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -722,7 +722,7 @@ ReplaceItem('foodCornBread', {
     },
 })
 
-ReplaceItem('foodShamSandwich', {
+Item('foodShamSandwich', {
     tags = 'food,foodSkill,fitness',
     properties = {
         HoldType = '31',
@@ -763,7 +763,7 @@ ReplaceItem('foodShamSandwich', {
     },
 })
 
-ReplaceItem('foodCharredMeat', {
+Item('foodCharredMeat', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -802,7 +802,7 @@ ReplaceItem('foodCharredMeat', {
     },
 })
 
-ReplaceItem('foodGrilledMeat', {
+Item('foodGrilledMeat', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -840,7 +840,7 @@ ReplaceItem('foodGrilledMeat', {
     },
 })
 
-ReplaceItem('foodBoiledMeat', {
+Item('foodBoiledMeat', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -881,7 +881,7 @@ ReplaceItem('foodBoiledMeat', {
     },
 })
 
-ReplaceItem('foodChickenWings', {
+Item('foodChickenWings', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -929,7 +929,7 @@ ReplaceItem('foodChickenWings', {
     },
 })
 
-ReplaceItem('foodChickenNuggets', {
+Item('foodChickenNuggets', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -973,7 +973,7 @@ ReplaceItem('foodChickenNuggets', {
     },
 })
 
-ReplaceItem('foodAshChickenStew', {
+Item('foodAshChickenStew', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -1014,7 +1014,7 @@ ReplaceItem('foodAshChickenStew', {
     },
 })
 
-ReplaceItem('foodRoadrunnerChickenJerky', {
+Item('foodRoadrunnerChickenJerky', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -1060,7 +1060,7 @@ ReplaceItem('foodRoadrunnerChickenJerky', {
     },
 })
 
-ReplaceItem('foodMeatStew', {
+Item('foodMeatStew', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -1101,7 +1101,7 @@ ReplaceItem('foodMeatStew', {
     },
 })
 
-ReplaceItem('foodSteakAndPotato', {
+Item('foodSteakAndPotato', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '21',
@@ -1141,7 +1141,7 @@ ReplaceItem('foodSteakAndPotato', {
     },
 })
 
-ReplaceItem('foodHoneyGlazedSham', {
+Item('foodHoneyGlazedSham', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '21',
@@ -1186,7 +1186,7 @@ ReplaceItem('foodHoneyGlazedSham', {
     },
 })
 
-ReplaceItem('foodHoneyBrisket', {
+Item('foodHoneyBrisket', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '21',
@@ -1231,7 +1231,7 @@ ReplaceItem('foodHoneyBrisket', {
     },
 })
 
-ReplaceItem('foodShamChowder', {
+Item('foodShamChowder', {
     extends = 'foodMeatStew',
     properties = {
         HoldType = '31',
@@ -1267,7 +1267,7 @@ ReplaceItem('foodShamChowder', {
     },
 })
 
-ReplaceItem('foodHoboStew', {
+Item('foodHoboStew', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -1308,7 +1308,7 @@ ReplaceItem('foodHoboStew', {
     },
 })
 
-ReplaceItem('foodFishTacos', {
+Item('foodFishTacos', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -1348,7 +1348,7 @@ ReplaceItem('foodFishTacos', {
     },
 })
 
-ReplaceItem('foodChiliDog', {
+Item('foodChiliDog', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -1388,7 +1388,7 @@ ReplaceItem('foodChiliDog', {
     },
 })
 
-ReplaceItem('foodBakedPotato', {
+Item('foodBakedPotato', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -1429,7 +1429,7 @@ ReplaceItem('foodBakedPotato', {
     },
 })
 
-ReplaceItem('foodBlueberryPie', {
+Item('foodBlueberryPie', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -1469,7 +1469,7 @@ ReplaceItem('foodBlueberryPie', {
     },
 })
 
-ReplaceItem('foodPumpkinPie', {
+Item('foodPumpkinPie', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -1509,7 +1509,7 @@ ReplaceItem('foodPumpkinPie', {
     },
 })
 
-ReplaceItem('foodPumpkinCheesecake', {
+Item('foodPumpkinCheesecake', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -1556,7 +1556,7 @@ ReplaceItem('foodPumpkinCheesecake', {
     },
 })
 
-ReplaceItem('foodPumpkinBread', {
+Item('foodPumpkinBread', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -1596,7 +1596,7 @@ ReplaceItem('foodPumpkinBread', {
     },
 })
 
-ReplaceItem('foodGumboStew', {
+Item('foodGumboStew', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -1637,7 +1637,7 @@ ReplaceItem('foodGumboStew', {
     },
 })
 
-ReplaceItem('foodShepardsPie', {
+Item('foodShepardsPie', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '21',
@@ -1677,7 +1677,7 @@ ReplaceItem('foodShepardsPie', {
     },
 })
 
-ReplaceItem('foodSpaghetti', {
+Item('foodSpaghetti', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '21',
@@ -1719,7 +1719,7 @@ ReplaceItem('foodSpaghetti', {
     },
 })
 
-ReplaceItem('foodTunaFishGravyToast', {
+Item('foodTunaFishGravyToast', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -1759,7 +1759,7 @@ ReplaceItem('foodTunaFishGravyToast', {
     },
 })
 
-ReplaceItem('foodEggBoiled', {
+Item('foodEggBoiled', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -1798,7 +1798,7 @@ ReplaceItem('foodEggBoiled', {
     },
 })
 
-ReplaceItem('foodBaconAndEggs', {
+Item('foodBaconAndEggs', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -1836,7 +1836,7 @@ ReplaceItem('foodBaconAndEggs', {
     },
 })
 
-ReplaceItem('foodVegetableStew', {
+Item('foodVegetableStew', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -1877,7 +1877,7 @@ ReplaceItem('foodVegetableStew', {
     },
 })
 
-ReplaceItem('foodRawMeat', {
+Item('foodRawMeat', {
     tags = 'food,foodSkill,fitness',
     properties = {
         HoldType = '31',
@@ -1919,7 +1919,7 @@ ReplaceItem('foodRawMeat', {
     },
 })
 
-ReplaceItem('foodRawMeatBundle', {
+Item('foodRawMeatBundle', {
     properties = {
         CustomIcon = 'foodRawMeatBundle',
         ItemTypeIcon = 'bundle',
@@ -1943,7 +1943,7 @@ ReplaceItem('foodRawMeatBundle', {
     },
 })
 
-ReplaceItem('foodRottingFlesh', {
+Item('foodRottingFlesh', {
     tags = 'food,foodSkill,fitness',
     properties = {
         HoldType = '31',
@@ -1984,7 +1984,7 @@ ReplaceItem('foodRottingFlesh', {
     },
 })
 
-ReplaceItem('foodEgg', {
+Item('foodEgg', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -2017,7 +2017,7 @@ ReplaceItem('foodEgg', {
     },
 })
 
-ReplaceItem('foodCornMeal', {
+Item('foodCornMeal', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -2052,7 +2052,7 @@ ReplaceItem('foodCornMeal', {
     },
 })
 
-ReplaceItem('foodCropBlueberries', {
+Item('foodCropBlueberries', {
     tags = 'food,foodSkill,fitness',
     properties = {
         HoldType = '31',
@@ -2081,7 +2081,7 @@ ReplaceItem('foodCropBlueberries', {
     },
 })
 
-ReplaceItem('foodCropCorn', {
+Item('foodCropCorn', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -2114,7 +2114,7 @@ ReplaceItem('foodCropCorn', {
     },
 })
 
-ReplaceItem('foodCropGraceCorn', {
+Item('foodCropGraceCorn', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         CustomIcon = 'foodCropCorn',
@@ -2150,7 +2150,7 @@ ReplaceItem('foodCropGraceCorn', {
     },
 })
 
-ReplaceItem('foodCropPotato', {
+Item('foodCropPotato', {
     tags = 'food,foodSkill,fitness',
     properties = {
         HoldType = '31',
@@ -2179,7 +2179,7 @@ ReplaceItem('foodCropPotato', {
     },
 })
 
-ReplaceItem('foodCropMushrooms', {
+Item('foodCropMushrooms', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -2212,7 +2212,7 @@ ReplaceItem('foodCropMushrooms', {
     },
 })
 
-ReplaceItem('foodCropMushroomsRadiated', {
+Item('foodCropMushroomsRadiated', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '31',
@@ -2248,7 +2248,7 @@ ReplaceItem('foodCropMushroomsRadiated', {
     },
 })
 
-ReplaceItem('foodCropYuccaFruit', {
+Item('foodCropYuccaFruit', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         DisplayType = 'foodRaw',
@@ -2281,7 +2281,7 @@ ReplaceItem('foodCropYuccaFruit', {
     },
 })
 
-ReplaceItem('foodCropPumpkin', {
+Item('foodCropPumpkin', {
     tags = 'food,foodSkill,fitness,farmerFoodBonus',
     properties = {
         CustomIcon = 'plantedPumpkin3Harvest',
@@ -2315,7 +2315,7 @@ ReplaceItem('foodCropPumpkin', {
     },
 })
 
-ReplaceItem('foodCanShamSchematic', {
+Item('foodCanShamSchematic', {
     extends = 'schematicNoQualityRecipeMaster',
     properties = {
         CreativeMode = 'Player',
@@ -2330,7 +2330,7 @@ ReplaceItem('foodCanShamSchematic', {
     },
 })
 
-ReplaceItem('foodSkillMagazine', {
+Item('foodSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'foodCSM,csm',
     properties = {

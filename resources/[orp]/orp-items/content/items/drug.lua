@@ -1,4 +1,4 @@
-ReplaceItem('drugVitamins', {
+Item('drugVitamins', {
     tags = 'medical,medicalSkill,fitness',
     properties = {
         DisplayType = 'medicalVitamins',
@@ -32,7 +32,7 @@ ReplaceItem('drugVitamins', {
     },
 })
 
-ReplaceItem('drugPainkillers', {
+Item('drugPainkillers', {
     tags = 'medical,medicalSkill,fitness',
     properties = {
         DisplayType = 'medicalPainkillers',
@@ -71,7 +71,7 @@ ReplaceItem('drugPainkillers', {
     },
 })
 
-ReplaceItem('drugHerbalAntibiotics', {
+Item('drugHerbalAntibiotics', {
     tags = 'medical,medicalSkill,fitness',
     properties = {
         HoldType = '16',
@@ -101,7 +101,7 @@ ReplaceItem('drugHerbalAntibiotics', {
     },
 })
 
-ReplaceItem('drugAntibiotics', {
+Item('drugAntibiotics', {
     tags = 'medical,medicalSkill,fitness',
     properties = {
         HoldType = '16',
@@ -130,7 +130,7 @@ ReplaceItem('drugAntibiotics', {
     },
 })
 
-ReplaceItem('drugSteroids', {
+Item('drugSteroids', {
     extends = 'drugPainkillers',
     properties = {
         DisplayType = 'drugSteroids',
@@ -162,7 +162,7 @@ ReplaceItem('drugSteroids', {
     },
 })
 
-ReplaceItem('drugRecog', {
+Item('drugRecog', {
     tags = 'medical,medicalSkill,fitness',
     properties = {
         DisplayType = 'drugRecog',
@@ -196,7 +196,7 @@ ReplaceItem('drugRecog', {
     },
 })
 
-ReplaceItem('drugFortBites', {
+Item('drugFortBites', {
     extends = 'drugRecog',
     properties = {
         DisplayType = 'drugFortBites',
@@ -218,7 +218,7 @@ ReplaceItem('drugFortBites', {
     },
 })
 
-ReplaceItem('drugAtomJunkies', {
+Item('drugAtomJunkies', {
     tags = 'medical,fitness',
     properties = {
         DisplayType = 'drugAtomJunkies',
@@ -253,7 +253,7 @@ ReplaceItem('drugAtomJunkies', {
     },
 })
 
-ReplaceItem('drugCovertCats', {
+Item('drugCovertCats', {
     extends = 'drugAtomJunkies',
     properties = {
         DisplayType = 'drugCovertCats',
@@ -275,7 +275,7 @@ ReplaceItem('drugCovertCats', {
     },
 })
 
-ReplaceItem('drugEyeKandy', {
+Item('drugEyeKandy', {
     extends = 'drugAtomJunkies',
     properties = {
         DisplayType = 'drugEyeKandy',
@@ -298,7 +298,7 @@ ReplaceItem('drugEyeKandy', {
     },
 })
 
-ReplaceItem('drugHackers', {
+Item('drugHackers', {
     extends = 'drugAtomJunkies',
     properties = {
         DisplayType = 'drugHackers',
@@ -320,7 +320,7 @@ ReplaceItem('drugHackers', {
     },
 })
 
-ReplaceItem('drugHealthBar', {
+Item('drugHealthBar', {
     extends = 'drugAtomJunkies',
     properties = {
         DisplayType = 'drugHealthBar',
@@ -344,7 +344,7 @@ ReplaceItem('drugHealthBar', {
     },
 })
 
-ReplaceItem('drugJailBreakers', {
+Item('drugJailBreakers', {
     extends = 'drugAtomJunkies',
     properties = {
         DisplayType = 'drugJailBreakers',
@@ -366,7 +366,7 @@ ReplaceItem('drugJailBreakers', {
     },
 })
 
-ReplaceItem('drugNerdTats', {
+Item('drugNerdTats', {
     extends = 'drugAtomJunkies',
     properties = {
         DisplayType = 'drugNerdTats',
@@ -388,7 +388,7 @@ ReplaceItem('drugNerdTats', {
     },
 })
 
-ReplaceItem('drugOhShitzDrops', {
+Item('drugOhShitzDrops', {
     extends = 'drugAtomJunkies',
     properties = {
         DisplayType = 'drugOhShitzDrops',
@@ -410,7 +410,7 @@ ReplaceItem('drugOhShitzDrops', {
     },
 })
 
-ReplaceItem('drugRockBusters', {
+Item('drugRockBusters', {
     extends = 'drugAtomJunkies',
     properties = {
         DisplayType = 'drugRockBusters',
@@ -432,7 +432,7 @@ ReplaceItem('drugRockBusters', {
     },
 })
 
-ReplaceItem('drugSkullCrushers', {
+Item('drugSkullCrushers', {
     extends = 'drugAtomJunkies',
     properties = {
         DisplayType = 'drugSkullCrushers',
@@ -454,7 +454,7 @@ ReplaceItem('drugSkullCrushers', {
     },
 })
 
-ReplaceItem('drugSugarButts', {
+Item('drugSugarButts', {
     extends = 'drugAtomJunkies',
     properties = {
         DisplayType = 'drugSugarButts',

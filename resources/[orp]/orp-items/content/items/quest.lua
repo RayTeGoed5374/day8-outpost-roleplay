@@ -1,4 +1,4 @@
-ReplaceItem('questMaster', {
+Item('questMaster', {
     properties = {
         CreativeMode = 'None',
         HoldType = '21',
@@ -21,7 +21,7 @@ ReplaceItem('questMaster', {
     },
 })
 
-ReplaceItem('questItem', {
+Item('questItem', {
     properties = {
         Class = 'ItemClassQuest',
         CustomIcon = 'missingIcon',
@@ -38,7 +38,7 @@ ReplaceItem('questItem', {
     },
 })
 
-ReplaceItem('questRewardBundleMaster', {
+Item('questRewardBundleMaster', {
     properties = {
         CreativeMode = 'None',
         CustomIcon = 'resourcePaper',
@@ -61,7 +61,7 @@ ReplaceItem('questRewardBundleMaster', {
     },
 })
 
-ReplaceItem('questRewardPipePistolBundle', {
+Item('questRewardPipePistolBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -76,7 +76,7 @@ ReplaceItem('questRewardPipePistolBundle', {
     },
 })
 
-ReplaceItem('questRewardPipeShotgunBundle', {
+Item('questRewardPipeShotgunBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -91,7 +91,7 @@ ReplaceItem('questRewardPipeShotgunBundle', {
     },
 })
 
-ReplaceItem('questRewardPipeRifleBundle', {
+Item('questRewardPipeRifleBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -106,7 +106,7 @@ ReplaceItem('questRewardPipeRifleBundle', {
     },
 })
 
-ReplaceItem('questRewardPipeMachineGunBundle', {
+Item('questRewardPipeMachineGunBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -121,7 +121,7 @@ ReplaceItem('questRewardPipeMachineGunBundle', {
     },
 })
 
-ReplaceItem('questRewardPipeBatonBundle', {
+Item('questRewardPipeBatonBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -136,7 +136,7 @@ ReplaceItem('questRewardPipeBatonBundle', {
     },
 })
 
-ReplaceItem('questRewardSteelKnuckleCraftingBundle', {
+Item('questRewardSteelKnuckleCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -151,7 +151,7 @@ ReplaceItem('questRewardSteelKnuckleCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardMacheteCraftingBundle', {
+Item('questRewardMacheteCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -166,7 +166,7 @@ ReplaceItem('questRewardMacheteCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardSteelClubCraftingBundle', {
+Item('questRewardSteelClubCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -181,7 +181,7 @@ ReplaceItem('questRewardSteelClubCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardSteelSledgehammerCraftingBundle', {
+Item('questRewardSteelSledgehammerCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -196,7 +196,7 @@ ReplaceItem('questRewardSteelSledgehammerCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardBowCraftingBundle', {
+Item('questRewardBowCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -211,7 +211,7 @@ ReplaceItem('questRewardBowCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardSteelSpearCraftingBundle', {
+Item('questRewardSteelSpearCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -226,7 +226,7 @@ ReplaceItem('questRewardSteelSpearCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardHandgunCraftingBundle', {
+Item('questRewardHandgunCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -241,7 +241,7 @@ ReplaceItem('questRewardHandgunCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardShotgunCraftingBundle', {
+Item('questRewardShotgunCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -256,7 +256,7 @@ ReplaceItem('questRewardShotgunCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardRifleCraftingBundle', {
+Item('questRewardRifleCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -271,7 +271,7 @@ ReplaceItem('questRewardRifleCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardMachineGunCraftingBundle', {
+Item('questRewardMachineGunCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -286,7 +286,7 @@ ReplaceItem('questRewardMachineGunCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardRocketLauncherCraftingBundle', {
+Item('questRewardRocketLauncherCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -301,7 +301,7 @@ ReplaceItem('questRewardRocketLauncherCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardBatonCraftingBundle', {
+Item('questRewardBatonCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -316,7 +316,7 @@ ReplaceItem('questRewardBatonCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardRoboticsCraftingBundle', {
+Item('questRewardRoboticsCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -331,7 +331,7 @@ ReplaceItem('questRewardRoboticsCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardSteelToolsCraftingBundle', {
+Item('questRewardSteelToolsCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -346,7 +346,7 @@ ReplaceItem('questRewardSteelToolsCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardMotorToolsCraftingBundle', {
+Item('questRewardMotorToolsCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -361,7 +361,7 @@ ReplaceItem('questRewardMotorToolsCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardLegendarySteelKnuckleCraftingBundle', {
+Item('questRewardLegendarySteelKnuckleCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -376,7 +376,7 @@ ReplaceItem('questRewardLegendarySteelKnuckleCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardLegendaryMacheteCraftingBundle', {
+Item('questRewardLegendaryMacheteCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -391,7 +391,7 @@ ReplaceItem('questRewardLegendaryMacheteCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardLegendarySteelClubCraftingBundle', {
+Item('questRewardLegendarySteelClubCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -406,7 +406,7 @@ ReplaceItem('questRewardLegendarySteelClubCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardLegendarySteelSledgehammerCraftingBundle', {
+Item('questRewardLegendarySteelSledgehammerCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -421,7 +421,7 @@ ReplaceItem('questRewardLegendarySteelSledgehammerCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardLegendaryBowCraftingBundle', {
+Item('questRewardLegendaryBowCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -436,7 +436,7 @@ ReplaceItem('questRewardLegendaryBowCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardLegendarySteelSpearCraftingBundle', {
+Item('questRewardLegendarySteelSpearCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -451,7 +451,7 @@ ReplaceItem('questRewardLegendarySteelSpearCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardLegendaryHandgunCraftingBundle', {
+Item('questRewardLegendaryHandgunCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -466,7 +466,7 @@ ReplaceItem('questRewardLegendaryHandgunCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardLegendaryShotgunCraftingBundle', {
+Item('questRewardLegendaryShotgunCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -481,7 +481,7 @@ ReplaceItem('questRewardLegendaryShotgunCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardLegendaryRifleCraftingBundle', {
+Item('questRewardLegendaryRifleCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -496,7 +496,7 @@ ReplaceItem('questRewardLegendaryRifleCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardLegendaryMachineGunCraftingBundle', {
+Item('questRewardLegendaryMachineGunCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -511,7 +511,7 @@ ReplaceItem('questRewardLegendaryMachineGunCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardLegendaryRocketLauncherCraftingBundle', {
+Item('questRewardLegendaryRocketLauncherCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -526,7 +526,7 @@ ReplaceItem('questRewardLegendaryRocketLauncherCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardLegendaryBatonCraftingBundle', {
+Item('questRewardLegendaryBatonCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -541,7 +541,7 @@ ReplaceItem('questRewardLegendaryBatonCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardLegendaryRoboticsCraftingBundle', {
+Item('questRewardLegendaryRoboticsCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -556,7 +556,7 @@ ReplaceItem('questRewardLegendaryRoboticsCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardLegendarySteelToolsCraftingBundle', {
+Item('questRewardLegendarySteelToolsCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -571,7 +571,7 @@ ReplaceItem('questRewardLegendarySteelToolsCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardLegendaryMotorToolsCraftingBundle', {
+Item('questRewardLegendaryMotorToolsCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -586,7 +586,7 @@ ReplaceItem('questRewardLegendaryMotorToolsCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardAmmoCraftingBundle', {
+Item('questRewardAmmoCraftingBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -601,7 +601,7 @@ ReplaceItem('questRewardAmmoCraftingBundle', {
     },
 })
 
-ReplaceItem('questRewardT0HandgunBundle', {
+Item('questRewardT0HandgunBundle', {
     extends = 'questRewardBundleMaster',
     tags = 'handgunSkill',
     properties = {
@@ -617,7 +617,7 @@ ReplaceItem('questRewardT0HandgunBundle', {
     },
 })
 
-ReplaceItem('questRewardT0RifleBundle', {
+Item('questRewardT0RifleBundle', {
     extends = 'questRewardBundleMaster',
     tags = 'rifleSkill',
     properties = {
@@ -633,7 +633,7 @@ ReplaceItem('questRewardT0RifleBundle', {
     },
 })
 
-ReplaceItem('questRewardT0ShotgunBundle', {
+Item('questRewardT0ShotgunBundle', {
     extends = 'questRewardBundleMaster',
     tags = 'shotgunSkill',
     properties = {
@@ -649,7 +649,7 @@ ReplaceItem('questRewardT0ShotgunBundle', {
     },
 })
 
-ReplaceItem('questRewardT0MachineGunBundle', {
+Item('questRewardT0MachineGunBundle', {
     extends = 'questRewardBundleMaster',
     tags = 'machinegunSkill',
     properties = {
@@ -665,7 +665,7 @@ ReplaceItem('questRewardT0MachineGunBundle', {
     },
 })
 
-ReplaceItem('questRewardT1HandgunBundle', {
+Item('questRewardT1HandgunBundle', {
     extends = 'questRewardBundleMaster',
     tags = 'handgunSkill',
     properties = {
@@ -681,7 +681,7 @@ ReplaceItem('questRewardT1HandgunBundle', {
     },
 })
 
-ReplaceItem('questRewardT1ShotgunBundle', {
+Item('questRewardT1ShotgunBundle', {
     extends = 'questRewardBundleMaster',
     tags = 'shotgunSkill',
     properties = {
@@ -697,7 +697,7 @@ ReplaceItem('questRewardT1ShotgunBundle', {
     },
 })
 
-ReplaceItem('questRewardT1RifleBundle', {
+Item('questRewardT1RifleBundle', {
     extends = 'questRewardBundleMaster',
     tags = 'rifleSkill',
     properties = {
@@ -713,7 +713,7 @@ ReplaceItem('questRewardT1RifleBundle', {
     },
 })
 
-ReplaceItem('questRewardT1MachineGunBundle', {
+Item('questRewardT1MachineGunBundle', {
     extends = 'questRewardBundleMaster',
     tags = 'machinegunSkill',
     properties = {
@@ -729,7 +729,7 @@ ReplaceItem('questRewardT1MachineGunBundle', {
     },
 })
 
-ReplaceItem('questRewardT2HandgunBundle', {
+Item('questRewardT2HandgunBundle', {
     extends = 'questRewardBundleMaster',
     tags = 'handgunSkill',
     properties = {
@@ -745,7 +745,7 @@ ReplaceItem('questRewardT2HandgunBundle', {
     },
 })
 
-ReplaceItem('questRewardT2ShotgunBundle', {
+Item('questRewardT2ShotgunBundle', {
     extends = 'questRewardBundleMaster',
     tags = 'shotgunSkill',
     properties = {
@@ -761,7 +761,7 @@ ReplaceItem('questRewardT2ShotgunBundle', {
     },
 })
 
-ReplaceItem('questRewardT2RifleBundle', {
+Item('questRewardT2RifleBundle', {
     extends = 'questRewardBundleMaster',
     tags = 'rifleSkill',
     properties = {
@@ -777,7 +777,7 @@ ReplaceItem('questRewardT2RifleBundle', {
     },
 })
 
-ReplaceItem('questRewardT2MachineGunBundle', {
+Item('questRewardT2MachineGunBundle', {
     extends = 'questRewardBundleMaster',
     tags = 'machinegunSkill',
     properties = {
@@ -793,7 +793,7 @@ ReplaceItem('questRewardT2MachineGunBundle', {
     },
 })
 
-ReplaceItem('questRewardT3HandgunBundle', {
+Item('questRewardT3HandgunBundle', {
     extends = 'questRewardBundleMaster',
     tags = 'handgunSkill',
     properties = {
@@ -809,7 +809,7 @@ ReplaceItem('questRewardT3HandgunBundle', {
     },
 })
 
-ReplaceItem('questRewardT3SMGBundle', {
+Item('questRewardT3SMGBundle', {
     extends = 'questRewardBundleMaster',
     tags = 'machinegunSkill',
     properties = {
@@ -825,7 +825,7 @@ ReplaceItem('questRewardT3SMGBundle', {
     },
 })
 
-ReplaceItem('questRewardT3ShotgunBundle', {
+Item('questRewardT3ShotgunBundle', {
     extends = 'questRewardBundleMaster',
     tags = 'shotgunSkill',
     properties = {
@@ -841,7 +841,7 @@ ReplaceItem('questRewardT3ShotgunBundle', {
     },
 })
 
-ReplaceItem('questRewardT3RifleBundle', {
+Item('questRewardT3RifleBundle', {
     extends = 'questRewardBundleMaster',
     tags = 'rifleSkill',
     properties = {
@@ -857,7 +857,7 @@ ReplaceItem('questRewardT3RifleBundle', {
     },
 })
 
-ReplaceItem('questRewardT3MachineGunBundle', {
+Item('questRewardT3MachineGunBundle', {
     extends = 'questRewardBundleMaster',
     tags = 'machinegunSkill',
     properties = {
@@ -873,7 +873,7 @@ ReplaceItem('questRewardT3MachineGunBundle', {
     },
 })
 
-ReplaceItem('questRewardT3HandgunLegendaryBundle', {
+Item('questRewardT3HandgunLegendaryBundle', {
     extends = 'questRewardBundleMaster',
     tags = 'handgunSkill',
     properties = {
@@ -889,7 +889,7 @@ ReplaceItem('questRewardT3HandgunLegendaryBundle', {
     },
 })
 
-ReplaceItem('questRewardT3SMGLegendaryBundle', {
+Item('questRewardT3SMGLegendaryBundle', {
     extends = 'questRewardBundleMaster',
     tags = 'machinegunSkill',
     properties = {
@@ -905,7 +905,7 @@ ReplaceItem('questRewardT3SMGLegendaryBundle', {
     },
 })
 
-ReplaceItem('questRewardT3ShotgunLegendaryBundle', {
+Item('questRewardT3ShotgunLegendaryBundle', {
     extends = 'questRewardBundleMaster',
     tags = 'shotgunSkill',
     properties = {
@@ -921,7 +921,7 @@ ReplaceItem('questRewardT3ShotgunLegendaryBundle', {
     },
 })
 
-ReplaceItem('questRewardT3RifleLegendaryBundle', {
+Item('questRewardT3RifleLegendaryBundle', {
     extends = 'questRewardBundleMaster',
     tags = 'rifleSkill',
     properties = {
@@ -937,7 +937,7 @@ ReplaceItem('questRewardT3RifleLegendaryBundle', {
     },
 })
 
-ReplaceItem('questRewardT3MachineGunLegendaryBundle', {
+Item('questRewardT3MachineGunLegendaryBundle', {
     extends = 'questRewardBundleMaster',
     tags = 'machinegunSkill',
     properties = {
@@ -953,7 +953,7 @@ ReplaceItem('questRewardT3MachineGunLegendaryBundle', {
     },
 })
 
-ReplaceItem('questRewardT1BookBundle', {
+Item('questRewardT1BookBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -972,7 +972,7 @@ ReplaceItem('questRewardT1BookBundle', {
     },
 })
 
-ReplaceItem('questRewardT2BookBundle', {
+Item('questRewardT2BookBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -991,7 +991,7 @@ ReplaceItem('questRewardT2BookBundle', {
     },
 })
 
-ReplaceItem('questRewardT3BookBundle', {
+Item('questRewardT3BookBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1010,7 +1010,7 @@ ReplaceItem('questRewardT3BookBundle', {
     },
 })
 
-ReplaceItem('questRewardT4BookBundle', {
+Item('questRewardT4BookBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1029,7 +1029,7 @@ ReplaceItem('questRewardT4BookBundle', {
     },
 })
 
-ReplaceItem('questRewardT5BookBundle', {
+Item('questRewardT5BookBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1048,7 +1048,7 @@ ReplaceItem('questRewardT5BookBundle', {
     },
 })
 
-ReplaceItem('questRewardT1SkillMagazineBundle', {
+Item('questRewardT1SkillMagazineBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1065,7 +1065,7 @@ ReplaceItem('questRewardT1SkillMagazineBundle', {
     },
 })
 
-ReplaceItem('questRewardT1TrapsBundle', {
+Item('questRewardT1TrapsBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1080,7 +1080,7 @@ ReplaceItem('questRewardT1TrapsBundle', {
     },
 })
 
-ReplaceItem('questRewardT2TrapsBundle', {
+Item('questRewardT2TrapsBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1095,7 +1095,7 @@ ReplaceItem('questRewardT2TrapsBundle', {
     },
 })
 
-ReplaceItem('questRewardDartTrapBundle', {
+Item('questRewardDartTrapBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1110,7 +1110,7 @@ ReplaceItem('questRewardDartTrapBundle', {
     },
 })
 
-ReplaceItem('questRewardBladeTrapBundle', {
+Item('questRewardBladeTrapBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1125,7 +1125,7 @@ ReplaceItem('questRewardBladeTrapBundle', {
     },
 })
 
-ReplaceItem('questRewardShotgunTurretBundle', {
+Item('questRewardShotgunTurretBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1140,7 +1140,7 @@ ReplaceItem('questRewardShotgunTurretBundle', {
     },
 })
 
-ReplaceItem('questRewardAutoTurretBundle', {
+Item('questRewardAutoTurretBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1155,7 +1155,7 @@ ReplaceItem('questRewardAutoTurretBundle', {
     },
 })
 
-ReplaceItem('questRewardSecuritySystemBundle', {
+Item('questRewardSecuritySystemBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1170,7 +1170,7 @@ ReplaceItem('questRewardSecuritySystemBundle', {
     },
 })
 
-ReplaceItem('questRewardGeneratorBankBundle', {
+Item('questRewardGeneratorBankBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1185,7 +1185,7 @@ ReplaceItem('questRewardGeneratorBankBundle', {
     },
 })
 
-ReplaceItem('questRewardBatteryBankBundle', {
+Item('questRewardBatteryBankBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1200,7 +1200,7 @@ ReplaceItem('questRewardBatteryBankBundle', {
     },
 })
 
-ReplaceItem('questRewardSolarBankBundle', {
+Item('questRewardSolarBankBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1215,7 +1215,7 @@ ReplaceItem('questRewardSolarBankBundle', {
     },
 })
 
-ReplaceItem('questRewardT1MeleeModsBundle', {
+Item('questRewardT1MeleeModsBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1234,7 +1234,7 @@ ReplaceItem('questRewardT1MeleeModsBundle', {
     },
 })
 
-ReplaceItem('questRewardT2MeleeModsBundle', {
+Item('questRewardT2MeleeModsBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1253,7 +1253,7 @@ ReplaceItem('questRewardT2MeleeModsBundle', {
     },
 })
 
-ReplaceItem('questRewardT3MeleeModsBundle', {
+Item('questRewardT3MeleeModsBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1272,7 +1272,7 @@ ReplaceItem('questRewardT3MeleeModsBundle', {
     },
 })
 
-ReplaceItem('questRewardT1RangedModsBundle', {
+Item('questRewardT1RangedModsBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1291,7 +1291,7 @@ ReplaceItem('questRewardT1RangedModsBundle', {
     },
 })
 
-ReplaceItem('questRewardT2RangedModsBundle', {
+Item('questRewardT2RangedModsBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1310,7 +1310,7 @@ ReplaceItem('questRewardT2RangedModsBundle', {
     },
 })
 
-ReplaceItem('questRewardT3RangedModsBundle', {
+Item('questRewardT3RangedModsBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1329,7 +1329,7 @@ ReplaceItem('questRewardT3RangedModsBundle', {
     },
 })
 
-ReplaceItem('questRewardT2FoodBundle', {
+Item('questRewardT2FoodBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1348,7 +1348,7 @@ ReplaceItem('questRewardT2FoodBundle', {
     },
 })
 
-ReplaceItem('questRewardT3FoodBundle', {
+Item('questRewardT3FoodBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1367,7 +1367,7 @@ ReplaceItem('questRewardT3FoodBundle', {
     },
 })
 
-ReplaceItem('questRewardT4FoodBundle', {
+Item('questRewardT4FoodBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1386,7 +1386,7 @@ ReplaceItem('questRewardT4FoodBundle', {
     },
 })
 
-ReplaceItem('questRewardFarmT1Bundle', {
+Item('questRewardFarmT1Bundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1405,7 +1405,7 @@ ReplaceItem('questRewardFarmT1Bundle', {
     },
 })
 
-ReplaceItem('questRewardFarmT2Bundle', {
+Item('questRewardFarmT2Bundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1424,7 +1424,7 @@ ReplaceItem('questRewardFarmT2Bundle', {
     },
 })
 
-ReplaceItem('questRewardFarmT3Bundle', {
+Item('questRewardFarmT3Bundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1443,7 +1443,7 @@ ReplaceItem('questRewardFarmT3Bundle', {
     },
 })
 
-ReplaceItem('questRewardVehiclePartsBundle', {
+Item('questRewardVehiclePartsBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1462,7 +1462,7 @@ ReplaceItem('questRewardVehiclePartsBundle', {
     },
 })
 
-ReplaceItem('questRewardMinibikePartsBundle', {
+Item('questRewardMinibikePartsBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1481,7 +1481,7 @@ ReplaceItem('questRewardMinibikePartsBundle', {
     },
 })
 
-ReplaceItem('questRewardMotorcyclePartsBundle', {
+Item('questRewardMotorcyclePartsBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1500,7 +1500,7 @@ ReplaceItem('questRewardMotorcyclePartsBundle', {
     },
 })
 
-ReplaceItem('questReward4x4PartsBundle', {
+Item('questReward4x4PartsBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',
@@ -1519,7 +1519,7 @@ ReplaceItem('questReward4x4PartsBundle', {
     },
 })
 
-ReplaceItem('questRewardGyrocopterPartsBundle', {
+Item('questRewardGyrocopterPartsBundle', {
     extends = 'questRewardBundleMaster',
     properties = {
         CreativeMode = 'Player',

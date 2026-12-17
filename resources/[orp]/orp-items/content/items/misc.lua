@@ -1,4 +1,4 @@
-ReplaceItem('partsMaster', {
+Item('partsMaster', {
     properties = {
         CreativeMode = 'None',
         CustomIcon = 'missingIcon',
@@ -14,7 +14,7 @@ ReplaceItem('partsMaster', {
     },
 })
 
-ReplaceItem('bucketEmpty', {
+Item('bucketEmpty', {
     tags = 'scrap100',
     properties = {
         HoldType = '34',
@@ -43,7 +43,7 @@ ReplaceItem('bucketEmpty', {
     },
 })
 
-ReplaceItem('bucketRiverWater', {
+Item('bucketRiverWater', {
     properties = {
         HoldType = '34',
         Meshfile = '@:Other/Items/Crafting/Metal/IronBucketWaterPrefab.prefab',
@@ -66,14 +66,14 @@ ReplaceItem('bucketRiverWater', {
     },
 })
 
-ReplaceItem('invisibleRecipesForRepairCost', {
+Item('invisibleRecipesForRepairCost', {
     extends = 'schematicMaster',
     properties = {
         CreativeMode = 'None',
     },
 })
 
-ReplaceItem('plantedGraceCorn1Schematic', {
+Item('plantedGraceCorn1Schematic', {
     extends = 'schematicNoQualityRecipeMaster',
     properties = {
         CreativeMode = 'Player',
@@ -89,7 +89,7 @@ ReplaceItem('plantedGraceCorn1Schematic', {
     },
 })
 
-ReplaceItem('skillBookMaster', {
+Item('skillBookMaster', {
     extends = 'schematicMaster',
     properties = {
         CreativeMode = 'None',
@@ -104,7 +104,7 @@ ReplaceItem('skillBookMaster', {
     },
 })
 
-ReplaceItem('blankNoteMaster', {
+Item('blankNoteMaster', {
     properties = {
         CreativeMode = 'None',
         HoldType = '21',
@@ -121,7 +121,7 @@ ReplaceItem('blankNoteMaster', {
     },
 })
 
-ReplaceItem('noteDuke01', {
+Item('noteDuke01', {
     extends = 'blankNoteMaster',
     properties = {
         CreativeMode = 'None',
@@ -148,7 +148,7 @@ ReplaceItem('noteDuke01', {
     },
 })
 
-ReplaceItem('challengeQuestMaster', {
+Item('challengeQuestMaster', {
     extends = 'questMaster',
     properties = {
         CreativeMode = 'None',
@@ -158,7 +158,7 @@ ReplaceItem('challengeQuestMaster', {
     },
 })
 
-ReplaceItem('treasureQuestMaster', {
+Item('treasureQuestMaster', {
     extends = 'questMaster',
     tags = 'treasureMap',
     properties = {
@@ -168,7 +168,7 @@ ReplaceItem('treasureQuestMaster', {
     },
 })
 
-ReplaceItem('q_basicSurvival', {
+Item('q_basicSurvival', {
     extends = 'questMaster',
     properties = {
         CreativeMode = 'None',
@@ -178,7 +178,7 @@ ReplaceItem('q_basicSurvival', {
     },
 })
 
-ReplaceItem('qt_taylor', {
+Item('qt_taylor', {
     extends = 'treasureQuestMaster',
     properties = {
         SoundPickup = 'map_grab',
@@ -189,7 +189,7 @@ ReplaceItem('qt_taylor', {
     },
 })
 
-ReplaceItem('qt_nickole', {
+Item('qt_nickole', {
     extends = 'treasureQuestMaster',
     properties = {
         SoundPickup = 'map_grab',
@@ -200,7 +200,7 @@ ReplaceItem('qt_nickole', {
     },
 })
 
-ReplaceItem('qt_stephan', {
+Item('qt_stephan', {
     extends = 'treasureQuestMaster',
     properties = {
         SoundPickup = 'map_grab',
@@ -211,7 +211,7 @@ ReplaceItem('qt_stephan', {
     },
 })
 
-ReplaceItem('qt_jennifer', {
+Item('qt_jennifer', {
     extends = 'treasureQuestMaster',
     properties = {
         SoundPickup = 'map_grab',
@@ -222,7 +222,7 @@ ReplaceItem('qt_jennifer', {
     },
 })
 
-ReplaceItem('qt_claude', {
+Item('qt_claude', {
     extends = 'treasureQuestMaster',
     properties = {
         SoundPickup = 'map_grab',
@@ -233,7 +233,7 @@ ReplaceItem('qt_claude', {
     },
 })
 
-ReplaceItem('qt_sarah', {
+Item('qt_sarah', {
     extends = 'treasureQuestMaster',
     properties = {
         SoundPickup = 'map_grab',
@@ -244,7 +244,7 @@ ReplaceItem('qt_sarah', {
     },
 })
 
-ReplaceItem('qt_raphael', {
+Item('qt_raphael', {
     extends = 'treasureQuestMaster',
     properties = {
         SoundPickup = 'map_grab',
@@ -255,7 +255,7 @@ ReplaceItem('qt_raphael', {
     },
 })
 
-ReplaceItem('qtest_nextTraderAdmin', {
+Item('qtest_nextTraderAdmin', {
     extends = 'questMaster',
     properties = {
         ItemTypeIcon = 'computer',
@@ -268,7 +268,7 @@ ReplaceItem('qtest_nextTraderAdmin', {
     },
 })
 
-ReplaceItem('candle', {
+Item('candle', {
     tags = 'junk',
     properties = {
         Class = 'ItemClassTorch',
@@ -305,7 +305,7 @@ ReplaceItem('candle', {
     },
 })
 
-ReplaceItem('smallEngine', {
+Item('smallEngine', {
     tags = 'junk',
     properties = {
         HoldType = '45',
@@ -338,7 +338,7 @@ ReplaceItem('smallEngine', {
     },
 })
 
-ReplaceItem('carBattery', {
+Item('carBattery', {
     tags = 'junk,scrap100',
     properties = {
         HoldType = '45',
@@ -368,7 +368,7 @@ ReplaceItem('carBattery', {
     },
 })
 
-ReplaceItem('casinoCoin', {
+Item('casinoCoin', {
     tags = 'dukes,scrap100',
     properties = {
         HoldType = '45',
@@ -386,7 +386,7 @@ ReplaceItem('casinoCoin', {
     },
 })
 
-ReplaceItem('oldCash', {
+Item('oldCash', {
     tags = 'dukes',
     properties = {
         HoldType = '45',
@@ -403,7 +403,7 @@ ReplaceItem('oldCash', {
     },
 })
 
-ReplaceItem('solarCell', {
+Item('solarCell', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -431,7 +431,7 @@ ReplaceItem('solarCell', {
     },
 })
 
-ReplaceItem('wildChicken', {
+Item('wildChicken', {
     tags = 'wildChicken',
     properties = {
         Class = 'ItemClassWildChicken',
@@ -478,7 +478,7 @@ ReplaceItem('wildChicken', {
     },
 })
 
-ReplaceItem('domesticatedChicken', {
+Item('domesticatedChicken', {
     tags = 'domesticatedChicken',
     properties = {
         CreativeMode = 'Player',
@@ -496,7 +496,7 @@ ReplaceItem('domesticatedChicken', {
     },
 })
 
-ReplaceItem('unit_iron', {
+Item('unit_iron', {
     properties = {
         HoldType = '45',
         Meshfile = '@:Other/Items/Misc/sackPrefab.prefab',
@@ -515,7 +515,7 @@ ReplaceItem('unit_iron', {
     },
 })
 
-ReplaceItem('unit_brass', {
+Item('unit_brass', {
     extends = 'unit_iron',
     properties = {
         CustomIcon = 'resourceScrapBrass',
@@ -526,7 +526,7 @@ ReplaceItem('unit_brass', {
     },
 })
 
-ReplaceItem('unit_lead', {
+Item('unit_lead', {
     extends = 'unit_iron',
     properties = {
         CustomIcon = 'resourceScrapLead',
@@ -536,7 +536,7 @@ ReplaceItem('unit_lead', {
     },
 })
 
-ReplaceItem('unit_glass', {
+Item('unit_glass', {
     extends = 'unit_iron',
     properties = {
         CustomIcon = 'resourceCrushedSand',
@@ -546,7 +546,7 @@ ReplaceItem('unit_glass', {
     },
 })
 
-ReplaceItem('unit_stone', {
+Item('unit_stone', {
     extends = 'unit_iron',
     properties = {
         CustomIcon = 'resourceRockSmall',
@@ -557,7 +557,7 @@ ReplaceItem('unit_stone', {
     },
 })
 
-ReplaceItem('unit_clay', {
+Item('unit_clay', {
     extends = 'unit_iron',
     properties = {
         CustomIcon = 'resourceClayLump',
@@ -567,7 +567,7 @@ ReplaceItem('unit_clay', {
     },
 })
 
-ReplaceItem('masterSkillMagazine', {
+Item('masterSkillMagazine', {
     extends = 'schematicMaster',
     properties = {
         CreativeMode = 'None',
@@ -589,7 +589,7 @@ ReplaceItem('masterSkillMagazine', {
     },
 })
 
-ReplaceItem('harvestingToolsSkillMagazine', {
+Item('harvestingToolsSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'harvestingToolsCSM,csm',
     properties = {
@@ -619,7 +619,7 @@ ReplaceItem('harvestingToolsSkillMagazine', {
     },
 })
 
-ReplaceItem('repairToolsSkillMagazine', {
+Item('repairToolsSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'repairToolsCSM,csm',
     properties = {
@@ -649,7 +649,7 @@ ReplaceItem('repairToolsSkillMagazine', {
     },
 })
 
-ReplaceItem('salvageToolsSkillMagazine', {
+Item('salvageToolsSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'salvageToolsCSM,csm',
     properties = {
@@ -679,7 +679,7 @@ ReplaceItem('salvageToolsSkillMagazine', {
     },
 })
 
-ReplaceItem('knucklesSkillMagazine', {
+Item('knucklesSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'knucklesCSM,csm',
     properties = {
@@ -709,7 +709,7 @@ ReplaceItem('knucklesSkillMagazine', {
     },
 })
 
-ReplaceItem('bladesSkillMagazine', {
+Item('bladesSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'bladesCSM,csm',
     properties = {
@@ -739,7 +739,7 @@ ReplaceItem('bladesSkillMagazine', {
     },
 })
 
-ReplaceItem('clubsSkillMagazine', {
+Item('clubsSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'clubsCSM,csm',
     properties = {
@@ -769,7 +769,7 @@ ReplaceItem('clubsSkillMagazine', {
     },
 })
 
-ReplaceItem('sledgehammersSkillMagazine', {
+Item('sledgehammersSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'sledgehammersCSM,csm',
     properties = {
@@ -799,7 +799,7 @@ ReplaceItem('sledgehammersSkillMagazine', {
     },
 })
 
-ReplaceItem('spearsSkillMagazine', {
+Item('spearsSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'spearsCSM,csm',
     properties = {
@@ -829,7 +829,7 @@ ReplaceItem('spearsSkillMagazine', {
     },
 })
 
-ReplaceItem('bowsSkillMagazine', {
+Item('bowsSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'bowsCSM,csm',
     properties = {
@@ -859,7 +859,7 @@ ReplaceItem('bowsSkillMagazine', {
     },
 })
 
-ReplaceItem('handgunsSkillMagazine', {
+Item('handgunsSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'handgunsCSM,csm',
     properties = {
@@ -889,7 +889,7 @@ ReplaceItem('handgunsSkillMagazine', {
     },
 })
 
-ReplaceItem('shotgunsSkillMagazine', {
+Item('shotgunsSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'shotgunsCSM,csm',
     properties = {
@@ -919,7 +919,7 @@ ReplaceItem('shotgunsSkillMagazine', {
     },
 })
 
-ReplaceItem('riflesSkillMagazine', {
+Item('riflesSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'riflesCSM,csm',
     properties = {
@@ -949,7 +949,7 @@ ReplaceItem('riflesSkillMagazine', {
     },
 })
 
-ReplaceItem('machineGunsSkillMagazine', {
+Item('machineGunsSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'machineGunsCSM,csm',
     properties = {
@@ -979,7 +979,7 @@ ReplaceItem('machineGunsSkillMagazine', {
     },
 })
 
-ReplaceItem('explosivesSkillMagazine', {
+Item('explosivesSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'explosivesCSM,csm',
     properties = {
@@ -1009,7 +1009,7 @@ ReplaceItem('explosivesSkillMagazine', {
     },
 })
 
-ReplaceItem('roboticsSkillMagazine', {
+Item('roboticsSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'roboticsCSM,csm',
     properties = {
@@ -1039,7 +1039,7 @@ ReplaceItem('roboticsSkillMagazine', {
     },
 })
 
-ReplaceItem('seedSkillMagazine', {
+Item('seedSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'seedCSM,csm',
     properties = {
@@ -1069,7 +1069,7 @@ ReplaceItem('seedSkillMagazine', {
     },
 })
 
-ReplaceItem('electricianSkillMagazine', {
+Item('electricianSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'electricianCSM,csm',
     properties = {
@@ -1099,7 +1099,7 @@ ReplaceItem('electricianSkillMagazine', {
     },
 })
 
-ReplaceItem('trapsSkillMagazine', {
+Item('trapsSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'trapsCSM,csm',
     properties = {
@@ -1129,7 +1129,7 @@ ReplaceItem('trapsSkillMagazine', {
     },
 })
 
-ReplaceItem('workstationSkillMagazine', {
+Item('workstationSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'workstationCSM,csm',
     properties = {
@@ -1159,7 +1159,7 @@ ReplaceItem('workstationSkillMagazine', {
     },
 })
 
-ReplaceItem('vehiclesSkillMagazine', {
+Item('vehiclesSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'vehiclesCSM,csm',
     properties = {
@@ -1189,7 +1189,7 @@ ReplaceItem('vehiclesSkillMagazine', {
     },
 })
 
-ReplaceItem('twitchTurd', {
+Item('twitchTurd', {
     properties = {
         CreativeMode = 'None',
         CustomIcon = 'twitchTurd',
@@ -1203,7 +1203,7 @@ ReplaceItem('twitchTurd', {
     },
 })
 
-ReplaceItem('biomeBadge1', {
+Item('biomeBadge1', {
     tags = 'biomeBadge1',
     properties = {
         CreativeMode = 'None',
@@ -1230,7 +1230,7 @@ ReplaceItem('biomeBadge1', {
     },
 })
 
-ReplaceItem('biomeBadge2', {
+Item('biomeBadge2', {
     extends = 'biomeBadge1',
     tags = 'CanReplace1,biomeBadge2',
     properties = {
@@ -1252,7 +1252,7 @@ ReplaceItem('biomeBadge2', {
     },
 })
 
-ReplaceItem('biomeBadge3', {
+Item('biomeBadge3', {
     extends = 'biomeBadge1',
     tags = 'CanReplace1,CanReplace2,biomeBadge3',
     properties = {
@@ -1276,7 +1276,7 @@ ReplaceItem('biomeBadge3', {
     },
 })
 
-ReplaceItem('biomeBadge4', {
+Item('biomeBadge4', {
     extends = 'biomeBadge1',
     tags = 'CanReplace1,CanReplace2,CanReplace3,biomeBadge4',
     properties = {
@@ -1302,7 +1302,7 @@ ReplaceItem('biomeBadge4', {
     },
 })
 
-ReplaceItem('biomeWeatherItem1', {
+Item('biomeWeatherItem1', {
     tags = 'biomeBadge1',
     properties = {
         CustomIcon = 'biomeWeatherItem1',
@@ -1346,7 +1346,7 @@ ReplaceItem('biomeWeatherItem1', {
     },
 })
 
-ReplaceItem('biomeWeatherItem2', {
+Item('biomeWeatherItem2', {
     extends = 'biomeWeatherItem1',
     tags = 'CanReplace1,biomeBadge2',
     properties = {
@@ -1385,7 +1385,7 @@ ReplaceItem('biomeWeatherItem2', {
     },
 })
 
-ReplaceItem('biomeWeatherItem3', {
+Item('biomeWeatherItem3', {
     extends = 'biomeWeatherItem1',
     tags = 'CanReplace1,CanReplace2,biomeBadge3',
     properties = {
@@ -1424,7 +1424,7 @@ ReplaceItem('biomeWeatherItem3', {
     },
 })
 
-ReplaceItem('biomeWeatherItem4', {
+Item('biomeWeatherItem4', {
     extends = 'biomeWeatherItem1',
     tags = 'CanReplace1,CanReplace2,CanReplace3,biomeBadge4',
     properties = {
@@ -1463,7 +1463,7 @@ ReplaceItem('biomeWeatherItem4', {
     },
 })
 
-ReplaceItem('pimpMiningHelmetAdmin', {
+Item('pimpMiningHelmetAdmin', {
     tags = 'head,armor,armorHead,mediumArmor,mediumArmorPenalty,admin,noMods',
     properties = {
         Class = 'ItemClassArmor',
@@ -1524,7 +1524,7 @@ ReplaceItem('pimpMiningHelmetAdmin', {
     },
 })
 
-ReplaceItem('toughGuyShirtAdmin', {
+Item('toughGuyShirtAdmin', {
     tags = 'upperbody,chest,noMods,biomeBadge1,biomeBadge2,biomeBadge3,biomeBadge4',
     properties = {
         IsCosmetic = 'false',
@@ -1585,7 +1585,7 @@ ReplaceItem('toughGuyShirtAdmin', {
     },
 })
 
-ReplaceItem('ringOfFireAdmin', {
+Item('ringOfFireAdmin', {
     tags = 'upperbody,hands,armor,armorHands,admin,noMods',
     properties = {
         IsCosmetic = 'false',
@@ -1612,7 +1612,7 @@ ReplaceItem('ringOfFireAdmin', {
     },
 })
 
-ReplaceItem('staminaBootsAdmin', {
+Item('staminaBootsAdmin', {
     tags = 'lowerbody,feet,admin,noMods',
     properties = {
         IsCosmetic = 'false',
@@ -1648,7 +1648,7 @@ ReplaceItem('staminaBootsAdmin', {
     },
 })
 
-ReplaceItem('staminaOnlyBootsAdmin', {
+Item('staminaOnlyBootsAdmin', {
     tags = 'lowerbody,feet,admin,noMods',
     properties = {
         IsCosmetic = 'false',
@@ -1681,7 +1681,7 @@ ReplaceItem('staminaOnlyBootsAdmin', {
     },
 })
 
-ReplaceItem('rocketBootsAdmin', {
+Item('rocketBootsAdmin', {
     tags = 'lowerbody,feet,admin,noMods',
     properties = {
         IsCosmetic = 'false',
@@ -1711,7 +1711,7 @@ ReplaceItem('rocketBootsAdmin', {
     },
 })
 
-ReplaceItem('noteTestersDelightAdmin', {
+Item('noteTestersDelightAdmin', {
     properties = {
         CreativeMode = 'Dev',
         CustomIcon = 'resourcePaper',
@@ -1734,7 +1734,7 @@ ReplaceItem('noteTestersDelightAdmin', {
     },
 })
 
-ReplaceItem('noteTestingAdmin', {
+Item('noteTestingAdmin', {
     properties = {
         CreativeMode = 'Console',
         CustomIcon = 'resourcePaper',
@@ -1757,7 +1757,7 @@ ReplaceItem('noteTestingAdmin', {
     },
 })
 
-ReplaceItem('noteAchievementAdmin', {
+Item('noteAchievementAdmin', {
     properties = {
         CreativeMode = 'Console',
         CustomIcon = 'resourcePaper',
@@ -1780,7 +1780,7 @@ ReplaceItem('noteAchievementAdmin', {
     },
 })
 
-ReplaceItem('noteTestersElectricityAdmin', {
+Item('noteTestersElectricityAdmin', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -1792,7 +1792,7 @@ ReplaceItem('noteTestersElectricityAdmin', {
     },
 })
 
-ReplaceItem('upgradeResourcesPackAdmin', {
+Item('upgradeResourcesPackAdmin', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -1805,7 +1805,7 @@ ReplaceItem('upgradeResourcesPackAdmin', {
     },
 })
 
-ReplaceItem('craftingResourcesPackAdmin', {
+Item('craftingResourcesPackAdmin', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -1818,7 +1818,7 @@ ReplaceItem('craftingResourcesPackAdmin', {
     },
 })
 
-ReplaceItem('workstationsPackAdmin', {
+Item('workstationsPackAdmin', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -1831,7 +1831,7 @@ ReplaceItem('workstationsPackAdmin', {
     },
 })
 
-ReplaceItem('levelDesignToolsAdmin', {
+Item('levelDesignToolsAdmin', {
     extends = 'noteTestersDelightAdmin',
     properties = {
         CreativeMode = 'Dev',
@@ -1844,7 +1844,7 @@ ReplaceItem('levelDesignToolsAdmin', {
     },
 })
 
-ReplaceItem('giveXP_T1_admin', {
+Item('giveXP_T1_admin', {
     properties = {
         CreativeMode = 'Dev',
         DescriptionKey = 'giveXP_T1_admin_Desc',
@@ -1864,7 +1864,7 @@ ReplaceItem('giveXP_T1_admin', {
     },
 })
 
-ReplaceItem('giveXP_T2_admin', {
+Item('giveXP_T2_admin', {
     properties = {
         CreativeMode = 'Dev',
         DescriptionKey = 'giveXP_T2_admin_Desc',
@@ -1884,7 +1884,7 @@ ReplaceItem('giveXP_T2_admin', {
     },
 })
 
-ReplaceItem('giveXP_T3_admin', {
+Item('giveXP_T3_admin', {
     properties = {
         CreativeMode = 'Dev',
         DescriptionKey = 'giveXP_T3_admin_Desc',
@@ -1904,7 +1904,7 @@ ReplaceItem('giveXP_T3_admin', {
     },
 })
 
-ReplaceItem('giveXP_T4_admin', {
+Item('giveXP_T4_admin', {
     properties = {
         CreativeMode = 'Dev',
         DescriptionKey = 'giveXP_T4_admin_Desc',
@@ -1924,7 +1924,7 @@ ReplaceItem('giveXP_T4_admin', {
     },
 })
 
-ReplaceItem('giveXP_T5_admin', {
+Item('giveXP_T5_admin', {
     properties = {
         CreativeMode = 'Dev',
         DescriptionKey = 'giveXP_T5_admin_Desc',
@@ -1944,7 +1944,7 @@ ReplaceItem('giveXP_T5_admin', {
     },
 })
 
-ReplaceItem('giveXP_T6_admin', {
+Item('giveXP_T6_admin', {
     properties = {
         CreativeMode = 'Dev',
         DescriptionKey = 'giveXP_T6_admin_Desc',
@@ -1964,7 +1964,7 @@ ReplaceItem('giveXP_T6_admin', {
     },
 })
 
-ReplaceItem('giveXP_T300_admin', {
+Item('giveXP_T300_admin', {
     properties = {
         CreativeMode = 'Dev',
         DescriptionKey = 'giveXP_T300_admin_Desc',
@@ -1987,7 +1987,7 @@ ReplaceItem('giveXP_T300_admin', {
     },
 })
 
-ReplaceItem('TEST_ITEM_00', {
+Item('TEST_ITEM_00', {
     extends = 'resourcePaper',
     tags = 'ammo',
     properties = {
@@ -1999,7 +1999,7 @@ ReplaceItem('TEST_ITEM_00', {
     },
 })
 
-ReplaceItem('TEST_ITEM_01', {
+Item('TEST_ITEM_01', {
     extends = 'resourcePaper',
     tags = 'ammo',
     properties = {
@@ -2011,7 +2011,7 @@ ReplaceItem('TEST_ITEM_01', {
     },
 })
 
-ReplaceItem('TEST_ITEM_02', {
+Item('TEST_ITEM_02', {
     extends = 'resourcePaper',
     tags = 'ammo',
     properties = {
@@ -2023,7 +2023,7 @@ ReplaceItem('TEST_ITEM_02', {
     },
 })
 
-ReplaceItem('TEST_ITEM_03', {
+Item('TEST_ITEM_03', {
     extends = 'resourcePaper',
     tags = 'ammo',
     properties = {
@@ -2035,7 +2035,7 @@ ReplaceItem('TEST_ITEM_03', {
     },
 })
 
-ReplaceItem('TEST_ITEM_04', {
+Item('TEST_ITEM_04', {
     extends = 'resourcePaper',
     tags = 'ammo',
     properties = {
@@ -2047,7 +2047,7 @@ ReplaceItem('TEST_ITEM_04', {
     },
 })
 
-ReplaceItem('TEST_ITEM_05', {
+Item('TEST_ITEM_05', {
     extends = 'resourcePaper',
     tags = 'ammo',
     properties = {
@@ -2059,7 +2059,7 @@ ReplaceItem('TEST_ITEM_05', {
     },
 })
 
-ReplaceItem('TEST_ITEM_06', {
+Item('TEST_ITEM_06', {
     extends = 'resourcePaper',
     tags = 'ammo',
     properties = {
@@ -2071,7 +2071,7 @@ ReplaceItem('TEST_ITEM_06', {
     },
 })
 
-ReplaceItem('TEST_ITEM_07', {
+Item('TEST_ITEM_07', {
     extends = 'resourcePaper',
     tags = 'ammo',
     properties = {
@@ -2083,7 +2083,7 @@ ReplaceItem('TEST_ITEM_07', {
     },
 })
 
-ReplaceItem('TEST_ITEM_08', {
+Item('TEST_ITEM_08', {
     extends = 'resourcePaper',
     tags = 'ammo',
     properties = {
@@ -2095,7 +2095,7 @@ ReplaceItem('TEST_ITEM_08', {
     },
 })
 
-ReplaceItem('TEST_ITEM_09', {
+Item('TEST_ITEM_09', {
     extends = 'resourcePaper',
     tags = 'ammo',
     properties = {
@@ -2107,7 +2107,7 @@ ReplaceItem('TEST_ITEM_09', {
     },
 })
 
-ReplaceItem('missingItem', {
+Item('missingItem', {
     properties = {
         CustomIcon = 'missingIcon',
         CustomIconTint = '90ff90',
@@ -2117,7 +2117,7 @@ ReplaceItem('missingItem', {
     },
 })
 
-ReplaceItem('UselessThing', {
+Item('UselessThing', {
     properties = {
         CreativeMode = 'None',
         CustomIcon = 'missingIcon',

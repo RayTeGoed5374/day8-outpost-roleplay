@@ -1,4 +1,4 @@
-ReplaceItem('backpackMaster', {
+Item('backpackMaster', {
     properties = {
         CreativeMode = 'None',
         Class = 'ItemClassArmor',
@@ -24,7 +24,7 @@ ReplaceItem('backpackMaster', {
     },
 })
 
-ReplaceItem('backpackSmall', {
+Item('backpackSmall', {
     tags = 'backpackT1',
     properties = {
         DescriptionKey = 'backpackSmallDesc',
@@ -45,7 +45,7 @@ ReplaceItem('backpackSmall', {
     },
 })
 
-ReplaceItem('backpackMedium', {
+Item('backpackMedium', {
     tags = 'backpackT2',
     properties = {
         DescriptionKey = 'backpackMediumDesc',
@@ -66,7 +66,7 @@ ReplaceItem('backpackMedium', {
     },
 })
 
-ReplaceItem('backpackLarge', {
+Item('backpackLarge', {
     tags = 'backpackT3',
     properties = {
         DescriptionKey = 'backpackLargeDesc',
@@ -87,7 +87,7 @@ ReplaceItem('backpackLarge', {
     },
 })
 
-ReplaceItem('backpackSkillMagazine', {
+Item('backpackSkillMagazine', {
     extends = 'masterSkillMagazine',
     tags = 'backpackCSM,csm',
     properties = {

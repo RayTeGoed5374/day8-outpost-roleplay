@@ -1,4 +1,4 @@
-ReplaceItem('gunHandgunT0PipePistol', {
+Item('gunHandgunT0PipePistol', {
     tags = 'T0,weapon,ranged,holdBreathAiming,reloadPenalty,gun,shortRange,revolver,barrelAttachments,sideAttachments,smallTopAttachments,attAgility,perkGunslinger,9mmGun,attachmentsIncluded,canHaveCosmetic,handgunSkill,rangerDamage,scrap100',
     properties = {
         DisplayType = 'rangedGun',
@@ -128,7 +128,7 @@ ReplaceItem('gunHandgunT0PipePistol', {
     },
 })
 
-ReplaceItem('gunHandgunT1Pistol', {
+Item('gunHandgunT1Pistol', {
     tags = 'T1,weapon,ranged,holdBreathAiming,reloadPenalty,gun,shortRange,pistol,barrelAttachments,sideAttachments,smallTopAttachments,magazine,firingMode,attAgility,perkGunslinger,9mmGun,attachmentsIncluded,canHaveCosmetic,handgunSkill',
     properties = {
         PreviousTechItem = 'gunHandgunT0PipePistol',
@@ -263,7 +263,7 @@ ReplaceItem('gunHandgunT1Pistol', {
     },
 })
 
-ReplaceItem('gunHandgunT3SMG5', {
+Item('gunHandgunT3SMG5', {
     tags = 'T3,weapon,ranged,holdBreathAiming,reloadPenalty,gun,shortRange,barrelAttachments,sideAttachments,smallTopAttachments,magazine,drumMagazine,firingMode,bottomAttachments,attAgility,perkGunslinger,9mmGun,attachmentsIncluded,canHaveCosmetic,handgunSkill',
     properties = {
         PreviousTechItem = 'gunHandgunT1Pistol',
@@ -401,7 +401,7 @@ ReplaceItem('gunHandgunT3SMG5', {
     },
 })
 
-ReplaceItem('gunHandgunT2Magnum44', {
+Item('gunHandgunT2Magnum44', {
     tags = 'T2,weapon,ranged,holdBreathAiming,reloadPenalty,gun,shortRange,revolver,44enforcer,barrelAttachments,sideAttachments,smallTopAttachments,attAgility,perkGunslinger,attachmentsIncluded,canHaveCosmetic,handgunSkill,rangerDamage,enforcerReload',
     properties = {
         PreviousTechItem = 'gunHandgunT1Pistol',
@@ -541,7 +541,7 @@ ReplaceItem('gunHandgunT2Magnum44', {
     },
 })
 
-ReplaceItem('gunHandgunT3DesertVulture', {
+Item('gunHandgunT3DesertVulture', {
     tags = 'T3,weapon,ranged,revolver,44enforcer,holdBreathAiming,reloadPenalty,gun,shortRange,pistol,barrelAttachments,sideAttachments,smallTopAttachments,magazine,firingMode,attAgility,perkGunslinger,attachmentsIncluded,canHaveCosmetic,handgunSkill,enforcerReload',
     properties = {
         PreviousTechItem = 'gunHandgunT2Magnum44',
@@ -676,7 +676,7 @@ ReplaceItem('gunHandgunT3DesertVulture', {
     },
 })
 
-ReplaceItem('gunShotgunT0PipeShotgun', {
+Item('gunShotgunT0PipeShotgun', {
     tags = 'T0,weapon,ranged,holdBreathAiming,reloadPenalty,gun,shotgun,shortRange,barrelAttachments,sideAttachments,stock,smallTopAttachments,noScopes,bottomAttachments,attStrength,perkBoomstick,attachmentsIncluded,canHaveCosmetic,shotgunSkill,scrap100',
     properties = {
         DisplayType = 'rangedShotgunNoMag',
@@ -788,7 +788,7 @@ ReplaceItem('gunShotgunT0PipeShotgun', {
     },
 })
 
-ReplaceItem('gunShotgunT1DoubleBarrel', {
+Item('gunShotgunT1DoubleBarrel', {
     tags = 'T1,weapon,ranged,holdBreathAiming,reloadPenalty,gun,shotgun,shortRange,dBarrel,barrelAttachments,sideAttachments,stock,bottomAttachments,attStrength,perkBoomstick,canHaveCosmetic,attachmentsIncluded,shotgunSkill',
     properties = {
         PreviousTechItem = 'gunShotgunT0PipeShotgun',
@@ -904,7 +904,7 @@ ReplaceItem('gunShotgunT1DoubleBarrel', {
     },
 })
 
-ReplaceItem('gunShotgunT2PumpShotgun', {
+Item('gunShotgunT2PumpShotgun', {
     tags = 'T2,weapon,ranged,holdBreathAiming,reloadPenalty,gun,shotgun,shortRange,barrelAttachments,sideAttachments,smallTopAttachments,noScopes,stock,bottomAttachments,attStrength,perkBoomstick,modGunShotgunTubeExtenderMagazine,attachmentsIncluded,canHaveCosmetic,shotgunSkill',
     properties = {
         PreviousTechItem = 'gunShotgunT1DoubleBarrel',
@@ -1037,7 +1037,7 @@ ReplaceItem('gunShotgunT2PumpShotgun', {
     },
 })
 
-ReplaceItem('gunShotgunT3AutoShotgun', {
+Item('gunShotgunT3AutoShotgun', {
     tags = 'T3,weapon,ranged,holdBreathAiming,reloadPenalty,gun,shotgun,shortRange,barrelAttachments,sideAttachments,smallTopAttachments,noScopes,stock,magazine,drumMagazine,firingMode,bottomAttachments,attStrength,perkBoomstick,attachmentsIncluded,canHaveCosmetic,shotgunSkill',
     properties = {
         PreviousTechItem = 'gunShotgunT2PumpShotgun',
@@ -1170,7 +1170,7 @@ ReplaceItem('gunShotgunT3AutoShotgun', {
     },
 })
 
-ReplaceItem('gunRifleT0PipeRifle', {
+Item('gunRifleT0PipeRifle', {
     tags = 'T0,weapon,ranged,holdBreathAiming,reloadPenalty,gun,barrelAttachments,sideAttachments,smallTopAttachments,mediumTopAttachments,largeTopAttachments,stock,attachmentsIncluded,bottomAttachments,attPerception,perkDeadEye,canHaveCosmetic,rifleSkill,scrap100',
     properties = {
         DisplayType = 'rangedGunNoMag',
@@ -1289,7 +1289,7 @@ ReplaceItem('gunRifleT0PipeRifle', {
     },
 })
 
-ReplaceItem('gunRifleT1HuntingRifle', {
+Item('gunRifleT1HuntingRifle', {
     tags = 'T1,weapon,ranged,holdBreathAiming,reloadPenalty,gun,barrelAttachments,sideAttachments,smallTopAttachments,mediumTopAttachments,largeTopAttachments,stock,bottomAttachments,attPerception,perkDeadEye,attachmentsIncluded,canHaveCosmetic,rifleSkill',
     properties = {
         PreviousTechItem = 'gunRifleT0PipeRifle',
@@ -1415,7 +1415,7 @@ ReplaceItem('gunRifleT1HuntingRifle', {
     },
 })
 
-ReplaceItem('gunRifleT2LeverActionRifle', {
+Item('gunRifleT2LeverActionRifle', {
     tags = 'T2,weapon,ranged,holdBreathAiming,reloadPenalty,gun,barrelAttachments,sideAttachments,smallTopAttachments,mediumTopAttachments,largeTopAttachments,stock,bottomAttachments,attPerception,perkDeadEye,attachmentsIncluded,canHaveCosmetic,rifleSkill,rangerDamage',
     properties = {
         PreviousTechItem = 'gunRifleT1HuntingRifle',
@@ -1555,7 +1555,7 @@ ReplaceItem('gunRifleT2LeverActionRifle', {
     },
 })
 
-ReplaceItem('gunRifleT3SniperRifle', {
+Item('gunRifleT3SniperRifle', {
     tags = 'T3,weapon,ranged,holdBreathAiming,reloadPenalty,gun,barrelAttachments,sideAttachments,smallTopAttachments,mediumTopAttachments,largeTopAttachments,stock,magazine,firingMode,bottomAttachments,attPerception,perkDeadEye,attachmentsIncluded,canHaveCosmetic,rifleSkill',
     properties = {
         PreviousTechItem = 'gunRifleT2LeverActionRifle',
@@ -1694,7 +1694,7 @@ ReplaceItem('gunRifleT3SniperRifle', {
     },
 })
 
-ReplaceItem('gunMGT0PipeMachineGun', {
+Item('gunMGT0PipeMachineGun', {
     tags = 'T0,weapon,ranged,holdBreathAiming,reloadPenalty,gun,barrelAttachments,sideAttachments,smallTopAttachments,mediumTopAttachments,stock,magazine,drumMagazine,firingMode,bottomAttachments,attFortitude,perkMachineGunner,perkBookAutoWeapons,attachmentsIncluded,canHaveCosmetic,machinegunSkill,scrap100',
     properties = {
         DisplayType = 'rangedGun',
@@ -1821,7 +1821,7 @@ ReplaceItem('gunMGT0PipeMachineGun', {
     },
 })
 
-ReplaceItem('gunMGT1AK47', {
+Item('gunMGT1AK47', {
     tags = 'T1,weapon,ranged,holdBreathAiming,reloadPenalty,gun,barrelAttachments,sideAttachments,smallTopAttachments,mediumTopAttachments,stock,magazine,drumMagazine,firingMode,bottomAttachments,attFortitude,perkMachineGunner,perkBookAutoWeapons,attachmentsIncluded,canHaveCosmetic,machinegunSkill',
     properties = {
         PreviousTechItem = 'gunMGT0PipeMachineGun',
@@ -1954,7 +1954,7 @@ ReplaceItem('gunMGT1AK47', {
     },
 })
 
-ReplaceItem('gunMGT2TacticalAR', {
+Item('gunMGT2TacticalAR', {
     tags = 'T2,weapon,ranged,holdBreathAiming,reloadPenalty,gun,barrelAttachments,sideAttachments,smallTopAttachments,mediumTopAttachments,stock,magazine,drumMagazine,firingMode,bottomAttachments,attFortitude,perkMachineGunner,perkBookAutoWeapons,canHaveCosmetic,attachmentsIncluded,machinegunSkill',
     properties = {
         PreviousTechItem = 'gunMGT1AK47',
@@ -2085,7 +2085,7 @@ ReplaceItem('gunMGT2TacticalAR', {
     },
 })
 
-ReplaceItem('gunMGT3M60', {
+Item('gunMGT3M60', {
     tags = 'T3,weapon,ranged,holdBreathAiming,reloadPenalty,gun,barrelAttachments,sideAttachments,smallTopAttachments,magazine,drumMagazine,bottomAttachments,mediumTopAttachments,attFortitude,perkMachineGunner,perkBookAutoWeapons,attachmentsIncluded,canHaveCosmetic,machinegunSkill',
     properties = {
         PreviousTechItem = 'gunMGT2TacticalAR',
@@ -2218,7 +2218,7 @@ ReplaceItem('gunMGT3M60', {
     },
 })
 
-ReplaceItem('gunExplosivesT3RocketLauncher', {
+Item('gunExplosivesT3RocketLauncher', {
     tags = 'T3,weapon,ranged,holdBreathAiming,reloadPenalty,launcher,attPerception,perkDemolitionsExpert,canHaveCosmetic,barrelAttachments,noSilencer,sideAttachments,explosivesSkill',
     properties = {
         PreviousTechItem = 'thrownGrenadeContact,thrownDynamite',
@@ -2330,7 +2330,7 @@ ReplaceItem('gunExplosivesT3RocketLauncher', {
     },
 })
 
-ReplaceItem('gunBowT0PrimitiveBow', {
+Item('gunBowT0PrimitiveBow', {
     tags = 'T0,weapon,ranged,bowDrawPenalty,archery,bow,attAgility,perkArchery,canHaveCosmetic,bowSkill',
     properties = {
         DisplayType = 'rangedBow',
@@ -2460,7 +2460,7 @@ ReplaceItem('gunBowT0PrimitiveBow', {
     },
 })
 
-ReplaceItem('gunBowT1WoodenBow', {
+Item('gunBowT1WoodenBow', {
     tags = 'T1,weapon,ranged,bowDrawPenalty,archery,bow,attAgility,perkArchery,canHaveCosmetic,bowSkill',
     properties = {
         PreviousTechItem = 'gunBowT0PrimitiveBow',
@@ -2595,7 +2595,7 @@ ReplaceItem('gunBowT1WoodenBow', {
     },
 })
 
-ReplaceItem('gunBowT3CompoundBow', {
+Item('gunBowT3CompoundBow', {
     tags = 'T3,weapon,ranged,bowDrawPenalty,archery,bow,attAgility,perkArchery,canHaveCosmetic,bowSkill',
     properties = {
         PreviousTechItem = 'gunBowT1WoodenBow',
@@ -2728,7 +2728,7 @@ ReplaceItem('gunBowT3CompoundBow', {
     },
 })
 
-ReplaceItem('gunBowT1IronCrossbow', {
+Item('gunBowT1IronCrossbow', {
     tags = 'T1,weapon,ranged,holdBreathAiming,reloadPenalty,sideAttachments,smallTopAttachments,mediumTopAttachments,bottomAttachments,attAgility,perkArchery,crossbow,attachmentsIncluded,canHaveCosmetic,bowSkill',
     properties = {
         PreviousTechItem = 'gunBowT0PrimitiveBow',
@@ -2856,7 +2856,7 @@ ReplaceItem('gunBowT1IronCrossbow', {
     },
 })
 
-ReplaceItem('gunBowT3CompoundCrossbow', {
+Item('gunBowT3CompoundCrossbow', {
     tags = 'T3,weapon,ranged,holdBreathAiming,reloadPenalty,sideAttachments,smallTopAttachments,mediumTopAttachments,bottomAttachments,attAgility,perkArchery,crossbow,attachmentsIncluded,canHaveCosmetic,bowSkill',
     properties = {
         PreviousTechItem = 'gunBowT1IronCrossbow',
@@ -2989,7 +2989,7 @@ ReplaceItem('gunBowT3CompoundCrossbow', {
     },
 })
 
-ReplaceItem('gunBotT1JunkSledge', {
+Item('gunBotT1JunkSledge', {
     tags = 'turretMelee,melee,weapon,blunt,longShaft,attIntellect,perkTurrets,canHaveCosmetic,roboticsSkill,meleeIntellect',
     properties = {
         DisplayType = 'meleeTurret',
@@ -3143,7 +3143,7 @@ ReplaceItem('gunBotT1JunkSledge', {
     },
 })
 
-ReplaceItem('gunBotT2JunkTurret', {
+Item('gunBotT2JunkTurret', {
     tags = 'T2,turretRanged,weapon,ranged,reloadPenalty,drumMagazine,attIntellect,perkTurrets,canHaveCosmetic,roboticsSkill,meleeIntellect',
     properties = {
         PreviousTechItem = 'gunBotT1JunkSledge',
@@ -3273,7 +3273,7 @@ ReplaceItem('gunBotT2JunkTurret', {
     },
 })
 
-ReplaceItem('gunBotT3JunkDrone', {
+Item('gunBotT3JunkDrone', {
     tags = 'T3,drone,attIntellect,perkTurrets,canHaveCosmetic,roboticsSkill',
     properties = {
         PreviousTechItem = 'gunBotT2JunkTurret',
@@ -3339,7 +3339,7 @@ ReplaceItem('gunBotT3JunkDrone', {
     },
 })
 
-ReplaceItem('gunMGT1AK47Parts', {
+Item('gunMGT1AK47Parts', {
     tags = 'T1,parts,rangedParts,machinegunSkill',
     properties = {
         PreviousTechItem = 'resourceMechanicalParts,resourceForgedIron',
@@ -3357,7 +3357,7 @@ ReplaceItem('gunMGT1AK47Parts', {
     },
 })
 
-ReplaceItem('gunHandgunT1PistolParts', {
+Item('gunHandgunT1PistolParts', {
     extends = 'gunMGT1AK47Parts',
     tags = 'T1,parts,rangedParts,handgunSkill',
     properties = {
@@ -3365,7 +3365,7 @@ ReplaceItem('gunHandgunT1PistolParts', {
     },
 })
 
-ReplaceItem('gunRifleT1HuntingRifleParts', {
+Item('gunRifleT1HuntingRifleParts', {
     extends = 'gunMGT1AK47Parts',
     tags = 'T1,parts,rangedParts,rifleSkill',
     properties = {
@@ -3373,7 +3373,7 @@ ReplaceItem('gunRifleT1HuntingRifleParts', {
     },
 })
 
-ReplaceItem('gunShotgunT1DoubleBarrelParts', {
+Item('gunShotgunT1DoubleBarrelParts', {
     extends = 'gunMGT1AK47Parts',
     tags = 'T1,parts,rangedParts,shotgunSkill',
     properties = {
@@ -3381,7 +3381,7 @@ ReplaceItem('gunShotgunT1DoubleBarrelParts', {
     },
 })
 
-ReplaceItem('gunBowT1WoodenBowParts', {
+Item('gunBowT1WoodenBowParts', {
     extends = 'gunMGT1AK47Parts',
     tags = 'T1,parts,rangedParts,bowSkill',
     properties = {
@@ -3391,7 +3391,7 @@ ReplaceItem('gunBowT1WoodenBowParts', {
     },
 })
 
-ReplaceItem('gunExplosivesT3RocketLauncherParts', {
+Item('gunExplosivesT3RocketLauncherParts', {
     extends = 'gunMGT1AK47Parts',
     tags = 'T3,parts,rangedParts,explosivesSkill',
     properties = {
@@ -3400,7 +3400,7 @@ ReplaceItem('gunExplosivesT3RocketLauncherParts', {
     },
 })
 
-ReplaceItem('gunBotRoboticsParts', {
+Item('gunBotRoboticsParts', {
     extends = 'gunMGT1AK47Parts',
     tags = 'T1,parts,meleeParts,rangedParts,roboticsSkill',
     properties = {
@@ -3408,7 +3408,7 @@ ReplaceItem('gunBotRoboticsParts', {
     },
 })
 
-ReplaceItem('gunToolDiggerAdmin', {
+Item('gunToolDiggerAdmin', {
     tags = 'weapon,ranged,gun,shortRange,barrelAttachments,sideAttachments,smallTopAttachments,magazine,firingMode,bottomAttachments,attAgility,perkGunslinger,9mmGun,admin,noMods',
     properties = {
         CreativeMode = 'Dev',
@@ -3482,7 +3482,7 @@ ReplaceItem('gunToolDiggerAdmin', {
     },
 })
 
-ReplaceItem('gunHandgunPistolAdmin', {
+Item('gunHandgunPistolAdmin', {
     tags = 'weapon,ranged,gun,shortRange,pistol,barrelAttachments,sideAttachments,smallTopAttachments,magazine,firingMode,attAgility,perkGunslinger,9mmGun,admin,noMods',
     properties = {
         CreativeMode = 'Dev',

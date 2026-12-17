@@ -1,4 +1,4 @@
-ReplaceItem('drinkJarEmpty', {
+Item('drinkJarEmpty', {
     properties = {
         HoldType = '87',
         Meshfile = '@:Other/Items/Food/masonJarFPVEmptyPrefab.prefab',
@@ -20,7 +20,7 @@ ReplaceItem('drinkJarEmpty', {
     },
 })
 
-ReplaceItem('drinkJarRiverWater', {
+Item('drinkJarRiverWater', {
     tags = 'drinks,fitness,riverWater',
     properties = {
         HoldType = '3',
@@ -70,7 +70,7 @@ ReplaceItem('drinkJarRiverWater', {
     },
 })
 
-ReplaceItem('drinkJarBoiledWater', {
+Item('drinkJarBoiledWater', {
     tags = 'drinks,fitness',
     properties = {
         HoldType = '3',
@@ -106,7 +106,7 @@ ReplaceItem('drinkJarBoiledWater', {
     },
 })
 
-ReplaceItem('drinkJarPureMineralWater', {
+Item('drinkJarPureMineralWater', {
     tags = 'drinks,fitness',
     properties = {
         HoldType = '3',
@@ -152,7 +152,7 @@ ReplaceItem('drinkJarPureMineralWater', {
     },
 })
 
-ReplaceItem('drinkJarYuccaJuice', {
+Item('drinkJarYuccaJuice', {
     tags = 'drinks,foodSkill,fitness',
     properties = {
         HoldType = '3',
@@ -188,7 +188,7 @@ ReplaceItem('drinkJarYuccaJuice', {
     },
 })
 
-ReplaceItem('drinkJarGoldenRodTea', {
+Item('drinkJarGoldenRodTea', {
     tags = 'drinks,foodSkill,fitness',
     properties = {
         HoldType = '3',
@@ -227,7 +227,7 @@ ReplaceItem('drinkJarGoldenRodTea', {
     },
 })
 
-ReplaceItem('drinkJarHoneyTea', {
+Item('drinkJarHoneyTea', {
     tags = 'drinks,foodSkill,fitness',
     properties = {
         HoldType = '3',
@@ -271,7 +271,7 @@ ReplaceItem('drinkJarHoneyTea', {
     },
 })
 
-ReplaceItem('drinkJarRedTea', {
+Item('drinkJarRedTea', {
     tags = 'drinks,foodSkill,fitness',
     properties = {
         HoldType = '3',
@@ -313,7 +313,7 @@ ReplaceItem('drinkJarRedTea', {
     },
 })
 
-ReplaceItem('drinkYuccaJuiceSmoothie', {
+Item('drinkYuccaJuiceSmoothie', {
     tags = 'drinks,foodSkill,fitness,farmerFoodBonus',
     properties = {
         HoldType = '3',
@@ -360,7 +360,7 @@ ReplaceItem('drinkYuccaJuiceSmoothie', {
     },
 })
 
-ReplaceItem('drinkCanMegaCrush', {
+Item('drinkCanMegaCrush', {
     extends = 'drinkJarRedTea',
     properties = {
         DisplayType = 'waterMegaCrush',
@@ -392,7 +392,7 @@ ReplaceItem('drinkCanMegaCrush', {
     },
 })
 
-ReplaceItem('drinkJarCoffee', {
+Item('drinkJarCoffee', {
     tags = 'drinks,foodSkill,fitness',
     properties = {
         HoldType = '3',
@@ -434,7 +434,7 @@ ReplaceItem('drinkJarCoffee', {
     },
 })
 
-ReplaceItem('drinkJarBlackStrapCoffee', {
+Item('drinkJarBlackStrapCoffee', {
     extends = 'drinkJarCoffee',
     properties = {
         EconomicValue = '200',
@@ -462,7 +462,7 @@ ReplaceItem('drinkJarBlackStrapCoffee', {
     },
 })
 
-ReplaceItem('drinkJarBeer', {
+Item('drinkJarBeer', {
     tags = 'drinks,foodSkill,fitness',
     properties = {
         HoldType = '3',
@@ -504,7 +504,7 @@ ReplaceItem('drinkJarBeer', {
     },
 })
 
-ReplaceItem('drinkJarGrandpasMoonshine', {
+Item('drinkJarGrandpasMoonshine', {
     tags = 'drinks,foodSkill,fitness',
     properties = {
         HoldType = '3',
@@ -547,7 +547,7 @@ ReplaceItem('drinkJarGrandpasMoonshine', {
     },
 })
 
-ReplaceItem('drinkJarGrandpasAwesomeSauce', {
+Item('drinkJarGrandpasAwesomeSauce', {
     tags = 'drinks,foodSkill,fitness',
     properties = {
         HoldType = '3',
@@ -587,7 +587,7 @@ ReplaceItem('drinkJarGrandpasAwesomeSauce', {
     },
 })
 
-ReplaceItem('drinkJarGrandpasLearningElixir', {
+Item('drinkJarGrandpasLearningElixir', {
     tags = 'drinks,foodSkill,fitness',
     properties = {
         HoldType = '3',
@@ -627,7 +627,7 @@ ReplaceItem('drinkJarGrandpasLearningElixir', {
     },
 })
 
-ReplaceItem('drinkJarGrandpasForgettingElixir', {
+Item('drinkJarGrandpasForgettingElixir', {
     properties = {
         HoldType = '3',
         Meshfile = '@:Other/Items/Food/masonJarAtomicSmoothiePrefab.prefab',
@@ -661,7 +661,7 @@ ReplaceItem('drinkJarGrandpasForgettingElixir', {
     },
 })
 
-ReplaceItem('drinkJarFullRespecAdmin', {
+Item('drinkJarFullRespecAdmin', {
     properties = {
         CreativeMode = 'Dev',
         CustomIcon = 'drinkJarGrandpasForgettingElixir',
@@ -701,7 +701,7 @@ ReplaceItem('drinkJarFullRespecAdmin', {
     },
 })
 
-ReplaceItem('drinkJarFullRespecWithPointsAdmin', {
+Item('drinkJarFullRespecWithPointsAdmin', {
     properties = {
         CreativeMode = 'Dev',
         CustomIcon = 'drinkJarGrandpasForgettingElixir',
@@ -742,7 +742,7 @@ ReplaceItem('drinkJarFullRespecWithPointsAdmin', {
     },
 })
 
-ReplaceItem('drinkJarGrey', {
+Item('drinkJarGrey', {
     properties = {
         CustomIcon = 'drinkJarGrey',
         CreativeMode = 'None',

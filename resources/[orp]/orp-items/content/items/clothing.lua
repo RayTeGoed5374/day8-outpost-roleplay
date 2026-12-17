@@ -1,4 +1,4 @@
-ReplaceItem('clothingMaster', {
+Item('clothingMaster', {
     properties = {
         CreativeMode = 'None',
         Class = 'ItemClassArmor',
@@ -24,7 +24,7 @@ ReplaceItem('clothingMaster', {
     },
 })
 
-ReplaceItem('clothingHeadT1', {
+Item('clothingHeadT1', {
     tags = 'clothingT1',
     properties = {
         DescriptionKey = 'clothingT1Desc',
@@ -43,7 +43,7 @@ ReplaceItem('clothingHeadT1', {
     },
 })
 
-ReplaceItem('clothingOutfitT1', {
+Item('clothingOutfitT1', {
     tags = 'clothingT1',
     properties = {
         DescriptionKey = 'clothingT1Desc',
@@ -62,7 +62,7 @@ ReplaceItem('clothingOutfitT1', {
     },
 })
 
-ReplaceItem('clothingHandsT1', {
+Item('clothingHandsT1', {
     tags = 'clothingT1',
     properties = {
         DescriptionKey = 'clothingT1Desc',
@@ -81,7 +81,7 @@ ReplaceItem('clothingHandsT1', {
     },
 })
 
-ReplaceItem('clothingFeetT1', {
+Item('clothingFeetT1', {
     tags = 'clothingT1',
     properties = {
         DescriptionKey = 'clothingT1Desc',
@@ -100,7 +100,7 @@ ReplaceItem('clothingFeetT1', {
     },
 })
 
-ReplaceItem('clothingHeadT2', {
+Item('clothingHeadT2', {
     tags = 'clothingT2',
     properties = {
         DescriptionKey = 'clothingT2Desc',
@@ -119,7 +119,7 @@ ReplaceItem('clothingHeadT2', {
     },
 })
 
-ReplaceItem('clothingOutfitT2', {
+Item('clothingOutfitT2', {
     tags = 'clothingT2',
     properties = {
         DescriptionKey = 'clothingT2Desc',
@@ -138,7 +138,7 @@ ReplaceItem('clothingOutfitT2', {
     },
 })
 
-ReplaceItem('clothingHandsT2', {
+Item('clothingHandsT2', {
     tags = 'clothingT2',
     properties = {
         DescriptionKey = 'clothingT2Desc',
@@ -157,7 +157,7 @@ ReplaceItem('clothingHandsT2', {
     },
 })
 
-ReplaceItem('clothingFeetT2', {
+Item('clothingFeetT2', {
     tags = 'clothingT2',
     properties = {
         DescriptionKey = 'clothingT2Desc',
@@ -176,7 +176,7 @@ ReplaceItem('clothingFeetT2', {
     },
 })
 
-ReplaceItem('clothingHeadT3', {
+Item('clothingHeadT3', {
     tags = 'clothingT3',
     properties = {
         DescriptionKey = 'clothingT3Desc',
@@ -195,7 +195,7 @@ ReplaceItem('clothingHeadT3', {
     },
 })
 
-ReplaceItem('clothingOutfitT3', {
+Item('clothingOutfitT3', {
     tags = 'clothingT3',
     properties = {
         DescriptionKey = 'clothingT3Desc',
@@ -214,7 +214,7 @@ ReplaceItem('clothingOutfitT3', {
     },
 })
 
-ReplaceItem('clothingHandsT3', {
+Item('clothingHandsT3', {
     tags = 'clothingT3',
     properties = {
         DescriptionKey = 'clothingT3Desc',
@@ -233,7 +233,7 @@ ReplaceItem('clothingHandsT3', {
     },
 })
 
-ReplaceItem('clothingFeetT3', {
+Item('clothingFeetT3', {
     tags = 'clothingT3',
     properties = {
         DescriptionKey = 'clothingT3Desc',
