@@ -17,6 +17,11 @@ Like `es_extended` on FiveM, but on Day8's Lua API. Server side only (no client 
   the gathering jobs lumberjack, miner and farmer (a small salary; they earn by selling, orp-jobs).
   **Upgrading from orp-core 0.2.0:** copy the new jobs and `Licenses` from `config.default.lua` into
   your `config.lua`, and import `sql/orp-core-002.sql`.
+- **Character slots:** every player may have `MaxSlots` characters (3 by default, Day8Core 0.7.58+). Each has
+  its own money, job, licences and identity; the game's own save (backpack, position, skills) is still shared.
+- **The game's own systems:** `VanillaSystems` switches off what roleplay does not use. By default skills and
+  perks, XP, quests and crafting from the backpack are off; set an entry to `true` to keep it. Possible names:
+  `inventory`, `crafting`, `workstations`, `skills`, `character`, `quests`, `map`, `players`, `xp` (Day8Core 0.7.65+).
 - Permissions: the admin commands need the ace `orp.admin` (7DTD admins always have it). Give it to staff
   with `add_ace group.staff orp.admin allow` in day8.cfg.
 

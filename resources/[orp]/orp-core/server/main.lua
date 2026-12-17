@@ -434,8 +434,25 @@ local function deleteSlot(source, slot)
     return true, id
 end
 
+local function applyVanillaSystems()
+    local set = rawget(_G, 'SetWorldSystem')
+    if not set or type(Config.VanillaSystems) ~= 'table' then return end
+    for system, on in pairs(Config.VanillaSystems) do
+        local ok, err = pcall(set, system, on == true)
+        if not ok then print(('vanilla system %s: %s'):format(tostring(system), tostring(err))) end
+    end
+end
+
+AddEventHandler('onResourceStop', function(name)
+    if name ~= GetCurrentResourceName() then return end
+    local reset = rawget(_G, 'ResetWorldSystem')
+    if not reset or type(Config.VanillaSystems) ~= 'table' then return end
+    for system in pairs(Config.VanillaSystems) do pcall(reset, system) end
+end)
+
 AddEventHandler('onResourceStart', function(resourceName)
     if resourceName ~= GetCurrentResourceName() then return end
+    applyVanillaSystems()
     for _, source in ipairs(GetPlayers()) do
         local p = GetPlayer(source)
         local id = steamId64(source)
