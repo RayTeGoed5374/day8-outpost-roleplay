@@ -144,6 +144,48 @@ RegisterNetEvent('orp-inventory:give', function(source, itemName, count)
     Notify(nearest.source, string.format('Received %dx %s from %s', taken, itemName, me.name), { type = 'success' })
 end)
 
+-- Police / downed frisk via orp-target (opens a read-only view of target's inventory in the stash pane)
+RegisterNetEvent('orp-inventory:requestSearch', function(source, hit)
+    if type(hit) ~= 'table' or not hit.entityId then return end
+    local okCore, core = pcall(function() return exports['orp-core'] end)
+    local isPolice = false
+    if okCore and core then
+        local job = core:GetJob(source)
+        isPolice = job and job.name == 'police' and core:IsOnDuty(source)
+    end
+    local targetPlayer = nil
+    for _, pid in ipairs(GetPlayers()) do
+        local p = GetPlayer(pid)
+        if p and p.entityId == hit.entityId then targetPlayer = p; break end
+    end
+    if not targetPlayer then return end
+    if not isPolice and not IsPlayerDowned(targetPlayer.source) then
+        Notify(source, 'You can only search downed players or while on police duty.', { type = 'error' })
+        return
+    end
+    local inv = GetInventory(targetPlayer.source)
+    local items = {}
+    local idx = 1
+    if type(inv) == 'table' then
+        for _, area in ipairs({ inv.belt or {}, inv.bag or {} }) do
+            for _, s in pairs(area) do
+                if s and s.name and (s.count or 0) > 0 then
+                    items[tostring(idx)] = { name = s.name, count = s.count, quality = s.quality or 0 }
+                    idx = idx + 1
+                end
+            end
+        end
+    end
+    Notify(targetPlayer.source, GetPlayerName(source) .. ' is searching your pockets.', { type = 'info' })
+    TriggerClientEvent('orp-inventory:openStash', source, {
+        id = 'search:' .. tostring(targetPlayer.source),
+        label = 'Search: ' .. targetPlayer.name,
+        slots = math.max(16, idx),
+        readOnly = true,
+        items = items,
+    })
+end)
+
 -- ---- Public exports ----
 
 exports('RegisterStash', function(stashId, label, maxSlots)
