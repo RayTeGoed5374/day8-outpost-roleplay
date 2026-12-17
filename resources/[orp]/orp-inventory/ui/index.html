@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  html, body { width: 100%; height: 100%; background: transparent; overflow: hidden; user-select: none; }
+  #overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(8, 12, 18, 0.55);
+    align-items: center; justify-content: center; gap: 18px;
+    padding: 24px;
+  }
+  .panel {
+    background: rgba(15, 20, 28, 0.94);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 16px;
+    color: #eef2f7;
+    width: 460px;
+    max-height: 80vh;
+    display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.5);
+  }
+  .hdr { display: flex; justify-content: space-between; align-items: center; }
+  .hdr h2 { font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: #9ab3d4; }
+  .weight { font-size: 12px; color: #b7c6db; }
+  .bar { height: 5px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
+  .bar > div { height: 100%; background: #4da3ff; width: 0%; transition: width 0.15s; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; overflow-y: auto; }
+  .slot {
+    aspect-ratio: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 6px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    cursor: pointer;
+    position: relative;
+  }
+  .slot:hover, .slot.selected { border-color: #4da3ff; background: rgba(77,163,255,0.14); }
+  .slot .name { font-size: 11px; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .slot .cnt { font-size: 11px; font-weight: 600; color: #ffd080; text-align: right; }
+  .slot .num { position: absolute; top: 3px; left: 5px; font-size: 9px; color: #6e8199; }
+  .actions { display: flex; gap: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .btn {
+    flex: 1; border: 0; border-radius: 7px; padding: 8px; font-size: 12px; font-weight: 600;
+    background: rgba(77,163,255,0.18); color: #eef2f7; cursor: pointer;
+  }
+  .btn:hover { background: rgba(77,163,255,0.34); }
+  .btn.danger { background: rgba(255,90,90,0.2); }
+  .btn.danger:hover { background: rgba(255,90,90,0.38); }
+  .sub { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #7e92ad; }
+</style>
+</head>
+<body>
+<div id="overlay">
+  <div class="panel">
+    <div class="hdr">
+      <h2>Inventory</h2>
+      <span class="weight" id="wt">0.0 / 45.0 kg</span>
+    </div>
+    <div class="bar"><div id="wtbar"></div></div>
+    <div class="sub">Toolbelt (Hotbar)</div>
+    <div class="grid" id="toolbelt"></div>
+    <div class="sub">Backpack</div>
+    <div class="grid" id="bag"></div>
+    <div class="actions">
+      <button class="btn" id="btnGive">Give Nearby</button>
+      <button class="btn" id="btnPut" style="display:none">Put in Stash</button>
+      <button class="btn danger" id="btnDrop">Drop 1</button>
+    </div>
+  </div>
+  <div class="panel" id="stashPanel" style="display:none">
+    <div class="hdr"><h2 id="stashTitle">Stash</h2></div>
+    <div class="grid" id="stashGrid"></div>
+  </div>
+</div>
+<script>
+  const overlay = document.getElementById('overlay');
+  const tbEl = document.getElementById('toolbelt');
+  const bagEl = document.getElementById('bag');
+  const stashPanel = document.getElementById('stashPanel');
+  const stashTitle = document.getElementById('stashTitle');
+  const stashGrid = document.getElementById('stashGrid');
+  const btnPut = document.getElementById('btnPut');
+  let selected = null;
+  let dragFrom = null;
+
+  function post(name, data) {
+    fetch(`https://orp-inventory/${name}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data || {})
+    }).catch(() => {});
+  }
+
+  function renderArea(el, area, list, showIndex) {
+    el.innerHTML = '';
+    (list || []).forEach((s, i) => {
+      const div = document.createElement('div');
+      div.className = 'slot' + (selected && selected.area === area && selected.slot === s.slot ? ' selected' : '');
+      div.draggable = !s.empty;
+      if (showIndex) {
+        const n = document.createElement('span'); n.className = 'num'; n.textContent = String(i + 1); div.appendChild(n);
+      }
+      if (!s.empty) {
+        const nm = document.createElement('div'); nm.className = 'name'; nm.textContent = s.label || s.item; div.appendChild(nm);
+        const ct = document.createElement('div'); ct.className = 'cnt'; ct.textContent = 'x' + s.count; div.appendChild(ct);
+      }
+      div.onclick = () => { selected = s.empty ? null : { area, slot: s.slot, item: s.item, count: s.count }; renderSelection(); };
+      div.ondragstart = () => { dragFrom = { area, slot: s.slot, count: s.count }; };
+      div.ondragover = (e) => e.preventDefault();
+      div.ondrop = () => {
+        if (dragFrom && (dragFrom.area !== area || dragFrom.slot !== s.slot)) {
+          post('move', { fromArea: dragFrom.area, fromSlot: dragFrom.slot, toArea: area, toSlot: s.slot, count: dragFrom.count });
+        }
+        dragFrom = null;
+      };
+      el.appendChild(div);
+    });
+  }
+
+  function renderSelection() {
+    document.querySelectorAll('.slot.selected').forEach(x => x.classList.remove('selected'));
+  }
+
+  function renderStash(st) {
+    if (!st) { stashPanel.style.display = 'none'; btnPut.style.display = 'none'; return; }
+    stashPanel.style.display = 'flex';
+    btnPut.style.display = 'block';
+    stashTitle.textContent = st.label || 'Stash';
+    stashGrid.innerHTML = '';
+    const items = st.items || {};
+    for (let i = 1; i <= (st.slots || 24); i++) {
+      const k = String(i);
+      const entry = items[k];
+      const div = document.createElement('div');
+      div.className = 'slot';
+      if (entry) {
+        const nm = document.createElement('div'); nm.className = 'name'; nm.textContent = entry.name; div.appendChild(nm);
+        const ct = document.createElement('div'); ct.className = 'cnt'; ct.textContent = 'x' + entry.count; div.appendChild(ct);
+        div.onclick = () => post('stashTake', { slotKey: k, count: entry.count });
+      }
+      stashGrid.appendChild(div);
+    }
+  }
+
+  document.getElementById('btnDrop').onclick = () => { if (selected) post('drop', { area: selected.area, slot: selected.slot, count: 1 }); };
+  document.getElementById('btnGive').onclick = () => { if (selected) post('give', { item: selected.item, count: 1 }); };
+  btnPut.onclick = () => { if (selected) post('stashPut', { item: selected.item, count: selected.count }); };
+
+  window.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.action === 'open') overlay.style.display = 'flex';
+    else if (d.action === 'close') overlay.style.display = 'none';
+    else if (d.action === 'sync') {
+      document.getElementById('wt').textContent = `${d.weight || 0} / ${d.maxWeight || 45} kg`;
+      document.getElementById('wtbar').style.width = Math.min(100, ((d.weight || 0) / (d.maxWeight || 45)) * 100) + '%';
+      renderArea(tbEl, 'toolbelt', d.toolbelt, true);
+      renderArea(bagEl, 'bag', d.bag, false);
+      renderStash(d.stash);
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if ((e.key === 'Escape' || e.key === 'Tab') && overlay.style.display === 'flex') {
+      e.preventDefault();
+      post('close');
+    }
+  });
+</script>
+</body>
+</html>

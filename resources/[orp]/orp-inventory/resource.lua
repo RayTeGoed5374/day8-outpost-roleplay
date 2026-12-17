@@ -1,0 +1,12 @@
+name 'orp-inventory'
+version '0.1.0'
+author 'Steel Hull Studio'
+description 'Custom NUI inventory with weight, drag-and-drop slots, toolbelt hotbar, stashes, drops and player-to-player give'
+game_version '3.5'
+
+dependencies { 'orp-core' }
+config 'config.lua'
+ui_page 'ui/index.html'
+server_scripts { 'server/*.lua' }
+client_scripts { 'client/*.lua' }
+files { 'ui/*' }
