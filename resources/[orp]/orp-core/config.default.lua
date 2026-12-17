@@ -36,12 +36,17 @@ Config = {
     -- The job a new character has, and the job someone gets when fired
     DefaultJob = 'unemployed',
     -- The game's own screens and systems ORP switches off (true = keep, false = off; given back when orp-core stops).
-    -- inventory, crafting (from the backpack), workstations, skills (and perks), character, quests, map, players, xp
+    -- inventory, crafting (from the backpack), workstations, skills (and perks), character, quests, map, players, xp, books
+    -- ORP replaces them with its own systems; the map and the player list stay
     VanillaSystems = {
-        skills = false,
-        xp = false,
-        quests = false,
+        inventory = false,
         crafting = false,
+        workstations = false,
+        skills = false,
+        character = false,
+        quests = false,
+        xp = false,
+        books = false,
     },
     -- How many characters one player may have (character slots; needs Day8Core 0.7.57 or newer, else 1)
     MaxSlots = 3,
