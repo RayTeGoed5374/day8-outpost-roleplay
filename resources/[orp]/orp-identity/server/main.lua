@@ -91,25 +91,37 @@ local function reset(player)
     return true
 end
 
-local function screenPayload(src)
-    local c = core:GetCharacter(src)
-    local slots = {}
-    if c and c.firstname then
-        local j = core:GetJob(src)
-        slots[1] = { slot = 1, name = c.firstname .. ' ' .. c.lastname, job = j.label,
-            grade = (j.gradeLabel ~= '' and j.gradeLabel ~= j.label) and j.gradeLabel or nil,
-            cash = core:GetMoney(src, 'cash'), bank = core:GetMoney(src, 'bank') }
+local chosen = {}
+
+local function slotList(src)
+    local list, firstEmpty, any = {}, nil, false
+    for _, s in ipairs(core:GetCharacterSlots(src) or {}) do
+        if s.empty then
+            firstEmpty = firstEmpty or s.slot
+            list[#list + 1] = { slot = s.slot, empty = true }
+        else
+            any = true
+            s.look = GetPlayerData(s.id, 'look')
+            s.id = nil
+            list[#list + 1] = s
+        end
     end
+    return list, firstEmpty, any
+end
+
+local function screenPayload(src)
+    local slots, firstEmpty, any = slotList(src)
     return {
         server = GetConvar('sv_hostname', 'Outpost Roleplay'),
-        maxSlots = 1, slots = slots, options = Config.Appearance,
+        maxSlots = core:GetMaxSlots(), slots = slots, options = Config.Appearance,
+        selected = core:GetCharacterSlot(src),
         rules = { nameMin = Config.MinNameLength, nameMax = Config.MaxNameLength, minAge = Config.MinAge, maxAge = Config.MaxAge, year = os.date('*t').year },
-        create = (not (c and c.firstname)) and 1 or nil,
+        create = (not any) and firstEmpty or nil,
     }
 end
 
 local function openScreen(src)
-    if not Config.UseScreen or not core:GetCharacter(src) then return end
+    if not Config.UseScreen then return end
     local p = GetPlayer(src)
     if not p or (p.entityId or -1) < 0 then return end
     TriggerClientEvent('orp-identity:open', src, screenPayload(src))
@@ -147,21 +159,60 @@ end
 
 RegisterNetEvent('orp-identity:ready', function()
     local src = source
-    if not isRegistered(src) then openScreen(src) end
+    if Config.UseScreen and not chosen[src] then openScreen(src) end
 end)
+
+local function answer(src, name, result) TriggerClientEvent('orp-identity:reply', src, name, result) end
 
 RegisterNetEvent('orp-identity:create', function(data)
     local src = source
     if type(data) ~= 'table' then return end
+    if data.slot and tonumber(data.slot) ~= core:GetCharacterSlot(src) then
+        local ok, err = core:SelectSlot(src, data.slot)
+        if not ok then return answer(src, 'create', { ok = false, error = err or 'that slot cannot be used' }) end
+    end
     local ok, res = register(src, data.firstname, data.lastname, data.dob)
     if not ok then
         local msg = tostring(res)
         local field = (msg:find('date') or msg:find('age')) and 'dob' or 'name'
-        return TriggerClientEvent('orp-identity:result', src, { ok = false, field = field, error = res })
+        return answer(src, 'create', { ok = false, field = field, error = res })
     end
-    SetPlayerData(src, 'look', cleanLook(data))
-    TriggerClientEvent('orp-identity:result', src, { ok = true, name = res })
+    SetPlayerData(idOf(src), 'look', cleanLook(data))
+    chosen[src] = true
+    answer(src, 'create', { ok = true, name = res })
     SendChatMessage(src, ('You are now [ffffff]%s[-]. Welcome to the city.'):format(res))
+end)
+
+RegisterNetEvent('orp-identity:play', function(slot)
+    local src = source
+    local ok, err = core:SelectSlot(src, slot)
+    if ok and not isRegistered(src) then ok, err = false, 'that slot has no character yet' end
+    if not ok then return answer(src, 'play', { ok = false, error = err or 'not possible' }) end
+    chosen[src] = true
+    local c = core:GetCharacter(src)
+    answer(src, 'play', { ok = true })
+    SendChatMessage(src, ('You are now [ffffff]%s %s[-].'):format(c.firstname, c.lastname))
+end)
+
+RegisterNetEvent('orp-identity:delete', function(slot)
+    local src = source
+    slot = tonumber(slot)
+    local list = core:GetCharacterSlots(src) or {}
+    local entry = slot and list[slot]
+    if not entry or entry.empty then return answer(src, 'delete', { ok = false, error = 'there is no character in that slot' }) end
+    reset(entry.id)
+    DeletePlayerData(entry.id, 'look')
+    local ok, err = core:DeleteCharacterSlot(src, slot)
+    if not ok then return answer(src, 'delete', { ok = false, error = err }) end
+    if slot == core:GetCharacterSlot(src) then chosen[src] = nil end
+    log(('%s deleted the character in slot %d'):format(GetPlayerName(src) or src, slot))
+    answer(src, 'delete', { ok = true, slots = (slotList(src)) })
+end)
+
+AddEventHandler('playerDropped', function(player) chosen[player.source] = nil end)
+
+RegisterNetEvent('orp-identity:menu', function()
+    openScreen(source)
 end)
 
 local function remind(source)
@@ -202,8 +253,10 @@ local function reminderLoop()
 end
 
 AddEventHandler('playerSpawned', function(player)
-    if core:GetCharacter(player.source) and not isRegistered(player.source) then
-        if Config.UseScreen then openScreen(player.source) else remind(player.source) end
+    if Config.UseScreen then
+        if not chosen[player.source] then openScreen(player.source) end
+    elseif core:GetCharacter(player.source) and not isRegistered(player.source) then
+        remind(player.source)
     end
 end)
 

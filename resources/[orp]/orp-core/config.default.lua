@@ -35,6 +35,8 @@ Config = {
 
     -- The job a new character has, and the job someone gets when fired
     DefaultJob = 'unemployed',
+    -- How many characters one player may have (character slots; needs Day8Core 0.7.57 or newer, else 1)
+    MaxSlots = 3,
 
     -- true: /duty works anywhere instead of only at the job's duty place
     DutyAnywhere = false,

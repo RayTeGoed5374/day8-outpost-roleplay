@@ -707,13 +707,6 @@
   stage.addEventListener('pointerup', () => { drag = null; });
   stage.addEventListener('wheel', (e) => post('zoom', { delta: Math.sign(e.deltaY) }), { passive: true });
 
-  if (!preview) {
-    document.addEventListener('focusin', (e) => console.warn('[diag] focus ' + (e.target.id || e.target.tagName)));
-    document.addEventListener('keydown', (e) => console.warn('[diag] keydown ' + e.key + ' on ' + (document.activeElement && (document.activeElement.id || document.activeElement.tagName))));
-    document.addEventListener('keypress', (e) => console.warn('[diag] keypress ' + e.key));
-    window.addEventListener('focus', () => console.warn('[diag] window focus'));
-  }
-
   window.ORP_CHARACTERS = { open, startCreate, onMessage };
   if (!preview) post('ready', {});
 })();

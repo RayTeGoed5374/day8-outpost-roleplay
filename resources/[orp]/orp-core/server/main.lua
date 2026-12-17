@@ -325,24 +325,114 @@ AddEventHandler('playerJoined', function(player)
         log('player', ('%s joined without a Steam id; no character'):format(player.name))
         return
     end
-    online[player.source] = { id = id, name = player.name }
+    online[player.source] = { id = id, name = player.name, since = os.time() }
     local char, created = loadCharacter(player.source, player.name)
     if created then log('player', ('new character for %s (%s)'):format(player.name, id)) end
     TriggerEvent('orp:playerLoaded', player.source, copy(char), created == true)
 end)
 
+local function unload(source)
+    local o = online[source]
+    if not o then return end
+    local id = o.id
+    if duty[id] then
+        duty[id] = nil
+        local c = getCharacter(id)
+        TriggerEvent('orp:dutyChanged', id, c and c.job.name, false)
+    end
+    local minutes = o.since and math.floor((os.time() - o.since) / 60) or 0
+    UpdatePlayerData(id, CHAR_KEY, function(c)
+        if c == nil then return nil end
+        c.playtime = (c.playtime or 0) + minutes
+        c.lastPlayed = os.time()
+        return c
+    end)
+    TriggerEvent('orp:playerUnloaded', source, id)
+end
+
 AddEventHandler('playerDropped', function(player)
     if online[player.source] then
-        local id = online[player.source].id
-        if duty[id] then
-            duty[id] = nil
-            local c = getCharacter(id)
-            TriggerEvent('orp:dutyChanged', id, c and c.job.name, false)
-        end
-        TriggerEvent('orp:playerUnloaded', player.source, online[player.source].id)
+        unload(player.source)
         online[player.source] = nil
     end
 end)
+
+AddEventHandler('playerCharacterChanged', function(player, id)
+    local src = player.source
+    unload(src)
+    online[src] = { id = id, name = player.name, since = os.time() }
+    local char, created = loadCharacter(src, player.name)
+    if created then log('player', ('new character slot for %s (%s)'):format(player.name, id)) end
+    log('player', ('%s now plays %s'):format(player.name, id))
+    TriggerEvent('orp:playerLoaded', src, copy(char), created == true)
+    SetTimeout(100, refreshDutyPoints)
+end)
+
+local function accountId(source)
+    local s = GetPlayerSteamId(source)
+    return s and (s:gsub('^Steam_', '')) or nil
+end
+
+local function slotId(source, slot)
+    local s = accountId(source)
+    if not s then return nil end
+    return slot <= 1 and s or (s .. '#' .. slot)
+end
+
+local function maxSlots()
+    if not rawget(_G, 'SetPlayerCharacterSlot') then return 1 end
+    return math.max(1, math.min(16, math.floor(tonumber(Config.MaxSlots) or 1)))
+end
+
+local function slotOk(slot)
+    slot = tonumber(slot)
+    if not slot or slot ~= math.floor(slot) or slot < 1 or slot > maxSlots() then return nil end
+    return slot
+end
+
+local function characterSlots(source)
+    local list = {}
+    for slot = 1, maxSlots() do
+        local id = slotId(source, slot)
+        local c = id and GetPlayerData(id, CHAR_KEY)
+        if c and c.firstname and c.lastname then
+            local j = jobInfo(c)
+            list[#list + 1] = {
+                slot = slot, id = id, name = c.firstname .. ' ' .. c.lastname, job = j.label,
+                grade = (j.gradeLabel ~= '' and j.gradeLabel ~= j.label) and j.gradeLabel or nil,
+                cash = c.accounts and c.accounts.cash or 0, bank = c.accounts and c.accounts.bank or 0,
+                lastPlayed = c.lastPlayed or 0, playtime = c.playtime or 0,
+            }
+        else
+            list[#list + 1] = { slot = slot, id = id, empty = true }
+        end
+    end
+    return list
+end
+
+local function selectSlot(source, slot)
+    slot = slotOk(slot)
+    if not slot then return false, 'no such character slot' end
+    local set = rawget(_G, 'SetPlayerCharacterSlot')
+    if not set then return true end
+    return set(source, slot)
+end
+
+local function deleteSlot(source, slot)
+    slot = slotOk(slot)
+    if not slot then return false, 'no such character slot' end
+    local id = slotId(source, slot)
+    if not id then return false, 'unknown player' end
+    if online[source] and online[source].id == id and duty[id] then duty[id] = nil end
+    DeletePlayerData(id, CHAR_KEY)
+    TriggerEvent('orp:characterDeleted', id)
+    log('player', 'character deleted for ' .. id)
+    if online[source] and online[source].id == id then
+        local p = GetPlayer(source)
+        loadCharacter(source, p and p.name)
+    end
+    return true, id
+end
 
 AddEventHandler('onResourceStart', function(resourceName)
     if resourceName ~= GetCurrentResourceName() then return end
@@ -370,6 +460,14 @@ AddEventHandler('onResourceStart', function(resourceName)
 end)
 
 exports('GetCharacter', function(player) return copy(getCharacter(player)) end)
+exports('GetCharacterSlots', characterSlots)
+exports('GetMaxSlots', maxSlots)
+exports('GetCharacterSlot', function(source)
+    local get = rawget(_G, 'GetPlayerCharacterSlot')
+    return get and get(source) or 1
+end)
+exports('SelectSlot', selectSlot)
+exports('DeleteCharacterSlot', deleteSlot)
 exports('LoadCharacter', function(player, name) return copy((loadCharacter(player, name))) end)
 exports('UpdateCharacterInfo', function(player, info)
     local id = idOf(player)

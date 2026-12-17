@@ -1,5 +1,5 @@
 name 'orp-core'
-version '0.3.3'
+version '0.4.0'
 author 'Steel Hull Studio'
 description 'Characters, money (cash, bank, black), jobs with grades, society accounts and paychecks'
 game_version '3.5'

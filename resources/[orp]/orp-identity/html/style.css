@@ -174,3 +174,16 @@
 .dd-item { display: block; width: 100%; padding: 0.5rem 0.7rem; text-align: left; font: 500 0.9rem var(--orp-font); color: var(--orp-muted); background: none; border: 0; border-radius: 0.3rem; cursor: pointer; }
 .dd-item:hover { color: var(--orp-text); background: var(--orp-panel-3); }
 .dd-item.is-selected { color: #fff; background: var(--orp-accent-soft); }
+
+.app.live-model .view-select { align-items: flex-start; justify-content: center; padding: 0 0 4vh 4%; }
+.app.live-model .slots { flex-direction: column; flex-wrap: nowrap; width: 27rem; gap: 0.8rem; }
+.app.live-model .slot { width: 100%; min-height: 0; flex-direction: row; align-items: center; gap: 1.1rem; padding: 1.1rem 1.3rem; text-align: left; }
+.app.live-model .slot:hover { transform: translateX(0.25rem); }
+.app.live-model .slot[aria-pressed="true"]::after { left: auto; right: 1rem; top: -0.6rem; transform: none; }
+.app.live-model .avatar { width: 3.6rem; height: 3.6rem; font-size: 1.1rem; }
+.app.live-model .slot-main { margin-top: 0; align-items: flex-start; }
+.app.live-model .slot-stats { margin-top: 0.6rem; padding-top: 0.6rem; }
+.app.live-model .slot-meta { padding-top: 0.5rem; }
+.app.live-model .slot.empty { justify-content: flex-start; }
+.app.live-model .select-foot { width: 27rem; }
+.app.live-model #play { width: 100%; min-width: 0; }
