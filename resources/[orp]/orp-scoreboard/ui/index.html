@@ -5,89 +5,272 @@
 <title>Scoreboard</title>
 <style>
   :root {
-    --bg: rgba(10, 11, 13, 0.90);
-    --panel-2: #1b1e23;
-    --line: rgba(255,255,255,0.08);
-    --text: #eceef1;
-    --muted: #9aa1ab;
-    --faint: #646b75;
-    --accent: #c62b2f;
+    --bg: rgba(14, 16, 20, 0.92);
+    --panel: rgba(24, 27, 34, 0.88);
+    --panel-hover: rgba(34, 38, 48, 0.95);
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.14);
+    --text: #f1f3f6;
+    --muted: #98a0ad;
+    --faint: #636b78;
+    --accent: #e3541a;
     --ok: #3fb97f;
+    --police: #4f8ff7;
+    --ems: #ef5350;
+    --mech: #f0a35a;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
   html, body { width: 100%; height: 100%; background: transparent; overflow: hidden; user-select: none; color: var(--text); }
   #wrap {
-    display: none; position: fixed; inset: 0; padding: 36px;
-    align-items: flex-start; justify-content: flex-end;
+    display: none; position: fixed; inset: 0; padding: 28px;
+    align-items: center; justify-content: center;
+    background: radial-gradient(circle at center, rgba(8, 10, 14, 0.42), rgba(4, 6, 9, 0.62));
   }
   .card {
-    width: 360px; max-height: 82vh; background: var(--bg); border: 1px solid var(--line);
-    border-radius: 12px; padding: 18px; backdrop-filter: blur(14px);
-    box-shadow: 0 20px 50px rgba(0,0,0,0.55); display: flex; flex-direction: column; gap: 12px;
+    width: 680px; max-width: 92vw; max-height: 82vh;
+    background: var(--bg); border: 1px solid var(--line-strong);
+    border-top: 2px solid var(--accent);
+    border-radius: 14px; backdrop-filter: blur(18px);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+    display: flex; flex-direction: column; overflow: hidden;
   }
-  .hdr { display: flex; justify-content: space-between; align-items: baseline; }
-  .hdr h1 { font-size: 15px; font-weight: 650; }
-  .cnt { font-size: 12px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
-  .duty { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .pill { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px; text-align: center; }
-  .pill .v { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .pill .k { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-top: 2px; }
-  .rows { display: flex; flex-direction: column; gap: 5px; overflow-y: auto; max-height: 460px; }
+  .hdr {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 18px 22px 14px; border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent);
+  }
+  .hdr-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .eyebrow {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
+  }
+  .hdr h1 {
+    font-size: 19px; font-weight: 700; letter-spacing: -0.01em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .hdr-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .online-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(63, 185, 127, 0.12); border: 1px solid rgba(63, 185, 127, 0.3);
+    font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: #d8f5e6;
+  }
+  .online-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .close-btn {
+    width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--muted); font-size: 15px; cursor: pointer;
+    display: grid; place-items: center; transition: background 0.15s, color 0.15s;
+  }
+  .close-btn:hover { background: var(--panel-hover); color: var(--text); }
+  .services {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    padding: 14px 22px; border-bottom: 1px solid var(--line);
+  }
+  .svc {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px;
+  }
+  .svc-ico {
+    width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; flex-shrink: 0;
+  }
+  .svc-ico svg { width: 18px; height: 18px; fill: currentColor; }
+  .svc.pol .svc-ico { background: rgba(79, 143, 247, 0.15); color: var(--police); }
+  .svc.ems .svc-ico { background: rgba(239, 83, 80, 0.15); color: var(--ems); }
+  .svc.mec .svc-ico { background: rgba(240, 163, 90, 0.15); color: var(--mech); }
+  .svc-meta { display: flex; flex-direction: column; min-width: 0; }
+  .svc-name { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .svc-val { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; }
+  .svc-num { font-size: 19px; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .svc-tag { font-size: 10px; font-weight: 600; color: var(--faint); }
+  .svc-tag.live { color: var(--ok); }
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 22px 8px;
+  }
+  .search {
+    flex: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    padding: 7px 11px; color: var(--text); font-size: 12px; outline: none;
+  }
+  .search:focus { border-color: rgba(227, 84, 26, 0.6); }
+  .search::placeholder { color: var(--faint); }
+  .list-hdr {
+    display: grid; grid-template-columns: 54px 1fr 160px; gap: 10px;
+    padding: 6px 26px; font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.09em; color: var(--faint);
+  }
+  .list-hdr span:last-child { text-align: right; }
+  .rows {
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 4px 22px 16px; overflow-y: auto; max-height: 44vh;
+  }
+  .rows::-webkit-scrollbar { width: 6px; }
+  .rows::-webkit-scrollbar-track { background: transparent; }
+  .rows::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
   .row {
-    display: flex; align-items: center; gap: 8px; padding: 7px 10px;
-    background: var(--panel-2); border-radius: 7px; font-size: 12px;
+    display: grid; grid-template-columns: 54px 1fr 160px; align-items: center; gap: 10px;
+    padding: 9px 12px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 9px; font-size: 13px; transition: background 0.12s, border-color 0.12s;
   }
-  .row .id { color: var(--faint); font-variant-numeric: tabular-nums; width: 28px; }
-  .row .nm { flex: 1; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .row .jb { font-size: 11px; color: var(--muted); }
-  .row .jb.on { color: var(--ok); }
+  .row:hover { background: var(--panel-hover); border-color: var(--line-strong); }
+  .row .id {
+    font-size: 12px; font-weight: 700; color: var(--faint); font-variant-numeric: tabular-nums;
+  }
+  .row .player { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .avatar {
+    width: 26px; height: 26px; border-radius: 7px; flex-shrink: 0;
+    background: linear-gradient(135deg, rgba(227, 84, 26, 0.28), rgba(227, 84, 26, 0.08));
+    border: 1px solid rgba(227, 84, 26, 0.35);
+    display: grid; place-items: center; font-size: 11px; font-weight: 750; color: #ffd4c2;
+  }
+  .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .jb-wrap { display: flex; justify-content: flex-end; }
+  .jb {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 650;
+    background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); color: var(--muted);
+  }
+  .jb.on {
+    background: rgba(63, 185, 127, 0.13); border-color: rgba(63, 185, 127, 0.35); color: #bff2d8;
+  }
+  .jb .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--faint); }
+  .jb.on .dot { background: var(--ok); }
+  .empty { text-align: center; color: var(--faint); font-size: 12px; padding: 24px 0; }
+  .ftr {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 22px; border-top: 1px solid var(--line);
+    background: rgba(8, 10, 13, 0.55); font-size: 11px; color: var(--faint);
+  }
+  .kbd {
+    display: inline-block; padding: 1px 6px; border-radius: 4px;
+    border: 1px solid var(--line-strong); background: var(--panel); color: var(--muted);
+    font-size: 10px; font-weight: 700; margin: 0 2px;
+  }
 </style>
 </head>
 <body>
 <div id="wrap">
   <div class="card">
-    <div class="hdr"><h1 id="host">Day8 Server</h1><span class="cnt" id="cnt">0 / 64</span></div>
-    <div class="duty">
-      <div class="pill"><div class="v" id="dPol">0</div><div class="k">Police</div></div>
-      <div class="pill"><div class="v" id="dEms">0</div><div class="k">EMS</div></div>
-      <div class="pill"><div class="v" id="dMec">0</div><div class="k">Mechanic</div></div>
+    <div class="hdr">
+      <div class="hdr-left">
+        <span class="eyebrow">Active Players</span>
+        <h1 id="host">Day8 Server</h1>
+      </div>
+      <div class="hdr-right">
+        <span class="online-pill"><span class="online-dot"></span><span id="cnt">0 / 64</span></span>
+        <button class="close-btn" id="closeBtn" title="Close">×</button>
+      </div>
+    </div>
+    <div class="services">
+      <div class="svc pol">
+        <div class="svc-ico"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5.2 3.4 10 8 11 4.6-1 8-5.8 8-11V5l-8-3z"/></svg></div>
+        <div class="svc-meta">
+          <span class="svc-name">Police</span>
+          <div class="svc-val"><span class="svc-num" id="dPol">0</span><span class="svc-tag" id="tPol">Off duty</span></div>
+        </div>
+      </div>
+      <div class="svc ems">
+        <div class="svc-ico"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg></div>
+        <div class="svc-meta">
+          <span class="svc-name">EMS</span>
+          <div class="svc-val"><span class="svc-num" id="dEms">0</span><span class="svc-tag" id="tEms">Off duty</span></div>
+        </div>
+      </div>
+      <div class="svc mec">
+        <div class="svc-ico"><svg viewBox="0 0 24 24"><path d="M22.7 19 13.6 9.9a6.4 6.4 0 0 0-7.7-7.7l3.5 3.5-2.8 2.8L3.1 5a6.4 6.4 0 0 0 7.7 7.7l9.1 9.1a1.4 1.4 0 0 0 2 0l.8-.8a1.4 1.4 0 0 0 0-2z"/></svg></div>
+        <div class="svc-meta">
+          <span class="svc-name">Mechanic</span>
+          <div class="svc-val"><span class="svc-num" id="dMec">0</span><span class="svc-tag" id="tMec">Off duty</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <input class="search" id="search" type="text" placeholder="Filter players by name, job or #id...">
+    </div>
+    <div class="list-hdr">
+      <span>ID</span><span>Player</span><span>Occupation</span>
     </div>
     <div class="rows" id="rows"></div>
+    <div class="ftr">
+      <span id="shown">Showing 0 players</span>
+      <span>Press <span class="kbd">ESC</span> or <span class="kbd">I</span> to close</span>
+    </div>
   </div>
 </div>
 <script>
   const wrap = document.getElementById('wrap');
   const rowsEl = document.getElementById('rows');
+  const searchEl = document.getElementById('search');
+  const shownEl = document.getElementById('shown');
+  let allPlayers = [];
+
   function closeBoard() {
     fetch('https://orp-scoreboard/close', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
   }
+
+  function setSvc(numId, tagId, n) {
+    const count = Number(n) || 0;
+    document.getElementById(numId).textContent = count;
+    const tag = document.getElementById(tagId);
+    tag.textContent = count > 0 ? 'On duty' : 'Off duty';
+    tag.classList.toggle('live', count > 0);
+  }
+
+  function renderRows() {
+    const q = (searchEl.value || '').trim().toLowerCase();
+    const list = q
+      ? allPlayers.filter(p =>
+          String(p.name || '').toLowerCase().includes(q) ||
+          String(p.job || '').toLowerCase().includes(q) ||
+          String(p.id || '').includes(q))
+      : allPlayers;
+    rowsEl.innerHTML = '';
+    if (!list.length) {
+      const emp = document.createElement('div');
+      emp.className = 'empty';
+      emp.textContent = q ? 'No matching players' : 'No players online';
+      rowsEl.appendChild(emp);
+    } else {
+      list.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'row';
+        const initials = String(p.name || '?').trim().slice(0, 2).toUpperCase();
+        div.innerHTML = '<span class="id"></span><div class="player"><span class="avatar"></span><span class="nm"></span></div><div class="jb-wrap"><span class="jb"><span class="dot"></span><span class="jt"></span></span></div>';
+        div.querySelector('.id').textContent = '#' + p.id;
+        div.querySelector('.avatar').textContent = initials;
+        div.querySelector('.nm').textContent = p.name;
+        const jb = div.querySelector('.jb');
+        div.querySelector('.jt').textContent = p.job || 'Unemployed';
+        if (p.onDuty) jb.classList.add('on');
+        rowsEl.appendChild(div);
+      });
+    }
+    shownEl.textContent = list.length === 1 ? 'Showing 1 player' : `Showing ${list.length} players`;
+  }
+
+  searchEl.addEventListener('input', renderRows);
+  document.getElementById('closeBtn').addEventListener('click', closeBoard);
+  wrap.addEventListener('click', e => { if (e.target === wrap) closeBoard(); });
+
   window.addEventListener('message', e => {
     const d = e.data || {};
     if (d.action === 'open' && d.data) {
       const s = d.data;
       document.getElementById('host').textContent = s.hostname || 'Day8 Server';
       document.getElementById('cnt').textContent = `${s.total || 0} / ${s.maxPlayers || 64}`;
-      document.getElementById('dPol').textContent = (s.duty && s.duty.police) || 0;
-      document.getElementById('dEms').textContent = (s.duty && s.duty.ems) || 0;
-      document.getElementById('dMec').textContent = (s.duty && s.duty.mechanic) || 0;
-      rowsEl.innerHTML = '';
-      (s.players || []).forEach(p => {
-        const div = document.createElement('div'); div.className = 'row';
-        div.innerHTML = '<span class="id"></span><span class="nm"></span><span class="jb"></span>';
-        div.querySelector('.id').textContent = '#' + p.id;
-        div.querySelector('.nm').textContent = p.name;
-        const jb = div.querySelector('.jb');
-        jb.textContent = p.job;
-        if (p.onDuty) jb.classList.add('on');
-        rowsEl.appendChild(div);
-      });
+      setSvc('dPol', 'tPol', s.duty && s.duty.police);
+      setSvc('dEms', 'tEms', s.duty && s.duty.ems);
+      setSvc('dMec', 'tMec', s.duty && s.duty.mechanic);
+      allPlayers = Array.isArray(s.players) ? s.players : [];
+      searchEl.value = '';
+      renderRows();
       wrap.style.display = 'flex';
     } else if (d.action === 'close') {
       wrap.style.display = 'none';
     }
   });
+
   window.addEventListener('keydown', e => {
-    if ((e.key === 'Escape' || e.key === 'F9') && wrap.style.display === 'flex') {
+    if (wrap.style.display !== 'flex') return;
+    if (e.key === 'Escape' || e.key === 'F9' || (e.key.toLowerCase() === 'i' && document.activeElement !== searchEl)) {
       e.preventDefault();
       closeBoard();
     }
