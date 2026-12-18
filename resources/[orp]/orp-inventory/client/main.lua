@@ -48,19 +48,53 @@ local function buildSlots(sparseMap, size)
     return out, weight
 end
 
+local function buildEquipment(eq)
+    local out, weight = {}, 0
+    for part, s in pairs(type(eq) == 'table' and eq or {}) do
+        if type(s) == 'table' and s.name then
+            local info = itemInfo(s.name)
+            local w = itemWeight(s.name)
+            weight = weight + w
+            out[part] = {
+                part = part,
+                name = s.name,
+                label = s.label or s.name,
+                icon = s.icon or s.name,
+                count = 1,
+                quality = s.quality,
+                uses = s.uses,
+                locked = s.locked,
+                unit = w,
+                group = info and info.group or nil,
+                description = info and info.description or nil,
+            }
+        end
+    end
+    return out, weight
+end
+
+local function stats()
+    local fn = rawget(_G, 'GetPlayerStats')
+    local ok, s = pcall(function() return fn and fn() end)
+    return ok and s or nil
+end
+
 local function pushInventory()
     local inv = GetLocalInventory()
     if not inv then return end
     local belt, w1 = buildSlots(inv.belt, inv.beltSize or 10)
     local bag, w2 = buildSlots(inv.bag, inv.bagSize or 45)
+    local equipment, w3 = buildEquipment(inv.equipment)
     SendNUIMessage({
         action = 'sync',
         belt = belt,
         bag = bag,
+        equipment = equipment,
         held = inv.held or 1,
-        weight = math.floor((w1 + w2) * 100 + 0.5) / 100,
+        weight = math.floor((w1 + w2 + w3) * 100 + 0.5) / 100,
         maxWeight = Config.MaxWeight or 45.0,
         stash = activeStash or false,
+        stats = stats(),
     })
 end
 
@@ -104,6 +138,10 @@ end)
 
 AddEventHandler('itemUsed', function()
     if isOpen then pushInventory() end
+end)
+
+AddEventHandler('playerStatsChanged', function(s)
+    if isOpen then SendNUIMessage({ action = 'stats', stats = s }) end
 end)
 
 RegisterNetEvent('orp-inventory:openStash', function(stash)
@@ -155,6 +193,31 @@ RegisterNUICallback('drop', function(d, cb)
         ok, why = DropInventoryItem(slotRef(d.area, d.slot), tonumber(d.count) or 0)
         pushInventory()
     end
+    cb({ ok = ok == true, error = (ok ~= true) and why or nil })
+end)
+
+RegisterNUICallback('equip', function(d, cb)
+    local ok, why = false, 'bad request'
+    if type(d) == 'table' then
+        ok, why = EquipInventoryItem(slotRef(d.area, d.slot))
+        pushInventory()
+    end
+    cb({ ok = ok == true, error = (ok ~= true) and why or nil })
+end)
+
+RegisterNUICallback('unequip', function(d, cb)
+    local ok, why = false, 'bad request'
+    if type(d) == 'table' and d.part then
+        if d.toArea then ok, why = UnequipItem(tostring(d.part), slotRef(d.toArea, d.toSlot))
+        else ok, why = UnequipItem(tostring(d.part)) end
+        pushInventory()
+    end
+    cb({ ok = ok == true, error = (ok ~= true) and why or nil })
+end)
+
+RegisterNUICallback('sort', function(_, cb)
+    local ok, why = SortLocalInventory()
+    pushInventory()
     cb({ ok = ok == true, error = (ok ~= true) and why or nil })
 end)
 
