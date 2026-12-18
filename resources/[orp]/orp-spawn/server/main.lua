@@ -1,24 +1,45 @@
+local allowed, offered, lastKnown = {}, {}, {}
+
 local function charKey(source)
     local byChar = rawget(_G, 'GetPlayerCharacterId')
     local id = byChar and byChar(source) or GetPlayerSteamId(source)
     return id and ('lastpos:' .. tostring(id)) or nil
 end
 
-local function saveLastPos(source)
-    local key = charKey(source)
-    local p = GetPlayer(source)
-    if not key or not p or not p.position then return end
-    SetResourceKvp(key, json.encode({ x = p.position.x, y = p.position.y, z = p.position.z }))
+local function validPos(pos)
+    if type(pos) ~= 'table' or type(pos.x) ~= 'number' or type(pos.y) ~= 'number' or type(pos.z) ~= 'number' then return false end
+    if math.abs(pos.x) < 1 and math.abs(pos.y) < 1 and math.abs(pos.z) < 1 then return false end
+    return true
 end
+
+local function saveLastPos(source)
+    if offered[source] then return end
+    local key = charKey(source)
+    if not key then return end
+    local gp = rawget(_G, 'GetPlayerPosition')
+    local pos = gp and gp(source) or nil
+    if not validPos(pos) then pos = lastKnown[source] end
+    if not validPos(pos) then return end
+    lastKnown[source] = { x = pos.x, y = pos.y, z = pos.z }
+    SetResourceKvp(key, json.encode(lastKnown[source]))
+end
+
+CreateThread(function()
+    while true do
+        Wait(15000)
+        for _, src in ipairs(GetPlayers() or {}) do
+            if not offered[src] then saveLastPos(src) end
+        end
+    end
+end)
 
 AddEventHandler('playerDropped', function(player)
     if not player or not player.source then return end
     saveLastPos(player.source)
     allowed[player.source] = nil
     offered[player.source] = nil
+    lastKnown[player.source] = nil
 end)
-
-local allowed, offered = {}, {}
 
 AddEventHandler('orp:characterChosen', function(source) allowed[source] = true end)
 
@@ -39,7 +60,7 @@ local function openSpawnFor(source)
         local raw = key and GetResourceKvp(key) or nil
         if raw and raw ~= '' then
             local ok, lp = pcall(json.decode, raw)
-            if ok and type(lp) == 'table' and type(lp.x) == 'number' and type(lp.z) == 'number' then
+            if ok and validPos(lp) then
                 list[#list + 1] = {
                     id = 'last',
                     name = 'Last Location',
@@ -83,6 +104,7 @@ RegisterNetEvent('orp-spawn:choose', function(locId)
             y = (gh and gh(target.x, target.z) or 62) + 1.5
         end
         SetPlayerPosition(source, { x = target.x, y = y, z = target.z }, tonumber(target.rotY))
+        lastKnown[source] = { x = target.x, y = y, z = target.z }
     end
 end)
 
