@@ -28,12 +28,13 @@ Early development. The roadmap is in this repository's [milestones](https://gith
 | `orp-housing` | houses and rooms to rent or buy, keys, rent and eviction, protection and a break-in alarm | [docs/HOUSING.md](docs/HOUSING.md) |
 | `orp-jobs` | trucker deliveries and job lockers | [docs/JOBS.md](docs/JOBS.md) |
 | `orp-trader` | traders, shops, black market and job buyers: stock, moving prices, deals, reputation, licences, robberies | [docs/TRADER.md](docs/TRADER.md) |
+| `orp-casino` | casino tables placed in the game: slot machine and roulette in a screen, a daily loss limit | [docs/CASINO.md](docs/CASINO.md) |
 | `orp-ui` | the shared look of every ORP screen (colours, type, panels, buttons, fields) | |
 | `orp-hud` | the HUD in place of the vanilla one: vitals, compass, place and time, money, job and duty | [docs/UI.md](docs/UI.md) |
 | `orp-notify` | notifications and Press-E prompts in the ORP style | [docs/UI.md](docs/UI.md) |
 | `orp-chat` | the chat window, roleplay chat (local range, /me, /do, /ooc) | [docs/UI.md](docs/UI.md) |
 
-Ensure them in this order: `orp-core`, `orp-logs`, `orp-admin`, `orp-identity`, `orp-bank`, `orp-jobcenter`, `orp-dispatch`, `orp-police`, `orp-ems`, `orp-billing`, `orp-vehicles`, `orp-housing`, `orp-jobs`, `orp-trader`, then `orp-ui`, `orp-hud`, `orp-notify`, `orp-chat`. Each resource's database tables are in its `sql/` folder.
+Ensure them in this order: `orp-core`, `orp-logs`, `orp-admin`, `orp-identity`, `orp-bank`, `orp-jobcenter`, `orp-dispatch`, `orp-police`, `orp-ems`, `orp-billing`, `orp-vehicles`, `orp-housing`, `orp-jobs`, `orp-trader`, `orp-casino`, then `orp-ui`, `orp-hud`, `orp-notify`, `orp-chat`. Each resource's database tables are in its `sql/` folder.
 
 ## Places in the world
 Every ORP place has a spot to stand on with "Press E" (Day8Core 0.7.26 or newer): banks and ATMs, the job centre, duty at the police
