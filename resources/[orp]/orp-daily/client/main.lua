@@ -1,6 +1,3 @@
--- orp-daily client: shows the reward week from the server and sends the claim button back.
--- The server decides everything; this side only adds item labels and icons.
-
 local isOpen = false
 
 local function enrich(p)

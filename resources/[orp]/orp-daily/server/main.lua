@@ -103,12 +103,10 @@ local function claimInChat(source)
     return true
 end
 
--- What the screen shows: one card per reward day, the streak, and whether today can be claimed
 local function payload(source)
     local s = status(source)
     if not s then return nil end
     local d = GetPlayerData(charId(source), 'daily') or {}
-    -- the card to highlight: today's day when claimed, otherwise the day you would claim now
     local _, at = rewardFor(s.claimed and s.streak or s.next)
     local days = {}
     for i, r in ipairs(Config.Rewards) do

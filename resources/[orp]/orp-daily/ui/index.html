@@ -73,7 +73,6 @@
     ask(missing);
   }
 
-  // Lua sends an empty table as {} instead of [], so read every list through this
   const arr = x => Array.isArray(x) ? x : (x && typeof x === 'object' ? Object.values(x) : []);
 
   function money(n) { return '$' + Math.floor(n || 0).toLocaleString('en-US'); }
