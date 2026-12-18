@@ -21,9 +21,11 @@ Like `es_extended` on FiveM, but on Day8's Lua API. Server side only (no client 
   its own money, job, licences and identity; the game's own save (backpack, position, skills) is still shared.
 - **The game's own systems:** `VanillaSystems` switches off the game's systems that ORP replaces with its own:
   the backpack, crafting, workstations (workbench, forge, ...), skills and perks, the character window, quests,
-  XP and learning from books. The map and the player list stay. Set an entry to `true` to keep it. Names:
-  `inventory`, `crafting`, `workstations`, `skills`, `character`, `quests`, `map`, `players`, `xp`, `books`
-  (Day8Core 0.7.65+). A bare Day8 server keeps all of them: this is ORP's choice, not Day8's.
+  the map and the player list, XP and learning from books, loot, parties, sleepers and the blood moon.
+  orp-inventory (TAB), orp-crafting, orp-map (M) and orp-scoreboard (F9 or I) take their place. With every
+  screen of the game's tab bar off, the tab bar is gone too (Day8Core 0.7.94+). Set an entry to `true` to keep
+  it. Names: `inventory`, `crafting`, `workstations`, `skills`, `character`, `quests`, `map`, `players`, `xp`,
+  `books`, `loot`, `party`, `sleepers`, `bloodmoon`. A bare Day8 server keeps all of them: this is ORP's choice, not Day8's.
 - Permissions: the admin commands need the ace `orp.admin` (7DTD admins always have it). Give it to staff
   with `add_ace group.staff orp.admin allow` in day8.cfg.
 
