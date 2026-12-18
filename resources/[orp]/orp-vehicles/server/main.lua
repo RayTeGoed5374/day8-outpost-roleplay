@@ -115,6 +115,21 @@ local function buy(player, m)
     return rok, plate
 end
 
+local selling = {}
+
+AddEventHandler('playerDropped', function(player)
+    if player and player.source then selling[player.source] = nil end
+end)
+
+local function findWorldVehicleByPlate(plate)
+    local listFn = rawget(_G, 'GetVehicles')
+    if not listFn then return nil end
+    for _, veh in ipairs(listFn() or {}) do
+        if normPlate(veh.plate) == plate then return veh end
+    end
+    return nil
+end
+
 local function sell(player, plate, done)
     done = done or function() end
     local id = charId(player)
@@ -124,14 +139,42 @@ local function sell(player, plate, done)
     if not mine then return done(false, 'not your vehicle') end
     local v = model(mine.model)
     local src = sourceOf(id)
-    if not v or not src then return done(false, 'the owner must be online with the vehicle in the bag') end
-    TakeItem(src, v.item, 1, function(ok, r)
-        if not ok then return done(false, 'pick the vehicle up first (' .. tostring(r) .. ')') end
-        if not unregister(id, plate) then return done(false, 'already sold') end
+    if not v or not src then return done(false, 'the owner must be online with the vehicle nearby or in the bag') end
+    if selling[src] then return done(false, 'sale already in progress') end
+    local function finish(ok, res)
+        selling[src] = nil
+        return done(ok, res)
+    end
+    selling[src] = true
+    local worldVeh = findWorldVehicleByPlate(plate)
+    if worldVeh then
+        local ppos = GetPlayerPosition(src)
+        local dx = ppos and ((worldVeh.x or 0) - ppos.x) or 999
+        local dz = ppos and ((worldVeh.z or 0) - ppos.z) or 999
+        local maxDist = Config.SellVehicleRange or 25
+        if dx * dx + dz * dz > maxDist * maxDist then
+            return finish(false, 'bring the vehicle with plate ' .. plate .. ' to the dealer first')
+        end
+        local delFn = rawget(_G, 'DeleteVehicle')
+        if not delFn then return finish(false, 'cannot remove vehicle from world') end
+        local okDel, delErr = delFn(worldVeh.entityId)
+        if not okDel then return finish(false, 'could not remove vehicle (' .. tostring(delErr) .. ')') end
+        if not unregister(id, plate) then return finish(false, 'already sold') end
         local back = math.floor(mine.price * Config.SellBackPercent / 100)
         if back > 0 then core:AddMoney(id, 'bank', back, 'vehicle sold ' .. plate) end
         log(('%s sold %s for %s'):format(nameOf(id), plate, cur(back)))
-        done(true, back)
+        return finish(true, back)
+    end
+    TakeItem(src, v.item, 1, function(ok, r)
+        if not ok then return finish(false, 'bring the vehicle nearby or pick it up first (' .. tostring(r) .. ')') end
+        if not unregister(id, plate) then
+            GivePlayerItem(src, v.item, 1)
+            return finish(false, 'already sold')
+        end
+        local back = math.floor(mine.price * Config.SellBackPercent / 100)
+        if back > 0 then core:AddMoney(id, 'bank', back, 'vehicle sold ' .. plate) end
+        log(('%s sold %s for %s'):format(nameOf(id), plate, cur(back)))
+        finish(true, back)
     end)
 end
 

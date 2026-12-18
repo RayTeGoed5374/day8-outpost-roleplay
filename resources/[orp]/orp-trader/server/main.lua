@@ -237,12 +237,17 @@ end
 local function payoutSell(player, shopId, q)
     local id, s = charId(player), shops[shopId]
     if q.fixed then
-        core:AddMoney(id, 'bank', q.total, ('sold %s x%d'):format(q.item, q.count))
+        local allowed = false
         UpdatePlayerData(id, 'buyerSales', function(st)
             if not st or st.day ~= today() then st = { day = today(), total = 0 } end
-            st.total = st.total + q.total
+            if st.total + q.total <= Config.BuyerDailyCap then
+                st.total = st.total + q.total
+                allowed = true
+            end
             return st
         end)
+        if not allowed then return false, 'you sold the most for today' end
+        core:AddMoney(id, 'bank', q.total, ('sold %s x%d'):format(q.item, q.count))
     else
         core:AddMoney(id, 'cash', q.total, ('sold %s x%d'):format(q.item, q.count))
         local b = s.buysIndex[q.item]
@@ -355,24 +360,38 @@ RegisterCommand('buy', function(source, args)
     notify(source, ('Bought %s x%d for %s (%s). It is at your feet.'):format(q.item, q.count, cur(q.total, q.account == 'black'), q.account), 'success')
 end, { help = 'Buys at the shop you stand in', params = { { name = 'number', help = 'or item name' }, { name = 'count' }, { name = 'pay', help = 'cash or bank' } } })
 
+local selling = {}
+
+AddEventHandler('playerDropped', function(player)
+    if player and player.source then selling[player.source] = nil end
+end)
+
 RegisterCommand('sell', function(source, args)
     local s = here(source)
     if not s then return say(source, 'Sell at a trader, a shop or a job buyer (/shops).') end
     local item = args[1]
     if not item then return say(source, 'Usage: /sell <item> <count|all>') end
+    if selling[source] then return notify(source, 'Sale already in progress.', 'error') end
+    selling[source] = true
+    local function finish() selling[source] = nil end
     local function sellCount(count)
         local ok, q = quoteSell(source, s.id, item, count)
-        if not ok then return notify(source, 'Not sold: ' .. tostring(q), 'error') end
+        if not ok then finish(); return notify(source, 'Not sold: ' .. tostring(q), 'error') end
         TakeItem(source, item, q.count, function(taken, why)
-            if not taken then return notify(source, 'Not sold: ' .. tostring(why), 'error') end
-            payoutSell(source, s.id, q)
+            if not taken then finish(); return notify(source, 'Not sold: ' .. tostring(why), 'error') end
+            local paid, perr = payoutSell(source, s.id, q)
+            finish()
+            if not paid then
+                GivePlayerItem(source, item, q.count)
+                return notify(source, 'Not sold: ' .. tostring(perr), 'error')
+            end
             notify(source, ('Sold %s x%d for %s (%s).'):format(item, q.count, cur(q.total), q.fixed and 'bank' or 'cash'), 'success')
         end)
     end
     if not args[2] or args[2] == 'all' then
-        if not s.buysIndex[item] then return notify(source, 'Not bought here (/prices).', 'error') end
+        if not s.buysIndex[item] then finish(); return notify(source, 'Not bought here (/prices).', 'error') end
         GetItemCount(source, item, function(c)
-            if not c or c < 1 then return notify(source, 'You carry none.', 'error') end
+            if not c or c < 1 then finish(); return notify(source, 'You carry none.', 'error') end
             sellCount(c)
         end)
     else
