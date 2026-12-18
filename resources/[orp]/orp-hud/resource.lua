@@ -1,5 +1,5 @@
 name 'orp-hud'
-version '0.3.2'
+version '0.3.3'
 author 'Steel Hull Studio'
 description 'The ORP HUD in place of the vanilla one: health, stamina, food and water, compass with location and time, cash, bank, job and duty'
 game_version '3.5'

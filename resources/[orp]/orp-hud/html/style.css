@@ -3,7 +3,7 @@
 
 /* Compass, top centre */
 .compass {
-  position: absolute; top: 1.1vh; left: 50%; transform: translateX(-50%);
+  position: absolute; top: 1.6vh; left: 50%; transform: translateX(-50%);
   width: 38vh; display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
   animation: orp-fade 0.3s var(--orp-ease);
 }
@@ -63,7 +63,7 @@
 
 /* Money and job, top right */
 .hud {
-  position: absolute; top: 1.1vh; right: 1.2vh; width: 24vh;
+  position: absolute; top: 1.6vh; right: 1.8vh; width: 24vh;
   display: flex; flex-direction: column; gap: 0.45rem;
   animation: orp-fade 0.3s var(--orp-ease);
 }

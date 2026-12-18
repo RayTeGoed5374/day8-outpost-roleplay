@@ -1,5 +1,3 @@
--- orp-scoreboard client: F9 toggle for on-demand scoreboard.
-
 local isOpen = false
 
 local function closeBoard()
@@ -9,14 +7,18 @@ local function closeBoard()
     SendNUIMessage({ action = 'close' })
 end
 
-RegisterCommand('+orp_scoreboard', function()
+local function toggleBoard()
     if isOpen then closeBoard() return end
     isOpen = true
     SetNuiFocus(true, true)
     TriggerServerEvent('orp-scoreboard:request')
-end)
+end
 
-RegisterKeyMapping('+orp_scoreboard', 'Toggle scoreboard', 'keyboard', Config.Key or 'F9')
+RegisterCommand('+orp_scoreboard', toggleBoard)
+RegisterCommand('+orp_players', toggleBoard)
+
+RegisterKeyMapping('+orp_scoreboard', 'Open the scoreboard', 'keyboard', Config.Key or 'F9')
+RegisterKeyMapping('+orp_players', 'Open the player list', 'keyboard', Config.PlayersKey or 'I')
 
 RegisterNetEvent('orp-scoreboard:snapshot', function(data)
     if isOpen then
