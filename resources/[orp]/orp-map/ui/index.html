@@ -88,6 +88,7 @@
   .tip b { display: block; font-size: 13px; }
   .tip span { color: var(--muted); }
   .loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; }
+  #toast { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); display: none; padding: 7px 14px; background: rgba(16, 16, 17, 0.95); border-left: 3px solid var(--orp-accent); font-size: 14px; font-weight: 600; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -129,10 +130,11 @@
     <canvas id="cv"></canvas>
     <div class="loading" id="loading">Loading the map…</div>
     <div class="tip" id="tip"></div>
+    <div id="toast"></div>
     <button class="close" id="btnClose" title="Close (M or Esc)">✕</button>
     <div class="hud">
       <span class="pill" id="cursor">–</span>
-      <span class="pill">Scroll to zoom · drag to move · right-click for a waypoint · C to center</span>
+      <span class="pill">Scroll to zoom · drag to move · right-click or double-click for a waypoint · C to center</span>
       <span class="pill" id="me">–</span>
     </div>
   </main>
@@ -301,7 +303,17 @@
 
   function focusOn(o, z) { camX = o.x; camZ = o.z; if (z) zoom = Math.max(zoom, z); draw(); }
 
-  function setWaypoint(x, z, label) { post('setWaypoint', { x, z, label: label || 'Waypoint' }); }
+  function setWaypoint(x, z, label) {
+    waypoint = { x, z, label: label || 'Waypoint' };
+    showWaypoint(); draw();
+    toast(`Waypoint set: ${label || 'Waypoint'}`);
+    post('setWaypoint', { x, z, label: label || 'Waypoint' }).then(r => { if (r && r.ok === false) toast('The waypoint could not be set'); });
+  }
+
+  function toast(text) {
+    const t = $('toast'); t.textContent = text; t.style.display = 'block';
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 2200);
+  }
 
   function showWaypoint() {
     $('wpCard').classList.toggle('show', !!waypoint);
@@ -397,13 +409,26 @@
       tip.style.display = 'block';
     } else tip.style.display = 'none';
   });
+  function waypointAt(e) {
+    const rect = cv.getBoundingClientRect();
+    const sx = (e.clientX - rect.left) * dpr(), sy = (e.clientY - rect.top) * dpr();
+    const h = pick(sx, sy);
+    if (h) setWaypoint(h.x, h.z, h.label || h.name);
+    else { const [wx, wz] = toWorld(sx, sy); setWaypoint(wx, wz, 'Waypoint'); }
+  }
+  // The right mouse button directly: the page is drawn off-screen, where the browser's contextmenu event may not come.
+  let rightAt = 0;
+  stage.addEventListener('mousedown', e => {
+    if (e.button !== 2 || e.target !== cv) return;
+    e.preventDefault();
+    rightAt = Date.now();
+    waypointAt(e);
+  });
   stage.addEventListener('contextmenu', e => {
     e.preventDefault();
-    const rect = cv.getBoundingClientRect();
-    const h = pick((e.clientX - rect.left) * dpr(), (e.clientY - rect.top) * dpr());
-    if (h) setWaypoint(h.x, h.z, h.label || h.name);
-    else { const [wx, wz] = toWorld((e.clientX - rect.left) * dpr(), (e.clientY - rect.top) * dpr()); setWaypoint(wx, wz, 'Waypoint'); }
+    if (Date.now() - rightAt > 400 && e.target === cv) waypointAt(e);
   });
+  cv.addEventListener('dblclick', e => { e.preventDefault(); waypointAt(e); });
 
   $('list').addEventListener('click', e => {
     const row = e.target.closest('.row'); if (!row) return;
