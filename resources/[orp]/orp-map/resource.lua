@@ -1,7 +1,7 @@
 name 'orp-map'
-version '0.1.0'
+version '0.2.0'
 author 'Steel Hull Studio'
-description 'Custom interactive NUI map powered by Day8 A10 GetMapInfo() and GetWorldPOIs() with zoom, pan, POI search and live player heading'
+description 'The ORP map: the real world map with roads, water and relief, every POI by tier, the server blips and waypoints'
 game_version '3.5'
 
 dependencies { 'orp-core' }

@@ -37,7 +37,7 @@ Config = {
     DefaultJob = 'unemployed',
     -- The game's own screens and systems ORP switches off (true = keep, false = off; given back when orp-core stops).
     -- inventory, crafting (from the backpack), workstations, skills (and perks), character, quests, map, players, xp, books
-    -- ORP replaces them with its own systems; the map and the player list stay
+    -- ORP replaces them with its own systems: orp-inventory, orp-crafting, orp-map (M) and orp-scoreboard
     VanillaSystems = {
         inventory = false,
         crafting = false,
@@ -45,6 +45,8 @@ Config = {
         skills = false,
         character = false,
         quests = false,
+        map = false,
+        players = false,
         xp = false,
         books = false,
         loot = false,

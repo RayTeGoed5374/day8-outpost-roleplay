@@ -1,45 +1,36 @@
--- orp-map server: caches map bounds + POIs from Day8Core 0.7.90 (GetMapInfo / GetWorldPOIs) and serves them on demand.
+local waypoints = {}
 
-local cachedPayload = nil
+local function blipId(source) return 'wp:' .. source end
 
-local function buildPayload()
-    if cachedPayload then return cachedPayload end
-    local gm = rawget(_G, 'GetMapInfo')
-    local gp = rawget(_G, 'GetWorldPOIs')
-    local info = gm and gm() or { world = 'Navezgane', minX = -3072, maxX = 3072, minZ = -3072, maxZ = 3072, size = 6144 }
-    local all = gp and gp() or {}
-    local maxPois = tonumber(Config.MaxPois) or 250
-    local pois = {}
-    for i = 1, math.min(#all, maxPois) do
-        local p = all[i]
-        pois[i] = {
-            name = p.localizedName ~= '' and p.localizedName or p.name,
-            raw = p.name,
-            x = p.x,
-            z = p.z,
-            tier = p.tier or 0,
-        }
+local function clear(source)
+    if waypoints[source] then
+        RemoveBlip(blipId(source))
+        waypoints[source] = nil
     end
-    cachedPayload = { info = info, pois = pois }
-    return cachedPayload
 end
 
-AddEventHandler('onResourceStart', function(name)
-    if name ~= GetCurrentResourceName() then return end
-    if Config.DisableVanillaMap == true then
-        local set = rawget(_G, 'SetWorldSystem')
-        if set then pcall(set, 'map', false) end
-    end
+RegisterNetEvent('orp-map:setWaypoint', function(source, x, z, label)
+    x, z = tonumber(x), tonumber(z)
+    if not x or not z then return end
+    local info = GetMapInfo()
+    if x < info.minX or x > info.maxX or z < info.minZ or z > info.maxZ then return end
+    label = tostring(label or 'Waypoint'):sub(1, 60)
+    local y = GetTerrainHeight(x, z)
+    waypoints[source] = { x = x, y = y, z = z, label = label }
+    AddBlip(blipId(source), {
+        pos = { x = x, y = y, z = z },
+        icon = 'ui_game_symbol_map_waypoint_set',
+        label = label,
+        color = { r = 227, g = 84, b = 26 },
+        visibleTo = { source },
+    })
+    TriggerClientEvent('orp-map:waypoint', source, waypoints[source])
 end)
 
-AddEventHandler('onResourceStop', function(name)
-    if name ~= GetCurrentResourceName() then return end
-    if Config.DisableVanillaMap == true then
-        local reset = rawget(_G, 'ResetWorldSystem')
-        if reset then pcall(reset, 'map') end
-    end
+RegisterNetEvent('orp-map:clearWaypoint', function(source)
+    clear(source)
 end)
 
-RegisterNetEvent('orp-map:requestData', function(source)
-    TriggerClientEvent('orp-map:data', source, buildPayload())
+AddEventHandler('playerDropped', function(player)
+    clear(type(player) == 'table' and player.source or player)
 end)

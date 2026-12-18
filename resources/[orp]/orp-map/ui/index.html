@@ -5,209 +5,436 @@
 <title>Map</title>
 <style>
   :root {
-    --bg: rgba(10, 11, 13, 0.92);
-    --panel-2: #1b1e23;
-    --line: rgba(255,255,255,0.08);
+    --glass: rgba(14, 16, 20, 0.88);
+    --glass-2: rgba(24, 27, 33, 0.92);
+    --line: rgba(255, 255, 255, 0.08);
+    --line-2: rgba(255, 255, 255, 0.14);
     --text: #eceef1;
     --muted: #9aa1ab;
     --accent: #e3541a;
+    --t0: #3fb97f; --t2: #f5c542; --t4: #e5484d;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
   html, body { width: 100%; height: 100%; background: transparent; overflow: hidden; user-select: none; color: var(--text); }
-  #wrap {
-    display: none; position: fixed; inset: 0; background: rgba(6,7,9,0.62);
-    align-items: center; justify-content: center; padding: 28px;
+  #wrap { display: none; position: fixed; inset: 0; background: rgba(5, 6, 8, 0.55); padding: 3vh 3vw; gap: 14px; }
+  #wrap.open { display: flex; }
+
+  .side {
+    width: 300px; flex: none; display: flex; flex-direction: column; gap: 12px;
+    background: var(--glass); border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); backdrop-filter: blur(14px); min-height: 0;
   }
-  .shell {
-    width: min(960px, 92vw); height: min(720px, 88vh);
-    background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
-    overflow: hidden; display: flex; flex-direction: column;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.6); backdrop-filter: blur(14px);
-  }
-  .top {
-    display: flex; align-items: center; gap: 12px; padding: 12px 16px;
-    border-bottom: 1px solid var(--line);
-  }
-  .top h1 { font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .brand { display: flex; align-items: baseline; justify-content: space-between; }
+  .brand h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+  .brand span { font-size: 12px; color: var(--muted); }
   .search {
-    margin-left: auto; width: 220px; height: 32px; padding: 0 10px;
-    border-radius: 7px; border: 1px solid var(--line); background: var(--panel-2);
-    color: var(--text); font-size: 12px;
+    width: 100%; height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-2);
+    background: var(--glass-2); color: var(--text); font-size: 13px; outline: none;
   }
-  .coords { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 140px; text-align: right; }
-  .close { border: 0; background: transparent; color: var(--muted); font-size: 18px; cursor: pointer; padding: 2px 6px; }
-  .close:hover { color: var(--text); }
-  .stage { position: relative; flex: 1; background: #0d1117; cursor: grab; }
-  .stage:active { cursor: grabbing; }
+  .search:focus { border-color: var(--accent); }
+  .label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    border: 1px solid var(--line-2); background: transparent; color: var(--muted); border-radius: 999px;
+    padding: 4px 10px; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .chip.on { color: var(--text); background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.24); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+  .list { flex: 1; overflow-y: auto; min-height: 0; margin-right: -6px; padding-right: 6px; }
+  .list::-webkit-scrollbar { width: 6px; }
+  .list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 3px; }
+  .list::-webkit-scrollbar-track { background: transparent; }
+  .row {
+    display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 13px;
+  }
+  .row:hover, .row.sel { background: rgba(255, 255, 255, 0.06); }
+  .row .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .dist { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .group { font-size: 11px; color: var(--muted); margin: 10px 8px 4px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .card {
+    background: var(--glass-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: none;
+  }
+  .card.show { display: block; }
+  .card h2 { font-size: 14px; margin-bottom: 4px; }
+  .card p { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .btns { display: flex; gap: 8px; }
+  .btn {
+    flex: 1; height: 32px; border-radius: 8px; border: 1px solid var(--line-2); background: transparent;
+    color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); }
+  .btn:hover { filter: brightness(1.12); }
+
+  .stage {
+    flex: 1; position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line);
+    background: #0b0e12; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); cursor: grab;
+  }
+  .stage.drag { cursor: grabbing; }
   canvas { width: 100%; height: 100%; display: block; }
-  .legend {
-    position: absolute; bottom: 12px; left: 12px; display: flex; gap: 10px;
-    background: rgba(10,11,13,0.82); border: 1px solid var(--line); border-radius: 8px;
-    padding: 6px 10px; font-size: 11px; color: var(--muted);
+  .hud {
+    position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; justify-content: space-between; pointer-events: none;
+    font-size: 12px; color: var(--muted);
   }
-  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+  .pill { background: rgba(10, 11, 13, 0.82); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-variant-numeric: tabular-nums; }
+  .close {
+    position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 9px;
+    border: 1px solid var(--line-2); background: rgba(10, 11, 13, 0.82); color: var(--text); font-size: 16px; cursor: pointer;
+  }
+  .tip {
+    position: absolute; pointer-events: none; display: none; background: rgba(10, 11, 13, 0.92); border: 1px solid var(--line-2);
+    border-radius: 8px; padding: 6px 10px; font-size: 12px; white-space: nowrap; transform: translate(12px, -50%);
+  }
+  .tip b { display: block; font-size: 13px; }
+  .tip span { color: var(--muted); }
+  .loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; }
 </style>
 </head>
 <body>
 <div id="wrap">
-  <div class="shell">
-    <div class="top">
-      <h1 id="worldName">Map</h1>
-      <input class="search" id="search" placeholder="Filter POIs (e.g. trader, hospital)...">
-      <span class="coords" id="coords">0, 0</span>
-      <button class="close" id="btnClose">✕</button>
+  <aside class="side">
+    <div class="brand"><h1>Map</h1><span id="worldName"></span></div>
+    <input class="search" id="search" placeholder="Search places and POIs">
+    <div>
+      <div class="label">POI tiers</div>
+      <div class="chips" id="tiers"></div>
     </div>
-    <div class="stage" id="stage">
-      <canvas id="cv"></canvas>
-      <div class="legend">
-        <span><i class="dot" style="background:#e3541a"></i>You</span>
-        <span><i class="dot" style="background:#3fb97f"></i>Tier 0-1</span>
-        <span><i class="dot" style="background:#f5c542"></i>Tier 2-3</span>
-        <span><i class="dot" style="background:#e5484d"></i>Tier 4-5</span>
-        <span>Scroll to zoom · Drag to pan</span>
+    <div>
+      <div class="label">Show</div>
+      <div class="chips">
+        <button class="chip on" id="showBlips"><i class="dot" style="background:var(--accent)"></i>Places</button>
+        <button class="chip on" id="showPois"><i class="dot" style="background:var(--t2)"></i>POIs</button>
+        <button class="chip on" id="showNames">Names</button>
       </div>
     </div>
-  </div>
+    <div class="list" id="list"></div>
+    <div class="card" id="card">
+      <h2 id="cardTitle"></h2>
+      <p id="cardText"></p>
+      <div class="btns">
+        <button class="btn primary" id="btnWaypoint">Set waypoint</button>
+        <button class="btn" id="btnFocus">Show</button>
+      </div>
+    </div>
+    <div class="card" id="wpCard">
+      <h2>Waypoint</h2>
+      <p id="wpText"></p>
+      <div class="btns">
+        <button class="btn" id="btnWpShow">Show</button>
+        <button class="btn" id="btnWpClear">Remove</button>
+      </div>
+    </div>
+  </aside>
+  <main class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="loading" id="loading">Loading the map…</div>
+    <div class="tip" id="tip"></div>
+    <button class="close" id="btnClose" title="Close (M or Esc)">✕</button>
+    <div class="hud">
+      <span class="pill" id="cursor">–</span>
+      <span class="pill">Scroll to zoom · drag to move · right-click for a waypoint · C to center</span>
+      <span class="pill" id="me">–</span>
+    </div>
+  </main>
 </div>
 <script>
-  const wrap = document.getElementById('wrap');
-  const cv = document.getElementById('cv');
-  const ctx = cv.getContext('2d');
-  const searchEl = document.getElementById('search');
-  const coordsEl = document.getElementById('coords');
-  const worldEl = document.getElementById('worldName');
+(() => {
+  const RES = typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'orp-map';
+  const $ = id => document.getElementById(id);
+  const wrap = $('wrap'), stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d');
+  const post = (name, body) => fetch(`https://${RES}/${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+    .then(r => r.json()).catch(() => ({}));
 
-  let mapInfo = { world: 'Navezgane', minX: -3072, maxX: 3072, minZ: -3072, maxZ: 3072, size: 6144 };
-  let pois = [];
-  let player = { x: 0, z: 0, heading: 0 };
-  let camX = 0, camZ = 0, zoom = 1;
-  let dragging = false, lx = 0, ly = 0;
+  const TIER_COLORS = ['#3fb97f', '#3fb97f', '#f5c542', '#f5c542', '#e5484d', '#e5484d'];
+  let info = null, img = null, pois = [], blips = [];
+  let player = { x: 0, z: 0, heading: 0 }, waypoint = null;
+  let tiers = new Set([0, 1, 2, 3, 4, 5]);
+  let showBlips = true, showPois = true, showNames = true;
+  let camX = 0, camZ = 0, zoom = 1, fit = 1;
+  let selected = null, hover = null, loaded = false;
+  const dpr = () => window.devicePixelRatio || 1;
+
+  const fmtCoord = (x, z) => `${Math.abs(Math.round(x))} ${x >= 0 ? 'E' : 'W'}, ${Math.abs(Math.round(z))} ${z >= 0 ? 'N' : 'S'}`;
+  const dist = o => Math.round(Math.hypot(o.x - player.x, o.z - player.z));
+  const fmtDist = m => m >= 1000 ? (m / 1000).toFixed(1) + ' km' : m + ' m';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function scale() { return fit * zoom; }
+  function toScreen(x, z) { const s = scale(); return [cv.width / 2 + (x - camX) * s, cv.height / 2 - (z - camZ) * s]; }
+  function toWorld(sx, sy) { const s = scale(); return [camX + (sx - cv.width / 2) / s, camZ - (sy - cv.height / 2) / s]; }
 
   function resize() {
-    cv.width = cv.clientWidth * devicePixelRatio;
-    cv.height = cv.clientHeight * devicePixelRatio;
+    cv.width = stage.clientWidth * dpr();
+    cv.height = stage.clientHeight * dpr();
+    if (info) fit = Math.min(cv.width, cv.height) / (info.size || 6144);
     draw();
   }
 
-  function worldToScreen(wx, wz) {
-    const scale = (Math.min(cv.width, cv.height) / (mapInfo.size || 6144)) * zoom;
-    return [cv.width / 2 + (wx - camX) * scale, cv.height / 2 - (wz - camZ) * scale, scale];
+  function categoryOf(b) {
+    const id = (b.id || '').toLowerCase();
+    const k = id.includes(':') ? id.split(':')[0] : id;
+    return (k.replace(/^orp-/, '') || 'places');
   }
+  const blipColor = b => b.color ? `rgb(${b.color.map(v => Math.round(v * 255)).join(',')})` : '#e3541a';
 
-  function tierColor(t) {
-    if (t >= 4) return '#e5484d';
-    if (t >= 2) return '#f5c542';
-    return '#3fb97f';
+  function visiblePois() {
+    const q = $('search').value.trim().toLowerCase();
+    return pois.filter(p => tiers.has(Math.min(5, p.tier || 0)) && (!q || p.label.toLowerCase().includes(q) || p.name.toLowerCase().includes(q)));
+  }
+  function visibleBlips() {
+    const q = $('search').value.trim().toLowerCase();
+    return blips.filter(b => !q || (b.label || '').toLowerCase().includes(q) || categoryOf(b).includes(q));
   }
 
   function draw() {
-    if (wrap.style.display !== 'flex') return;
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    const dpr = devicePixelRatio || 1;
-    const scale = (Math.min(cv.width, cv.height) / (mapInfo.size || 6144)) * zoom;
-
-    // Grid lines every 500m
-    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-    ctx.lineWidth = 1;
-    for (let g = -4000; g <= 4000; g += 500) {
-      const [sx1, sy1] = worldToScreen(g, -4000);
-      const [sx2, sy2] = worldToScreen(g, 4000);
-      ctx.beginPath(); ctx.moveTo(sx1, sy1); ctx.lineTo(sx2, sy2); ctx.stroke();
-      const [hx1, hy1] = worldToScreen(-4000, g);
-      const [hx2, hy2] = worldToScreen(4000, g);
-      ctx.beginPath(); ctx.moveTo(hx1, hy1); ctx.lineTo(hx2, hy2); ctx.stroke();
+    if (!wrap.classList.contains('open')) return;
+    const W = cv.width, H = cv.height, r = dpr();
+    ctx.fillStyle = '#0b0e12';
+    ctx.fillRect(0, 0, W, H);
+    if (!info) return;
+    const [x0, y0] = toScreen(info.minX, info.maxZ), [x1, y1] = toScreen(info.maxX, info.minZ);
+    if (img) {
+      ctx.imageSmoothingEnabled = zoom < 3;
+      ctx.drawImage(img, x0, y0, x1 - x0, y1 - y0);
     }
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+    ctx.lineWidth = r;
+    ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
 
-    // World bounds rectangle
-    const [bx1, by1] = worldToScreen(mapInfo.minX, mapInfo.maxZ);
-    const [bx2, by2] = worldToScreen(mapInfo.maxX, mapInfo.minZ);
-    ctx.strokeStyle = 'rgba(227,84,26,0.35)';
-    ctx.lineWidth = 1.5 * dpr;
-    ctx.strokeRect(bx1, by1, bx2 - bx1, by2 - by1);
-
-    // POIs
-    const q = (searchEl.value || '').trim().toLowerCase();
-    ctx.font = `${10 * dpr}px system-ui, sans-serif`;
-    for (const p of pois) {
-      if (q && !(p.name || '').toLowerCase().includes(q) && !(p.raw || '').toLowerCase().includes(q)) continue;
-      const [sx, sy] = worldToScreen(p.x, p.z);
-      if (sx < -20 || sy < -20 || sx > cv.width + 20 || sy > cv.height + 20) continue;
-      ctx.fillStyle = tierColor(p.tier || 0);
-      ctx.beginPath(); ctx.arc(sx, sy, (q ? 4 : 2.8) * dpr, 0, Math.PI * 2); ctx.fill();
-      if (zoom >= 2.2 || q) {
-        ctx.fillStyle = 'rgba(236,238,241,0.85)';
-        ctx.fillText(p.name || p.raw, sx + 6 * dpr, sy + 3 * dpr);
+    if (showPois) {
+      const big = zoom >= 2.4;
+      ctx.font = `${11 * r}px Inter, Segoe UI, sans-serif`;
+      for (const p of visiblePois()) {
+        const [sx, sy] = toScreen(p.x, p.z);
+        if (sx < -40 || sy < -40 || sx > W + 40 || sy > H + 40) continue;
+        ctx.fillStyle = TIER_COLORS[Math.min(5, p.tier || 0)];
+        ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+        ctx.beginPath(); ctx.arc(sx, sy, (big ? 4.5 : 3) * r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (showNames && (zoom >= 3.5 || p === hover || p === selected)) label(p.label, sx, sy, 'rgba(236,238,241,0.92)');
       }
     }
 
-    // Player arrow
-    const [px, py] = worldToScreen(player.x, player.z);
-    ctx.save();
-    ctx.translate(px, py);
-    ctx.rotate(((player.heading || 0) * Math.PI) / 180);
-    ctx.fillStyle = '#e3541a';
+    if (showBlips) {
+      ctx.font = `600 ${12 * r}px Inter, Segoe UI, sans-serif`;
+      for (const b of visibleBlips()) {
+        const [sx, sy] = toScreen(b.x, b.z);
+        if (sx < -40 || sy < -40 || sx > W + 40 || sy > H + 40) continue;
+        pin(sx, sy, blipColor(b), b === hover || b === selected ? 1.3 : 1);
+        if (showNames && (zoom >= 1.6 || b === hover || b === selected)) label(b.label, sx, sy - 18 * r, '#fff');
+      }
+    }
+
+    if (waypoint) {
+      const [wx, wy] = toScreen(waypoint.x, waypoint.z), [px, py] = toScreen(player.x, player.z);
+      ctx.setLineDash([6 * r, 6 * r]); ctx.strokeStyle = 'rgba(227,84,26,0.85)'; ctx.lineWidth = 2 * r;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(wx, wy); ctx.stroke(); ctx.setLineDash([]);
+      pin(wx, wy, '#e3541a', 1.4, true);
+    }
+
+    const [px, py] = toScreen(player.x, player.z);
+    ctx.save(); ctx.translate(px, py); ctx.rotate((player.heading || 0) * Math.PI / 180);
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 1.5 * r;
+    ctx.beginPath(); ctx.moveTo(0, -11 * r); ctx.lineTo(8 * r, 9 * r); ctx.lineTo(0, 4 * r); ctx.lineTo(-8 * r, 9 * r); ctx.closePath();
+    ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+
+  function label(text, sx, sy, color) {
+    const r = dpr();
+    ctx.lineWidth = 3 * r; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.fillStyle = color; ctx.textAlign = 'center';
+    ctx.strokeText(text, sx, sy - 8 * r); ctx.fillText(text, sx, sy - 8 * r); ctx.textAlign = 'start';
+  }
+
+  function pin(sx, sy, color, k, star) {
+    const r = dpr() * k;
+    ctx.fillStyle = color; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 1.5 * dpr();
     ctx.beginPath();
-    ctx.moveTo(0, -8 * dpr);
-    ctx.lineTo(6 * dpr, 7 * dpr);
-    ctx.lineTo(0, 3 * dpr);
-    ctx.lineTo(-6 * dpr, 7 * dpr);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
+    ctx.moveTo(sx, sy);
+    ctx.bezierCurveTo(sx - 7 * r, sy - 9 * r, sx - 7 * r, sy - 17 * r, sx, sy - 17 * r);
+    ctx.bezierCurveTo(sx + 7 * r, sy - 17 * r, sx + 7 * r, sy - 9 * r, sx, sy);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = star ? '#fff' : 'rgba(255,255,255,0.9)';
+    ctx.beginPath(); ctx.arc(sx, sy - 11.5 * r, 2.6 * r, 0, Math.PI * 2); ctx.fill();
   }
 
-  cv.addEventListener('wheel', e => {
+  function pick(sx, sy) {
+    const r = dpr(), lim = 12 * r;
+    let best = null, bd = lim * lim;
+    const test = (o, oy) => { const [x, y] = toScreen(o.x, o.z); const d = (x - sx) ** 2 + (y - oy(y) - sy) ** 2; if (d < bd) { bd = d; best = o; } };
+    if (showBlips) for (const b of visibleBlips()) test(b, () => 11 * r);
+    if (showPois) for (const p of visiblePois()) test(p, () => 0);
+    return best;
+  }
+
+  function describe(o) {
+    if (!o) return '';
+    if (o.tier !== undefined && o.sizeX !== undefined) return `POI · tier ${o.tier} · ${fmtDist(dist(o))}`;
+    return `${categoryOf(o)} · ${fmtDist(dist(o))}`;
+  }
+
+  function select(o) {
+    selected = o;
+    $('card').classList.toggle('show', !!o);
+    if (o) { $('cardTitle').textContent = o.label || o.name; $('cardText').textContent = `${describe(o)} · ${fmtCoord(o.x, o.z)}`; }
+    renderList();
+    draw();
+  }
+
+  function renderList() {
+    const groups = {};
+    if (showBlips) for (const b of visibleBlips()) (groups[categoryOf(b)] = groups[categoryOf(b)] || []).push(b);
+    const q = $('search').value.trim();
+    let html = '';
+    for (const k of Object.keys(groups).sort()) {
+      html += `<div class="group">${esc(k)}</div>`;
+      for (const b of groups[k].sort((a, c) => dist(a) - dist(c)))
+        html += `<div class="row${b === selected ? ' sel' : ''}" data-b="${blips.indexOf(b)}"><i class="dot" style="background:${blipColor(b)}"></i><span class="name">${esc(b.label)}</span><span class="dist">${fmtDist(dist(b))}</span></div>`;
+    }
+    if (q && showPois) {
+      const hits = visiblePois().sort((a, c) => dist(a) - dist(c)).slice(0, 60);
+      if (hits.length) html += `<div class="group">POIs</div>`;
+      for (const p of hits)
+        html += `<div class="row${p === selected ? ' sel' : ''}" data-p="${pois.indexOf(p)}"><i class="dot" style="background:${TIER_COLORS[Math.min(5, p.tier || 0)]}"></i><span class="name">${esc(p.label)}</span><span class="dist">${fmtDist(dist(p))}</span></div>`;
+    }
+    if (!html) html = `<div class="group">${q ? 'Nothing found' : 'No places yet'}</div>`;
+    $('list').innerHTML = html;
+  }
+
+  function focusOn(o, z) { camX = o.x; camZ = o.z; if (z) zoom = Math.max(zoom, z); draw(); }
+
+  function setWaypoint(x, z, label) { post('setWaypoint', { x, z, label: label || 'Waypoint' }); }
+
+  function showWaypoint() {
+    $('wpCard').classList.toggle('show', !!waypoint);
+    if (waypoint) $('wpText').textContent = `${waypoint.label || 'Waypoint'} · ${fmtDist(dist(waypoint))} · ${fmtCoord(waypoint.x, waypoint.z)}`;
+  }
+
+  function renderTiers() {
+    $('tiers').innerHTML = [0, 1, 2, 3, 4, 5].map(t =>
+      `<button class="chip${tiers.has(t) ? ' on' : ''}" data-t="${t}"><i class="dot" style="background:${TIER_COLORS[t]}"></i>${t}</button>`).join('');
+  }
+
+  async function load() {
+    if (!loaded) {
+      const m = await post('__day8_map');
+      if (m && !m.error) {
+        info = m;
+        $('worldName').textContent = m.world || '';
+        fit = Math.min(cv.width, cv.height) / (m.size || 6144);
+        if (m.image) { const im = new Image(); im.onload = () => { img = im; $('loading').style.display = 'none'; draw(); }; im.src = m.image; }
+        else $('loading').textContent = 'No map image for this world';
+        const p = await post('__day8_pois');
+        pois = (p && p.pois) || [];
+        loaded = true;
+      } else {
+        $('loading').textContent = 'The map is not available' + (m && m.error ? `: ${m.error}` : '');
+      }
+    }
+    const b = await post('__day8_blips');
+    blips = ((b && b.blips) || []).filter(x => !(x.id || '').includes('wp:'));
+    renderList();
+    draw();
+  }
+
+  stage.addEventListener('wheel', e => {
     e.preventDefault();
-    zoom = Math.max(0.6, Math.min(12, zoom * (e.deltaY < 0 ? 1.18 : 0.85)));
+    const rect = cv.getBoundingClientRect(), sx = (e.clientX - rect.left) * dpr(), sy = (e.clientY - rect.top) * dpr();
+    const [wx, wz] = toWorld(sx, sy);
+    zoom = Math.max(0.8, Math.min(24, zoom * (e.deltaY < 0 ? 1.2 : 1 / 1.2)));
+    const [nx, nz] = toWorld(sx, sy);
+    camX += wx - nx; camZ += wz - nz;
     draw();
-  });
-  cv.addEventListener('mousedown', e => { dragging = true; lx = e.clientX; ly = e.clientY; });
-  window.addEventListener('mouseup', () => dragging = false);
-  window.addEventListener('mousemove', e => {
-    if (!dragging) return;
-    const scale = (Math.min(cv.width, cv.height) / (mapInfo.size || 6144)) * zoom / (devicePixelRatio || 1);
-    camX -= (e.clientX - lx) / scale;
-    camZ += (e.clientY - ly) / scale;
-    lx = e.clientX; ly = e.clientY;
-    draw();
-  });
-  searchEl.addEventListener('input', draw);
-  window.addEventListener('resize', resize);
+  }, { passive: false });
 
-  function closeMap() {
-    fetch('https://orp-map/close', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
-  }
-  document.getElementById('btnClose').onclick = closeMap;
+  let dragging = false, moved = false, lx = 0, ly = 0;
+  stage.addEventListener('mousedown', e => { if (e.button !== 0) return; dragging = true; moved = false; lx = e.clientX; ly = e.clientY; stage.classList.add('drag'); });
+  window.addEventListener('mouseup', e => {
+    if (e.button !== 0) return;
+    stage.classList.remove('drag');
+    if (dragging && !moved && e.target === cv) {
+      const rect = cv.getBoundingClientRect();
+      select(pick((e.clientX - rect.left) * dpr(), (e.clientY - rect.top) * dpr()));
+    }
+    dragging = false;
+  });
+  window.addEventListener('mousemove', e => {
+    const rect = cv.getBoundingClientRect(), sx = (e.clientX - rect.left) * dpr(), sy = (e.clientY - rect.top) * dpr();
+    if (dragging) {
+      if (Math.abs(e.clientX - lx) + Math.abs(e.clientY - ly) > 2) moved = true;
+      const s = scale() / dpr();
+      camX -= (e.clientX - lx) / s; camZ += (e.clientY - ly) / s;
+      lx = e.clientX; ly = e.clientY;
+      draw();
+      return;
+    }
+    if (e.target !== cv) { $('tip').style.display = 'none'; return; }
+    const [wx, wz] = toWorld(sx, sy);
+    $('cursor').textContent = fmtCoord(wx, wz);
+    const h = pick(sx, sy);
+    if (h !== hover) { hover = h; draw(); }
+    const tip = $('tip');
+    if (h) {
+      tip.innerHTML = `<b>${esc(h.label || h.name)}</b><span>${esc(describe(h))}</span>`;
+      tip.style.left = (e.clientX - stage.getBoundingClientRect().left) + 'px';
+      tip.style.top = (e.clientY - stage.getBoundingClientRect().top) + 'px';
+      tip.style.display = 'block';
+    } else tip.style.display = 'none';
+  });
+  stage.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    const rect = cv.getBoundingClientRect();
+    const h = pick((e.clientX - rect.left) * dpr(), (e.clientY - rect.top) * dpr());
+    if (h) setWaypoint(h.x, h.z, h.label || h.name);
+    else { const [wx, wz] = toWorld((e.clientX - rect.left) * dpr(), (e.clientY - rect.top) * dpr()); setWaypoint(wx, wz, 'Waypoint'); }
+  });
+
+  $('list').addEventListener('click', e => {
+    const row = e.target.closest('.row'); if (!row) return;
+    const o = row.dataset.b !== undefined ? blips[+row.dataset.b] : pois[+row.dataset.p];
+    if (o) { select(o); focusOn(o, 3); }
+  });
+  $('tiers').addEventListener('click', e => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    const t = +c.dataset.t; tiers.has(t) ? tiers.delete(t) : tiers.add(t);
+    renderTiers(); renderList(); draw();
+  });
+  const toggle = (id, set) => $(id).addEventListener('click', () => { set(); $(id).classList.toggle('on'); renderList(); draw(); });
+  toggle('showBlips', () => showBlips = !showBlips);
+  toggle('showPois', () => showPois = !showPois);
+  toggle('showNames', () => showNames = !showNames);
+  $('search').addEventListener('input', () => { renderList(); draw(); });
+  $('btnWaypoint').onclick = () => selected && setWaypoint(selected.x, selected.z, selected.label || selected.name);
+  $('btnFocus').onclick = () => selected && focusOn(selected, 3);
+  $('btnWpShow').onclick = () => waypoint && focusOn(waypoint, 2);
+  $('btnWpClear').onclick = () => post('clearWaypoint');
+  $('btnClose').onclick = () => post('close');
+  window.addEventListener('resize', resize);
+  window.addEventListener('keydown', e => {
+    if (!wrap.classList.contains('open')) return;
+    const typing = document.activeElement === $('search');
+    if (e.key === 'Escape' || (!typing && e.key.toLowerCase() === 'm')) { e.preventDefault(); post('close'); }
+    else if (!typing && e.key.toLowerCase() === 'c') { focusOn(player); }
+  });
 
   window.addEventListener('message', e => {
     const d = e.data || {};
-    if (d.action === 'data' && d.map) {
-      mapInfo = d.map.info || mapInfo;
-      pois = d.map.pois || [];
-      worldEl.textContent = (mapInfo.world || 'Map') + ` (${pois.length} POIs)`;
-      draw();
+    if (d.action === 'open') {
+      if (d.loc && d.loc.pos) player = { x: d.loc.pos.x || 0, z: d.loc.pos.z || 0, heading: d.loc.heading || 0 };
+      if (Array.isArray(d.tiers) && !wrap.classList.contains('open') && !loaded) tiers = new Set(d.tiers.map(Number));
+      waypoint = d.waypoint || null;
+      wrap.classList.add('open');
+      camX = player.x; camZ = player.z; if (zoom < 1.5) zoom = 1.5;
+      renderTiers(); showWaypoint(); resize(); load();
+      $('me').textContent = 'You: ' + fmtCoord(player.x, player.z);
+    } else if (d.action === 'close') {
+      wrap.classList.remove('open'); $('tip').style.display = 'none'; select(null);
     } else if (d.action === 'pos' && d.loc && d.loc.pos) {
       player = { x: d.loc.pos.x || 0, z: d.loc.pos.z || 0, heading: d.loc.heading || 0 };
-      coordsEl.textContent = `${Math.round(player.x)}, ${Math.round(player.z)}`;
-      draw();
-    } else if (d.action === 'open') {
-      if (d.loc && d.loc.pos) {
-        player = { x: d.loc.pos.x || 0, z: d.loc.pos.z || 0, heading: d.loc.heading || 0 };
-        camX = player.x; camZ = player.z;
-        coordsEl.textContent = `${Math.round(player.x)}, ${Math.round(player.z)}`;
-      }
-      wrap.style.display = 'flex';
-      resize();
-    } else if (d.action === 'close') {
-      wrap.style.display = 'none';
+      $('me').textContent = 'You: ' + fmtCoord(player.x, player.z);
+      showWaypoint(); draw();
+    } else if (d.action === 'waypoint') {
+      waypoint = d.waypoint || null; showWaypoint(); draw();
     }
   });
-  window.addEventListener('keydown', e => {
-    if ((e.key === 'Escape' || (e.key.toLowerCase() === 'm' && document.activeElement !== searchEl)) && wrap.style.display === 'flex') {
-      e.preventDefault();
-      closeMap();
-    }
-  });
+})();
 </script>
 </body>
 </html>
