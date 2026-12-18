@@ -18,8 +18,14 @@ AddEventHandler('onResourceStop', function(name)
     end
 end)
 
+local lastAsk = {}
+AddEventHandler('playerDropped', function(player) if player and player.source then lastAsk[player.source] = nil end end)
+
 RegisterNetEvent('orp-scoreboard:request', function()
     local source = source
+    local now = GetGameTimer()
+    if lastAsk[source] and now - lastAsk[source] < 1000 then return end
+    lastAsk[source] = now
     local all = GetPlayers()
     local police = #(core:GetPlayersOnDuty('police') or {})
     local ems = #(core:GetPlayersOnDuty('ambulance') or {})

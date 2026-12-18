@@ -1,6 +1,3 @@
--- orp-spawn server: saves last position per character, holds player while picking spawn,
--- and teleports safely using Day8Core 0.7.90 GetTerrainHeight(x, z).
-
 local function charKey(source)
     local byChar = rawget(_G, 'GetPlayerCharacterId')
     local id = byChar and byChar(source) or GetPlayerSteamId(source)
@@ -15,7 +12,24 @@ local function saveLastPos(source)
 end
 
 AddEventHandler('playerDropped', function(player)
-    if player and player.source then saveLastPos(player.source) end
+    if not player or not player.source then return end
+    saveLastPos(player.source)
+    allowed[player.source] = nil
+    offered[player.source] = nil
+end)
+
+local allowed, offered = {}, {}
+
+AddEventHandler('orp:characterChosen', function(source) allowed[source] = true end)
+
+local function identityRunning()
+    local ok = pcall(function() return exports['orp-identity']:IsRegistered(0) end)
+    return ok
+end
+
+AddEventHandler('playerSpawned', function(player, respawnType)
+    if not player or not player.source then return end
+    if (respawnType == 'JoinMultiplayer' or respawnType == 'EnterMultiplayer') and not identityRunning() then allowed[player.source] = true end
 end)
 
 local function openSpawnFor(source)
@@ -39,6 +53,9 @@ local function openSpawnFor(source)
         list[#list + 1] = { id = loc.id, name = loc.name, subtitle = loc.subtitle or '', x = loc.x, y = loc.y, z = loc.z }
     end
     if #list == 0 then return end
+    local ids = {}
+    for _, l in ipairs(list) do ids[l.id] = l end
+    offered[source] = ids
     local hold = rawget(_G, 'SetPlayerHeld')
     if hold then pcall(hold, source, true) end
     TriggerClientEvent('orp-spawn:open', source, list)
@@ -46,24 +63,17 @@ end
 
 RegisterNetEvent('orp-spawn:requestOpen', function()
     local source = source
-    if Config.OpenOnCharacterReady ~= false then openSpawnFor(source) end
+    if Config.OpenOnCharacterReady == false or not allowed[source] or offered[source] then return end
+    allowed[source] = nil
+    openSpawnFor(source)
 end)
 
 RegisterNetEvent('orp-spawn:choose', function(locId)
     local source = source
-    local target = nil
-    if locId == 'last' and Config.AllowLastLocation ~= false then
-        local key = charKey(source)
-        local raw = key and GetResourceKvp(key) or nil
-        if raw and raw ~= '' then
-            local ok, lp = pcall(json.decode, raw)
-            if ok and type(lp) == 'table' then target = lp end
-        end
-    else
-        for _, loc in ipairs(Config.Locations or {}) do
-            if loc.id == locId then target = loc; break end
-        end
-    end
+    local ids = offered[source]
+    if not ids then return end
+    offered[source] = nil
+    local target = type(locId) == 'string' and ids[locId] or nil
     local hold = rawget(_G, 'SetPlayerHeld')
     if hold then pcall(hold, source, false) end
     if target and type(target.x) == 'number' and type(target.z) == 'number' then
@@ -76,8 +86,10 @@ RegisterNetEvent('orp-spawn:choose', function(locId)
     end
 end)
 
-RegisterCommand('spawn', function(source)
-    openSpawnFor(source)
-end)
+if Config.SpawnCommandAce then
+    RegisterCommand('spawn', function(source)
+        openSpawnFor(source)
+    end, { ace = Config.SpawnCommandAce, help = 'Opens the spawn menu (a teleport to a spawn point)' })
+end
 
 exports('OpenSpawnMenu', openSpawnFor)

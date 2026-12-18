@@ -92,6 +92,23 @@ local function reset(player)
 end
 
 local chosen = {}
+local screenOpen = {}
+local lastSwitch = {}
+
+local function restrained(src)
+    local function ask(res, fn)
+        local ok, r = pcall(function() return exports[res][fn](exports[res], src) end)
+        return ok and r
+    end
+    if ask('orp-police', 'IsCuffed') then return 'not while you are cuffed' end
+    if ask('orp-police', 'GetJail') then return 'not while you are in jail' end
+    if ask('orp-ems', 'IsDowned') then return 'not while you are down' end
+    return nil
+end
+
+local function characterChosen(src)
+    TriggerEvent('orp:characterChosen', src)
+end
 
 local function hold(src, on)
     local f = rawget(_G, 'SetPlayerHeld')
@@ -131,6 +148,7 @@ local function openScreen(src)
     if not p or (p.entityId or -1) < 0 then return end
     local payload = screenPayload(src)
     payload.mustChoose = not chosen[src]
+    screenOpen[src] = true
     hold(src, true)
     TriggerClientEvent('orp-identity:open', src, payload)
 end
@@ -183,7 +201,7 @@ local function answer(src, name, result) TriggerClientEvent('orp-identity:reply'
 
 RegisterNetEvent('orp-identity:create', function(data)
     local src = source
-    if type(data) ~= 'table' then return end
+    if type(data) ~= 'table' or not screenOpen[src] then return end
     if data.slot and tonumber(data.slot) ~= core:GetCharacterSlot(src) then
         local ok, err = core:SelectSlot(src, data.slot)
         if not ok then return answer(src, 'create', { ok = false, error = err or 'that slot cannot be used' }) end
@@ -198,48 +216,73 @@ RegisterNetEvent('orp-identity:create', function(data)
     SetPlayerData(idOf(src), 'look', look)
     applyLook(src, look)
     chosen[src] = true
+    screenOpen[src] = nil
+    lastSwitch[src] = os.time()
     hold(src, false)
     answer(src, 'create', { ok = true, name = res })
+    characterChosen(src)
     SendChatMessage(src, ('You are now [ffffff]%s[-]. Welcome to the city.'):format(res))
 end)
 
 RegisterNetEvent('orp-identity:play', function(slot)
     local src = source
+    if not screenOpen[src] then return end
+    local switched = not chosen[src] or tonumber(slot) ~= core:GetCharacterSlot(src)
     local ok, err = core:SelectSlot(src, slot)
     if ok and not isRegistered(src) then ok, err = false, 'that slot has no character yet' end
     if not ok then return answer(src, 'play', { ok = false, error = err or 'not possible' }) end
     applyLook(src, GetPlayerData(idOf(src), 'look'))
     chosen[src] = true
+    screenOpen[src] = nil
     hold(src, false)
     local c = core:GetCharacter(src)
     answer(src, 'play', { ok = true })
+    if switched then lastSwitch[src] = os.time(); characterChosen(src) end
     SendChatMessage(src, ('You are now [ffffff]%s %s[-].'):format(c.firstname, c.lastname))
 end)
 
 RegisterNetEvent('orp-identity:delete', function(slot)
     local src = source
+    if not screenOpen[src] then return end
     slot = tonumber(slot)
     local list = core:GetCharacterSlots(src) or {}
     local entry = slot and list[slot]
     if not entry or entry.empty then return answer(src, 'delete', { ok = false, error = 'there is no character in that slot' }) end
+    if slot == core:GetCharacterSlot(src) and chosen[src] then
+        return answer(src, 'delete', { ok = false, error = 'you are playing this character; choose another one first' })
+    end
     reset(entry.id)
     DeletePlayerData(entry.id, 'look')
     local ok, err = core:DeleteCharacterSlot(src, slot)
     if not ok then return answer(src, 'delete', { ok = false, error = err }) end
-    if slot == core:GetCharacterSlot(src) then chosen[src] = nil end
+
     log(('%s deleted the character in slot %d'):format(GetPlayerName(src) or src, slot))
     answer(src, 'delete', { ok = true, slots = (slotList(src)) })
 end)
 
-AddEventHandler('playerDropped', function(player) chosen[player.source] = nil end)
+AddEventHandler('playerDropped', function(player)
+    chosen[player.source] = nil
+    screenOpen[player.source] = nil
+    lastSwitch[player.source] = nil
+end)
 
 RegisterNetEvent('orp-identity:closed', function()
     local src = source
-    if chosen[src] then hold(src, false) end
+    if not screenOpen[src] or not chosen[src] then return end
+    screenOpen[src] = nil
+    hold(src, false)
 end)
 
 RegisterNetEvent('orp-identity:menu', function()
-    openScreen(source)
+    local src = source
+    if screenOpen[src] then return end
+    if chosen[src] then
+        local why = restrained(src)
+        if why then return Notify(src, 'Character screen: ' .. why .. '.', { type = 'error' }) end
+        local wait = (tonumber(Config.SwitchCooldownMinutes) or 0) * 60 - (os.time() - (lastSwitch[src] or 0))
+        if wait > 0 then return Notify(src, ('Character screen: wait %d more minute(s).'):format(math.ceil(wait / 60)), { type = 'info' }) end
+    end
+    openScreen(src)
 end)
 
 local function remind(source)
@@ -284,6 +327,7 @@ AddEventHandler('playerSpawned', function(player)
         if not chosen[player.source] then openScreen(player.source) end
     else
         TriggerClientEvent('orp-identity:noScreen', player.source)
+        characterChosen(player.source)
         if core:GetCharacter(player.source) and not isRegistered(player.source) then remind(player.source) end
     end
 end)

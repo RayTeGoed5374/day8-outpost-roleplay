@@ -14,6 +14,8 @@ Config = {
     -- true: new players get the character screen (players with the Day8 Launcher, Day8Core 0.7.38+);
     -- /register keeps working for everyone else
     UseScreen = true,
+    -- Minutes a player must wait after switching character before they can switch again (/character)
+    SwitchCooldownMinutes = 5,
 
     -- What players can pick on the character screen. Remove entries to limit the choice.
     -- id = the game's own name; label = what players see; color = the swatch colour

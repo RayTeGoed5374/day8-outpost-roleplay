@@ -42,7 +42,15 @@ AddEventHandler('orp:moneyChanged', function(player, account, delta, balance)
     if src then TriggerClientEvent('orp-hud:money', src, { account = account, delta = delta, balance = balance }) end
 end)
 
+local lastDiag = {}
+AddEventHandler('playerDropped', function(player) if player and player.source then lastDiag[player.source] = nil end end)
+
 RegisterNetEvent('orp-hud:diag', function(d)
+    local source = source
     if type(d) ~= 'table' then return end
-    print(('hud check from %s: natives %s, hidden %s%s, stats %s'):format(GetPlayerName(source) or source, tostring(d.natives), tostring(d.hidden), d.err and (' (' .. d.err .. ')') or '', tostring(d.stats)))
+    local now = GetGameTimer()
+    if lastDiag[source] and now - lastDiag[source] < 10000 then return end
+    lastDiag[source] = now
+    local function clip(v) return tostring(v):sub(1, 120) end
+    print(('hud check from %s: natives %s, hidden %s%s, stats %s'):format(GetPlayerName(source) or source, clip(d.natives), clip(d.hidden), d.err and (' (' .. clip(d.err) .. ')') or '', clip(d.stats)))
 end)

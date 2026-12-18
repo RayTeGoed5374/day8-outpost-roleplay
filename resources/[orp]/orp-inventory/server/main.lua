@@ -33,8 +33,23 @@ local function loadStash(id, label, maxSlots)
     return stashes[id]
 end
 
+local opened = {}
+
+local function mayUse(source, stashId)
+    local o = opened[source]
+    if not o or o.id ~= stashId or stashId:sub(1, 7) == 'search:' then return false end
+    local p = GetPlayer(source)
+    if not p or not p.position or not o.pos then return false end
+    local dx, dy, dz = p.position.x - o.pos.x, p.position.y - o.pos.y, p.position.z - o.pos.z
+    return dx * dx + dy * dy + dz * dz <= (tonumber(Config.StashReach) or 8) ^ 2
+end
+
+AddEventHandler('playerDropped', function(player) if player and player.source then opened[player.source] = nil end end)
+
 local function openStashFor(source, stashId, label, maxSlots)
     local st = loadStash(stashId, label, maxSlots)
+    local p = GetPlayer(source)
+    opened[source] = { id = stashId, pos = p and p.position and { x = p.position.x, y = p.position.y, z = p.position.z } or nil }
     TriggerClientEvent('orp-inventory:openStash', source, {
         id = st.id,
         label = st.label,
@@ -45,7 +60,7 @@ end
 
 RegisterNetEvent('orp-inventory:stashPut', function(stashId, itemName, count)
     local source = source
-    if type(stashId) ~= 'string' or type(itemName) ~= 'string' then return end
+    if type(stashId) ~= 'string' or type(itemName) ~= 'string' or not mayUse(source, stashId) then return end
     count = math.floor(tonumber(count) or 1)
     if count < 1 then return end
     TakeItem(source, itemName, count, function(ok, taken)
@@ -54,6 +69,10 @@ RegisterNetEvent('orp-inventory:stashPut', function(stashId, itemName, count)
             return
         end
         taken = tonumber(taken) or count
+        if not mayUse(source, stashId) then
+            GiveItem(source, itemName, taken)
+            return
+        end
         local st = loadStash(stashId)
         local placed = false
         for i = 1, st.slots do
@@ -86,7 +105,7 @@ end)
 
 RegisterNetEvent('orp-inventory:stashTake', function(stashId, slotKey, count)
     local source = source
-    if type(stashId) ~= 'string' or not slotKey then return end
+    if type(stashId) ~= 'string' or not slotKey or not mayUse(source, stashId) then return end
     count = math.floor(tonumber(count) or 1)
     if count < 1 then return end
     local st = loadStash(stashId)
@@ -162,7 +181,11 @@ RegisterNetEvent('orp-inventory:requestSearch', function(hit)
         local p = GetPlayer(pid)
         if p and p.entityId == hit.entityId then targetPlayer = p; break end
     end
-    if not targetPlayer then return end
+    if not targetPlayer or targetPlayer.source == source then return end
+    local me = GetPlayer(source)
+    if not me or not me.position or not targetPlayer.position then return end
+    local dx, dy, dz = me.position.x - targetPlayer.position.x, me.position.y - targetPlayer.position.y, me.position.z - targetPlayer.position.z
+    if dx * dx + dy * dy + dz * dz > (tonumber(Config.SearchReach) or 3.0) ^ 2 then return Notify(source, 'Too far away to search.', { type = 'error' }) end
     if not isPolice and not IsPlayerDowned(targetPlayer.source) then
         Notify(source, 'You can only search downed players or while on police duty.', { type = 'error' })
         return

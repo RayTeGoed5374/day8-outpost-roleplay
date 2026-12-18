@@ -8,6 +8,15 @@ local function canUseStation(source, st)
     return job and job.name == st.job and core:IsOnDuty(source)
 end
 
+local function nearStation(source, st)
+    if not st.pos then return true end
+    local p = GetPlayer(source)
+    if not p or not p.position then return false end
+    local reach = (st.radius or 3.0) + 2.0
+    local dx, dy, dz = p.position.x - st.pos.x, p.position.y - (st.pos.y or p.position.y), p.position.z - st.pos.z
+    return dx * dx + dy * dy + dz * dz <= reach * reach
+end
+
 local function buildStationPayload(st, counts)
     local recipes = {}
     for i, r in ipairs(st.recipes or {}) do
@@ -84,7 +93,7 @@ RegisterNetEvent('orp-crafting:craft', function(stationId, recipeId)
         return
     end
     local st = stationById[stationId]
-    if not st or not canUseStation(source, st) then return end
+    if not st or not canUseStation(source, st) or not nearStation(source, st) then return end
     local recipe = nil
     for _, r in ipairs(st.recipes or {}) do
         if r.id == recipeId then recipe = r; break end

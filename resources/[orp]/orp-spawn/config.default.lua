@@ -1,6 +1,8 @@
 -- orp-spawn settings (Navezgane default locations; change in config.lua for other maps).
 Config = {
     OpenOnCharacterReady = true,
+    -- Who may use /spawn to open the spawn menu at any time (a teleport): an ace, or false for nobody
+    SpawnCommandAce = 'orp.admin',
     AllowLastLocation = true,
     Locations = {
         { id = 'diersville', name = 'Diersville',   subtitle = 'Town centre & residential',  x = 850,   z = 665 },

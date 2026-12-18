@@ -61,6 +61,21 @@ local function buildState(source)
     }
 end
 
+local lastAt = {}
+
+local function tooSoon(src, what, seconds)
+    local key = what .. ':' .. tostring(src)
+    local now = os.time()
+    if lastAt[key] and now - lastAt[key] < (tonumber(seconds) or 0) then return true end
+    lastAt[key] = now
+    return false
+end
+
+AddEventHandler('playerDropped', function(player)
+    if not player or not player.source then return end
+    for _, what in ipairs({ 'sms', 'call', 'transfer' }) do lastAt[what .. ':' .. tostring(player.source)] = nil end
+end)
+
 RegisterNetEvent('orp-phone:open', function()
     local source = source
     withPhone(source, function(has)
@@ -74,6 +89,7 @@ end)
 
 RegisterNetEvent('orp-phone:transfer', function(targetId, amount)
     local source = source
+    if tooSoon(source, 'transfer', Config.SmsCooldownSec) then return end
     targetId = tonumber(targetId)
     amount = math.floor(tonumber(amount) or 0)
     if not targetId or targetId == source or amount <= 0 then
@@ -84,7 +100,7 @@ RegisterNetEvent('orp-phone:transfer', function(targetId, amount)
         Notify(source, 'That player is not online.', { type = 'error' })
         return
     end
-    local ok, err = core:TransferMoney(source, targetId, amount, 'bank')
+    local ok, err = core:TransferMoney(source, targetId, 'bank', amount, 'phone transfer')
     if not ok then
         Notify(source, 'Transfer failed: ' .. tostring(err), { type = 'error' })
         return
@@ -96,6 +112,7 @@ end)
 
 RegisterNetEvent('orp-phone:sms', function(targetId, text)
     local source = source
+    if tooSoon(source, 'sms', Config.SmsCooldownSec) then return Notify(source, 'Wait a moment before the next message.', { type = 'info' }) end
     targetId = tonumber(targetId)
     text = tostring(text or ''):gsub('^%s+', ''):gsub('%s+$', '')
     if not targetId or text == '' or #text > 200 then return end
@@ -117,15 +134,17 @@ end)
 
 RegisterNetEvent('orp-phone:callService', function(service, message)
     local source = source
-    service = tostring(service or 'police')
-    message = tostring(message or ''):gsub('^%s+', ''):gsub('%s+$', '')
+    service = tostring(service or 'police'):sub(1, 32)
+    message = tostring(message or ''):sub(1, 200):gsub('^%s+', ''):gsub('%s+$', '')
     if message == '' then message = 'Assistance requested' end
+    if not (core:GetJobs() or {})[service] then return end
+    if tooSoon(source, 'call', Config.CallCooldownSec) then return Notify(source, 'You just called; wait a little.', { type = 'info' }) end
     local p = GetPlayer(source)
     local ch = core:GetCharacter(source)
     local caller = (ch and ch.name) or (p and p.name) or 'Citizen'
     local okDisp, dispatch = pcall(function() return exports['orp-dispatch'] end)
     if okDisp and dispatch and dispatch.AddCall then
-        pcall(function() dispatch:AddCall(service, caller .. ': ' .. message, p and p.position or nil) end)
+        pcall(function() dispatch:AddCall(service, source, message, p and p.position or nil) end)
     else
         for _, pid in ipairs(core:GetPlayersOnDuty(service) or {}) do
             Notify(pid, string.format('[%s CALL] %s: %s', string.upper(service), caller, message), { type = 'info' })

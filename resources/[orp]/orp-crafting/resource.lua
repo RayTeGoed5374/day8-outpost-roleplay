@@ -1,5 +1,5 @@
 name 'orp-crafting'
-version '0.1.4'
+version '0.1.5'
 author 'Steel Hull Studio'
 description 'Custom Lua workbench crafting with job-gated stations, server-side ingredient checks, timers and NUI recipe book'
 game_version '3.5'

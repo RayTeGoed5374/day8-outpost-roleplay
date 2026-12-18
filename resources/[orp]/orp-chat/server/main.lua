@@ -1,9 +1,12 @@
 local core = exports['orp-core']
 
 local function clean(text)
-    text = tostring(text or ''):gsub('%[%x%x%x%x%x%x%]', ''):gsub('%[%-%]', '')
+    text = tostring(text or ''):sub(1, tonumber(Config.MaxLength) or 250):gsub('%[%x%x%x%x%x%x%]', ''):gsub('%[%-%]', '')
     return (text:gsub('^%s+', ''):gsub('%s+$', ''))
 end
+
+local lastOoc = {}
+AddEventHandler('playerDropped', function(player) if player and player.source then lastOoc[player.source] = nil end end)
 
 local function characterName(source)
     local ok, c = pcall(function() return core:GetCharacter(source) end)
@@ -56,5 +59,10 @@ RegisterCommand('ooc', function(source, args)
     if not Config.Ooc or source <= 0 then return end
     local text = clean(table.concat(args, ' '))
     if text == '' then return end
+    local now = GetGameTimer()
+    if lastOoc[source] and now - lastOoc[source] < (tonumber(Config.OocCooldownSec) or 5) * 1000 then
+        return SendChatMessage(source, 'Wait a moment before the next OOC message.')
+    end
+    lastOoc[source] = now
     SendChatMessage(-1, ('[%s](OOC) %s: %s[-]'):format(colour('Ooc'), GetPlayerName(source) or '?', text))
 end, { help = 'Out of character, to everyone', params = { { name = 'message', help = 'what you want to say' } } })

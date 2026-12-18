@@ -19,6 +19,8 @@ Config = {
     ActionRange = 20,
     -- /ooc: out of character, to everyone, under the player's own (Steam) name. Set to false to turn it off.
     Ooc = true,
+    -- Seconds between two /ooc messages from one player
+    OocCooldownSec = 5,
     -- Colours of the lines (hex, without #)
     Colors = { Local = 'eceef1', Name = 'f5ebe2', Me = 'c58af9', Do = '8ab4f8', Ooc = '9aa1ab' },
 }
