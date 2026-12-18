@@ -221,7 +221,8 @@
   function showTip(s, e) {
     const meta = [];
     if (s.quality) meta.push(`<span class="q" style="color:var(--orp-q${Math.min(6, s.quality)})">${QNAME[Math.min(6, s.quality)] || 'Quality ' + s.quality} · ${s.quality}</span>`);
-    if (s.count > 1 || s.stack > 1) meta.push(`<span>${s.count}${s.stack > 1 ? ' / ' + s.stack : ''}</span>`);
+    const shownStack = s.stack > 1 && s.stack < 100000 ? ' / ' + s.stack : '';
+    if (s.count > 1 || shownStack) meta.push(`<span>${s.count}${shownStack}</span>`);
     if (s.unit) meta.push(`<span>${(s.unit * (s.count || 1)).toFixed(2)} kg</span>`);
     if (typeof s.uses === 'number') meta.push(`<span>Condition ${Math.round(s.uses * 100)}%</span>`);
     if (s.group) meta.push(`<span>${esc(s.group)}</span>`);
