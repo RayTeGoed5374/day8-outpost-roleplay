@@ -265,7 +265,8 @@ local function play(source, game, bet, kind, value)
     return true, result
 end
 
-RegisterNetEvent('orp-casino:play', function(source, game, bet, kind, value)
+RegisterNetEvent('orp-casino:play', function(game, bet, kind, value)
+    local source = source
     if type(source) ~= 'number' or source <= 0 then return end
     local ok, res = play(source, game, bet, kind, value)
     if ok then
@@ -283,7 +284,8 @@ local function standOnLeave(source)
         res.payout > 0 and ('You get ' .. cur(res.payout) .. '.') or 'You lose.'))
 end
 
-RegisterNetEvent('orp-casino:closed', function(source)
+RegisterNetEvent('orp-casino:closed', function()
+    local source = source
     if type(source) ~= 'number' then return end
     standOnLeave(source)
     openAt[source] = nil
