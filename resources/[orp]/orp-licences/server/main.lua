@@ -206,19 +206,22 @@ local function answer(source, answers)
     return true, { passed = true, score = score, total = total, licence = labelOf(s.kind) }
 end
 
-RegisterNetEvent('orp-licences:start', function(source, kind)
+RegisterNetEvent('orp-licences:start', function(kind)
+    local source = source
     if type(source) ~= 'number' or source <= 0 then return end
     local ok, res = start(source, kind)
     TriggerClientEvent(ok and 'orp-licences:questions' or 'orp-licences:error', source, res)
 end)
 
-RegisterNetEvent('orp-licences:answer', function(source, answers)
+RegisterNetEvent('orp-licences:answer', function(answers)
+    local source = source
     if type(source) ~= 'number' or source <= 0 then return end
     local ok, res = answer(source, answers)
     TriggerClientEvent(ok and 'orp-licences:result' or 'orp-licences:error', source, res)
 end)
 
-RegisterNetEvent('orp-licences:closed', function(source)
+RegisterNetEvent('orp-licences:closed', function()
+    local source = source
     if type(source) ~= 'number' then return end
     local s = sessions[source]
     if s and s.stage == 'theory' then
