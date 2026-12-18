@@ -133,9 +133,100 @@
     node.hidden = false;
   }
 
+  let currentHeading = null;
+  let playerPos = null;
+  let blips = [];
+  const iconCache = {};
+  const iconPending = new Set();
+
+  function fetchIcons(names) {
+    if (typeof GetParentResourceName !== 'function') return;
+    const missing = names.filter((n) => n && !(n in iconCache) && !iconPending.has(n));
+    if (!missing.length) return;
+    for (const n of missing) iconPending.add(n);
+    fetch(`https://${GetParentResourceName()}/__day8_icons`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ icons: missing }),
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        const map = (d && d.icons) || {};
+        for (const n of missing) {
+          iconPending.delete(n);
+          iconCache[n] = map[n] || '';
+        }
+        renderBlips();
+      })
+      .catch(() => {
+        for (const n of missing) iconPending.delete(n);
+      });
+  }
+
+  function pollBlips() {
+    if (typeof GetParentResourceName !== 'function') return;
+    fetch(`https://${GetParentResourceName()}/__day8_blips`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        blips = Array.isArray(d && d.blips) ? d.blips : [];
+        const icons = [...new Set(blips.map((b) => b.icon).filter(Boolean))];
+        if (icons.length) fetchIcons(icons);
+        renderBlips();
+      })
+      .catch(() => {});
+  }
+
+  function renderBlips() {
+    const box = $('blips');
+    if (!box || !playerPos || currentHeading === null || !blips.length) {
+      if (box) box.innerHTML = '';
+      return;
+    }
+    const visible = [];
+    for (const b of blips) {
+      const dx = Number(b.x) - playerPos.x;
+      const dz = Number(b.z) - playerPos.z;
+      const dist = Math.hypot(dx, dz);
+      if (!Number.isFinite(dist) || dist > 900) continue;
+      const bearing = ((Math.atan2(dx, dz) * 180) / Math.PI + 360) % 360;
+      let d = bearing - currentHeading;
+      if (d > 180) d -= 360;
+      if (d < -180) d += 360;
+      if (Math.abs(d) > 68) continue;
+      visible.push({ b, d, dist });
+    }
+    visible.sort((a, b) => a.dist - b.dist);
+    const max = Math.min(visible.length, 12);
+    const out = [];
+    for (let i = 0; i < max; i++) {
+      const { b, d, dist } = visible[i];
+      const offset = (d * DEG).toFixed(1);
+      const src = b.icon ? iconCache[b.icon] : '';
+      const color = Array.isArray(b.color) && b.color.length === 3 ? `rgb(${b.color[0]},${b.color[1]},${b.color[2]})` : '';
+      const iconHtml = src
+        ? `<img src="${src}" alt="">`
+        : `<span class="dot"${color ? ` style="background:${color}"` : ''}></span>`;
+      const distHtml = dist < 250 ? `<span class="dist">${Math.round(dist)}m</span>` : '';
+      out.push(`<span class="cblip" style="left:calc(50% + ${offset}px)">${iconHtml}${distHtml}</span>`);
+    }
+    box.innerHTML = out.join('');
+  }
+
   function location(l) {
     if (!l || typeof l !== 'object') return;
-    heading(Number(l.heading));
+    const h = Number(l.heading);
+    if (Number.isFinite(h)) {
+      currentHeading = ((h % 360) + 360) % 360;
+      heading(h);
+    }
+    if (Number.isFinite(Number(l.x)) && Number.isFinite(Number(l.z))) {
+      playerPos = { x: Number(l.x), z: Number(l.z) };
+    }
+    renderBlips();
     const biome = BIOMES[l.biome] || l.biome || '';
     $('place').textContent = [l.poi, biome].filter(Boolean).join(' · ') || 'Wilderness';
     $('clock').textContent = clock(Number(l.day), Number(l.hour), Number(l.minute));
@@ -168,5 +259,7 @@
   window.ORP_HUD = { onMessage };
   if (typeof GetParentResourceName === 'function') {
     fetch(`https://${GetParentResourceName()}/ready`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
+    pollBlips();
+    setInterval(pollBlips, 4000);
   }
 })();

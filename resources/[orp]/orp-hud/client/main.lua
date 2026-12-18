@@ -64,6 +64,16 @@ AddEventHandler('playerStatsChanged', function(s)
 end)
 
 AddEventHandler('playerLocationChanged', function(l)
+    if type(l) == 'table' then
+        local pedFn, coordFn = rawget(_G, 'PlayerPedId'), rawget(_G, 'GetEntityCoords')
+        if pedFn and coordFn then
+            local ok, pos = pcall(coordFn, pedFn())
+            if ok and type(pos) == 'table' then
+                l.x = pos.x
+                l.z = pos.z
+            end
+        end
+    end
     SendNUIMessage({ action = 'location', location = l })
 end)
 

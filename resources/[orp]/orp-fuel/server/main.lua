@@ -79,6 +79,14 @@ AddEventHandler('onResourceStart', function(name)
     for _, st in ipairs(Config.Stations or {}) do
         stations[st.id] = st
         if st.pos then
+            local mk = rawget(_G, 'AddMarker')
+            if mk then
+                mk('fuel:' .. st.id, {
+                    pos = { x = st.pos.x, y = st.pos.y - 0.95, z = st.pos.z },
+                    type = 'cylinder',
+                    color = { r = 227, g = 84, b = 26, a = 90 },
+                })
+            end
             AddInteraction('fuel:' .. st.id, { pos = st.pos, radius = 3.5, text = 'Press {key} to refuel at ' .. st.name })
             if Config.BlipIcon then
                 AddBlip('fuel:' .. st.id, { pos = st.pos, icon = Config.BlipIcon, label = st.name })

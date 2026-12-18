@@ -68,6 +68,14 @@ AddEventHandler('onResourceStart', function(name)
     for _, st in ipairs(Config.Stations or {}) do
         stationById[st.id] = st
         if st.pos then
+            local mk = rawget(_G, 'AddMarker')
+            if mk then
+                mk('craft:' .. st.id, {
+                    pos = { x = st.pos.x, y = st.pos.y - 0.95, z = st.pos.z },
+                    type = 'cylinder',
+                    color = { r = 227, g = 84, b = 26, a = 90 },
+                })
+            end
             AddInteraction('craft:' .. st.id, { pos = st.pos, radius = st.radius or 3.0, text = 'Press {key} to open ' .. st.label })
             if st.blip then
                 AddBlip('craft:' .. st.id, { pos = st.pos, icon = st.blip, label = st.label })
