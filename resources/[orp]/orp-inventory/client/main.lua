@@ -1,24 +1,30 @@
--- orp-inventory client 0.2.0: TAB NUI inventory synced with Day8's real LocalInventory API
--- (areas 'belt' and 'bag', 1-based slots, real 7DTD item icons via __day8_icons, drag/drop/split/drop/give/stashes).
-
 local isOpen = false
 local activeStash = nil
+local infoCache = {}
 
 local function itemWeight(name)
     local w = Config.Weights and Config.Weights[name]
     return tonumber(w) or (Config.DefaultItemWeight or 0.25)
 end
 
+local function itemInfo(name)
+    local hit = infoCache[name]
+    if hit == nil then
+        hit = GetItemInfo(name) or false
+        infoCache[name] = hit
+    end
+    return hit or nil
+end
+
 local function buildSlots(sparseMap, size)
-    local out = {}
-    local weight = 0
+    local out, weight = {}, 0
     local n = tonumber(size) or 0
-    if n <= 0 then return out, 0 end
     sparseMap = type(sparseMap) == 'table' and sparseMap or {}
     for i = 1, n do
         local s = sparseMap[tostring(i)] or sparseMap[i]
         if s and s.name and s.count and s.count > 0 then
             local w = itemWeight(s.name) * s.count
+            local info = itemInfo(s.name)
             weight = weight + w
             out[i] = {
                 slot = i,
@@ -31,6 +37,9 @@ local function buildSlots(sparseMap, size)
                 quality = s.quality,
                 uses = s.uses,
                 weight = math.floor(w * 100 + 0.5) / 100,
+                unit = itemWeight(s.name),
+                group = info and info.group or nil,
+                description = info and info.description or nil,
             }
         else
             out[i] = { slot = i, empty = true }
@@ -51,14 +60,17 @@ local function pushInventory()
         held = inv.held or 1,
         weight = math.floor((w1 + w2) * 100 + 0.5) / 100,
         maxWeight = Config.MaxWeight or 45.0,
-        stash = activeStash,
+        stash = activeStash or false,
     })
 end
 
 local function openInventory(stash)
     activeStash = stash
-    isOpen = true
-    SetNuiFocus(true, true)
+    if not isOpen then
+        isOpen = true
+        SetNuiFocus(true, true)
+        SetHudComponentVisible('toolbelt', false)
+    end
     pushInventory()
     SendNUIMessage({ action = 'open' })
 end
@@ -68,14 +80,19 @@ local function closeInventory()
     isOpen = false
     activeStash = nil
     SetNuiFocus(false, false)
+    SetHudComponentVisible('toolbelt', true)
     SendNUIMessage({ action = 'close' })
+end
+
+local function slotRef(area, slot)
+    return { area = tostring(area or 'bag'), slot = tonumber(slot) or 1 }
 end
 
 RegisterCommand('+orp_inventory', function()
     if isOpen then closeInventory() else openInventory(nil) end
 end)
 
-RegisterKeyMapping('+orp_inventory', 'Open inventory', 'keyboard', Config.Key or 'TAB')
+RegisterKeyMapping('+orp_inventory', 'Open the inventory', 'keyboard', Config.Key or 'TAB')
 
 AddEventHandler('inventoryChanged', function()
     if isOpen then pushInventory() end
@@ -92,73 +109,72 @@ end)
 RegisterNetEvent('orp-inventory:openStash', function(stash)
     if type(stash) == 'table' and type(stash.items) == 'table' then
         for _, entry in pairs(stash.items) do
-            if entry and entry.name then
-                local info = GetItemInfo(entry.name)
-                if info then
-                    entry.label = info.label or entry.name
-                    entry.icon = info.icon or entry.name
-                end
+            if type(entry) == 'table' and entry.name then
+                local info = itemInfo(entry.name)
+                entry.label = info and info.label or entry.name
+                entry.icon = info and info.icon or entry.name
+                entry.description = info and info.description or nil
+                entry.unit = itemWeight(entry.name)
             end
         end
     end
     openInventory(stash)
 end)
 
--- Register police/player search hook on orp-target when present
 CreateThread(function()
     Wait(500)
-    local ok, target = pcall(function() return exports['orp-target'] end)
-    if ok and target then
-        target:AddEntityTypeTarget('player', {
+    local ok = pcall(function()
+        exports['orp-target']:AddEntityTypeTarget('player', {
             id = 'orp-inventory:searchPlayer',
             label = 'Search pockets',
-            icon = '🔍',
+            icon = 'search',
             distance = 3.0,
             serverEvent = 'orp-inventory:requestSearch',
         })
-    end
+    end)
+    if not ok then print('orp-target is not running: searching players is off') end
 end)
-
--- ---- NUI callbacks ----
 
 RegisterNUICallback('close', function(_, cb)
     closeInventory()
-    if cb then cb({ ok = true }) end
+    cb({ ok = true })
 end)
 
 RegisterNUICallback('move', function(d, cb)
-    if d then
-        MoveInventoryItem(d.fromArea, tonumber(d.fromSlot) or 1, d.toArea, tonumber(d.toSlot) or 1, tonumber(d.count) or 0)
+    local ok, why = false, 'bad request'
+    if type(d) == 'table' then
+        ok, why = MoveInventoryItem(slotRef(d.fromArea, d.fromSlot), slotRef(d.toArea, d.toSlot), tonumber(d.count) or 0)
         pushInventory()
     end
-    if cb then cb({ ok = true }) end
+    cb({ ok = ok == true, error = (ok ~= true) and why or nil })
 end)
 
 RegisterNUICallback('drop', function(d, cb)
-    if d then
-        DropInventoryItem(d.area, tonumber(d.slot) or 1, tonumber(d.count) or 1)
+    local ok, why = false, 'bad request'
+    if type(d) == 'table' then
+        ok, why = DropInventoryItem(slotRef(d.area, d.slot), tonumber(d.count) or 0)
         pushInventory()
     end
-    if cb then cb({ ok = true }) end
+    cb({ ok = ok == true, error = (ok ~= true) and why or nil })
 end)
 
 RegisterNUICallback('give', function(d, cb)
-    if d and d.name then
+    if type(d) == 'table' and d.name then
         TriggerServerEvent('orp-inventory:give', d.name, tonumber(d.count) or 1)
     end
-    if cb then cb({ ok = true }) end
+    cb({ ok = true })
 end)
 
 RegisterNUICallback('stashPut', function(d, cb)
-    if activeStash and d and d.name then
+    if activeStash and type(d) == 'table' and d.name then
         TriggerServerEvent('orp-inventory:stashPut', activeStash.id, d.name, tonumber(d.count) or 1)
     end
-    if cb then cb({ ok = true }) end
+    cb({ ok = true })
 end)
 
 RegisterNUICallback('stashTake', function(d, cb)
-    if activeStash and d and d.slotKey then
-        TriggerServerEvent('orp-inventory:stashTake', activeStash.id, d.slotKey, tonumber(d.count) or 1)
+    if activeStash and type(d) == 'table' and d.slotKey then
+        TriggerServerEvent('orp-inventory:stashTake', activeStash.id, tostring(d.slotKey), tonumber(d.count) or 1)
     end
-    if cb then cb({ ok = true }) end
+    cb({ ok = true })
 end)
