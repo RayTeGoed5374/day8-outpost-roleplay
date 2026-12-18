@@ -114,7 +114,7 @@ local function payload(source)
     for i, r in ipairs(Config.Rewards) do
         local items = {}
         for _, it in ipairs(r.items or {}) do items[#items + 1] = { name = it.name, count = it.count or 1 } end
-        days[i] = { day = i, money = r.money or 0, account = r.account == 'cash' and 'cash' or 'bank', items = items }
+        days[i] = { day = i, money = r.money or 0, account = r.account == 'cash' and 'cash' or 'bank', items = #items > 0 and items or nil }
     end
     return { days = days, today = at, streak = s.streak, best = d.best or 0, total = s.total, claimed = s.claimed,
              next = s.next, waitMinutes = s.waitMinutes, cycle = Config.Cycle and true or false,

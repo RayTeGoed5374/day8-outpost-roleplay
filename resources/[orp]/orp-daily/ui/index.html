@@ -62,7 +62,7 @@
 
   function fetchIcons(p) {
     const names = [];
-    (p.days || []).forEach(d => (d.items || []).forEach(it => names.push(it.icon || it.name)));
+    arr(p.days).forEach(d => arr(d.items).forEach(it => names.push(it.icon || it.name)));
     const missing = [...new Set(names.filter(n => n && !(n in icons)))];
     if (!missing.length) return;
     missing.forEach(n => icons[n] = null);
@@ -73,6 +73,9 @@
     ask(missing);
   }
 
+  // Lua sends an empty table as {} instead of [], so read every list through this
+  const arr = x => Array.isArray(x) ? x : (x && typeof x === 'object' ? Object.values(x) : []);
+
   function money(n) { return '$' + Math.floor(n || 0).toLocaleString('en-US'); }
 
   function render(p) {
@@ -81,7 +84,7 @@
     $('best').textContent = Math.max(p.best || 0, p.streak || 0);
     $('total').textContent = p.total || 0;
     const box = $('days'); box.innerHTML = '';
-    (p.days || []).forEach(d => {
+    arr(p.days).forEach(d => {
       const el = document.createElement('div'); el.className = 'day';
       if (d.day === p.today) el.classList.add(p.claimed ? 'done' : 'today');
       else if (d.day < p.today) el.classList.add('done');
@@ -90,9 +93,10 @@
         const m = document.createElement('div'); m.className = 'm'; m.textContent = money(d.money); el.appendChild(m);
         const a = document.createElement('div'); a.className = 'acc'; a.textContent = d.account === 'cash' ? 'cash' : 'bank'; el.appendChild(a);
       }
-      if ((d.items || []).length) {
+      const items = arr(d.items);
+      if (items.length) {
         const wrap = document.createElement('div'); wrap.className = 'items';
-        d.items.forEach(it => {
+        items.forEach(it => {
           const s = document.createElement('span'); s.className = 'it'; s.title = it.label || it.name;
           const src = icons[it.icon || it.name];
           if (src) { const img = document.createElement('img'); img.src = src; s.appendChild(img); }
