@@ -91,9 +91,11 @@
     const missing = [...new Set(names.filter(n => n && !(n in iconCache)))];
     if (!missing.length) return;
     missing.forEach(n => iconCache[n] = null);
-    post('__day8_icons', { icons: missing }).then(res => {
+    const ask = list => post('__day8_icons', { icons: list }).then(res => {
       if (res && res.icons) { Object.assign(iconCache, res.icons); if (current) render(current); }
+      if (res && Array.isArray(res.more) && res.more.length) ask(res.more);
     });
+    ask(missing);
   }
 
   function render(st) {

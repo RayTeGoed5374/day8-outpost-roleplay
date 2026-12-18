@@ -320,11 +320,29 @@
         info = m;
         $('worldName').textContent = m.world || '';
         fit = Math.min(cv.width, cv.height) / (m.size || 6144);
-        if (m.image) { const im = new Image(); im.onload = () => { img = im; $('loading').style.display = 'none'; draw(); }; im.src = m.image; }
-        else $('loading').textContent = 'No map image for this world';
-        const p = await post('__day8_pois');
-        pois = (p && p.pois) || [];
+        const list = [];
+        for (let off = 0; off !== null && off !== undefined && list.length < 20000;) {
+          const p = await post('__day8_pois', { offset: off });
+          if (!p || !Array.isArray(p.pois)) break;
+          list.push(...p.pois);
+          off = p.next;
+        }
+        pois = list;
         loaded = true;
+        if (m.imageParts > 0) {
+          const parts = [];
+          for (let i = 0; i < m.imageParts; i++) {
+            $('loading').textContent = `Loading the map… ${Math.round((i / m.imageParts) * 100)}%`;
+            const part = await post('__day8_map_part', { part: i });
+            if (!part || part.error || part.key !== m.imageKey) { parts.length = 0; break; }
+            parts.push(part.data);
+          }
+          if (parts.length === m.imageParts) {
+            const im = new Image();
+            im.onload = () => { img = im; $('loading').style.display = 'none'; draw(); };
+            im.src = parts.join('');
+          } else $('loading').textContent = 'The map image could not be loaded';
+        } else $('loading').textContent = 'No map image for this world';
       } else {
         $('loading').textContent = 'The map is not available' + (m && m.error ? `: ${m.error}` : '');
       }

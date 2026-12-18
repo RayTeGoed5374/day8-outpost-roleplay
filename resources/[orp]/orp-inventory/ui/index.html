@@ -155,7 +155,11 @@
     const missing = [...new Set(names.filter(n => n && !(n in icons)))];
     if (!missing.length) return;
     missing.forEach(n => icons[n] = null);
-    post('__day8_icons', { icons: missing }).then(r => { if (r && r.icons) { Object.assign(icons, r.icons); render(); } });
+    const ask = list => post('__day8_icons', { icons: list }).then(r => {
+      if (r && r.icons) { Object.assign(icons, r.icons); render(); }
+      if (r && Array.isArray(r.more) && r.more.length) ask(r.more);
+    });
+    ask(missing);
   }
 
   function matches(s) {
