@@ -188,11 +188,7 @@
         const p = Math.max(0, Math.min(1, s.uses));
         el.insertAdjacentHTML('beforeend', `<span class="dur"><i style="width:${p * 100}%;background:${p > 0.5 ? 'var(--orp-ok)' : p > 0.2 ? 'var(--orp-warn)' : 'var(--orp-danger)'}"></i></span>`);
       }
-      if (area !== 'view') {
-        el.draggable = true;
-        el.addEventListener('dragstart', e => { drag = { area, key, item: s }; e.dataTransfer.effectAllowed = 'move'; hideTip(); hideMenu(); });
-        el.addEventListener('dragend', () => { drag = null; document.querySelectorAll('.over').forEach(x => x.classList.remove('over')); });
-      }
+      if (area !== 'view') el.addEventListener('mousedown', e => { if (e.button === 0) press = { area, key, item: s, x: e.clientX, y: e.clientY, src: el }; });
       el.addEventListener('mouseenter', e => showTip(s, e));
       el.addEventListener('mousemove', moveTip);
       el.addEventListener('mouseleave', hideTip);
@@ -204,11 +200,7 @@
       });
     }
     el.addEventListener('click', () => select(area, key, s.empty ? null : s));
-    if (opts.drop) {
-      el.addEventListener('dragover', e => { if (drag && opts.drop(drag, true)) { e.preventDefault(); el.classList.add('over'); } });
-      el.addEventListener('dragleave', () => el.classList.remove('over'));
-      el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); if (drag) opts.drop(drag, false, e.shiftKey); drag = null; });
-    }
+    if (opts.drop) el._drop = opts.drop;
     return el;
   }
 
@@ -281,9 +273,7 @@
     const z = document.createElement('div');
     z.className = 'zone';
     z.innerHTML = `<b>${title}</b><span>${text}</span>`;
-    z.addEventListener('dragover', e => { if (drag && own(drag.area)) { e.preventDefault(); z.classList.add('over'); } });
-    z.addEventListener('dragleave', () => z.classList.remove('over'));
-    z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('over'); if (drag && own(drag.area)) onDrop(drag, e.shiftKey); drag = null; });
+    z._drop = (d, test, one) => { if (!own(d.area)) return false; if (!test) onDrop(d, one); return true; };
     return z;
   }
 
@@ -378,6 +368,54 @@
     renderSide();
   }
 
+  let press = null, over = null, ghost = null, suppressClick = false;
+
+  function targetAt(x, y) {
+    let el = document.elementFromPoint(x, y);
+    while (el && !el._drop) el = el.parentElement;
+    return el && el._drop(drag, true) ? el : null;
+  }
+  function setOver(el) {
+    if (over === el) return;
+    if (over) over.classList.remove('over');
+    over = el;
+    if (over) over.classList.add('over');
+  }
+  function endDrag() {
+    setOver(null);
+    if (ghost) { ghost.remove(); ghost = null; }
+    if (press && press.src) press.src.style.opacity = '';
+    drag = null; press = null;
+  }
+
+  window.addEventListener('mousemove', e => {
+    if (!press) return;
+    if (!drag) {
+      if (Math.abs(e.clientX - press.x) + Math.abs(e.clientY - press.y) < 5) return;
+      drag = { area: press.area, key: press.key, item: press.item };
+      hideTip(); hideMenu();
+      ghost = press.src.cloneNode(true);
+      ghost.classList.remove('sel', 'held', 'over');
+      Object.assign(ghost.style, { position: 'fixed', pointerEvents: 'none', zIndex: 30, width: press.src.offsetWidth + 'px', height: press.src.offsetHeight + 'px', opacity: '0.85', boxShadow: '0 8px 24px rgba(0,0,0,0.6)' });
+      document.body.appendChild(ghost);
+      press.src.style.opacity = '0.35';
+    }
+    ghost.style.left = (e.clientX - ghost.offsetWidth / 2) + 'px';
+    ghost.style.top = (e.clientY - ghost.offsetHeight / 2) + 'px';
+    setOver(targetAt(e.clientX, e.clientY));
+  });
+  window.addEventListener('mouseup', e => {
+    if (e.button !== 0 || !press) return;
+    if (drag) {
+      const target = targetAt(e.clientX, e.clientY);
+      const d = drag;
+      suppressClick = true;
+      endDrag();
+      if (target) target._drop(d, false, e.shiftKey);
+    } else press = null;
+  });
+  window.addEventListener('click', e => { if (suppressClick) { suppressClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
+
   $('btnSort').onclick = () => post('sort').then(report);
   $('search').addEventListener('input', render);
   document.addEventListener('click', e => { if (!e.target.closest('#menu')) hideMenu(); });
@@ -385,7 +423,7 @@
   window.addEventListener('message', e => {
     const d = e.data || {};
     if (d.action === 'open') $('overlay').classList.add('open');
-    else if (d.action === 'close') { $('overlay').classList.remove('open'); selected = null; hideTip(); hideMenu(); $('search').value = ''; }
+    else if (d.action === 'close') { endDrag(); $('overlay').classList.remove('open'); selected = null; hideTip(); hideMenu(); $('search').value = ''; }
     else if (d.action === 'stats') { if (state) { state.stats = d.stats; renderStats(); } }
     else if (d.action === 'sync') {
       state = d;
