@@ -165,6 +165,15 @@ local function cleanLook(d)
     }
 end
 
+local function applyLook(src, look)
+    local set = rawget(_G, 'SetPlayerAppearance')
+    if not set or type(look) ~= 'table' then return end
+    local ok, err = pcall(set, src, look)
+    if not ok then print(('look of %s not applied: %s'):format(GetPlayerName(src) or src, tostring(err))) end
+end
+
+AddEventHandler('orp:playerLoaded', function(src) applyLook(src, GetPlayerData(idOf(src), 'look')) end)
+
 RegisterNetEvent('orp-identity:ready', function()
     local src = source
     if Config.UseScreen and not chosen[src] then openScreen(src) end
@@ -185,7 +194,9 @@ RegisterNetEvent('orp-identity:create', function(data)
         local field = (msg:find('date') or msg:find('age')) and 'dob' or 'name'
         return answer(src, 'create', { ok = false, field = field, error = res })
     end
-    SetPlayerData(idOf(src), 'look', cleanLook(data))
+    local look = cleanLook(data)
+    SetPlayerData(idOf(src), 'look', look)
+    applyLook(src, look)
     chosen[src] = true
     hold(src, false)
     answer(src, 'create', { ok = true, name = res })
@@ -197,6 +208,7 @@ RegisterNetEvent('orp-identity:play', function(slot)
     local ok, err = core:SelectSlot(src, slot)
     if ok and not isRegistered(src) then ok, err = false, 'that slot has no character yet' end
     if not ok then return answer(src, 'play', { ok = false, error = err or 'not possible' }) end
+    applyLook(src, GetPlayerData(idOf(src), 'look'))
     chosen[src] = true
     hold(src, false)
     local c = core:GetCharacter(src)
