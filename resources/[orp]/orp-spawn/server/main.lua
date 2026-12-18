@@ -72,7 +72,7 @@ RegisterNetEvent('orp-spawn:choose', function(locId)
             local gh = rawget(_G, 'GetTerrainHeight')
             y = (gh and gh(target.x, target.z) or 62) + 1.5
         end
-        SetPlayerPosition(source, target.x, y, target.z)
+        SetPlayerPosition(source, { x = target.x, y = y, z = target.z }, tonumber(target.rotY))
     end
 end)
 

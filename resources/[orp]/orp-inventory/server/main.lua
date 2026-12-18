@@ -1,6 +1,3 @@
--- orp-inventory server: server-authoritative give, persistent stashes (d8-mysql via orp-core when ready,
--- automatic KVP fallback otherwise), and exports for jobs/housing/vehicles.
-
 local stashes = {}      -- [stashId] = { id, label, slots, items = { [slotIdx] = { name, count, quality } } }
 local stashMeta = {}    -- [stashId] = { label, slots }
 
@@ -51,39 +48,40 @@ RegisterNetEvent('orp-inventory:stashPut', function(stashId, itemName, count)
     if type(stashId) ~= 'string' or type(itemName) ~= 'string' then return end
     count = math.floor(tonumber(count) or 1)
     if count < 1 then return end
-    local st = loadStash(stashId)
-    local taken = TakeItem(source, itemName, count)
-    if not taken or taken <= 0 then
-        Notify(source, 'You do not have enough of that item.', { type = 'error' })
-        return
-    end
-    -- Stack onto matching slot or first free slot
-    local placed = false
-    for i = 1, st.slots do
-        local s = st.items[tostring(i)]
-        if s and s.name == itemName then
-            s.count = (s.count or 0) + taken
-            placed = true
-            break
+    TakeItem(source, itemName, count, function(ok, taken)
+        if not ok then
+            Notify(source, 'You do not have enough of that item.', { type = 'error' })
+            return
         end
-    end
-    if not placed then
+        taken = tonumber(taken) or count
+        local st = loadStash(stashId)
+        local placed = false
         for i = 1, st.slots do
-            local k = tostring(i)
-            if not st.items[k] then
-                st.items[k] = { name = itemName, count = taken, quality = 0 }
+            local slot = st.items[tostring(i)]
+            if slot and slot.name == itemName then
+                slot.count = (slot.count or 0) + taken
                 placed = true
                 break
             end
         end
-    end
-    if not placed then
-        GiveItem(source, itemName, taken)
-        Notify(source, 'Stash is full.', { type = 'error' })
-        return
-    end
-    saveStash(stashId)
-    openStashFor(source, stashId, st.label, st.slots)
+        if not placed then
+            for i = 1, st.slots do
+                local k = tostring(i)
+                if not st.items[k] then
+                    st.items[k] = { name = itemName, count = taken, quality = 0 }
+                    placed = true
+                    break
+                end
+            end
+        end
+        if not placed then
+            GiveItem(source, itemName, taken)
+            Notify(source, 'Stash is full.', { type = 'error' })
+            return
+        end
+        saveStash(stashId)
+        openStashFor(source, stashId, st.label, st.slots)
+    end)
 end)
 
 RegisterNetEvent('orp-inventory:stashTake', function(stashId, slotKey, count)
@@ -132,22 +130,24 @@ RegisterNetEvent('orp-inventory:give', function(itemName, count)
         Notify(source, 'No player nearby to give items to.', { type = 'info' })
         return
     end
-    local taken = TakeItem(source, itemName, count)
-    if not taken or taken <= 0 then
-        Notify(source, 'You do not have that item.', { type = 'error' })
-        return
-    end
-    local ok, err = GiveItem(nearest.source, itemName, taken)
-    if not ok then
-        GiveItem(source, itemName, taken)
-        Notify(source, 'Transfer failed: ' .. tostring(err), { type = 'error' })
-        return
-    end
-    Notify(source, string.format('Gave %dx %s to %s', taken, itemName, nearest.name), { type = 'success' })
-    Notify(nearest.source, string.format('Received %dx %s from %s', taken, itemName, me.name), { type = 'success' })
+    TakeItem(source, itemName, count, function(ok, taken)
+        if not ok then
+            Notify(source, 'You do not have that item.', { type = 'error' })
+            return
+        end
+        taken = tonumber(taken) or count
+        local given, err = false, 'that player left'
+        if GetPlayer(nearest.source) then given, err = GiveItem(nearest.source, itemName, taken) end
+        if not given then
+            GiveItem(source, itemName, taken)
+            Notify(source, 'Transfer failed: ' .. tostring(err), { type = 'error' })
+            return
+        end
+        Notify(source, string.format('Gave %dx %s to %s', taken, itemName, nearest.name), { type = 'success' })
+        Notify(nearest.source, string.format('Received %dx %s from %s', taken, itemName, me.name), { type = 'success' })
+    end)
 end)
 
--- Police / downed frisk via orp-target (opens a read-only view of target's inventory in the stash pane)
 RegisterNetEvent('orp-inventory:requestSearch', function(hit)
     local source = source
     if type(hit) ~= 'table' or not hit.entityId then return end
@@ -167,30 +167,24 @@ RegisterNetEvent('orp-inventory:requestSearch', function(hit)
         Notify(source, 'You can only search downed players or while on police duty.', { type = 'error' })
         return
     end
-    local inv = GetInventory(targetPlayer.source)
-    local items = {}
-    local idx = 1
-    if type(inv) == 'table' then
-        for _, area in ipairs({ inv.belt or {}, inv.bag or {} }) do
-            for _, s in pairs(area) do
-                if s and s.name and (s.count or 0) > 0 then
-                    items[tostring(idx)] = { name = s.name, count = s.count, quality = s.quality or 0 }
-                    idx = idx + 1
-                end
+    GetInventory(targetPlayer.source, function(list)
+        local items, idx = {}, 1
+        for _, it in ipairs(list or {}) do
+            if it.name and (it.count or 0) > 0 then
+                items[tostring(idx)] = { name = it.name, count = it.count, quality = it.quality or 0 }
+                idx = idx + 1
             end
         end
-    end
-    Notify(targetPlayer.source, GetPlayerName(source) .. ' is searching your pockets.', { type = 'info' })
-    TriggerClientEvent('orp-inventory:openStash', source, {
-        id = 'search:' .. tostring(targetPlayer.source),
-        label = 'Search: ' .. targetPlayer.name,
-        slots = math.max(16, idx),
-        readOnly = true,
-        items = items,
-    })
+        Notify(targetPlayer.source, (GetPlayerName(source) or 'Someone') .. ' is searching your pockets.', { type = 'info' })
+        TriggerClientEvent('orp-inventory:openStash', source, {
+            id = 'search:' .. tostring(targetPlayer.source),
+            label = 'Search: ' .. targetPlayer.name,
+            slots = math.max(16, idx),
+            readOnly = true,
+            items = items,
+        })
+    end)
 end)
-
--- ---- Public exports ----
 
 exports('RegisterStash', function(stashId, label, maxSlots)
     stashMeta[stashId] = { label = label or stashId, slots = maxSlots or (Config.StashSlots or 24) }

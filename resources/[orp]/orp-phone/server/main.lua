@@ -1,5 +1,3 @@
--- orp-phone server: deterministic phone numbers, Bank transfers, SMS inbox (KVP), 911 dispatch and City Feed.
-
 local core = exports['orp-core']
 local feedPosts = {}
 local lastPostAt = {}
@@ -30,9 +28,9 @@ local function saveInbox(cid, inbox)
     SetResourceKvp('sms:' .. cid, json.encode(inbox))
 end
 
-local function hasPhone(source)
-    if Config.RequirePhoneItem ~= true then return true end
-    return (GetItemCount(source, Config.PhoneItem or 'resourceElectricParts') or 0) > 0
+local function withPhone(source, done)
+    if Config.RequirePhoneItem ~= true then return done(true) end
+    GetItemCount(source, Config.PhoneItem or 'resourceElectricParts', function(n) done((n or 0) > 0) end)
 end
 
 local function buildState(source)
@@ -65,11 +63,13 @@ end
 
 RegisterNetEvent('orp-phone:open', function()
     local source = source
-    if not hasPhone(source) then
-        Notify(source, 'You need a phone first.', { type = 'error' })
-        return
-    end
-    TriggerClientEvent('orp-phone:state', source, buildState(source), true)
+    withPhone(source, function(has)
+        if not has then
+            Notify(source, 'You need a phone first.', { type = 'error' })
+            return
+        end
+        TriggerClientEvent('orp-phone:state', source, buildState(source), true)
+    end)
 end)
 
 RegisterNetEvent('orp-phone:transfer', function(targetId, amount)
