@@ -269,7 +269,7 @@
     else if (d.action === 'error') { stopSpin(); msg(d.message, 'err'); }
     else if (d.action === 'close') { $('overlay').style.display = 'none'; stopSpin(); hand = null; }
   });
-  window.addEventListener('keydown', e => { if (e.key === 'Escape' && $('overlay').style.display === 'flex') post('close'); });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') post('close'); });
 </script>
 </body>
 </html>
