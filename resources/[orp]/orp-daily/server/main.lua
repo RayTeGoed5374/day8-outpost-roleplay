@@ -120,7 +120,8 @@ local function payload(source)
 end
 
 local lastClaim = {}
-RegisterNetEvent('orp-daily:claim', function(source)
+RegisterNetEvent('orp-daily:claim', function()
+    local source = source
     if type(source) ~= 'number' or source <= 0 then return end
     local now = os.time()
     if lastClaim[source] and now - lastClaim[source] < 2 then return end
