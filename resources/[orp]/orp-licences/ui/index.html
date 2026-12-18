@@ -158,7 +158,7 @@
     else if (d.action === 'error') { busy = false; msg(d.message, 'err'); }
     else if (d.action === 'close') { $('overlay').style.display = 'none'; clearInterval(timer); quiz = null; busy = false; }
   });
-  window.addEventListener('keydown', e => { if (e.key === 'Escape' && $('overlay').style.display === 'flex') post('close'); });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') post('close'); });
 </script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 local isOpen = false
 
 local function closeUi()
+    SetNuiFocus(false, false)
     if not isOpen then return end
     isOpen = false
-    SetNuiFocus(false, false)
     SendNUIMessage({ action = 'close' })
     TriggerServerEvent('orp-licences:closed')
 end
