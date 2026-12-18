@@ -3,70 +3,71 @@
 <head>
 <meta charset="utf-8">
 <title>Map</title>
+<link rel="stylesheet" href="orp.css">
 <style>
   :root {
-    --glass: rgba(14, 16, 20, 0.88);
-    --glass-2: rgba(24, 27, 33, 0.92);
-    --line: rgba(255, 255, 255, 0.08);
-    --line-2: rgba(255, 255, 255, 0.14);
-    --text: #eceef1;
-    --muted: #9aa1ab;
-    --accent: #e3541a;
-    --t0: #3fb97f; --t2: #f5c542; --t4: #e5484d;
+    --glass: var(--orp-bg);
+    --glass-2: var(--orp-panel-2);
+    --line: var(--orp-line);
+    --line-2: var(--orp-line-strong);
+    --text: var(--orp-text);
+    --muted: var(--orp-muted);
+    --accent: var(--orp-accent);
+    --t0: #4fb054; --t2: #d8c23a; --t4: #d93a3a;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--orp-font); }
   html, body { width: 100%; height: 100%; background: transparent; overflow: hidden; user-select: none; color: var(--text); }
   #wrap { display: none; position: fixed; inset: 0; background: rgba(5, 6, 8, 0.55); padding: 3vh 3vw; gap: 14px; }
   #wrap.open { display: flex; }
 
   .side {
     width: 300px; flex: none; display: flex; flex-direction: column; gap: 12px;
-    background: var(--glass); border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+    background: var(--glass); border: 1px solid var(--line); border-radius: var(--orp-radius); padding: 16px;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); backdrop-filter: blur(14px); min-height: 0;
   }
-  .brand { display: flex; align-items: baseline; justify-content: space-between; }
-  .brand h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-  .brand span { font-size: 12px; color: var(--muted); }
+  .brand { margin: -16px -16px 2px; justify-content: flex-start !important; }
+  .brand span { color: var(--muted); }
   .search {
-    width: 100%; height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-2);
+    width: 100%; height: 34px; padding: 0 12px; border-radius: var(--orp-radius); border: 1px solid var(--line-2);
     background: var(--glass-2); color: var(--text); font-size: 13px; outline: none;
   }
   .search:focus { border-color: var(--accent); }
-  .label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .label { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--orp-accent-2); margin-bottom: 6px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip {
-    border: 1px solid var(--line-2); background: transparent; color: var(--muted); border-radius: 999px;
+    border: 1px solid var(--line-2); background: transparent; color: var(--muted); border-radius: var(--orp-radius-sm);
     padding: 4px 10px; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
   }
-  .chip.on { color: var(--text); background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.24); }
+  .chip.on { color: #fff; background: var(--orp-accent-soft); border-color: var(--orp-accent); }
   .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
   .list { flex: 1; overflow-y: auto; min-height: 0; margin-right: -6px; padding-right: 6px; }
   .list::-webkit-scrollbar { width: 6px; }
   .list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 3px; }
   .list::-webkit-scrollbar-track { background: transparent; }
   .row {
-    display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 13px;
+    display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: var(--orp-radius); cursor: pointer; font-size: 13px;
   }
-  .row:hover, .row.sel { background: rgba(255, 255, 255, 0.06); }
+  .row:hover { background: rgba(255, 255, 255, 0.06); }
+  .row.sel { background: rgba(198, 43, 47, 0.75); }
   .row .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .row .dist { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
-  .group { font-size: 11px; color: var(--muted); margin: 10px 8px 4px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .group { font-size: 12px; font-weight: 700; color: var(--orp-accent-2); margin: 10px 8px 4px; letter-spacing: 0.04em; text-transform: uppercase; }
   .card {
-    background: var(--glass-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: none;
+    background: var(--glass-2); border: 1px solid var(--line); border-radius: var(--orp-radius); padding: 12px; display: none;
   }
   .card.show { display: block; }
-  .card h2 { font-size: 14px; margin-bottom: 4px; }
+  .card h2 { font-size: 16px; margin-bottom: 4px; text-transform: uppercase; }
   .card p { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
   .btns { display: flex; gap: 8px; }
   .btn {
-    flex: 1; height: 32px; border-radius: 8px; border: 1px solid var(--line-2); background: transparent;
+    flex: 1; height: 32px; border-radius: var(--orp-radius); border: 1px solid var(--line-2); background: transparent;
     color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
   }
-  .btn.primary { background: var(--accent); border-color: var(--accent); }
+  .btn.primary { background: var(--orp-panel-2); border-left: 3px solid var(--accent); text-transform: uppercase; }
   .btn:hover { filter: brightness(1.12); }
 
   .stage {
-    flex: 1; position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line);
+    flex: 1; position: relative; border-radius: var(--orp-radius); overflow: hidden; border: 1px solid var(--line);
     background: #0b0e12; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); cursor: grab;
   }
   .stage.drag { cursor: grabbing; }
@@ -75,14 +76,14 @@
     position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; justify-content: space-between; pointer-events: none;
     font-size: 12px; color: var(--muted);
   }
-  .pill { background: rgba(10, 11, 13, 0.82); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-variant-numeric: tabular-nums; }
+  .pill { background: rgba(10, 11, 13, 0.82); border: 1px solid var(--line); border-radius: var(--orp-radius); padding: 6px 10px; font-variant-numeric: tabular-nums; }
   .close {
-    position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 9px;
+    position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: var(--orp-radius);
     border: 1px solid var(--line-2); background: rgba(10, 11, 13, 0.82); color: var(--text); font-size: 16px; cursor: pointer;
   }
   .tip {
     position: absolute; pointer-events: none; display: none; background: rgba(10, 11, 13, 0.92); border: 1px solid var(--line-2);
-    border-radius: 8px; padding: 6px 10px; font-size: 12px; white-space: nowrap; transform: translate(12px, -50%);
+    border-radius: var(--orp-radius); padding: 6px 10px; font-size: 12px; white-space: nowrap; transform: translate(12px, -50%);
   }
   .tip b { display: block; font-size: 13px; }
   .tip span { color: var(--muted); }
@@ -92,7 +93,7 @@
 <body>
 <div id="wrap">
   <aside class="side">
-    <div class="brand"><h1>Map</h1><span id="worldName"></span></div>
+    <div class="brand orp-head">Map<span class="orp-head-side" id="worldName"></span></div>
     <input class="search" id="search" placeholder="Search places and POIs">
     <div>
       <div class="label">POI tiers</div>
@@ -144,7 +145,7 @@
   const post = (name, body) => fetch(`https://${RES}/${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
     .then(r => r.json()).catch(() => ({}));
 
-  const TIER_COLORS = ['#3fb97f', '#3fb97f', '#f5c542', '#f5c542', '#e5484d', '#e5484d'];
+  const TIER_COLORS = ['#4fb054', '#4fb054', '#d8c23a', '#d8c23a', '#d93a3a', '#d93a3a'];
   let info = null, img = null, pois = [], blips = [];
   let player = { x: 0, z: 0, heading: 0 }, waypoint = null;
   let tiers = new Set([0, 1, 2, 3, 4, 5]);
@@ -174,7 +175,7 @@
     const k = id.includes(':') ? id.split(':')[0] : id;
     return (k.replace(/^orp-/, '') || 'places');
   }
-  const blipColor = b => b.color ? `rgb(${b.color.map(v => Math.round(v * 255)).join(',')})` : '#e3541a';
+  const blipColor = b => b.color ? `rgb(${b.color.map(v => Math.round(v * 255)).join(',')})` : '#c62b2f';
 
   function visiblePois() {
     const q = $('search').value.trim().toLowerCase();
@@ -202,7 +203,7 @@
 
     if (showPois) {
       const big = zoom >= 2.4;
-      ctx.font = `${11 * r}px Inter, Segoe UI, sans-serif`;
+      ctx.font = `${11 * r}px "ORP Condensed", "Noto Sans Condensed", sans-serif`;
       for (const p of visiblePois()) {
         const [sx, sy] = toScreen(p.x, p.z);
         if (sx < -40 || sy < -40 || sx > W + 40 || sy > H + 40) continue;
@@ -214,7 +215,7 @@
     }
 
     if (showBlips) {
-      ctx.font = `600 ${12 * r}px Inter, Segoe UI, sans-serif`;
+      ctx.font = `600 ${12 * r}px "ORP Condensed", "Noto Sans Condensed", sans-serif`;
       for (const b of visibleBlips()) {
         const [sx, sy] = toScreen(b.x, b.z);
         if (sx < -40 || sy < -40 || sx > W + 40 || sy > H + 40) continue;
@@ -225,9 +226,9 @@
 
     if (waypoint) {
       const [wx, wy] = toScreen(waypoint.x, waypoint.z), [px, py] = toScreen(player.x, player.z);
-      ctx.setLineDash([6 * r, 6 * r]); ctx.strokeStyle = 'rgba(227,84,26,0.85)'; ctx.lineWidth = 2 * r;
+      ctx.setLineDash([6 * r, 6 * r]); ctx.strokeStyle = 'rgba(198,43,47,0.9)'; ctx.lineWidth = 2 * r;
       ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(wx, wy); ctx.stroke(); ctx.setLineDash([]);
-      pin(wx, wy, '#e3541a', 1.4, true);
+      pin(wx, wy, '#c62b2f', 1.4, true);
     }
 
     const [px, py] = toScreen(player.x, player.z);
