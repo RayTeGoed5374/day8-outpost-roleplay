@@ -1,8 +1,10 @@
 local core = exports['orp-core']
-local casinos, openAt, lastSpin = {}, {}, {}
+local casinos, openAt, lastSpin, hands = {}, {}, {}, {}
 
 local RED = { [1] = true, [3] = true, [5] = true, [7] = true, [9] = true, [12] = true, [14] = true, [16] = true, [18] = true,
     [19] = true, [21] = true, [23] = true, [25] = true, [27] = true, [30] = true, [32] = true, [34] = true, [36] = true }
+local RANKS = { 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K' }
+local SUITS = { 'h', 'd', 'c', 's' }
 
 local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
 local function notify(s, t, kind)
@@ -48,19 +50,34 @@ local function lossLeft(id)
     return math.max(0, limit - lossToday(id))
 end
 
+local function record(id, wagered, won, spin)
+    local day = today()
+    UpdatePlayerData(id, 'casino', function(d)
+        if not d or d.day ~= day then d = { day = day, wagered = 0, won = 0, spins = 0 } end
+        d.wagered, d.won, d.spins = d.wagered + wagered, d.won + won, d.spins + (spin and 1 or 0)
+        return d
+    end)
+end
+
+local function wheelOn() return type(Config.Wheel) == 'table' and #Config.Wheel > 0 end
+local function diceOn() return type(Config.Dice) == 'table' end
+
 local function payload(source, casinoId)
     local c, id = casinos[casinoId], charId(source)
-    local symbols = {}
+    local symbols, wheel = {}, {}
     for _, s in ipairs(Config.Slots or {}) do symbols[#symbols + 1] = { id = s.id, pay = s.pay } end
+    if wheelOn() then for _, s in ipairs(Config.Wheel) do wheel[#wheel + 1] = { mult = s.mult, count = s.count } end end
     return { id = casinoId, label = c.label, balance = core:GetMoney(source, account()), account = account(),
              minBet = Config.MinBet or 1, maxBet = Config.MaxBet or 1000, symbols = symbols,
-             twoCherries = Config.TwoCherries or 0, roulette = Config.Roulette ~= false, lossLeft = lossLeft(id) }
+             twoCherries = Config.TwoCherries or 0, roulette = Config.Roulette ~= false, lossLeft = lossLeft(id),
+             blackjack = Config.Blackjack ~= false, blackjackPays = Config.BlackjackPays or 1.5,
+             dice = diceOn() and Config.Dice or nil, wheel = wheelOn() and wheel or nil }
 end
 
 local function reel()
-    local total = 0
-    for _, s in ipairs(Config.Slots) do total = total + s.weight end
-    local r = math.random() * total
+    local sum = 0
+    for _, s in ipairs(Config.Slots) do sum = sum + s.weight end
+    local r = math.random() * sum
     for _, s in ipairs(Config.Slots) do
         r = r - s.weight
         if r < 0 then return s end
@@ -94,13 +111,116 @@ local function spinRoulette(bet, kind, value)
     return { number = n, color = n == 0 and 'green' or (RED[n] and 'red' or 'black') }, bet * mult
 end
 
+local function rollDice(bet, kind)
+    local a, b = math.random(1, 6), math.random(1, 6)
+    local sum = a + b
+    local win = (kind == 'under' and sum < 7) or (kind == 'seven' and sum == 7) or (kind == 'over' and sum > 7)
+    return { dice = { a, b }, sum = sum }, win and math.floor(bet * (Config.Dice[kind] or 0)) or 0
+end
+
+local function spinWheel(bet)
+    local sum = 0
+    for _, s in ipairs(Config.Wheel) do sum = sum + s.count end
+    local r, at = math.random(1, sum), 0
+    for i, s in ipairs(Config.Wheel) do
+        at = at + s.count
+        if r <= at then return { segment = i, mult = s.mult }, math.floor(bet * s.mult) end
+    end
+end
+
+local function card() return { r = RANKS[math.random(1, 13)], s = SUITS[math.random(1, 4)] } end
+
+local function total(cards)
+    local sum, aces = 0, 0
+    for _, c in ipairs(cards) do
+        if c.r == 'A' then sum, aces = sum + 11, aces + 1
+        elseif c.r == 'J' or c.r == 'Q' or c.r == 'K' then sum = sum + 10
+        else sum = sum + tonumber(c.r) end
+    end
+    while sum > 21 and aces > 0 do sum, aces = sum - 10, aces - 1 end
+    return sum
+end
+
+local function handView(source, h, payout, outcome)
+    local dealer = h.dealer
+    if not outcome then dealer = { h.dealer[1], { r = '?', s = '?' } } end
+    return { game = 'blackjack', bet = h.bet, player = h.player, dealer = dealer, playerTotal = total(h.player),
+             dealerTotal = outcome and total(h.dealer) or total({ h.dealer[1] }), state = outcome and 'done' or 'playing',
+             outcome = outcome, payout = payout or 0, canDouble = not outcome and #h.player == 2 and not h.doubled,
+             balance = core:GetMoney(source, account()), lossLeft = lossLeft(h.id) }
+end
+
+local function settle(source, h, outcome)
+    hands[source] = nil
+    local payout = 0
+    if outcome == 'blackjack' then payout = h.bet + math.floor(h.bet * (Config.BlackjackPays or 1.5))
+    elseif outcome == 'win' then payout = h.bet * 2
+    elseif outcome == 'push' then payout = h.bet end
+    if payout > 0 then core:AddMoney(source, account(), payout, 'casino win blackjack') end
+    record(h.id, 0, payout, false)
+    if payout >= h.bet * 3 then log(('%s won %s at blackjack'):format(nameOf(source), cur(payout))) end
+    TriggerEvent('orp:casinoSpin', h.id, 'blackjack', h.bet, payout)
+    return handView(source, h, payout, outcome)
+end
+
+local function dealerPlays(source, h)
+    local mine = total(h.player)
+    if mine > 21 then return settle(source, h, 'bust') end
+    while total(h.dealer) < 17 do h.dealer[#h.dealer + 1] = card() end
+    local theirs = total(h.dealer)
+    if theirs > 21 or mine > theirs then return settle(source, h, 'win') end
+    if mine == theirs then return settle(source, h, 'push') end
+    return settle(source, h, 'lose')
+end
+
+local function deal(source, id, bet)
+    local h = { id = id, bet = bet, player = { card(), card() }, dealer = { card(), card() } }
+    hands[source] = h
+    local p, d = total(h.player) == 21, total(h.dealer) == 21
+    if p and d then return settle(source, h, 'push') end
+    if p then return settle(source, h, 'blackjack') end
+    if d then return settle(source, h, 'lose') end
+    return handView(source, h)
+end
+
+local function blackjackAction(source, action)
+    local h = hands[source]
+    if not h then return false, 'deal a hand first' end
+    if action == 'hit' then
+        h.player[#h.player + 1] = card()
+        local t = total(h.player)
+        if t > 21 then return true, settle(source, h, 'bust') end
+        if t == 21 then return true, dealerPlays(source, h) end
+        return true, handView(source, h)
+    elseif action == 'stand' then
+        return true, dealerPlays(source, h)
+    elseif action == 'double' then
+        if #h.player ~= 2 or h.doubled then return false, 'you can only double on your first two cards' end
+        local left = lossLeft(h.id)
+        if left and h.bet > left then return false, ('your daily limit is reached (%s left)'):format(cur(left)) end
+        local ok, err = core:RemoveMoney(source, account(), h.bet, 'casino bet blackjack')
+        if not ok then return false, err or 'not enough money' end
+        record(h.id, h.bet, 0, false)
+        h.bet, h.doubled = h.bet * 2, true
+        h.player[#h.player + 1] = card()
+        return true, dealerPlays(source, h)
+    end
+    return false, 'unknown move'
+end
+
 local KINDS = { number = true, red = true, black = true, odd = true, even = true, low = true, high = true }
+local DICE = { under = true, seven = true, over = true }
 
 local function play(source, game, bet, kind, value)
     local id, casinoId = charId(source), openAt[source]
     if not id or not core:GetCharacter(source) then return false, 'no character loaded' end
     if not casinoId or not casinos[casinoId] then return false, 'open a casino table first' end
     if not IsPlayerInZone(source, 'casino_' .. casinoId) then return false, 'you walked away from the table' end
+    if game == 'blackjack' then
+        if Config.Blackjack == false then return false, 'no blackjack here' end
+        if kind ~= 'deal' then return blackjackAction(source, kind) end
+        if hands[source] then return false, 'finish your hand first' end
+    end
     bet = math.floor(tonumber(bet) or 0)
     if bet < (Config.MinBet or 1) or bet > (Config.MaxBet or 1000) then
         return false, ('bets are %s to %s'):format(cur(Config.MinBet or 1), cur(Config.MaxBet or 1000))
@@ -112,7 +232,12 @@ local function play(source, game, bet, kind, value)
             value = math.floor(tonumber(value) or -1)
             if value < 0 or value > 36 then return false, 'pick a number from 0 to 36' end
         end
-    elseif game ~= 'slots' then
+    elseif game == 'dice' then
+        if not diceOn() then return false, 'no dice here' end
+        if not DICE[kind] then return false, 'unknown bet' end
+    elseif game == 'wheel' then
+        if not wheelOn() then return false, 'no wheel here' end
+    elseif game ~= 'slots' and game ~= 'blackjack' then
         return false, 'unknown game'
     end
     local now = os.time()
@@ -122,15 +247,17 @@ local function play(source, game, bet, kind, value)
     local ok, err = core:RemoveMoney(source, account(), bet, 'casino bet ' .. game)
     if not ok then return false, err or 'not enough money' end
     lastSpin[source] = now
+    if game == 'blackjack' then
+        record(id, bet, 0, true)
+        return true, deal(source, id, bet)
+    end
     local result, payout
-    if game == 'slots' then result, payout = spinSlots(bet) else result, payout = spinRoulette(bet, kind, value) end
+    if game == 'slots' then result, payout = spinSlots(bet)
+    elseif game == 'roulette' then result, payout = spinRoulette(bet, kind, value)
+    elseif game == 'dice' then result, payout = rollDice(bet, kind)
+    else result, payout = spinWheel(bet) end
     if payout > 0 then core:AddMoney(source, account(), payout, 'casino win ' .. game) end
-    local day = today()
-    UpdatePlayerData(id, 'casino', function(d)
-        if not d or d.day ~= day then d = { day = day, wagered = 0, won = 0, spins = 0 } end
-        d.wagered, d.won, d.spins = d.wagered + bet, d.won + payout, d.spins + 1
-        return d
-    end)
+    record(id, bet, payout, true)
     if payout >= bet * 20 then log(('%s won %s on %s with a bet of %s'):format(nameOf(source), cur(payout), game, cur(bet))) end
     TriggerEvent('orp:casinoSpin', id, game, bet, payout)
     result.game, result.bet, result.payout = game, bet, payout
@@ -148,8 +275,18 @@ RegisterNetEvent('orp-casino:play', function(source, game, bet, kind, value)
     end
 end)
 
+local function standOnLeave(source)
+    local h = hands[source]
+    if not h then return end
+    local res = dealerPlays(source, h)
+    reply(source, ('Blackjack: you stood on %d, the dealer has %d. %s'):format(res.playerTotal, res.dealerTotal,
+        res.payout > 0 and ('You get ' .. cur(res.payout) .. '.') or 'You lose.'))
+end
+
 RegisterNetEvent('orp-casino:closed', function(source)
-    if type(source) == 'number' then openAt[source] = nil end
+    if type(source) ~= 'number' then return end
+    standOnLeave(source)
+    openAt[source] = nil
 end)
 
 local function open(source, casinoId)
@@ -217,7 +354,9 @@ RegisterCommand('casino', function(source, args)
     reply(source, '/casino add <id> [label], /casino remove <id>, /casino list')
 end, { help = 'Staff: place casino tables' })
 
-AddEventHandler('playerDropped', function(player) openAt[player.source], lastSpin[player.source] = nil, nil end)
+AddEventHandler('playerDropped', function(player)
+    hands[player.source], openAt[player.source], lastSpin[player.source] = nil, nil, nil
+end)
 
 AddEventHandler('orp:characterDeleted', function(id) DeletePlayerData(id, 'casino') end)
 

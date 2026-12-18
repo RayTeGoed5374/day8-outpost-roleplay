@@ -1,7 +1,7 @@
 name 'orp-casino'
 version '0.1.0'
 author 'Steel Hull Studio'
-description 'Casino: slot machines and roulette in an NUI table, every spin decided and paid on the server'
+description 'Casino: slots, roulette, blackjack, dice and a wheel of fortune in an NUI table, every round decided and paid on the server'
 game_version '3.5'
 
 config 'config.lua'

@@ -31,6 +31,16 @@
   @keyframes turn { to { transform: rotate(360deg); } }
   .msg { min-height: 1.4em; font-size: 1.05rem; font-weight: 600; }
   .msg.win { color: var(--orp-ok); } .msg.lose { color: var(--orp-muted); } .msg.err { color: var(--orp-danger); }
+  .bj { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.6rem; }
+  .cards { display: flex; gap: 0.4rem; min-height: 5.6rem; }
+  .card { width: 4rem; height: 5.6rem; background: #f2f2f2; color: #141415; border-radius: 4px; display: flex; flex-direction: column;
+          align-items: center; justify-content: center; font-weight: 700; font-size: 1.4rem; line-height: 1.1; }
+  .card.red { color: #c62b2f; } .card.back { background: repeating-linear-gradient(45deg, #7a1d20, #7a1d20 6px, #a8262a 6px, #a8262a 12px); }
+  .die { width: 5rem; height: 5rem; margin: 0 0.5rem; background: #f2f2f2; color: #141415; border-radius: 10px; display: flex;
+         align-items: center; justify-content: center; font-size: 2.6rem; font-weight: 700; }
+  .die.spin { animation: turn 0.4s linear infinite; }
+  .fortune { background: var(--orp-panel-2); font-size: 2rem; }
+  #bjMoves .orp-btn { min-width: 6rem; }
   .hidden { display: none !important; }
 </style>
 </head>
@@ -43,6 +53,9 @@
         <div class="orp-segmented" id="tabs">
           <button data-g="slots" aria-pressed="true">Slots</button>
           <button data-g="roulette" aria-pressed="false">Roulette</button>
+          <button data-g="blackjack" aria-pressed="false">Blackjack</button>
+          <button data-g="dice" aria-pressed="false">Dice</button>
+          <button data-g="wheel" aria-pressed="false">Wheel</button>
         </div>
         <div class="bal"><div class="orp-eyebrow" id="acc">Cash</div><div class="v" id="balance">$0</div></div>
       </div>
@@ -66,7 +79,31 @@
         </div>
       </div>
 
-      <div class="row">
+      <div id="blackjack" class="hidden">
+        <div class="bj"><div class="orp-eyebrow">Dealer <span id="dTotal"></span></div><div class="cards" id="dCards"></div></div>
+        <div class="bj"><div class="orp-eyebrow">You <span id="pTotal"></span></div><div class="cards" id="pCards"></div></div>
+        <div class="row hidden" id="bjMoves">
+          <button class="orp-btn" data-m="hit">Hit</button>
+          <button class="orp-btn" data-m="stand">Stand</button>
+          <button class="orp-btn" data-m="double" id="btnDouble">Double</button>
+        </div>
+      </div>
+
+      <div id="dice" class="hidden">
+        <div class="wheel"><div class="die" id="d0">1</div><div class="die" id="d1">6</div></div>
+        <div class="orp-chips" id="diceKinds">
+          <button class="orp-chip" data-k="under" aria-pressed="true">Under 7</button>
+          <button class="orp-chip" data-k="seven" aria-pressed="false">Seven</button>
+          <button class="orp-chip" data-k="over" aria-pressed="false">Over 7</button>
+        </div>
+      </div>
+
+      <div id="wheelGame" class="hidden">
+        <div class="wheel"><div class="ball fortune" id="fortune">x1</div></div>
+        <div class="pays" id="segments"></div>
+      </div>
+
+      <div class="row" id="betRow">
         <label class="orp-label" for="bet" style="margin:0">Bet</label>
         <input class="orp-input" id="bet" type="number" step="10">
         <span class="orp-hint" id="limits"></span>
@@ -89,7 +126,11 @@
     gem: '<svg viewBox="0 0 64 64"><path d="M12 24 L22 12 H42 L52 24 L32 54 Z" fill="#3d86d9"/><path d="M12 24 H52 M22 12 L32 54 L42 12" stroke="#9cc6f5" stroke-width="1.5" fill="none"/></svg>'
   };
   const icon = id => ICONS[id] || `<svg viewBox="0 0 64 64"><text x="32" y="40" text-anchor="middle" font-size="14" fill="#e7e7e7">${id}</text></svg>`;
-  let st = null, game = 'slots', kind = 'red', busy = false, spinTimer = null;
+  let st = null, game = 'slots', busy = false, spinTimer = null, hand = null;
+  const kinds = { roulette: 'red', dice: 'under' };
+  const PANELS = { slots: 'slots', roulette: 'roulette', blackjack: 'blackjack', dice: 'dice', wheel: 'wheelGame' };
+  const LABEL = { slots: 'Spin', roulette: 'Spin', blackjack: 'Deal', dice: 'Roll', wheel: 'Spin' };
+  const SUIT = { h: '&#9829;', d: '&#9830;', c: '&#9827;', s: '&#9824;' };
 
   function post(name, data) {
     return fetch(`https://${RES}/${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data || {}) })
@@ -105,6 +146,8 @@
     $('limits').textContent = t;
   }
 
+  function pay(html) { const el = document.createElement('div'); el.className = 'pay'; el.innerHTML = html; return el; }
+
   function render() {
     $('title').textContent = st.label || 'Casino';
     $('acc').textContent = st.account === 'bank' ? 'Bank' : 'Cash';
@@ -112,20 +155,45 @@
     const bet = $('bet'); bet.min = st.minBet; bet.max = st.maxBet; if (!bet.value) bet.value = st.minBet;
     limits();
     const pays = $('pays'); pays.innerHTML = '';
-    arr(st.symbols).forEach(s => {
-      const el = document.createElement('div'); el.className = 'pay'; el.innerHTML = icon(s.id) + icon(s.id) + icon(s.id) + ` x${s.pay}`; pays.appendChild(el);
-    });
-    if (st.twoCherries) { const el = document.createElement('div'); el.className = 'pay'; el.innerHTML = icon('cherry') + icon('cherry') + ` x${st.twoCherries}`; pays.appendChild(el); }
+    arr(st.symbols).forEach(s => pays.appendChild(pay(icon(s.id) + icon(s.id) + icon(s.id) + ` x${s.pay}`)));
+    if (st.twoCherries) pays.appendChild(pay(icon('cherry') + icon('cherry') + ` x${st.twoCherries}`));
     ['r0', 'r1', 'r2'].forEach((r, i) => { if (!$(r).innerHTML) $(r).innerHTML = icon(arr(st.symbols)[i] ? arr(st.symbols)[i].id : 'seven'); });
-    $('tabs').querySelector('[data-g="roulette"]').classList.toggle('hidden', !st.roulette);
+    const segs = $('segments'); segs.innerHTML = '';
+    arr(st.wheel).forEach(s => segs.appendChild(pay(`x${s.mult} &middot; ${s.count} of ${arr(st.wheel).reduce((a, b) => a + b.count, 0)}`)));
+    const dice = st.dice || {};
+    $('diceKinds').querySelectorAll('button').forEach(b => { b.textContent = `${{ under: 'Under 7', seven: 'Seven', over: 'Over 7' }[b.dataset.k]} x${dice[b.dataset.k] || 0}`; });
+    const on = { slots: true, roulette: st.roulette, blackjack: st.blackjack, dice: !!st.dice, wheel: arr(st.wheel).length > 0 };
+    $('tabs').querySelectorAll('button').forEach(b => b.classList.toggle('hidden', !on[b.dataset.g]));
   }
 
   function setGame(g) {
     game = g;
     $('tabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.g === g)));
-    $('slots').classList.toggle('hidden', g !== 'slots');
-    $('roulette').classList.toggle('hidden', g !== 'roulette');
+    Object.entries(PANELS).forEach(([k, id]) => $(id).classList.toggle('hidden', k !== g));
+    $('btnPlay').textContent = LABEL[g];
+    if (g === 'blackjack' && !hand) { $('dCards').innerHTML = ''; $('pCards').innerHTML = ''; $('dTotal').textContent = ''; $('pTotal').textContent = ''; }
     msg('');
+  }
+
+  function cardHtml(c) {
+    if (c.r === '?') return '<div class="card back"></div>';
+    return `<div class="card ${c.s === 'h' || c.s === 'd' ? 'red' : ''}"><span>${c.r}</span><span>${SUIT[c.s] || ''}</span></div>`;
+  }
+
+  function showHand(r) {
+    $('dCards').innerHTML = arr(r.dealer).map(cardHtml).join('');
+    $('pCards').innerHTML = arr(r.player).map(cardHtml).join('');
+    $('dTotal').textContent = `(${r.dealerTotal})`;
+    $('pTotal').textContent = `(${r.playerTotal})`;
+    const playing = r.state === 'playing';
+    hand = playing ? r : null;
+    $('bjMoves').classList.toggle('hidden', !playing);
+    $('btnDouble').classList.toggle('hidden', !r.canDouble);
+    $('betRow').classList.toggle('hidden', playing);
+    $('tabs').querySelectorAll('button').forEach(b => b.disabled = playing);
+    if (playing) return msg(`Your bet: ${money(r.bet)}. Hit or stand?`);
+    const text = { blackjack: 'Blackjack!', win: 'You win!', push: 'Push, your bet comes back.', lose: 'The dealer wins.', bust: 'Bust!' }[r.outcome] || '';
+    msg(text + (r.payout > 0 && r.outcome !== 'push' ? ` +${money(r.payout)}` : ''), r.payout > r.bet ? 'win' : 'lose');
   }
 
   function startSpin() {
@@ -134,50 +202,72 @@
     if (game === 'slots') {
       ['r0', 'r1', 'r2'].forEach(r => $(r).classList.add('spin'));
       spinTimer = setInterval(() => ['r0', 'r1', 'r2'].forEach(r => $(r).innerHTML = icon(ids[Math.floor(Math.random() * ids.length)])), 90);
-    } else {
+    } else if (game === 'roulette') {
       const b = $('ball'); b.className = 'ball spin';
       spinTimer = setInterval(() => { b.textContent = Math.floor(Math.random() * 37); }, 90);
+    } else if (game === 'dice') {
+      ['d0', 'd1'].forEach(d => $(d).classList.add('spin'));
+      spinTimer = setInterval(() => ['d0', 'd1'].forEach(d => $(d).textContent = 1 + Math.floor(Math.random() * 6)), 90);
+    } else if (game === 'wheel') {
+      const w = $('fortune'); w.classList.add('spin'); const m = arr(st.wheel).map(s => s.mult);
+      spinTimer = setInterval(() => { w.textContent = 'x' + m[Math.floor(Math.random() * m.length)]; }, 90);
     }
   }
 
   function stopSpin() {
     clearInterval(spinTimer); spinTimer = null;
-    ['r0', 'r1', 'r2'].forEach(r => $(r).classList.remove('spin'));
-    $('ball').classList.remove('spin');
+    ['r0', 'r1', 'r2', 'd0', 'd1', 'fortune', 'ball'].forEach(r => $(r).classList.remove('spin'));
     busy = false; $('btnPlay').disabled = false;
+    $('bjMoves').querySelectorAll('button').forEach(b => b.disabled = false);
   }
 
   function showResult(r) {
-    setTimeout(() => {
+    const done = () => {
       stopSpin();
-      if (r.game === 'slots') arr(r.reels).forEach((id, i) => $('r' + i).innerHTML = icon(id));
-      else { const b = $('ball'); b.textContent = r.number; b.className = 'ball ' + r.color; }
       st.balance = r.balance; st.lossLeft = r.lossLeft;
       $('balance').textContent = money(r.balance); limits();
-      if (r.payout > 0) msg(`You win ${money(r.payout)}!`, 'win'); else msg('No luck this time.', 'lose');
-    }, 900);
+      if (r.game === 'blackjack') return showHand(r);
+      if (r.game === 'slots') arr(r.reels).forEach((id, i) => $('r' + i).innerHTML = icon(id));
+      else if (r.game === 'roulette') { const b = $('ball'); b.textContent = r.number; b.className = 'ball ' + r.color; }
+      else if (r.game === 'dice') { arr(r.dice).forEach((n, i) => $('d' + i).textContent = n); }
+      else if (r.game === 'wheel') $('fortune').textContent = 'x' + r.mult;
+      const extra = r.game === 'dice' ? ` (${r.sum})` : '';
+      if (r.payout > 0) msg(`You win ${money(r.payout)}!${extra}`, 'win'); else msg(`No luck this time.${extra}`, 'lose');
+    };
+    if (r.game === 'blackjack') done(); else setTimeout(done, 900);
   }
 
-  $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !busy) setGame(b.dataset.g); });
-  $('kinds').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    kind = b.dataset.k;
-    $('kinds').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    $('number').classList.toggle('hidden', kind !== 'number');
+  function chips(id, key) {
+    $(id).addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      kinds[key] = b.dataset.k;
+      $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      if (key === 'roulette') $('number').classList.toggle('hidden', kinds.roulette !== 'number');
+    });
+  }
+  chips('kinds', 'roulette');
+  chips('diceKinds', 'dice');
+
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !busy && !hand) setGame(b.dataset.g); });
+  $('bjMoves').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !hand) return;
+    $('bjMoves').querySelectorAll('button').forEach(x => x.disabled = true);
+    post('play', { game: 'blackjack', bet: 0, kind: b.dataset.m });
   });
   $('btnPlay').onclick = () => {
     if (busy || !st) return;
     const bet = Math.floor(Number($('bet').value) || 0);
+    if (game === 'blackjack') { busy = true; $('btnPlay').disabled = true; msg(''); return post('play', { game, bet, kind: 'deal' }); }
     startSpin();
-    post('play', { game, bet, kind, value: Math.floor(Number($('number').value) || 0) });
+    post('play', { game, bet, kind: kinds[game], value: Math.floor(Number($('number').value) || 0) });
   };
   $('btnClose').onclick = () => post('close');
   window.addEventListener('message', e => {
     const d = e.data || {};
-    if (d.action === 'open') { st = d.data; $('overlay').style.display = 'flex'; render(); setGame('slots'); }
+    if (d.action === 'open') { st = d.data; hand = null; $('overlay').style.display = 'flex'; $('betRow').classList.remove('hidden'); $('bjMoves').classList.add('hidden'); $('tabs').querySelectorAll('button').forEach(b => b.disabled = false); render(); setGame('slots'); }
     else if (d.action === 'result') showResult(d.data);
     else if (d.action === 'error') { stopSpin(); msg(d.message, 'err'); }
-    else if (d.action === 'close') { $('overlay').style.display = 'none'; stopSpin(); }
+    else if (d.action === 'close') { $('overlay').style.display = 'none'; stopSpin(); hand = null; }
   });
   window.addEventListener('keydown', e => { if (e.key === 'Escape' && $('overlay').style.display === 'flex') post('close'); });
 </script>

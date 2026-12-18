@@ -30,6 +30,26 @@ Config = {
     -- Roulette with one zero (European). Pays: a number 35 to 1, red/black, odd/even and low/high 1 to 1.
     Roulette = true,
 
+    -- Blackjack against the dealer: endless deck, the dealer stands on 17, a blackjack pays
+    -- BlackjackPays times the bet on top (1.5 = 3 to 2), double down on the first two cards.
+    Blackjack = true,
+    BlackjackPays = 1.5,
+
+    -- Dice: two dice; bet under 7, on 7 or over 7. Pay = what comes back, times the bet.
+    Dice = { under = 2, seven = 5, over = 2 },
+
+    -- Wheel of fortune: the wheel stops on a segment; mult = what comes back, times the bet,
+    -- count = how many segments of that kind the wheel has. Set to false to switch it off.
+    Wheel = {
+        { mult = 0,  count = 39 },
+        { mult = 1,  count = 5 },
+        { mult = 2,  count = 5 },
+        { mult = 3,  count = 2 },
+        { mult = 5,  count = 1 },
+        { mult = 10, count = 1 },
+        { mult = 15, count = 1 },
+    },
+
     -- Seconds between two spins of one player, against macro spam
     SpinCooldownSeconds = 2,
 
