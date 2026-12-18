@@ -64,7 +64,8 @@ AddEventHandler('playerDropped', function(player)
     if player and player.source then craftingBusy[player.source] = nil end
 end)
 
-RegisterNetEvent('orp-crafting:craft', function(source, stationId, recipeId)
+RegisterNetEvent('orp-crafting:craft', function(stationId, recipeId)
+    local source = source
     if craftingBusy[source] then
         Notify(source, 'Already crafting an item.', { type = 'info' })
         return

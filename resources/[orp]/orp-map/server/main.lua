@@ -9,7 +9,8 @@ local function clear(source)
     end
 end
 
-RegisterNetEvent('orp-map:setWaypoint', function(source, x, z, label)
+RegisterNetEvent('orp-map:setWaypoint', function(x, z, label)
+    local source = source
     x, z = tonumber(x), tonumber(z)
     if not x or not z then return end
     local info = GetMapInfo()
@@ -27,7 +28,8 @@ RegisterNetEvent('orp-map:setWaypoint', function(source, x, z, label)
     TriggerClientEvent('orp-map:waypoint', source, waypoints[source])
 end)
 
-RegisterNetEvent('orp-map:clearWaypoint', function(source)
+RegisterNetEvent('orp-map:clearWaypoint', function()
+    local source = source
     clear(source)
 end)
 

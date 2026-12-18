@@ -46,7 +46,8 @@ local function openStashFor(source, stashId, label, maxSlots)
     })
 end
 
-RegisterNetEvent('orp-inventory:stashPut', function(source, stashId, itemName, count)
+RegisterNetEvent('orp-inventory:stashPut', function(stashId, itemName, count)
+    local source = source
     if type(stashId) ~= 'string' or type(itemName) ~= 'string' then return end
     count = math.floor(tonumber(count) or 1)
     if count < 1 then return end
@@ -85,7 +86,8 @@ RegisterNetEvent('orp-inventory:stashPut', function(source, stashId, itemName, c
     openStashFor(source, stashId, st.label, st.slots)
 end)
 
-RegisterNetEvent('orp-inventory:stashTake', function(source, stashId, slotKey, count)
+RegisterNetEvent('orp-inventory:stashTake', function(stashId, slotKey, count)
+    local source = source
     if type(stashId) ~= 'string' or not slotKey then return end
     count = math.floor(tonumber(count) or 1)
     if count < 1 then return end
@@ -105,7 +107,8 @@ RegisterNetEvent('orp-inventory:stashTake', function(source, stashId, slotKey, c
     openStashFor(source, stashId, st.label, st.slots)
 end)
 
-RegisterNetEvent('orp-inventory:give', function(source, itemName, count)
+RegisterNetEvent('orp-inventory:give', function(itemName, count)
+    local source = source
     if type(itemName) ~= 'string' then return end
     count = math.floor(tonumber(count) or 1)
     if count < 1 then return end
@@ -145,7 +148,8 @@ RegisterNetEvent('orp-inventory:give', function(source, itemName, count)
 end)
 
 -- Police / downed frisk via orp-target (opens a read-only view of target's inventory in the stash pane)
-RegisterNetEvent('orp-inventory:requestSearch', function(source, hit)
+RegisterNetEvent('orp-inventory:requestSearch', function(hit)
+    local source = source
     if type(hit) ~= 'table' or not hit.entityId then return end
     local okCore, core = pcall(function() return exports['orp-core'] end)
     local isPolice = false

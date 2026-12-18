@@ -1,5 +1,5 @@
 name 'orp-scoreboard'
-version '0.1.2'
+version '0.1.3'
 author 'Steel Hull Studio'
 description 'qb-scoreboard style on-demand NUI scoreboard showing online count, on-duty Police/EMS/Mechanic and player list without broadcast floods'
 game_version '3.5'

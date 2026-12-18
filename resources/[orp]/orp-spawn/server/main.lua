@@ -44,11 +44,13 @@ local function openSpawnFor(source)
     TriggerClientEvent('orp-spawn:open', source, list)
 end
 
-RegisterNetEvent('orp-spawn:requestOpen', function(source)
+RegisterNetEvent('orp-spawn:requestOpen', function()
+    local source = source
     if Config.OpenOnCharacterReady ~= false then openSpawnFor(source) end
 end)
 
-RegisterNetEvent('orp-spawn:choose', function(source, locId)
+RegisterNetEvent('orp-spawn:choose', function(locId)
+    local source = source
     local target = nil
     if locId == 'last' and Config.AllowLastLocation ~= false then
         local key = charKey(source)

@@ -18,7 +18,8 @@ AddEventHandler('onResourceStop', function(name)
     end
 end)
 
-RegisterNetEvent('orp-scoreboard:request', function(source)
+RegisterNetEvent('orp-scoreboard:request', function()
+    local source = source
     local all = GetPlayers()
     local police = #(core:GetPlayersOnDuty('police') or {})
     local ems = #(core:GetPlayersOnDuty('ambulance') or {})
