@@ -497,8 +497,8 @@ end, { help = 'EMS: treat a patient with the items you carry' })
 AddEventHandler('onResourceStart', function(name)
     if name ~= NAME then return end
     if Config.ReplaceGameConditions then
-        local ok = call('SetWorldSystem', 'injuries', false)
-        call('SetWorldSystem', 'illnesses', false)
+        local fn = native('SetWorldSystem')
+        local ok = fn and pcall(fn, 'injuries', false) and pcall(fn, 'illnesses', false)
         if not ok then print('the game\'s own injuries cannot be switched off by this Day8Core; both run side by side') end
     end
     local missing = {}
