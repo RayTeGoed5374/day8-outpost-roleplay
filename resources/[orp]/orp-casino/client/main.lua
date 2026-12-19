@@ -1,0 +1,102 @@
+local isOpen = false
+
+SetNuiFocus(false, false)
+
+local function closeUi()
+    if not isOpen then return end
+    isOpen = false
+    SetNuiFocus(false, false)
+    SendNUIMessage({ action = 'close' })
+    TriggerServerEvent('orp-casino:close')
+end
+
+RegisterNetEvent('orp-casino:open', function(payload)
+    if type(payload) ~= 'table' then return end
+    payload.action = 'open'
+    SendNUIMessage(payload)
+    if not isOpen then
+        isOpen = true
+        SetNuiFocus(true, true)
+    end
+end)
+
+RegisterNetEvent('orp-casino:result', function(payload)
+    if type(payload) ~= 'table' then return end
+    payload.action = 'result'
+    SendNUIMessage(payload)
+end)
+
+RegisterNetEvent('orp-casino:jackpot', function(jackpot, recentWins)
+    if not isOpen then return end
+    SendNUIMessage({
+        action = 'jackpot',
+        jackpot = jackpot,
+        recentWins = recentWins,
+    })
+end)
+
+RegisterNetEvent('orp-casino:targetCashier', function()
+    TriggerServerEvent('orp-casino:targetOpen', 'lobby')
+end)
+
+RegisterNetEvent('orp-casino:targetSlots', function()
+    TriggerServerEvent('orp-casino:targetOpen', 'slots')
+end)
+
+RegisterNetEvent('orp-casino:targetVault', function()
+    TriggerServerEvent('orp-casino:targetOpen', 'vault')
+end)
+
+RegisterNUICallback('cashier', function(data, cb)
+    if type(data) == 'table' then
+        TriggerServerEvent('orp-casino:cashier', tostring(data.mode or ''), tonumber(data.amount) or 0, tostring(data.account or 'cash'))
+    end
+    cb({ ok = true })
+end)
+
+RegisterNUICallback('gameAction', function(data, cb)
+    if type(data) == 'table' and type(data.game) == 'string' and type(data.subAction) == 'string' then
+        TriggerServerEvent('orp-casino:gameAction', data.game, data.subAction, type(data.data) == 'table' and data.data or {})
+    end
+    cb({ ok = true })
+end)
+
+RegisterNUICallback('close', function(_, cb)
+    closeUi()
+    cb({ ok = true })
+end)
+
+CreateThread(function()
+    Wait(3000)
+    pcall(function()
+        local target = exports['orp-target']
+        local blocks = Config and Config.TargetBlocks or {}
+        for _, block in ipairs(blocks.Cashier or {}) do
+            target:AddBlockTarget(block, {
+                id = 'orp-casino:cashier:' .. block,
+                label = 'Casino Cashier',
+                icon = '$',
+                event = 'orp-casino:targetCashier',
+                distance = 4,
+            })
+        end
+        for _, block in ipairs(blocks.Machines or {}) do
+            target:AddBlockTarget(block, {
+                id = 'orp-casino:slots:' .. block,
+                label = 'Play Outpost Slots',
+                icon = 'S',
+                event = 'orp-casino:targetSlots',
+                distance = 4,
+            })
+        end
+        for _, block in ipairs(blocks.Vault or {}) do
+            target:AddBlockTarget(block, {
+                id = 'orp-casino:vault:' .. block,
+                label = 'Crack The Vault',
+                icon = 'V',
+                event = 'orp-casino:targetVault',
+                distance = 4,
+            })
+        end
+    end)
+end)
