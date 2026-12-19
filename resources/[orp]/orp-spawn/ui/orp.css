@@ -5,12 +5,12 @@
    - orp-rig.js adds tape, a sticker, blood and the serial label over the main window, without changing layout.
    The source is orp-ui/html; tools/sync_orp_ui.py copies it into every ORP screen. */
 
-@font-face { font-family: "ORP Mono"; font-weight: 500; src: url("fonts/FiraCode-Medium.woff") format("woff"); font-display: block; }
-@font-face { font-family: "ORP Mono"; font-weight: 600; src: url("fonts/FiraCode-SemiBold.woff") format("woff"); font-display: block; }
-@font-face { font-family: "ORP Mono"; font-weight: 700; src: url("fonts/FiraCode-Bold.woff") format("woff"); font-display: block; }
-@font-face { font-family: "ORP Condensed"; font-weight: 500; src: url("fonts/BarlowCondensed-Medium.woff") format("woff"); font-display: block; }
-@font-face { font-family: "ORP Condensed"; font-weight: 600; src: url("fonts/BarlowCondensed-SemiBold.woff") format("woff"); font-display: block; }
-@font-face { font-family: "ORP Condensed"; font-weight: 700; src: url("fonts/BarlowCondensed-Bold.woff") format("woff"); font-display: block; }
+@font-face { font-family: "ORP Mono"; font-weight: 500; src: url("fonts/FiraCode-Medium.woff") format("woff"); font-display: swap; }
+@font-face { font-family: "ORP Mono"; font-weight: 600; src: url("fonts/FiraCode-SemiBold.woff") format("woff"); font-display: swap; }
+@font-face { font-family: "ORP Mono"; font-weight: 700; src: url("fonts/FiraCode-Bold.woff") format("woff"); font-display: swap; }
+@font-face { font-family: "ORP Condensed"; font-weight: 500; src: url("fonts/BarlowCondensed-Medium.woff") format("woff"); font-display: swap; }
+@font-face { font-family: "ORP Condensed"; font-weight: 600; src: url("fonts/BarlowCondensed-SemiBold.woff") format("woff"); font-display: swap; }
+@font-face { font-family: "ORP Condensed"; font-weight: 700; src: url("fonts/BarlowCondensed-Bold.woff") format("woff"); font-display: swap; }
 
 :root {
   /* glass and ink */

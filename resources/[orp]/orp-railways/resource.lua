@@ -1,5 +1,5 @@
 name 'orp-railways'
-version '0.2.0'
+version '0.2.1'
 author 'Steel Hull Studio'
 description 'Train driver job, dispatcher panel, freight contracts, rail depots, licences, maintenance and business freight hooks on top of d8-rails'
 game_version '3.5'

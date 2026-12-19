@@ -1,5 +1,5 @@
 name 'orp-notify'
-version '0.2.0'
+version '0.2.1'
 author 'Steel Hull Studio'
 description 'Notifications and Press-E prompts in the ORP style, in place of the Day8 defaults'
 game_version '3.5'
