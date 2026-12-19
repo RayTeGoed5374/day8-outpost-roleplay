@@ -89,17 +89,45 @@
   let searchTimer = null;
   let toastTimer = null;
 
+  const POST_TIMEOUT_MS = 8000;
+  const MAX_PARTS = 12;
+
+  // Every callback answers within POST_TIMEOUT_MS, also when the game never replies.
   async function post(name, data = {}) {
+    let timer = null;
+    const timeout = new Promise((resolve) => {
+      timer = setTimeout(() => resolve({ ok: false, error: 'timeout' }), POST_TIMEOUT_MS);
+    });
+    const call = (async () => {
+      try {
+        const r = await fetch(`https://${resource}/${name}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        if (!r.ok) return { ok: false, error: `http ${r.status}` };
+        const j = await r.json().catch(() => ({ ok: true }));
+        if (j && typeof j === 'object' && j.error && j.ok === undefined) j.ok = false;
+        return j && typeof j === 'object' ? j : { ok: true };
+      } catch {
+        return { ok: false, error: 'unreachable' };
+      }
+    })();
     try {
-      const r = await fetch(`https://${resource}/${name}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-      return r.ok ? await r.json().catch(() => ({ ok: true })) : { ok: false };
-    } catch {
-      return { ok: false };
+      return await Promise.race([call, timeout]);
+    } finally {
+      clearTimeout(timer);
     }
+  }
+
+  function failText(res) {
+    return res && res.error === 'timeout' ? 'The game did not answer in time.' : 'Request failed.';
+  }
+
+  async function staffAction(action, data) {
+    const res = await post('staffAction', { action, data });
+    if (!res || res.ok === false) showToast(failText(res), false);
+    return res;
   }
 
   function showToast(message, ok = true) {
@@ -291,6 +319,8 @@
     if (res && res.ok && Array.isArray(res.groups)) {
       state.dynamicGroups = res.groups;
       renderCategories();
+    } else if (state.open) {
+      showToast(`Categories: ${failText(res)}`, false);
     }
   }
 
@@ -311,19 +341,33 @@
       recentIds: state.category === '__recent' ? state.recent : undefined,
     };
 
-    const res = await post('queryItems', payload);
-    if (seq !== querySeq) return;
+    // One page arrives in parts: each answer stays under the 128 KB message limit.
+    let items = [];
+    let res = null;
+    for (let part = 0; part < MAX_PARTS && items.length < limit; part += 1) {
+      const r = await post('queryItems', { ...payload, offset: payload.offset + items.length, limit: limit - items.length });
+      if (seq !== querySeq) return;
+      if (!r || !r.ok) {
+        if (!res) res = r;
+        break;
+      }
+      res = r;
+      const got = Array.isArray(r.items) ? r.items : [];
+      items = items.concat(got);
+      if (!r.more || !got.length) break;
+    }
     if (!res || !res.ok) {
       state.items = [];
       state.total = 0;
       renderGrid();
+      if (state.open) showToast(`Catalog: ${failText(res)}`, false);
       return;
     }
     if (res.source === 'native' || res.source === 'fallback') {
       state.catalogSource = res.source;
       renderTopBar();
     }
-    state.items = Array.isArray(res.items) ? res.items : [];
+    state.items = items;
     state.total = Number(res.total) || state.items.length;
     renderGrid();
     loadIcons(state.items.map((it) => it.icon || it.name));
@@ -347,6 +391,8 @@
       item: item.name,
       count,
       quality,
+    }).then((res) => {
+      if (!res || res.ok === false) showToast(failText(res), false);
     });
   }
 
@@ -472,20 +518,34 @@
     $('itemTooltip').hidden = true;
   }
 
+  function modalOpen() {
+    return !$('modalBackdrop').hidden;
+  }
+
+  // A modal is only shown with a title, a body and a confirm handler; never empty.
   function openModal(title, bodyNodes, onConfirm, confirmLabel = 'Confirm', danger = false) {
+    const nodes = (Array.isArray(bodyNodes) ? bodyNodes : []).filter(Boolean);
+    if (!state.open || !title || !nodes.length || typeof onConfirm !== 'function') {
+      closeModal();
+      return;
+    }
     $('modalTitle').textContent = title;
     const body = $('modalBody');
     body.innerHTML = '';
-    for (const n of bodyNodes) body.append(n);
+    for (const n of nodes) body.append(n);
     const btn = $('modalConfirmBtn');
     btn.textContent = confirmLabel;
     btn.className = danger ? 'orp-btn orp-btn-danger' : 'orp-btn orp-btn-solid';
+    btn.disabled = false;
     state.modalConfirm = onConfirm;
     $('modalBackdrop').hidden = false;
   }
 
   function closeModal() {
     $('modalBackdrop').hidden = true;
+    $('modalBody').innerHTML = '';
+    $('modalTitle').textContent = '';
+    $('modalConfirmBtn').disabled = false;
     state.modalConfirm = null;
   }
 
@@ -526,20 +586,20 @@
           type: 'button',
           class: 'orp-btn btn-sm',
           text: 'TP To',
-          onclick: () => post('staffAction', { action: 'teleportTo', data: { target: p.source } }),
+          onclick: () => staffAction('teleportTo', { target: p.source }),
         }));
         actions.push(el('button', {
           type: 'button',
           class: 'orp-btn btn-sm',
           text: 'Bring',
-          onclick: () => post('staffAction', { action: 'bring', data: { target: p.source } }),
+          onclick: () => staffAction('bring', { target: p.source }),
         }));
       }
       actions.push(el('button', {
         type: 'button',
         class: 'orp-btn btn-sm',
         text: 'Heal',
-        onclick: () => post('staffAction', { action: 'heal', data: { target: p.source } }),
+        onclick: () => staffAction('heal', { target: p.source }),
       }));
       if (state.perms.admin) {
         actions.push(el('button', {
@@ -611,7 +671,7 @@
     ], () => {
       const amount = Math.floor(Number(amtIn.value) || 0);
       if (amount < 1) return showToast('Enter a valid amount.', false);
-      post('staffAction', { action: 'giveMoney', data: { target: p.source, account: accSel.value, amount } });
+      staffAction('giveMoney', { target: p.source, account: accSel.value, amount });
       closeModal();
     }, 'Give Money');
     setTimeout(() => amtIn.focus(), 20);
@@ -640,7 +700,7 @@
       el('div', {}, el('label', { class: 'orp-label', text: 'Job' }), jobSel),
       el('div', {}, el('label', { class: 'orp-label', text: 'Grade' }), gradeSel),
     ], () => {
-      post('staffAction', { action: 'setJob', data: { target: p.source, job: jobSel.value, grade: Number(gradeSel.value) || 0 } });
+      staffAction('setJob', { target: p.source, job: jobSel.value, grade: Number(gradeSel.value) || 0 });
       closeModal();
     }, 'Set Job');
   }
@@ -650,7 +710,7 @@
     openModal(`Kick ${p.charName} (#${p.source})`, [
       el('div', {}, el('label', { class: 'orp-label', text: 'Reason' }), reasonIn),
     ], () => {
-      post('staffAction', { action: 'kick', data: { target: p.source, reason: reasonIn.value.trim() } });
+      staffAction('kick', { target: p.source, reason: reasonIn.value.trim() });
       closeModal();
     }, 'Kick Player', true);
     setTimeout(() => reasonIn.focus(), 20);
@@ -673,7 +733,7 @@
     ], () => {
       const reason = reasonIn.value.trim();
       if (!reason) return showToast('Ban reason is required.', false);
-      post('staffAction', { action: 'ban', data: { target: p.source, duration: durSel.value, reason } });
+      staffAction('ban', { target: p.source, duration: durSel.value, reason });
       closeModal();
     }, 'Ban Player', true);
     setTimeout(() => reasonIn.focus(), 20);
@@ -695,7 +755,7 @@
           type: 'button',
           class: 'orp-btn btn-sm',
           text: r.claimedName ? 'Re-Claim' : 'Claim',
-          onclick: () => post('staffAction', { action: 'claimReport', data: { reportId: r.id } }),
+          onclick: () => staffAction('claimReport', { reportId: r.id }),
         }),
       ];
       if (r.online) {
@@ -703,7 +763,7 @@
           type: 'button',
           class: 'orp-btn btn-sm',
           text: 'TP to Reporter',
-          onclick: () => post('staffAction', { action: 'tpReport', data: { reportId: r.id } }),
+          onclick: () => staffAction('tpReport', { reportId: r.id }),
         }));
       }
       actions.push(el('button', {
@@ -741,7 +801,7 @@
       el('div', { class: 'orp-hint', text: `${r.name}: ${r.text}` }),
       el('div', {}, el('label', { class: 'orp-label', text: 'Closing Note (optional)' }), noteIn),
     ], () => {
-      post('staffAction', { action: 'resolveReport', data: { reportId: r.id, note: noteIn.value.trim() } });
+      staffAction('resolveReport', { reportId: r.id, note: noteIn.value.trim() });
       closeModal();
     }, 'Resolve Report');
     setTimeout(() => noteIn.focus(), 20);
@@ -769,7 +829,7 @@
         class: 'orp-btn btn-sm',
         text: label,
         disabled: !wAvail,
-        onclick: () => post('staffAction', { action: 'setWeather', data: { preset } }),
+        onclick: () => staffAction('setWeather', { preset }),
       }));
     }
   }
@@ -802,12 +862,14 @@
     }
   }
 
-  function closeAll() {
+  // Hides the page first, then releases NUI focus (asked twice if the first answer fails).
+  async function closeAll() {
     hideTooltip();
     closeModal();
     state.open = false;
     $('root').hidden = true;
-    post('close', {});
+    const res = await post('close', {});
+    if (!res || res.ok === false) post('close', {});
   }
 
   $('topTabs').addEventListener('click', (e) => {
@@ -922,7 +984,7 @@
     const input = $('announceInput');
     const text = input.value.trim();
     if (!text) return showToast('Enter an announcement message.', false);
-    post('staffAction', { action: 'announce', data: { text } });
+    staffAction('announce', { text });
     input.value = '';
   });
 
@@ -931,35 +993,50 @@
   });
 
   $('safeToggleBtn').addEventListener('click', () => {
-    post('staffAction', { action: 'toggleSafe', data: { on: !state.selfSafe } });
+    staffAction('toggleSafe', { on: !state.selfSafe });
   });
 
   $('weatherResetBtn').addEventListener('click', () => {
-    post('staffAction', { action: 'setWeather', data: { preset: 'auto' } });
+    staffAction('setWeather', { preset: 'auto' });
   });
 
   $('modalCloseBtn').addEventListener('click', closeModal);
   $('modalCancelBtn').addEventListener('click', closeModal);
   $('modalConfirmBtn').addEventListener('click', () => {
-    if (typeof state.modalConfirm === 'function') state.modalConfirm();
+    const fn = state.modalConfirm;
+    if (typeof fn !== 'function') {
+      closeModal();
+      return;
+    }
+    try {
+      fn();
+    } catch {
+      closeModal();
+      showToast('Action failed.', false);
+    }
   });
   $('modalBackdrop').addEventListener('click', (e) => {
     if (e.target === $('modalBackdrop')) closeModal();
   });
 
+  // Esc closes an open modal first, then the panel (which releases NUI focus).
   window.addEventListener('keydown', (e) => {
-    if (!state.open) return;
-    if (e.key === 'Escape') {
+    if (e.key !== 'Escape') return;
+    if (modalOpen()) {
       e.preventDefault();
-      if (!$('modalBackdrop').hidden) closeModal();
-      else closeAll();
+      closeModal();
+      return;
     }
+    if (!state.open) return;
+    e.preventDefault();
+    closeAll();
   });
 
   window.addEventListener('message', (e) => {
     const msg = e.data;
     if (!msg || typeof msg !== 'object') return;
     if (msg.action === 'open') {
+      closeModal();
       state.open = true;
       $('root').hidden = false;
       applyState(msg, true);

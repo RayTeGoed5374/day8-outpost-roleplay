@@ -7,7 +7,8 @@
   background: rgba(8, 8, 10, 0.56);
   padding: 1.4rem;
 }
-.backdrop[hidden] { display: none; }
+.backdrop[hidden],
+.orp-modal-backdrop[hidden] { display: none !important; }
 
 .shell {
   width: min(86rem, 96vw);

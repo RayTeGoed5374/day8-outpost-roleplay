@@ -71,6 +71,70 @@ local function hasGroup(groups, targetGroup)
     return false
 end
 
+-- A page takes at most 128 KB per message: answers are packed well under that and sent in parts.
+local REPLY_BUDGET = 60 * 1024
+local MAX_DESC = 240
+local MAX_IDS = 200
+
+local function clip(s, n)
+    s = type(s) == 'string' and s or ''
+    if #s > n then s = s:sub(1, n) end
+    return s
+end
+
+local function slimItem(it)
+    local groups = {}
+    for i, g in ipairs(it.groups or {}) do
+        if i > 12 then break end
+        groups[#groups + 1] = clip(g, 64)
+    end
+    return {
+        name = clip(it.name, 128),
+        label = clip(it.label, 128),
+        icon = clip(it.icon, 128),
+        stack = it.stack,
+        quality = it.quality,
+        groups = groups,
+        isBlock = it.isBlock,
+        isDev = it.isDev,
+        value = it.value,
+        description = clip(it.description, MAX_DESC),
+    }
+end
+
+local function itemSize(it)
+    local n = 180 + #it.name + #it.label + #it.icon + #it.description
+    for _, g in ipairs(it.groups) do n = n + #g + 3 end
+    return n
+end
+
+-- Packs one page; when the budget runs out the rest is asked again from nextOffset (more = true).
+local function packPage(pageItems, offset, total, source, prepare)
+    local items, size, cut = {}, 256, false
+    for _, raw in ipairs(pageItems) do
+        local it = slimItem(prepare and prepare(raw) or raw)
+        local s = itemSize(it)
+        if #items > 0 and size + s > REPLY_BUDGET then
+            cut = true
+            break
+        end
+        items[#items + 1] = it
+        size = size + s
+    end
+    local res = { ok = true, items = items, total = total, source = source }
+    if cut then
+        res.more = true
+        res.nextOffset = offset + #items
+    end
+    return res
+end
+
+local function slice(list, offset, limit)
+    local page = {}
+    for i = offset + 1, math.min(#list, offset + limit) do page[#page + 1] = list[i] end
+    return page
+end
+
 local function matchesFilter(item, searchLower, group, includeDev, filterType)
     if not includeDev and item.isDev then return false end
     if filterType == 'items' and item.isBlock then return false end
@@ -133,7 +197,8 @@ end
 
 local function queryIdList(ids, searchLower, filterType, offset, limit)
     local matched = {}
-    for _, itemName in ipairs(ids or {}) do
+    for n, itemName in ipairs(type(ids) == 'table' and ids or {}) do
+        if n > MAX_IDS then break end
         if type(itemName) == 'string' and itemName ~= '' then
             local it = getItemInfoCached(itemName)
             if not it and type(fallbackItems) == 'table' then
@@ -163,13 +228,7 @@ local function queryIdList(ids, searchLower, filterType, offset, limit)
             end
         end
     end
-    local page = {}
-    local startIdx = offset + 1
-    local endIdx = math.min(#matched, offset + limit)
-    for i = startIdx, endIdx do
-        page[#page + 1] = matched[i]
-    end
-    return { ok = true, items = page, total = #matched, source = 'list' }
+    return packPage(slice(matched, offset, limit), offset, #matched, 'list')
 end
 
 local function queryNativeItems(params)
@@ -202,11 +261,7 @@ local function queryNativeItems(params)
                 blocks[#blocks + 1] = norm
             end
         end
-        local page = {}
-        local startIdx = offset + 1
-        local endIdx = math.min(#blocks, offset + limit)
-        for i = startIdx, endIdx do page[#page + 1] = blocks[i] end
-        return { ok = true, items = page, total = #blocks, source = 'native' }
+        return packPage(slice(blocks, offset, limit), offset, #blocks, 'native')
     end
 
     local ok, res = pcall(getItems, {
@@ -226,7 +281,7 @@ local function queryNativeItems(params)
         local norm = normalizeItem(raw)
         if norm then items[#items + 1] = norm end
     end
-    return { ok = true, items = items, total = total, source = 'native' }
+    return packPage(items, offset, total, 'native')
 end
 
 local function queryFallbackItems(params)
@@ -252,13 +307,7 @@ local function queryFallbackItems(params)
             matched[#matched + 1] = it
         end
     end
-    local page = {}
-    local startIdx = offset + 1
-    local endIdx = math.min(#matched, offset + limit)
-    for i = startIdx, endIdx do
-        page[#page + 1] = enrichFallbackItem(matched[i])
-    end
-    return { ok = true, items = page, total = #matched, source = 'fallback' }
+    return packPage(slice(matched, offset, limit), offset, #matched, 'fallback', enrichFallbackItem)
 end
 
 local function fetchGroups()
@@ -301,11 +350,22 @@ local function fetchGroups()
     return list
 end
 
+local function capGroups(list)
+    local out, size = {}, 256
+    for _, g in ipairs(list) do
+        local id, label = clip(g.id, 96), clip(g.label, 96)
+        size = size + #id + #label + 48
+        if size > REPLY_BUDGET then break end
+        out[#out + 1] = { id = id, label = label, count = g.count }
+    end
+    return out
+end
+
 local function closePanel()
-    if not isOpen then return end
+    local wasOpen = isOpen
     isOpen = false
     SetNuiFocus(false, false)
-    SendNUIMessage({ action = 'close' })
+    if wasOpen then SendNUIMessage({ action = 'close' }) end
 end
 
 RegisterNetEvent('orp-admin:open', function(payload)
@@ -373,32 +433,37 @@ RegisterNetEvent('orp-admin:clientHeal', function()
     end
 end)
 
-RegisterNUICallback('queryItems', function(data, cb)
-    data = type(data) == 'table' and data or {}
+local function runQuery(data)
     local searchLower = type(data.search) == 'string' and data.search:lower() or ''
     local filterType = type(data.filterType) == 'string' and data.filterType or 'all'
     local offset = math.max(0, math.floor(tonumber(data.offset) or 0))
     local limit = math.max(1, math.min(200, math.floor(tonumber(data.limit) or 72)))
 
     if data.favoritesOnly == true then
-        cb(queryIdList(data.favoriteIds, searchLower, filterType, offset, limit))
-        return
+        return queryIdList(data.favoriteIds, searchLower, filterType, offset, limit)
     end
     if data.recentOnly == true then
-        cb(queryIdList(data.recentIds, searchLower, filterType, offset, limit))
-        return
+        return queryIdList(data.recentIds, searchLower, filterType, offset, limit)
     end
+    return queryNativeItems(data) or queryFallbackItems(data)
+end
 
-    local nativeRes = queryNativeItems(data)
-    if nativeRes then
-        cb(nativeRes)
-        return
+RegisterNUICallback('queryItems', function(data, cb)
+    local ok, res = pcall(runQuery, type(data) == 'table' and data or {})
+    if ok and type(res) == 'table' then
+        cb(res)
+    else
+        cb({ ok = false, error = 'catalog query failed' })
     end
-    cb(queryFallbackItems(data))
 end)
 
 RegisterNUICallback('getGroups', function(_, cb)
-    cb({ ok = true, groups = fetchGroups() })
+    local ok, list = pcall(fetchGroups)
+    if ok and type(list) == 'table' then
+        cb({ ok = true, groups = capGroups(list) })
+    else
+        cb({ ok = false, error = 'groups unavailable' })
+    end
 end)
 
 RegisterNUICallback('spawnItem', function(data, cb)
