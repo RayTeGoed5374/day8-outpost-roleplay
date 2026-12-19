@@ -1,6 +1,6 @@
 # Outpost Roleplay (ORP)
 
-The roleplay framework for [Day8](https://day8.steelhullstudio.nl), the platform for modded 7 Days to Die servers. ORP is a set of Lua resources with the `orp-` prefix, like ESX or QBCore on FiveM:
+The roleplay framework for [Day8](https://day8.steelhullstudio.nl), the platform for modded 7 Days to Die servers. ORP is a set of Lua resources with the `orp-` prefix:
 - identity and characters, money, jobs, permissions;
 - its own HTML interface: HUD, inventory, phone.
 

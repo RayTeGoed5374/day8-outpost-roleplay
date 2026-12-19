@@ -1,7 +1,7 @@
 # orp-core
 
 The heart of Outpost Roleplay: characters, money, jobs with grades, society accounts and paychecks.
-Like `es_extended` on FiveM, but on Day8's Lua API. Server side only (no client part yet).
+The heart of ORP, on Day8's Lua API. Server side only (no client part yet).
 
 ## For server owners
 - `ensure orp-core` before every other `orp-` resource.

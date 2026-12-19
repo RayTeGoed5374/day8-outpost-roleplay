@@ -1,6 +1,6 @@
 # orp-billing
 
-Invoices from jobs to players, like `esx_billing`. A medic, mechanic or taxi driver on duty sends an
+Invoices from jobs to players. A medic, mechanic or taxi driver on duty sends an
 invoice; the customer pays it from the bank; the job's account gets the money and the sender a
 commission. Police write fines in orp-police instead.
 
