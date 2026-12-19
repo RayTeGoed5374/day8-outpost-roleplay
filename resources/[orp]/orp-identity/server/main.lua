@@ -115,6 +115,121 @@ local function hold(src, on)
     if f then f(src, on) end
 end
 
+local function safe(src, on)
+    local f = rawget(_G, 'SetPlayerSafe')
+    if f then pcall(f, src, on) end
+end
+
+local function spawnTakesOver()
+    local ok, r = pcall(function() return exports['orp-spawn']:HandlesSpawn() end)
+    return ok and r == true
+end
+
+local Kits = type(Config.StarterKits) == 'table' and Config.StarterKits or {}
+local KIT_KEY = 'starterkit'
+local packsById = {}
+local packList = {}
+
+local function kitsOn() return Kits.Enabled ~= false and #packList > 0 end
+
+local function cleanPacks()
+    for _, p in ipairs(type(Kits.Packs) == 'table' and Kits.Packs or {}) do
+        local id = type(p) == 'table' and type(p.id) == 'string' and p.id:match('^[%w_%-]+$') and p.id or nil
+        if id and not packsById[id] then
+            local items = {}
+            for _, it in ipairs(type(p.items) == 'table' and p.items or {}) do
+                local count = math.floor(tonumber(it.count) or 1)
+                if type(it.name) == 'string' and it.name ~= '' and count >= 1 and count <= 10000 then
+                    local q = tonumber(it.quality)
+                    items[#items + 1] = { name = it.name, count = count, quality = q and math.max(1, math.min(6, math.floor(q))) or nil }
+                end
+            end
+            local suits = {}
+            for _, t in ipairs(type(p.suits) == 'table' and p.suits or {}) do suits[#suits + 1] = tostring(t) end
+            local pack = {
+                id = id, label = tostring(p.label or id), description = tostring(p.description or ''), suits = suits,
+                money = math.max(0, math.floor(tonumber(p.money) or 0)), items = items,
+            }
+            packsById[id] = pack
+            packList[#packList + 1] = pack
+        elseif type(p) == 'table' then
+            print(('orp-identity: starter pack %s skipped (missing, bad or double id)'):format(tostring(p.id)))
+        end
+    end
+end
+cleanPacks()
+
+local function slotCharId(src, slot)
+    slot = tonumber(slot)
+    local s = GetPlayerSteamId(src)
+    s = s and (s:gsub('^Steam_', '')) or nil
+    if not s or not slot then return nil end
+    return slot == 1 and s or (s .. '#' .. slot)
+end
+
+local function kitRecord(id) return id and GetPlayerData(id, KIT_KEY) or nil end
+
+local pendingKit = {}
+local kitFallback = {}
+
+local function giveKit(src)
+    local id = pendingKit[src]
+    pendingKit[src] = nil
+    if not id or id ~= idOf(src) then return end
+    local pack
+    UpdatePlayerData(id, KIT_KEY, function(r)
+        if type(r) ~= 'table' or r.given then return r end
+        pack = packsById[r.pack]
+        r.given = true
+        r.givenAt = os.time()
+        return r
+    end)
+    if not pack then return end
+    if pack.money > 0 then core:AddMoney(src, 'cash', pack.money, 'starter kit ' .. pack.id) end
+    kitFallback[src] = pack.id
+    TriggerClientEvent('orp-identity:kit', src, { id = pack.id, label = pack.label, money = pack.money, items = pack.items })
+    log(('%s (%s) received the %s starter kit'):format(GetPlayerName(src) or src, id, pack.label))
+end
+
+local function queueKit(src)
+    if not kitsOn() then return end
+    local id = idOf(src)
+    local r = kitRecord(id)
+    if type(r) ~= 'table' or r.given or not packsById[r.pack] then return end
+    pendingKit[src] = id
+end
+
+local function giveKitSoon(src)
+    if not pendingKit[src] then return end
+    SetTimeout(math.max(0, tonumber(Kits.GiveDelaySeconds) or 3) * 1000, function() giveKit(src) end)
+end
+
+local function afterChoice(src, switched)
+    if switched and spawnTakesOver() then return end
+    safe(src, false)
+    giveKitSoon(src)
+end
+
+AddEventHandler('orp-spawn:spawned', function(src) giveKitSoon(src) end)
+
+RegisterNetEvent('orp-identity:kitFallback', function(failed)
+    local source = source
+    local packId = kitFallback[source]
+    kitFallback[source] = nil
+    local pack = packId and packsById[packId]
+    if not pack or type(failed) ~= 'table' then return end
+    local seen = {}
+    for _, i in ipairs(failed) do
+        i = tonumber(i)
+        local it = i and pack.items[i]
+        if it and not seen[i] then
+            seen[i] = true
+            local ok, err = GiveItem(source, it.name, it.count, it.quality)
+            if not ok then print(('starter kit %s: %s not given: %s'):format(pack.id, it.name, tostring(err))) end
+        end
+    end
+end)
+
 local function slotList(src)
     local list, firstEmpty, any = {}, nil, false
     for _, s in ipairs(core:GetCharacterSlots(src) or {}) do
@@ -133,9 +248,18 @@ end
 
 local function screenPayload(src)
     local slots, firstEmpty, any = slotList(src)
+    local kits
+    if kitsOn() then
+        local claimed = {}
+        for i = 1, core:GetMaxSlots() or 0 do
+            local r = kitRecord(slotCharId(src, i))
+            if type(r) == 'table' and packsById[r.pack] then claimed[tostring(i)] = r.pack end
+        end
+        kits = { packs = packList, claimed = claimed }
+    end
     return {
         server = GetConvar('sv_hostname', 'Outpost Roleplay'),
-        maxSlots = core:GetMaxSlots(), slots = slots, options = Config.Appearance,
+        maxSlots = core:GetMaxSlots(), slots = slots, options = Config.Appearance, kits = kits,
         selected = core:GetCharacterSlot(src),
         rules = { nameMin = Config.MinNameLength, nameMax = Config.MaxNameLength, minAge = Config.MinAge, maxAge = Config.MaxAge, year = os.date('*t').year },
         create = (not any) and firstEmpty or nil,
@@ -150,6 +274,7 @@ local function openScreen(src)
     payload.mustChoose = not chosen[src]
     screenOpen[src] = true
     hold(src, true)
+    safe(src, true)
     TriggerClientEvent('orp-identity:open', src, payload)
 end
 
@@ -206,6 +331,14 @@ RegisterNetEvent('orp-identity:create', function(data)
         local ok, err = core:SelectSlot(src, data.slot)
         if not ok then return answer(src, 'create', { ok = false, error = err or 'that slot cannot be used' }) end
     end
+    local kitId
+    if kitsOn() then
+        local r = kitRecord(idOf(src))
+        if type(r) ~= 'table' or not packsById[r.pack] then
+            kitId = type(data.kit) == 'string' and packsById[data.kit] and data.kit or nil
+            if not kitId then return answer(src, 'create', { ok = false, field = 'kit', error = 'choose a starter pack' }) end
+        end
+    end
     local ok, res = register(src, data.firstname, data.lastname, data.dob)
     if not ok then
         local msg = tostring(res)
@@ -215,12 +348,18 @@ RegisterNetEvent('orp-identity:create', function(data)
     local look = cleanLook(data)
     SetPlayerData(idOf(src), 'look', look)
     applyLook(src, look)
+    if kitId then
+        SetPlayerData(idOf(src), KIT_KEY, { pack = kitId, chosenAt = os.time(), given = false })
+        log(('%s chose the %s starter kit for %s'):format(GetPlayerName(src) or src, packsById[kitId].label, res))
+    end
+    queueKit(src)
     chosen[src] = true
     screenOpen[src] = nil
     lastSwitch[src] = os.time()
     hold(src, false)
     answer(src, 'create', { ok = true, name = res })
     characterChosen(src)
+    afterChoice(src, true)
     SendChatMessage(src, ('You are now [ffffff]%s[-]. Welcome to the city.'):format(res))
 end)
 
@@ -236,8 +375,10 @@ RegisterNetEvent('orp-identity:play', function(slot)
     screenOpen[src] = nil
     hold(src, false)
     local c = core:GetCharacter(src)
+    if switched then queueKit(src) end
     answer(src, 'play', { ok = true })
     if switched then lastSwitch[src] = os.time(); characterChosen(src) end
+    afterChoice(src, switched)
     SendChatMessage(src, ('You are now [ffffff]%s %s[-].'):format(c.firstname, c.lastname))
 end)
 
@@ -253,6 +394,7 @@ RegisterNetEvent('orp-identity:delete', function(slot)
     end
     reset(entry.id)
     DeletePlayerData(entry.id, 'look')
+    if Kits.AgainAfterDelete == true then DeletePlayerData(entry.id, KIT_KEY) end
     local ok, err = core:DeleteCharacterSlot(src, slot)
     if not ok then return answer(src, 'delete', { ok = false, error = err }) end
 
@@ -264,6 +406,8 @@ AddEventHandler('playerDropped', function(player)
     chosen[player.source] = nil
     screenOpen[player.source] = nil
     lastSwitch[player.source] = nil
+    pendingKit[player.source] = nil
+    kitFallback[player.source] = nil
 end)
 
 RegisterNetEvent('orp-identity:closed', function()
@@ -271,6 +415,7 @@ RegisterNetEvent('orp-identity:closed', function()
     if not screenOpen[src] or not chosen[src] then return end
     screenOpen[src] = nil
     hold(src, false)
+    safe(src, false)
 end)
 
 RegisterNetEvent('orp-identity:menu', function()
@@ -344,3 +489,20 @@ exports('Register', register)
 exports('ResetIdentity', reset)
 exports('CheckName', function(s) return checkName(s, 'name') end)
 exports('CheckDateOfBirth', checkDob)
+exports('GetStarterKits', function() return packList end)
+exports('GetStarterKit', function(player) return kitRecord(idOf(player)) end)
+exports('ResetStarterKit', function(player)
+    local id = idOf(player)
+    if not id then return false, 'unknown player' end
+    DeletePlayerData(id, KIT_KEY)
+    log(('starter kit of %s reset'):format(id))
+    return true
+end)
+exports('ChooseStarterKit', function(player, packId)
+    local id = idOf(player)
+    if not id or not packsById[packId] then return false, 'no such pack' end
+    local r = kitRecord(id)
+    if type(r) == 'table' and packsById[r.pack] then return false, 'this character already has a starter kit' end
+    SetPlayerData(id, KIT_KEY, { pack = packId, chosenAt = os.time(), given = false })
+    return true
+end)

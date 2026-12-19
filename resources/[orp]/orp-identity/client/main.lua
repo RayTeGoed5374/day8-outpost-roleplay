@@ -44,8 +44,59 @@ local function close()
     SetNuiFocus(false, false)
 end
 
+local infoCache = {}
+
+local function itemInfo(name)
+    local hit = infoCache[name]
+    if hit == nil then
+        local get = rawget(_G, 'GetItemInfo')
+        local ok, r = pcall(function() return get and get(name) end)
+        hit = ok and r or false
+        infoCache[name] = hit
+    end
+    return hit or nil
+end
+
+local function describeKits(kits)
+    if type(kits) ~= 'table' or type(kits.packs) ~= 'table' then return nil end
+    local packs = {}
+    for _, p in ipairs(kits.packs) do
+        local items = {}
+        for _, it in ipairs(p.items or {}) do
+            local info = itemInfo(it.name)
+            items[#items + 1] = {
+                name = it.name, count = it.count,
+                quality = (info and info.quality) and (it.quality or 1) or nil,
+                label = info and info.label or it.name, icon = info and info.icon or it.name,
+                description = info and info.description or nil, group = info and info.group or nil,
+                stack = info and info.stack or nil, unknown = info == nil and rawget(_G, 'GetItemInfo') ~= nil or nil,
+            }
+        end
+        packs[#packs + 1] = { id = p.id, label = p.label, description = p.description, suits = p.suits, money = p.money, items = items }
+    end
+    return { packs = packs, claimed = kits.claimed or {} }
+end
+
+RegisterNetEvent('orp-identity:kit', function(pack)
+    if type(pack) ~= 'table' or type(pack.items) ~= 'table' then return end
+    local add = rawget(_G, 'AddLocalItem')
+    local failed = {}
+    for i, it in ipairs(pack.items) do
+        local ok = false
+        if add then
+            local fine, r = pcall(add, it.name, it.count, it.quality)
+            ok = fine and r == true
+        end
+        if not ok then failed[#failed + 1] = i end
+    end
+    TriggerServerEvent('orp-identity:kitFallback', failed)
+    local money = (tonumber(pack.money) or 0) > 0 and (' and $%d cash'):format(pack.money) or ''
+    Notify(('Your %s starter kit is in your backpack%s.'):format(pack.label or '', money), { type = 'success', seconds = 6 })
+end)
+
 RegisterNetEvent('orp-identity:open', function(payload)
     open = true
+    payload.kits = describeKits(payload.kits)
     TriggerEvent('orp:characterSelecting')
     mustChoose = payload.mustChoose == true
     remember(payload.slots)

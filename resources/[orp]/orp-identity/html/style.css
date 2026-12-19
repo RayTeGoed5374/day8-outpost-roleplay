@@ -187,3 +187,39 @@
 .app.live-model .slot.empty { justify-content: flex-start; }
 .app.live-model .select-foot { width: 27rem; }
 .app.live-model #play { width: 100%; min-width: 0; }
+
+/* ---- starter kit: the same slots, icons, counts and quality stripe as orp-inventory ---- */
+.kit-head { margin-bottom: 0.7rem; }
+.kits { display: flex; flex-direction: column; gap: 0.7rem; margin-bottom: 1.1rem; }
+.kit { padding: 0.85rem 0.95rem 0.95rem; background: rgba(255, 255, 255, 0.025); border: 1px solid var(--orp-line-strong); border-radius: var(--orp-radius-sm); cursor: pointer; transition: border-color 0.15s, background 0.15s; animation: orp-rise 0.25s var(--orp-ease) both; }
+.kit:hover { border-color: var(--orp-muted); }
+.kit:focus-visible { outline: 2px solid var(--orp-accent); outline-offset: 2px; }
+.kit.is-picked { border-color: var(--orp-accent); background: var(--orp-accent-soft); box-shadow: inset 0 0 0 1px var(--orp-accent); }
+.kit-top { display: flex; align-items: center; gap: 0.75rem; }
+.kit-radio { flex: none; width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2px solid var(--orp-line-strong); transition: border-color 0.15s, box-shadow 0.15s; }
+.kit.is-picked .kit-radio { border-color: var(--orp-accent); box-shadow: inset 0 0 0 3px var(--orp-panel-2), inset 0 0 0 8px var(--orp-accent); }
+.kit-title { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.7rem; }
+.kit-title b { font-size: 1.05rem; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; }
+.kit-suits { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.kit-tag { padding: 0.08rem 0.45rem; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--orp-muted); border: 1px solid var(--orp-line-strong); border-radius: 999px; }
+.kit-money { flex: none; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
+.kit-money b { font-size: 0.98rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--orp-ok, #7bd88f); }
+.kit-money span { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--orp-faint); }
+.kit-desc { margin: 0.45rem 0 0.7rem 1.85rem; font-size: 0.82rem; line-height: 1.45; color: var(--orp-muted); }
+.kit-items { display: grid; grid-template-columns: repeat(auto-fill, 3.9rem); gap: 2px; margin-left: 1.85rem; padding: 2px; background: rgba(255, 255, 255, 0.04); width: max-content; max-width: calc(100% - 1.85rem); }
+.kit-slot { width: 3.9rem; height: 3.9rem; border-color: transparent; border-radius: 0; cursor: help; }
+.kit-slot:hover { border-color: var(--orp-line-strong); background: #1d1d1f; }
+.kit-slot[data-q]:not([data-q="0"]) { background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--q) 26%, transparent), transparent 70%), var(--orp-slot); }
+.kit-slot img { position: absolute; inset: 12%; width: 76%; height: 76%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
+.kit-slot .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0.25rem; font-size: 0.62rem; color: var(--orp-muted); line-height: 1.1; overflow: hidden; word-break: break-word; }
+.kit-slot .cnt { position: absolute; right: 0.3rem; bottom: 0.1rem; font-size: 0.9rem; font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #000; }
+
+#tip {
+  position: fixed; display: none; pointer-events: none; z-index: 60; max-width: 20rem;
+  background: rgba(16, 16, 17, 0.97); border: 1px solid var(--orp-line-strong); border-top: 2px solid var(--orp-accent); padding: 0.6rem 0.8rem;
+  box-shadow: var(--orp-shadow);
+}
+#tip h3 { margin: 0 0 0.2rem; font-size: 1.05rem; font-weight: 700; text-transform: uppercase; }
+#tip .meta { font-size: 0.85rem; color: var(--orp-muted); display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; margin-bottom: 0.35rem; font-variant-numeric: tabular-nums; }
+#tip .meta .q { font-weight: 700; }
+#tip p { margin: 0; white-space: pre-line; font-size: 0.85rem; color: #c8c8c8; line-height: 1.35; font-weight: 500; }
