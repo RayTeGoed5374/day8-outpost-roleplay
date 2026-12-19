@@ -65,6 +65,10 @@ local function applyCargoWeightToTrain(trainId, weightKg, cargoItem, units)
     end
 end
 
+function Railways.clearTrainFreight(trainId)
+    applyCargoWeightToTrain(trainId, 0, nil, 0)
+end
+
 function Railways.registerStationMarkers()
     local radius = Config.StationTrackRadius or 18.0
     for _, st in ipairs(Config.Stations or {}) do

@@ -445,7 +445,7 @@ exports('CancelFreightContract', function(contractId)
     local c = Railways.contracts[tonumber(contractId)]
     if not c then return false end
     if c.status == 'active' and c.trainId then
-        SetTrainCargo(c.trainId, 1, 0)
+        Railways.clearTrainFreight(c.trainId)
     end
     Railways.contracts[c.id] = nil
     Railways.markDirty('contracts')
