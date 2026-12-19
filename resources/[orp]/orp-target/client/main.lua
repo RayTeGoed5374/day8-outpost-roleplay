@@ -36,9 +36,18 @@ local function openMenu(title, subtitle, list, hit)
     entries = list
     activeHit = hit
     local payload = {}
+    local itemInfo = rawget(_G, 'GetItemInfo')
     for i, e in ipairs(list) do
+        local label, iconItem = e.label, nil
+        if type(e.item) == 'string' and itemInfo then
+            local ok, info = pcall(itemInfo, e.item)
+            if ok and type(info) == 'table' then
+                if not label or label == e.item then label = info.label or label end
+                iconItem = info.icon or e.item
+            end
+        end
         payload[i] = {
-            index = i, label = e.label, description = e.description, right = e.right, icon = e.icon,
+            index = i, label = label, description = e.description, right = e.right, icon = e.icon, iconItem = iconItem,
             header = e.header, disabled = e.disabled, confirm = e.confirm, inputs = e.inputs,
         }
     end

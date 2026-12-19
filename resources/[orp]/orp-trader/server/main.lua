@@ -311,7 +311,80 @@ local function here(source, kind)
     return nil
 end
 
+local function targetUp()
+    local ok, r = pcall(function() return exports['orp-target']:IsReady() end)
+    return ok and r == true
+end
+
+local function shopMenu(source, s)
+    if not targetUp() then return false end
+    local id = charId(source)
+    local black = blackOnly(s)
+    local items = {}
+    if s.kind ~= 'buyer' then
+        local st, deal = stock(s.id), dealOf(s)
+        items[#items + 1] = { header = true, label = 'Buy' }
+        for i, e in ipairs(s.entries) do
+            local n = st[e.item] or 0
+            local need = s.license and s.license[e.catalog]
+            local hasLic = not need or (id and core:HasLicense(id, need))
+            local notes = {}
+            notes[#notes + 1] = n > 0 and (n .. ' in stock') or 'sold out'
+            if e.item == deal then notes[#notes + 1] = 'deal of the day' end
+            if need then notes[#notes + 1] = need .. ' licence' .. (hasLic and '' or ' needed') end
+            local inputs = { { name = 'count', label = 'How many', type = 'number', min = 1, max = math.max(1, math.min(n, Config.MaxPerPurchase)), default = 1 } }
+            if not black then
+                inputs[2] = { name = 'pay', label = 'Pay with', type = 'select', options = {
+                    { value = 'auto', label = 'Cash, else bank' }, { value = 'cash', label = 'Cash' }, { value = 'bank', label = 'Bank' } } }
+            end
+            items[#items + 1] = { item = e.item, label = e.item, right = cur(unitPrice(s, e, n, id), black),
+                description = table.concat(notes, ', '), disabled = (n < 1 or not hasLic) or nil,
+                command = black and ('buy %d {count}'):format(i) or ('buy %d {count} {pay}'):format(i), inputs = inputs }
+        end
+    end
+    local function open(extra)
+        for _, it in ipairs(extra or {}) do items[#items + 1] = it end
+        if s.robbable then
+            items[#items + 1] = { header = true, label = 'Other' }
+            items[#items + 1] = { label = 'Rob the store', icon = '!', command = 'robstore',
+                description = 'The police get an alarm', confirm = 'Rob ' .. s.label .. '?' }
+        end
+        local _, parts = discountFor(id, s, nil)
+        local tier, spent = repTier(id, s.id)
+        local sub = #parts > 0 and table.concat(parts, ', ')
+            or (not tier and Config.Reputation[1] and ('Spend %s more for %s'):format(cur(Config.Reputation[1].spent - spent), Config.Reputation[1].label))
+            or nil
+        if s.kind == 'buyer' and s.job then sub = 'Buys from ' .. s.job .. 's' end
+        pcall(function() exports['orp-target']:OpenMenu(source, { title = s.label, subtitle = sub, items = items }) end)
+    end
+    if black or not next(s.buysIndex) then open() return true end
+    GetInventory(source, function(list)
+        local carried = {}
+        for _, it in ipairs(list or {}) do
+            if it.name and (it.count or 0) > 0 then carried[it.name] = (carried[it.name] or 0) + it.count end
+        end
+        local extra, names = {}, {}
+        for item in pairs(s.buysIndex) do if carried[item] then names[#names + 1] = item end end
+        table.sort(names)
+        if #names > 0 then extra[1] = { header = true, label = 'Sell' } end
+        for _, item in ipairs(names) do
+            local ok, q = quoteSell(id, s.id, item, 1)
+            local c = math.min(carried[item], Config.MaxPerSale)
+            extra[#extra + 1] = { item = item, label = item, right = ok and (cur(q.unit) .. ' each') or '-',
+                description = ok and ('You carry %d'):format(carried[item]) or tostring(q), disabled = not ok or nil,
+                command = ('sell %s {count}'):format(item),
+                inputs = { { name = 'count', label = 'How many', type = 'number', min = 1, max = c, default = c } } }
+        end
+        if #names == 0 and s.kind == 'buyer' then
+            extra[1] = { label = 'You carry nothing they buy', disabled = true }
+        end
+        open(extra)
+    end)
+    return true
+end
+
 local function showMenu(source, s)
+    if shopMenu(source, s) then return end
     local id = charId(source)
     if s.kind == 'buyer' then
         local items = {}

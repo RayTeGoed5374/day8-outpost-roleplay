@@ -31,6 +31,9 @@
     width: 1.6rem; height: 1.6rem; display: grid; place-items: center; font-size: 0.85rem; font-weight: 700;
     color: var(--orp-muted); background: var(--orp-slot); border: 1px solid var(--orp-line); border-radius: var(--orp-radius-sm);
   }
+  .ico.img { width: 2.2rem; height: 2.2rem; background: var(--orp-slot); }
+  .ico img { width: 100%; height: 100%; object-fit: contain; }
+  .opt:has(.ico.img) { grid-template-columns: 2.2rem 1fr auto; }
   .txt { min-width: 0; }
   .desc { display: block; margin-top: 0.1rem; font-size: 0.82rem; font-weight: 500; color: var(--orp-faint); }
   .opt.ask .desc { color: #ffb4b4; }
@@ -76,6 +79,27 @@
     if (cls) e.className = cls;
     if (text != null) e.textContent = text;
     return e;
+  }
+
+  const icons = {};
+  function paintIcons() {
+    listEl.querySelectorAll('.ico[data-item]').forEach((e) => {
+      const src = icons[e.dataset.item];
+      if (src && !e.firstChild) { const img = el('img'); img.src = src; img.alt = ''; e.appendChild(img); }
+    });
+  }
+  function loadIcons(names) {
+    const missing = [...new Set(names.filter((n) => n && !(n in icons)))];
+    paintIcons();
+    if (!missing.length) return;
+    missing.forEach((n) => { icons[n] = null; });
+    const ask = (list) => fetch('https://orp-target/__day8_icons', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ icons: list })
+    }).then((r) => r.json()).then((r) => {
+      if (r && r.icons) { Object.assign(icons, r.icons); paintIcons(); }
+      if (r && Array.isArray(r.more) && r.more.length) ask(r.more);
+    }).catch(() => {});
+    ask(missing);
   }
 
   function selectable(i) { const o = items[i]; return o && !o.header && !o.disabled; }
@@ -196,6 +220,7 @@
     buttons = [];
     sel = -1; asking = -1; formOpen = null;
     let n = 0;
+    const wanted = [];
     items.forEach((o, i) => {
       if (o.header) {
         const h = el('div', 'hdr orp-section', o.label);
@@ -208,7 +233,8 @@
       b.setAttribute('role', 'menuitem');
       let k = '';
       if (!o.disabled) { n++; if (n <= 9) { k = String(n); b.dataset.n = k; } }
-      const ico = el('span', 'ico', o.icon || k);
+      const ico = el('span', 'ico', o.iconItem ? '' : (o.icon || k));
+      if (o.iconItem) { ico.dataset.item = o.iconItem; ico.classList.add('img'); wanted.push(o.iconItem); }
       const txt = el('span', 'txt', o.label || 'Option');
       const desc = el('span', 'desc', o.description || '');
       desc.hidden = !o.description;
@@ -220,6 +246,7 @@
       listEl.appendChild(b);
       buttons[i] = b;
     });
+    loadIcons(wanted);
     wrap.classList.add('open');
     const first = items.findIndex((_, i) => selectable(i));
     if (first >= 0) setSel(first);

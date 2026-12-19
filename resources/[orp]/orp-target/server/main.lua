@@ -58,6 +58,7 @@ local function cleanItem(it)
         disabled = it.disabled == true or nil,
         confirm = it.confirm == true and 'Are you sure?' or str(it.confirm, 120),
         command = cmd,
+        item = type(it.item) == 'string' and it.item:match('^[%w_%-%.]+$') and #it.item <= 80 and it.item or nil,
     }
     local list = it.inputs
     if type(it.input) == 'table' then list = { it.input } end
@@ -91,7 +92,7 @@ local function commandAllowed(set, command)
 end
 
 local function openMenu(source, menu)
-    if type(source) ~= 'number' or type(menu) ~= 'table' or not GetPlayer(source) then return false end
+    if type(source) ~= 'number' or source <= 0 or type(menu) ~= 'table' or not GetPlayer(source) then return false end
     local allowed = menu.checkCommands ~= false and allowedCommands(source) or nil
     local items = {}
     for _, it in ipairs(type(menu.items) == 'table' and menu.items or {}) do
@@ -224,8 +225,9 @@ AddEventHandler('playerDropped', function(player)
 end)
 
 exports('OpenMenu', openMenu)
+exports('IsReady', function() return true end)
 exports('CloseMenu', function(source)
-    if type(source) ~= 'number' then return false end
+    if type(source) ~= 'number' or source <= 0 then return false end
     TriggerClientEvent('orp-target:closeMenu', source)
     return true
 end)
