@@ -19,7 +19,7 @@
 -- Options whose command does not exist on the server (resource not started) or that the player may
 -- not use (aces) are left out automatically.
 Config = {
-    Key = 'LMENU',         -- Left Alt (FiveM key name)
+    Key = 'LMENU',         -- Left Alt
     MaxDistance = 4.0,     -- default raycast distance in metres
     PlayerReach = 4.0,     -- how close you must be to a player for the player options
     VehicleReach = 6.0,    -- how close you must be to a vehicle for the vehicle options
