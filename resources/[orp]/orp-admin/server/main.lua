@@ -1,13 +1,85 @@
 local lastReport = {}
+local pendingDeliveries = {}
+local deliverySeq = 0
+local safePlayers = {}
 
-local function log(category, message) print(message); TriggerEvent('orp:log', category, message, {}) end
+local COMMON_NEGATIVE_BUFFS = {
+    'buffInjuryBleeding',
+    'buffInjuryBleedingOne',
+    'buffInjuryBleedingTwo',
+    'buffLaceration',
+    'buffInjuryAbrasion',
+    'buffInjuryAbrasionTreated',
+    'buffInjuryStunned01',
+    'buffInjuryStunned02',
+    'buffInjuryStunned03',
+    'buffInjuryConcussion',
+    'buffLegSprained',
+    'buffLegBroken',
+    'buffArmSprained',
+    'buffArmBroken',
+    'buffFatigued',
+    'buffInfectionCatch',
+    'buffInfectionMain',
+    'buffDysenteryCatchFood',
+    'buffDysenteryCatchDrink',
+    'buffDysenteryMain',
+    'buffIllFoodPoisoning01',
+    'buffIllFoodPoisoning02',
+    'buffIsOnFire',
+    'buffRadiationPool',
+    'buffNearDeathTrauma',
+}
+
+local function staffAce() return Config.StaffAce or 'orp.staff' end
+local function adminAce() return Config.AdminAce or 'orp.admin' end
+local function spawnAce() return Config.SpawnAce or 'orp.admin' end
+
+local function log(category, message, meta)
+    print(message)
+    TriggerEvent('orp:log', category, message, type(meta) == 'table' and meta or {})
+end
+
 local function reply(source, text) SendChatMessage(source, text) end
-local function isStaff(source) return IsPlayerAceAllowed(source, 'orp.staff') or IsPlayerAceAllowed(source, 'orp.admin') end
-local function name(source) local p = GetPlayer(source); return p and p.name or ('#' .. tostring(source)) end
+
+local function notify(source, text, kind)
+    if type(source) ~= 'number' or source <= 0 then return end
+    local ok = pcall(function() exports['orp-core']:Notify(source, text, kind or 'info') end)
+    if not ok then
+        local fn = rawget(_G, 'Notify')
+        if type(fn) == 'function' then
+            pcall(fn, source, text, { type = kind or 'info' })
+        else
+            SendChatMessage(source, text)
+        end
+    end
+end
+
+local function isAdmin(source)
+    if source == 0 then return true end
+    return IsPlayerAceAllowed(source, adminAce())
+end
+
+local function isStaff(source)
+    if source == 0 then return true end
+    return IsPlayerAceAllowed(source, staffAce()) or IsPlayerAceAllowed(source, adminAce())
+end
+
+local function canSpawn(source)
+    if source == 0 then return true end
+    return IsPlayerAceAllowed(source, spawnAce()) or IsPlayerAceAllowed(source, adminAce())
+end
+
+local function name(source)
+    local p = GetPlayer(source)
+    return p and p.name or ('#' .. tostring(source))
+end
 
 local function staffOnline()
     local list = {}
-    for _, s in ipairs(GetPlayers()) do if isStaff(s) then list[#list + 1] = s end end
+    for _, s in ipairs(GetPlayers()) do
+        if isStaff(s) then list[#list + 1] = s end
+    end
     return list
 end
 
@@ -21,11 +93,43 @@ local function joinArgs(args, from)
     return table.concat(parts, ' ')
 end
 
+local function coreExport()
+    local ok, c = pcall(function() return exports['orp-core'] end)
+    if ok and c then return c end
+    return nil
+end
+
+local function healthExport()
+    local ok, h = pcall(function() return exports['orp-health'] end)
+    if ok and h then return h end
+    return nil
+end
+
+local function weatherExport()
+    local ok, w = pcall(function() return exports['d8-weather'] end)
+    if ok and w then return w end
+    return nil
+end
+
+local function isPlayerSafe(source)
+    local fn = rawget(_G, 'IsPlayerSafe')
+    if type(fn) == 'function' then
+        local ok, v = pcall(fn, source)
+        if ok and type(v) == 'boolean' then return v end
+    end
+    return safePlayers[source] == true
+end
+
 local function addReport(source, text)
     local id
     local online = type(source) == 'number' and source > 0 and GetPlayer(source) ~= nil
-    local entry = { source = online and source or 0, steamId = online and GetPlayerSteamId(source) or nil,
-                    name = online and name(source) or 'console', text = text, time = os.time() }
+    local entry = {
+        source = online and source or 0,
+        steamId = online and GetPlayerSteamId(source) or nil,
+        name = online and name(source) or 'console',
+        text = text,
+        time = os.time(),
+    }
     UpdateResourceKvp('reports', function(r)
         r = r or { next = 1, open = {} }
         id = r.next
@@ -39,6 +143,23 @@ local function addReport(source, text)
         return r
     end)
     return id
+end
+
+local function claimReport(id, staffSource)
+    local claimed
+    local staffName = name(staffSource)
+    UpdateResourceKvp('reports', function(r)
+        r = r or { next = 1, open = {} }
+        local rep = r.open[tostring(id)]
+        if rep then
+            rep.claimedBy = staffSource
+            rep.claimedName = staffName
+            rep.claimedAt = os.time()
+            claimed = rep
+        end
+        return r
+    end)
+    return claimed
 end
 
 local function closeReport(id)
@@ -59,6 +180,282 @@ local function openReports()
     table.sort(list, function(a, b) return a.id < b.id end)
     return list
 end
+
+local function reportListForUi()
+    local list = openReports()
+    local out = {}
+    for _, r in ipairs(list) do
+        local online = type(r.source) == 'number' and r.source > 0 and GetPlayer(r.source) ~= nil
+        if online and r.steamId and GetPlayerSteamId(r.source) ~= r.steamId then
+            online = false
+        end
+        out[#out + 1] = {
+            id = r.id,
+            source = r.source,
+            name = r.name,
+            text = r.text,
+            time = r.time,
+            online = online,
+            claimedName = r.claimedName,
+        }
+    end
+    return out
+end
+
+local function playerListForUi()
+    local c = coreExport()
+    local out = {}
+    for _, s in ipairs(GetPlayers()) do
+        local p = GetPlayer(s)
+        local charName, jobId, jobLabel, grade, gradeLabel, cash, bank = nil, 'unemployed', 'Unemployed', 0, '', 0, 0
+        if c then
+            local okC, ch = pcall(function() return c:GetCharacter(s) end)
+            if okC and type(ch) == 'table' then
+                charName = ch.name
+                if type(ch.accounts) == 'table' then
+                    cash = tonumber(ch.accounts.cash) or 0
+                    bank = tonumber(ch.accounts.bank) or 0
+                end
+            end
+            local okJ, j = pcall(function() return c:GetJob(s) end)
+            if okJ and type(j) == 'table' then
+                jobId = j.name or jobId
+                jobLabel = j.label or jobId
+                grade = tonumber(j.grade) or 0
+                gradeLabel = j.gradeLabel or ''
+            end
+        end
+        out[#out + 1] = {
+            source = s,
+            steamName = p and p.name or ('#' .. tostring(s)),
+            charName = charName or (p and p.name) or ('#' .. tostring(s)),
+            steamId = GetPlayerSteamId(s) or '',
+            job = jobId,
+            jobLabel = jobLabel,
+            grade = grade,
+            gradeLabel = gradeLabel,
+            cash = cash,
+            bank = bank,
+            isStaff = isStaff(s),
+        }
+    end
+    table.sort(out, function(a, b) return a.source < b.source end)
+    return out
+end
+
+local function jobListForUi()
+    local c = coreExport()
+    local out = {}
+    if not c then return out end
+    local ok, jobs = pcall(function() return c:GetJobs() end)
+    if not ok or type(jobs) ~= 'table' then return out end
+    for id, def in pairs(jobs) do
+        local grades = {}
+        if type(def.grades) == 'table' then
+            for g, gdef in pairs(def.grades) do
+                local gn = tonumber(g)
+                if gn ~= nil then
+                    grades[#grades + 1] = {
+                        grade = gn,
+                        label = type(gdef) == 'table' and (gdef.label or ('Grade ' .. tostring(gn))) or tostring(gdef),
+                    }
+                end
+            end
+            table.sort(grades, function(a, b) return a.grade < b.grade end)
+        end
+        out[#out + 1] = {
+            id = id,
+            label = def.label or id,
+            grades = grades,
+        }
+    end
+    table.sort(out, function(a, b) return a.label < b.label end)
+    return out
+end
+
+local function weatherInfoForUi()
+    local w = weatherExport()
+    local presets = {}
+    if w then
+        local okP, list = pcall(function()
+            if type(w.GetPresets) == 'function' then return w:GetPresets() end
+            return nil
+        end)
+        if okP and type(list) == 'table' and #list > 0 then
+            for _, p in ipairs(list) do
+                presets[#presets + 1] = type(p) == 'table' and tostring(p.id or p.name or '') or tostring(p)
+            end
+        end
+    end
+    if #presets == 0 then
+        for _, p in ipairs(Config.WeatherPresets or { 'clear', 'cloudy', 'rain', 'storm', 'fog', 'snow', 'bloodmoon' }) do
+            presets[#presets + 1] = tostring(p)
+        end
+    end
+    return {
+        available = w ~= nil,
+        presets = presets,
+    }
+end
+
+local function buildPanelState(source, requestedTab)
+    local perms = {
+        staff = isStaff(source),
+        admin = isAdmin(source),
+        spawn = canSpawn(source),
+    }
+    local tab = requestedTab
+    if tab ~= 'creative' and tab ~= 'players' and tab ~= 'reports' and tab ~= 'tools' then
+        tab = perms.spawn and 'creative' or 'players'
+    end
+    if tab == 'creative' and not perms.spawn then
+        tab = 'players'
+    end
+    return {
+        tab = tab,
+        selfId = source,
+        perms = perms,
+        players = playerListForUi(),
+        reports = reportListForUi(),
+        jobs = jobListForUi(),
+        weather = weatherInfoForUi(),
+        selfSafe = isPlayerSafe(source),
+        config = {
+            pageSize = math.max(12, math.min(200, tonumber(Config.PageSize) or 72)),
+            maxSpawnCount = math.max(1, tonumber(Config.MaxSpawnCount) or 10000),
+            defaultBanDuration = Config.DefaultBanDuration or '7d',
+        },
+    }
+end
+
+local function sendPanelOpen(source, requestedTab)
+    if type(source) ~= 'number' or source <= 0 or not GetPlayer(source) then return end
+    if not isStaff(source) and not canSpawn(source) then
+        notify(source, 'You do not have permission to open the admin menu.', 'error')
+        return
+    end
+    TriggerClientEvent('orp-admin:open', source, buildPanelState(source, requestedTab))
+end
+
+local function sendPanelState(source)
+    if type(source) ~= 'number' or source <= 0 or not GetPlayer(source) then return end
+    if not isStaff(source) and not canSpawn(source) then return end
+    TriggerClientEvent('orp-admin:state', source, buildPanelState(source))
+end
+
+local function sendActionResult(source, ok, message)
+    if type(source) ~= 'number' or source <= 0 or not GetPlayer(source) then return end
+    TriggerClientEvent('orp-admin:actionResult', source, { ok = ok == true, message = tostring(message or '') })
+end
+
+local function spawnItemForPlayer(adminSource, targetId, itemName, count, quality)
+    if not canSpawn(adminSource) then
+        return false, 'You do not have permission to spawn items.'
+    end
+    local target = tonumber(targetId) or 0
+    if target == 0 then target = adminSource end
+    if target <= 0 or not GetPlayer(target) then
+        return false, 'Target player is not online.'
+    end
+    if type(itemName) ~= 'string' or itemName == '' or #itemName > 128 or not itemName:match('^[%w_%-.:]+$') then
+        return false, 'Invalid item name.'
+    end
+    local maxCount = math.max(1, tonumber(Config.MaxSpawnCount) or 10000)
+    local qty = math.floor(tonumber(count) or 1)
+    if qty < 1 or qty > maxCount then
+        return false, ('Count must be between 1 and %d.'):format(maxCount)
+    end
+    local qual = math.floor(tonumber(quality) or 0)
+    if qual < 0 then qual = 0 end
+    if qual > 6 then qual = 6 end
+
+    deliverySeq = deliverySeq + 1
+    local token = ('adm_%d_%d_%d'):format(os.time(), adminSource, deliverySeq)
+    local entry = {
+        token = token,
+        target = target,
+        admin = adminSource,
+        item = itemName,
+        count = qty,
+        quality = qual,
+        done = false,
+    }
+    pendingDeliveries[token] = entry
+
+    TriggerClientEvent('orp-admin:deliverItem', target, token, itemName, qty, qual)
+
+    local timeoutMs = math.max(500, tonumber(Config.DeliveryFallbackMs) or 3500)
+    SetTimeout(timeoutMs, function()
+        local cur = pendingDeliveries[token]
+        if not cur or cur.done then return end
+        cur.done = true
+        pendingDeliveries[token] = nil
+        if GetPlayer(cur.target) then
+            local ok, err = GiveItem(cur.target, cur.item, cur.count, cur.quality > 0 and cur.quality or nil)
+            if not ok then
+                print(('orp-admin fallback GiveItem failed (%s x%d -> #%d): %s'):format(cur.item, cur.count, cur.target, tostring(err)))
+            end
+        end
+    end)
+
+    local targetName = name(target)
+    local adminName = adminSource == 0 and 'console' or name(adminSource)
+    local qText = qual > 0 and (' (Q' .. tostring(qual) .. ')') or ''
+    log('admin', ('%s spawned %dx %s%s for %s (#%d)'):format(adminName, qty, itemName, qText, targetName, target), {
+        admin = adminSource,
+        target = target,
+        item = itemName,
+        count = qty,
+        quality = qual,
+    })
+
+    if target ~= adminSource then
+        notify(target, ('Staff gave you %dx %s%s.'):format(qty, itemName, qText), 'info')
+    end
+    return true, ('Spawned %dx %s%s for %s.'):format(qty, itemName, qText, targetName)
+end
+
+local function healTarget(adminSource, targetId)
+    local target = tonumber(targetId) or 0
+    if target == 0 then target = adminSource end
+    if target <= 0 or not GetPlayer(target) then return false, 'Target player is not online.' end
+
+    TriggerClientEvent('orp-admin:clientHeal', target)
+
+    local removeBuff = rawget(_G, 'RemovePlayerBuff')
+    if type(removeBuff) == 'function' then
+        for _, buff in ipairs(COMMON_NEGATIVE_BUFFS) do
+            pcall(removeBuff, target, buff)
+        end
+    end
+
+    local revive = rawget(_G, 'RevivePlayer')
+    if type(revive) == 'function' then
+        pcall(revive, target)
+    end
+
+    local h = healthExport()
+    if h then
+        local okList, conds = pcall(function() return h:GetConditions(target) end)
+        if okList and type(conds) == 'table' then
+            for _, cond in ipairs(conds) do
+                local cname = type(cond) == 'table' and (cond.name or cond.id) or tostring(cond)
+                if cname and cname ~= '' then
+                    pcall(function() h:CureCondition(target, cname) end)
+                end
+            end
+        end
+    end
+
+    log('admin', ('%s healed %s (#%d)'):format(name(adminSource), name(target), target))
+    if target ~= adminSource then
+        notify(target, 'You were healed by staff.', 'success')
+    end
+    return true, ('Healed %s.'):format(name(target))
+end
+
+local DURATION = { ['permanent'] = true }
+local function isDuration(s) return type(s) == 'string' and (DURATION[s] or s:match('^%d+[mhdw]$') ~= nil) end
 
 RegisterCommand('report', function(source, args)
     local text = joinArgs(args, 1):sub(1, Config.MaxReportLength)
@@ -93,7 +490,7 @@ RegisterCommand('closereport', function(source, args)
     if not r then return reply(source, ('No open report #%d.'):format(id)) end
     local note = joinArgs(args, 2)
     reply(source, ('Report #%d closed.'):format(id))
-    if type(r.source) == "number" and r.source > 0 and GetPlayer(r.source) and GetPlayerSteamId(r.source) == r.steamId then
+    if type(r.source) == 'number' and r.source > 0 and GetPlayer(r.source) and GetPlayerSteamId(r.source) == r.steamId then
         reply(r.source, ('Your report #%d was handled by %s.%s'):format(id, name(source), note ~= '' and (' ' .. note) or ''))
     end
     log('admin', ('%s closed report #%d%s'):format(name(source), id, note ~= '' and (': ' .. note) or ''))
@@ -124,9 +521,6 @@ RegisterCommand('kick', function(source, args)
     reply(source, ('%s kicked.'):format(who))
     log('admin', ('%s kicked %s: %s'):format(name(source), who, reason))
 end, { ace = 'orp.staff', help = 'Kicks a player', params = { { name = 'id' }, { name = 'reason' } } })
-
-local DURATION = { ['permanent'] = true }
-local function isDuration(s) return s and (DURATION[s] or s:match('^%d+[mhdw]$')) end
 
 RegisterCommand('ban', function(source, args)
     local target = tonumber(args[1])
@@ -159,14 +553,365 @@ RegisterCommand('bans', function(source)
     reply(source, ('%d bans in total.'):format(#bans))
 end, { ace = 'orp.admin', help = 'Shows the last bans' })
 
+local function openCreativeCmd(source)
+    if source == 0 then return reply(source, 'This command is in-game only.') end
+    if not canSpawn(source) then return notify(source, 'You do not have permission to open the Creative Menu.', 'error') end
+    sendPanelOpen(source, 'creative')
+end
+
+RegisterCommand('items', openCreativeCmd, { ace = spawnAce(), help = 'Opens the Creative Item Spawn Menu' })
+RegisterCommand('spawnmenu', openCreativeCmd, { ace = spawnAce(), help = 'Opens the Creative Item Spawn Menu' })
+RegisterCommand('cm', openCreativeCmd, { ace = spawnAce(), help = 'Opens the Creative Item Spawn Menu' })
+
+RegisterCommand('admin', function(source, args)
+    if source == 0 then return reply(source, 'This command is in-game only.') end
+    if not isStaff(source) and not canSpawn(source) then
+        return notify(source, 'You do not have permission to open the Staff Panel.', 'error')
+    end
+    local arg = type(args[1]) == 'string' and args[1]:lower() or ''
+    local tab = 'players'
+    if arg == 'items' or arg == 'cm' or arg == 'creative' then
+        tab = 'creative'
+    elseif arg == 'reports' then
+        tab = 'reports'
+    elseif arg == 'tools' then
+        tab = 'tools'
+    end
+    sendPanelOpen(source, tab)
+end, { ace = staffAce(), help = 'Opens the ORP Staff Panel', params = { { name = 'tab', help = 'players, reports, tools or creative' } } })
+
+RegisterNetEvent('orp-admin:requestOpen', {
+    rate = 4,
+    burst = 6,
+    maxBytes = 128,
+    args = { 'string?' },
+}, function(tab)
+    local source = source
+    sendPanelOpen(source, tab)
+end)
+
+RegisterNetEvent('orp-admin:requestRefresh', {
+    rate = 4,
+    burst = 8,
+    maxBytes = 64,
+    args = {},
+}, function()
+    local source = source
+    sendPanelState(source)
+end)
+
+RegisterNetEvent('orp-admin:requestFallbackCatalog', {
+    rate = 2,
+    burst = 3,
+    maxBytes = 64,
+    args = {},
+}, function()
+    local source = source
+    if not canSpawn(source) then return end
+    TriggerClientEvent('orp-admin:fallbackCatalog', source, AdminFallback.getCatalog())
+end)
+
+RegisterNetEvent('orp-admin:spawnItem', {
+    rate = 10,
+    burst = 20,
+    maxBytes = 512,
+    args = { 'number', 'string', 'number', 'number?' },
+}, function(targetId, itemName, count, quality)
+    local source = source
+    local ok, msg = spawnItemForPlayer(source, targetId, itemName, count, quality)
+    sendActionResult(source, ok, msg)
+end)
+
+RegisterNetEvent('orp-admin:deliverAck', {
+    rate = 15,
+    burst = 30,
+    maxBytes = 256,
+    args = { 'string', 'boolean' },
+}, function(token, delivered)
+    local source = source
+    local entry = pendingDeliveries[token]
+    if not entry or entry.done or entry.target ~= source then return end
+    entry.done = true
+    pendingDeliveries[token] = nil
+    if not delivered then
+        local ok, err = GiveItem(source, entry.item, entry.count, entry.quality > 0 and entry.quality or nil)
+        if not ok then
+            print(('orp-admin GiveItem fallback failed (%s x%d -> #%d): %s'):format(entry.item, entry.count, source, tostring(err)))
+        end
+    end
+end)
+
+RegisterNetEvent('orp-admin:staffAction', {
+    rate = 6,
+    burst = 12,
+    maxBytes = 1024,
+    args = { 'string', 'table?' },
+}, function(action, data)
+    local source = source
+    if not isStaff(source) then
+        sendActionResult(source, false, 'Staff permission required.')
+        return
+    end
+    data = type(data) == 'table' and data or {}
+    local ok, msg = false, 'Unknown action.'
+
+    if action == 'teleportTo' then
+        local target = tonumber(data.target)
+        local tp = target and GetPlayer(target)
+        if not tp or type(tp.position) ~= 'table' then
+            ok, msg = false, 'Target player is not online.'
+        else
+            local setPos = rawget(_G, 'SetPlayerPosition')
+            if type(setPos) ~= 'function' then
+                ok, msg = false, 'Teleport native unavailable.'
+            else
+                local fine, err = pcall(setPos, source, tp.position.x, tp.position.y + 0.5, tp.position.z)
+                ok = fine
+                msg = fine and ('Teleported to %s.'):format(name(target)) or tostring(err)
+                if ok then log('admin', ('%s teleported to %s (#%d)'):format(name(source), name(target), target)) end
+            end
+        end
+    elseif action == 'bring' then
+        local target = tonumber(data.target)
+        local me = GetPlayer(source)
+        if not target or not GetPlayer(target) or not me or type(me.position) ~= 'table' then
+            ok, msg = false, 'Target player is not online.'
+        else
+            local setPos = rawget(_G, 'SetPlayerPosition')
+            if type(setPos) ~= 'function' then
+                ok, msg = false, 'Teleport native unavailable.'
+            else
+                local fine, err = pcall(setPos, target, me.position.x, me.position.y + 0.5, me.position.z)
+                ok = fine
+                msg = fine and ('Brought %s to your position.'):format(name(target)) or tostring(err)
+                if ok then
+                    log('admin', ('%s brought %s (#%d)'):format(name(source), name(target), target))
+                    notify(target, ('You were teleported by %s.'):format(name(source)), 'info')
+                end
+            end
+        end
+    elseif action == 'heal' then
+        ok, msg = healTarget(source, tonumber(data.target) or source)
+    elseif action == 'giveMoney' then
+        if not isAdmin(source) then
+            ok, msg = false, 'Admin permission required.'
+        else
+            local target = tonumber(data.target)
+            local account = tostring(data.account or 'cash')
+            local amount = math.floor(tonumber(data.amount) or 0)
+            local c = coreExport()
+            if not c then
+                ok, msg = false, 'orp-core is not available.'
+            elseif not target or not GetPlayer(target) then
+                ok, msg = false, 'Target player is not online.'
+            elseif account ~= 'cash' and account ~= 'bank' then
+                ok, msg = false, 'Account must be cash or bank.'
+            elseif amount < 1 or amount > 10000000 then
+                ok, msg = false, 'Amount must be between 1 and 10,000,000.'
+            else
+                local fine, res, err = pcall(function() return c:AddMoney(target, account, amount, 'admin grant by ' .. name(source)) end)
+                if fine and res then
+                    ok = true
+                    msg = ('Gave $%d (%s) to %s.'):format(amount, account, name(target))
+                    log('admin', ('%s gave $%d %s to %s (#%d)'):format(name(source), amount, account, name(target), target))
+                    notify(target, ('Staff credited $%d to your %s.'):format(amount, account), 'success')
+                else
+                    ok = false
+                    msg = tostring(err or res or 'Failed to add money.')
+                end
+            end
+        end
+    elseif action == 'setJob' then
+        if not isAdmin(source) then
+            ok, msg = false, 'Admin permission required.'
+        else
+            local target = tonumber(data.target)
+            local jobId = tostring(data.job or '')
+            local grade = math.floor(tonumber(data.grade) or 0)
+            local c = coreExport()
+            if not c then
+                ok, msg = false, 'orp-core is not available.'
+            elseif not target or not GetPlayer(target) then
+                ok, msg = false, 'Target player is not online.'
+            elseif jobId == '' then
+                ok, msg = false, 'Select a job.'
+            else
+                local fine, res, err = pcall(function() return c:SetJob(target, jobId, grade) end)
+                if fine and res then
+                    ok = true
+                    msg = ('Set %s job to %s (grade %d).'):format(name(target), jobId, grade)
+                    log('admin', ('%s set %s (#%d) job to %s grade %d'):format(name(source), name(target), target, jobId, grade))
+                    notify(target, ('Your job was updated to %s (grade %d).'):format(jobId, grade), 'info')
+                else
+                    ok = false
+                    msg = tostring(err or res or 'Failed to set job.')
+                end
+            end
+        end
+    elseif action == 'kick' then
+        local target = tonumber(data.target)
+        local reason = tostring(data.reason or ''):sub(1, 200)
+        if reason == '' then reason = 'Kicked by the staff' end
+        if not target or not GetPlayer(target) then
+            ok, msg = false, 'Target player is not online.'
+        else
+            local who = name(target)
+            DropPlayer(target, reason)
+            ok = true
+            msg = ('%s kicked.'):format(who)
+            log('admin', ('%s kicked %s: %s'):format(name(source), who, reason))
+        end
+    elseif action == 'ban' then
+        if not isAdmin(source) then
+            ok, msg = false, 'Admin permission required.'
+        else
+            local target = tonumber(data.target)
+            local duration = tostring(data.duration or Config.DefaultBanDuration or '7d')
+            local reason = tostring(data.reason or ''):sub(1, 200)
+            if not target or not GetPlayer(target) then
+                ok, msg = false, 'Target player is not online.'
+            elseif not isDuration(duration) then
+                ok, msg = false, 'Invalid ban duration.'
+            elseif reason == '' then
+                ok, msg = false, 'Ban reason is required.'
+            else
+                local who, sid = name(target), GetPlayerSteamId(target)
+                BanPlayer(target, reason, duration)
+                ok = true
+                msg = ('%s banned (%s).'):format(who, duration)
+                log('admin', ('%s banned %s (%s) for %s: %s'):format(name(source), who, sid or '?', duration, reason))
+            end
+        end
+    elseif action == 'claimReport' then
+        local id = tonumber(data.reportId)
+        local r = id and claimReport(id, source)
+        if not r then
+            ok, msg = false, 'Report not found.'
+        else
+            ok = true
+            msg = ('Claimed report #%d.'):format(id)
+            notifyStaff(('[ff8800][Report #%d][-] claimed by %s.'):format(id, name(source)))
+            log('admin', ('%s claimed report #%d'):format(name(source), id))
+        end
+    elseif action == 'resolveReport' then
+        local id = tonumber(data.reportId)
+        local note = tostring(data.note or ''):sub(1, 200)
+        local r = id and closeReport(id)
+        if not r then
+            ok, msg = false, 'Report not found.'
+        else
+            ok = true
+            msg = ('Report #%d resolved.'):format(id)
+            if type(r.source) == 'number' and r.source > 0 and GetPlayer(r.source) and GetPlayerSteamId(r.source) == r.steamId then
+                reply(r.source, ('Your report #%d was handled by %s.%s'):format(id, name(source), note ~= '' and (' ' .. note) or ''))
+            end
+            log('admin', ('%s closed report #%d%s'):format(name(source), id, note ~= '' and (': ' .. note) or ''))
+        end
+    elseif action == 'tpReport' then
+        local id = tonumber(data.reportId)
+        local list = openReports()
+        local found
+        for _, r in ipairs(list) do
+            if r.id == id then found = r; break end
+        end
+        if not found then
+            ok, msg = false, 'Report not found.'
+        elseif type(found.source) ~= 'number' or found.source <= 0 or not GetPlayer(found.source) then
+            ok, msg = false, 'Reporter is not online.'
+        else
+            local tp = GetPlayer(found.source)
+            local setPos = rawget(_G, 'SetPlayerPosition')
+            if tp and type(tp.position) == 'table' and type(setPos) == 'function' then
+                local fine, err = pcall(setPos, source, tp.position.x, tp.position.y + 0.5, tp.position.z)
+                ok = fine
+                msg = fine and ('Teleported to %s (report #%d).'):format(found.name, id) or tostring(err)
+                if ok then log('admin', ('%s teleported to report #%d (%s)'):format(name(source), id, found.name)) end
+            else
+                ok, msg = false, 'Teleport native unavailable.'
+            end
+        end
+    elseif action == 'announce' then
+        local text = tostring(data.text or ''):sub(1, 300)
+        if text == '' then
+            ok, msg = false, 'Enter an announcement message.'
+        else
+            SendChatMessage(-1, (Config.AnnouncePrefix or '[ff8800]Announcement:[-] ') .. text)
+            ok = true
+            msg = 'Announcement sent.'
+            log('admin', ('%s announced: %s'):format(name(source), text))
+        end
+    elseif action == 'toggleSafe' then
+        local setSafe = rawget(_G, 'SetPlayerSafe')
+        if type(setSafe) ~= 'function' then
+            ok, msg = false, 'SetPlayerSafe is not available on this core.'
+        else
+            local nextOn = data.on ~= nil and (data.on == true) or (not isPlayerSafe(source))
+            local fine, err = pcall(setSafe, source, nextOn)
+            if fine then
+                safePlayers[source] = nextOn
+                ok = true
+                msg = nextOn and 'Safe / God mode enabled.' or 'Safe / God mode disabled.'
+                log('admin', ('%s %s safe mode'):format(name(source), nextOn and 'enabled' or 'disabled'))
+            else
+                ok = false
+                msg = tostring(err)
+            end
+        end
+    elseif action == 'setWeather' then
+        if not isAdmin(source) then
+            ok, msg = false, 'Admin permission required.'
+        else
+            local preset = tostring(data.preset or '')
+            local w = weatherExport()
+            if not w then
+                ok, msg = false, 'd8-weather is not running.'
+            elseif preset == '' or preset == 'auto' or preset == 'reset' then
+                local fine = pcall(function()
+                    if type(w.ClearOverride) == 'function' then w:ClearOverride()
+                    elseif type(w.Reset) == 'function' then w:Reset()
+                    elseif type(w.SetPreset) == 'function' then w:SetPreset('auto') end
+                end)
+                ok = fine
+                msg = fine and 'Weather reset to automatic.' or 'Failed to reset weather.'
+                if ok then log('admin', ('%s reset weather to automatic'):format(name(source))) end
+            else
+                local fine = pcall(function()
+                    if type(w.SetPreset) == 'function' then w:SetPreset(preset)
+                    elseif type(w.SetWeather) == 'function' then w:SetWeather(preset) end
+                end)
+                ok = fine
+                msg = fine and ('Weather set to %s.'):format(preset) or 'Failed to set weather.'
+                if ok then log('admin', ('%s set weather preset to %s'):format(name(source), preset)) end
+            end
+        end
+    end
+
+    sendActionResult(source, ok, msg)
+    sendPanelState(source)
+end)
+
 AddEventHandler('playerSpawned', function(player)
     if not isStaff(player.source) then return end
     local n = #openReports()
     if n > 0 then reply(player.source, ('[ff8800]%d open report(s).[-] /reports to see them.'):format(n)) end
 end)
 
-AddEventHandler('playerDropped', function(player) lastReport[player.source] = nil end)
+AddEventHandler('playerDropped', function(player)
+    lastReport[player.source] = nil
+    safePlayers[player.source] = nil
+    for tok, entry in pairs(pendingDeliveries) do
+        if entry.target == player.source then
+            entry.done = true
+            pendingDeliveries[tok] = nil
+        end
+    end
+end)
 
 exports('GetOpenReports', openReports)
 exports('AddReport', function(source, text) return addReport(source, tostring(text):sub(1, Config.MaxReportLength)) end)
 exports('CloseReport', closeReport)
+exports('ClaimReport', claimReport)
+exports('IsStaff', isStaff)
+exports('IsAdmin', isAdmin)
+exports('CanSpawn', canSpawn)
+exports('SpawnItemForPlayer', spawnItemForPlayer)

@@ -1,8 +1,12 @@
 name 'orp-admin'
-version '0.1.0'
+version '0.2.0'
 author 'Steel Hull Studio'
-description 'Player reports, staff list, announcements, kick and ban for ORP servers'
+description 'Creative item spawn menu, staff panel, player reports, announcements, kick and ban for ORP servers'
 game_version '3.5'
 
 config 'config.lua'
-server_scripts { 'server/*.lua' }
+ui_page 'html/index.html'
+files { 'html/index.html', 'html/orp.css', 'html/style.css', 'html/app.js', 'html/fonts/*' }
+dependencies { 'orp-ui' }
+client_scripts { 'client/*.lua' }
+server_scripts { 'server/fallback.lua', 'server/main.lua' }
