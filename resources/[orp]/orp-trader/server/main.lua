@@ -455,7 +455,7 @@ RegisterCommand('sell', function(source, args)
             local paid, perr = payoutSell(source, s.id, q)
             finish()
             if not paid then
-                GivePlayerItem(source, item, q.count)
+                GiveItem(source, item, q.count)
                 return notify(source, 'Not sold: ' .. tostring(perr), 'error')
             end
             notify(source, ('Sold %s x%d for %s (%s).'):format(item, q.count, cur(q.total), q.fixed and 'bank' or 'cash'), 'success')

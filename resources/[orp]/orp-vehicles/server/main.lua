@@ -148,7 +148,8 @@ local function sell(player, plate, done)
     selling[src] = true
     local worldVeh = findWorldVehicleByPlate(plate)
     if worldVeh then
-        local ppos = GetPlayerPosition(src)
+        local pl = GetPlayer(src)
+        local ppos = pl and pl.position or nil
         local dx = ppos and ((worldVeh.x or 0) - ppos.x) or 999
         local dz = ppos and ((worldVeh.z or 0) - ppos.z) or 999
         local maxDist = Config.SellVehicleRange or 25
@@ -168,7 +169,7 @@ local function sell(player, plate, done)
     TakeItem(src, v.item, 1, function(ok, r)
         if not ok then return finish(false, 'bring the vehicle nearby or pick it up first (' .. tostring(r) .. ')') end
         if not unregister(id, plate) then
-            GivePlayerItem(src, v.item, 1)
+            GiveItem(src, v.item, 1)
             return finish(false, 'already sold')
         end
         local back = math.floor(mine.price * Config.SellBackPercent / 100)
