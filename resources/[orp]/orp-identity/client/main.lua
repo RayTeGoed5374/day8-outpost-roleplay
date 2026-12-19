@@ -13,13 +13,15 @@ local waiting = {}
 local looks = {}
 local selected
 
+
 local function stopPreview()
     view = 1
     if ClearPreview then ClearPreview() end
 end
 
 local function showLook(look, rect)
-    if not Preview then return end
+    -- a late message from the page (a click, a slot change) never brings the model back once the screen closed
+    if not Preview or not open then return end
     if type(look) ~= 'table' then return stopPreview() end
     local ok, err = Preview({ male = look.male, appearance = look.appearance, clothing = look.clothing, body = look.body, rect = rect or selectRect })
     if not ok and not previewFailed then

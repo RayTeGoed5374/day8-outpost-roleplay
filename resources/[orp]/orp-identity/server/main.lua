@@ -93,6 +93,24 @@ end
 
 local chosen = {}
 local screenOpen = {}
+
+-- Who chose a character in this connection is also kept on disk, so restarting this resource does not send every
+-- player back to the character screen. A key only counts while the same account is still on that source: after a
+-- disconnect or a server restart it is thrown away.
+local function account(src) return GetPlayerSteamId(src) or GetPlayerName(src) end
+local function setChosen(src, on)
+    chosen[src] = on or nil
+    local key = 'chosen:' .. tostring(src)
+    if on then SetResourceKvp(key, tostring(account(src))) else DeleteResourceKvp(key) end
+end
+do
+    local keep = {}
+    for _, s in ipairs(GetPlayers() or {}) do keep[tostring(s)] = tostring(account(tonumber(s) or s)) end
+    for _, key in ipairs(GetResourceKvpKeys('chosen:') or {}) do
+        local s = key:match('^chosen:(%d+)$')
+        if s and keep[s] and keep[s] == tostring(GetResourceKvp(key)) then chosen[tonumber(s)] = true else DeleteResourceKvp(key) end
+    end
+end
 local lastSwitch = {}
 
 local function restrained(src)
@@ -353,7 +371,7 @@ RegisterNetEvent('orp-identity:create', function(data)
         log(('%s chose the %s starter kit for %s'):format(GetPlayerName(src) or src, packsById[kitId].label, res))
     end
     queueKit(src)
-    chosen[src] = true
+    setChosen(src, true)
     screenOpen[src] = nil
     lastSwitch[src] = os.time()
     -- With orp-spawn the player stays held and safe until they press spawn there (it releases them).
@@ -372,7 +390,7 @@ RegisterNetEvent('orp-identity:play', function(slot)
     if ok and not isRegistered(src) then ok, err = false, 'that slot has no character yet' end
     if not ok then return answer(src, 'play', { ok = false, error = err or 'not possible' }) end
     applyLook(src, GetPlayerData(idOf(src), 'look'))
-    chosen[src] = true
+    setChosen(src, true)
     screenOpen[src] = nil
     -- A new character (or the first choice after joining) spawns through orp-spawn when it runs: held until then.
     if not (switched and spawnTakesOver()) then hold(src, false) end
@@ -405,7 +423,7 @@ RegisterNetEvent('orp-identity:delete', function(slot)
 end)
 
 AddEventHandler('playerDropped', function(player)
-    chosen[player.source] = nil
+    setChosen(player.source, false)
     screenOpen[player.source] = nil
     lastSwitch[player.source] = nil
     pendingKit[player.source] = nil
