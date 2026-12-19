@@ -1,5 +1,5 @@
 name 'orp-phone'
-version '0.1.4'
+version '0.2.0'
 author 'Steel Hull Studio'
 description 'NUI smartphone: Bank transfers, SMS messages, 911 Services dispatch and City Feed'
 game_version '3.5'
@@ -9,4 +9,4 @@ config 'config.lua'
 ui_page 'ui/index.html'
 server_scripts { 'server/*.lua' }
 client_scripts { 'client/*.lua' }
-files { 'ui/*' }
+files { 'ui/*', 'ui/fonts/*' }

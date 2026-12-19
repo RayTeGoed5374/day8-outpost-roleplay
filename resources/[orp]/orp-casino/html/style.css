@@ -36,9 +36,9 @@
 }
 
 .casino-brand {
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font: 600 0.95rem var(--orp-mono);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .jackpot-pill {
@@ -884,3 +884,9 @@
   50% { transform: rotate(7deg); }
   100% { transform: rotate(-7deg); }
 }
+
+/* field terminal: the header has to fit the path, the jackpot, three balances and four buttons */
+.casino-head { gap: 0.6rem; }
+.head-left, .head-right { gap: 0.45rem; }
+.jackpot-pill, .bal-item, .jp-val { white-space: nowrap; }
+.casino-head .orp-btn { padding: 0 0.7rem; height: 2.2rem; font-size: 0.74rem; }

@@ -1,5 +1,5 @@
 name 'orp-spawn'
-version '0.1.8'
+version '0.2.0'
 author 'Steel Hull Studio'
 description 'NUI spawn selector with Last Location and safe terrain-height teleports'
 game_version '3.5'
@@ -9,4 +9,4 @@ config 'config.lua'
 ui_page 'ui/index.html'
 server_scripts { 'server/*.lua' }
 client_scripts { 'client/*.lua' }
-files { 'ui/*' }
+files { 'ui/*', 'ui/fonts/*' }

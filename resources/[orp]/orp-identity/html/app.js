@@ -136,38 +136,51 @@
     return svg;
   }
 
+  function citizenNo(c) {
+    const raw = String(c.citizenid || c.id || c.name || '');
+    let h = 0;
+    for (const ch of raw) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
+    return String(h % 90 + 10) + '-' + String(h % 9000 + 1000);
+  }
+
   function renderSlots() {
     const box = $('slots');
     box.replaceChildren();
     for (let i = 1; i <= state.maxSlots; i++) {
       const c = state.slots.find((s) => s.slot === i && !s.empty);
+      const fileNo = 'FILE ' + String(i).padStart(2, '0');
       if (!c) {
         box.append(el('button', { class: 'slot empty', 'data-slot': i, onclick: () => startCreate(i) },
-          el('div', { class: 'avatar', 'aria-hidden': 'true', text: '+' }),
-          el('div', { class: 'slot-main' },
-            el('div', { class: 'slot-name', text: 'New character' }),
-            el('div', { class: 'slot-job', text: `Slot ${i} is free` }))));
+          el('div', { class: 'file-tab' }, el('span', { text: fileNo }), el('span', { class: 'file-state', text: 'empty' })),
+          el('div', { class: 'file-empty' },
+            el('div', { class: 'avatar', 'aria-hidden': 'true', text: '+' }),
+            el('div', { class: 'slot-name', text: 'New file' }),
+            el('div', { class: 'slot-job', text: `slot ${i} is free · create a character` }))));
         continue;
       }
       const pressed = state.selected === i;
       const job = [c.job, c.grade].filter(Boolean).join(' · ');
-      const meta = [ago(c.lastPlayed), playtime(c.playtime)].filter(Boolean).join(' · ');
+      const field = (k, v, cls) => el('div', { class: 'field' + (cls ? ' ' + cls : '') }, el('span', { text: k }), el('b', { text: v }));
       box.append(el('div', {
         class: 'slot', role: 'button', tabindex: '0', 'data-slot': i, 'aria-pressed': String(pressed),
         onclick: () => select(i),
         ondblclick: () => { select(i); play(); },
         onkeydown: (e) => { if (e.key === 'Enter') { select(i); play(); } else if (e.key === ' ') { e.preventDefault(); select(i); } },
       },
-        el('div', { class: 'avatar', 'aria-hidden': 'true', text: initials(c.name) }),
-        el('div', { class: 'slot-main' },
-          el('div', { class: 'slot-name', text: c.name }),
-          el('div', { class: 'slot-job', text: job || 'Unemployed' }),
-          el('div', { class: 'slot-stats' },
-            el('div', { class: 'stat' }, el('b', { text: money.format(c.cash || 0) }), el('span', { text: 'Cash' })),
-            el('div', { class: 'stat' }, el('b', { text: money.format(c.bank || 0) }), el('span', { text: 'Bank' }))),
-          meta ? el('div', { class: 'slot-meta', text: meta }) : null),
+        el('div', { class: 'file-tab' }, el('span', { text: fileNo }), el('span', { class: 'file-state', text: pressed ? 'selected' : 'on file' })),
+        el('div', { class: 'file-who' },
+          el('div', { class: 'avatar', 'aria-hidden': 'true' }, el('span', { text: initials(c.name) })),
+          el('div', { class: 'slot-main' },
+            el('div', { class: 'slot-id', text: 'ID ' + citizenNo(c) }),
+            el('div', { class: 'slot-name', text: c.name }),
+            el('div', { class: 'slot-job', text: job || 'Unemployed' }))),
+        el('div', { class: 'slot-stats' },
+          field('cash', money.format(c.cash || 0)),
+          field('bank', money.format(c.bank || 0)),
+          field('last seen', (ago(c.lastPlayed) || '—').replace(/^Played /, '').replace('Never played', 'never')),
+          field('played', (playtime(c.playtime) || '—').replace(/ played$/, ''))),
         el('button', {
-          class: 'orp-btn orp-btn-ghost slot-delete', title: 'Delete character', 'aria-label': `Delete ${c.name}`,
+          class: 'slot-delete', title: 'Delete character', 'aria-label': `Delete ${c.name}`,
           onclick: (e) => { e.stopPropagation(); confirmDelete(c); },
         }, trashIcon())));
     }
