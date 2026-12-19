@@ -104,6 +104,15 @@ end
 AddEventHandler('orp:characterSelecting', function() otherHuds(false) end)
 AddEventHandler('orp:characterReady', function() otherHuds(true) end)
 
+-- An ensure while the screen is open: give the cursor back at once (the new instance opens the screen again when
+-- the player still has to choose; a player who chose stays in the game, the server remembers that).
+AddEventHandler('onClientResourceStop', function(name)
+    if name ~= GetCurrentResourceName() or not open then return end
+    open = false
+    stopPreview()
+    SetNuiFocus(false, false)
+end)
+
 RegisterNetEvent('orp-identity:open', function(payload)
     open = true
     payload.kits = describeKits(payload.kits)
