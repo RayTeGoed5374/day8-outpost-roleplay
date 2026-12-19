@@ -1,5 +1,5 @@
 name 'orp-identity'
-version '0.5.2'
+version '0.5.3'
 author 'Steel Hull Studio'
 description 'Characters: the character screen (create, choose), first and last name, date of birth, appearance; unique names per server'
 game_version '3.5'

@@ -94,6 +94,14 @@ RegisterNetEvent('orp-identity:kit', function(pack)
     Notify(('Your %s starter kit is in your backpack%s.'):format(pack.label or '', money), { type = 'success', seconds = 6 })
 end)
 
+-- Readouts of other resources that do not know about the character screen stay away while it is open
+-- (orp-hud, orp-minimap and orp-weather listen to these events themselves).
+local function otherHuds(show)
+    pcall(function() exports['d8-weight']:SetHudVisible(show, 'orp-identity') end)
+end
+AddEventHandler('orp:characterSelecting', function() otherHuds(false) end)
+AddEventHandler('orp:characterReady', function() otherHuds(true) end)
+
 RegisterNetEvent('orp-identity:open', function(payload)
     open = true
     payload.kits = describeKits(payload.kits)
