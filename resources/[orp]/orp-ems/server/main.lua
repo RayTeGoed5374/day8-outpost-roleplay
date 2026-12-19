@@ -175,6 +175,15 @@ end, { help = 'How many medics are on duty' })
 
 local function showSupplies(source)
     if not isMedicOnDuty(source) then return reply(source, 'Only for EMS on duty.') end
+    if IsPlayerInZone(source, Config.Hospital.id) then
+        local items = {}
+        for i, it in ipairs(Config.Supplies) do
+            items[#items + 1] = { item = it.item, label = it.item, right = cur(it.cost), description = ('x%d, paid by the EMS account'):format(it.count),
+                command = 'takesupplies ' .. i }
+        end
+        local ok, r = pcall(function() return exports['orp-target']:OpenMenu(source, { title = 'Medical supplies', subtitle = Config.Hospital.label, items = items }) end)
+        if ok and r == true then return end
+    end
     reply(source, ('[ffd200]Supplies[-] (at the %s, /takesupplies <number>, paid by the EMS account):'):format(Config.Hospital.label))
     for i, s in ipairs(Config.Supplies) do reply(source, ('%d. %s x%d, %s'):format(i, s.item, s.count, cur(s.cost))) end
 end

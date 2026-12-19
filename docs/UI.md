@@ -36,3 +36,35 @@ Roleplay chat, on the server:
   seen within `ActionRange`.
 - **`/ooc <message>`** is out of character, to everyone, under the player's own name (`Ooc`).
 - Colour codes that players type are removed. The colours of each kind of line are in `Colors`.
+
+## orp-target: look at something, or press E, and pick from a menu
+- **Left Alt** (`Key`) while looking at a player, a vehicle or a block opens a menu of what you can do with it. On a
+  player: give cash, and for your job send an invoice, revive, cuff, search, fine, jail, records. On a vehicle: lock,
+  fill up, garage, impound. Which options exist is in `PlayerOptions` and `VehicleOptions` in config.lua; an option
+  only shows when its job and duty match and its command exists for you.
+- **E points** of the bank and ATMs, the job centre, shops, the vehicle dealer, garages, the impound lot, properties,
+  job lockers and the EMS supplies open the same menu: click an option (or press 1-9, or arrows and Enter), fill in an
+  amount where asked, and confirm big steps with a second click. Esc goes back or closes. Shops show the game's own item
+  names and icons. The chat commands keep working.
+- A menu option runs the same chat command a player could type, so every check (money, job, distance) stays on the
+  server.
+
+For resource authors (server):
+```lua
+exports['orp-target']:OpenMenu(source, {
+    title = 'Bakery', subtitle = 'Fresh today',
+    items = {
+        { header = true, label = 'Bread' },
+        { item = 'foodBakedPotato', right = '$12', command = 'buy 1 {count}',
+          inputs = { { name = 'count', label = 'How many', type = 'number', min = 1, max = 10, default = 1 } } },
+        { label = 'Close the shop', command = 'closeshop', confirm = 'Close for today?' },
+        { label = 'Sold out', disabled = true },
+    },
+})
+```
+Item fields: `label`, `description`, `right` (a price or value), `icon` (one or two characters), `item` (a game item:
+its name and icon), `header`, `disabled`, `confirm`, `command` (without `/`, with `{name}` for each input), `inputs`
+(`name`, `label`, `type` = `number`/`text`/`select`, `min`, `max`, `default`, `placeholder`, `maxLength`, `options`).
+`exports['orp-target']:IsReady()` tells whether menus are available; `CloseMenu(source)` closes one. Client scripts
+can open a menu with `exports['orp-target']:OpenMenu(menu)`, with `event`, `serverEvent` or `action` on an item, and
+add look-at options with `AddBlockTarget`, `AddEntityTypeTarget` and `AddEntityTarget`.

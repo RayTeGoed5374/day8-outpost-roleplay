@@ -6,8 +6,10 @@
 -- switch of a circuit works it. The relay itself still needs power: wire it to a generator, or to
 -- the street when the town has a grid.
 Config = {
-    -- Key that opens the panel of the relay you aim at (players can change it in their key settings)
-    Key = 'K',
+    -- Key that opens the panel of the relay you aim at (players can change it in their key settings).
+    -- nil (the default): no own key; aim at the relay and use the target key (Left Alt, orp-target) or
+    -- /powerpanel. K used to be the default but is the phone's key.
+    Key = nil,
     -- Blocks that can be a panel. A panel feeds its circuits, so pick blocks that pass power on.
     PanelBlocks = { 'electricwirerelay' },
     -- How far from the panel a lamp or switch may be, in metres

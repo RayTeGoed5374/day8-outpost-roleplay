@@ -324,8 +324,36 @@ AddEventHandler('zoneEnter', function(player, zone)
     reply(player.source, ('[ffd200]%s[-]: /jobs, /takejob <job>, /quitjob'):format(loc.label))
 end)
 
+local function centreMenu(source, loc)
+    local mine = core:GetJob(source)
+    local cid = charId(source)
+    local wait = cid and cooldownLeft(cid) or 0
+    local items = {}
+    for _, p in ipairs(Config.PublicJobs) do
+        local def, g = jobs()[p.job], gradeOf(p.job, p.grade)
+        if def and g then
+            local current = mine and mine.name == p.job
+            items[#items + 1] = { label = def.label, icon = current and '*' or nil, right = ('$%d'):format(g.salary or 0),
+                description = current and 'Your job now' or (p.description or ''), disabled = current or nil,
+                command = 'takejob ' .. p.job, confirm = not current and mine and mine.name ~= Config.QuitJob.job and ('Leave your job as %s?'):format(mine.label) or nil }
+        end
+    end
+    if mine and mine.name ~= Config.QuitJob.job then
+        items[#items + 1] = { label = 'Quit my job', icon = 'x', description = mine.label .. ', ' .. (mine.gradeLabel or ''),
+            command = 'quitjob', confirm = ('Quit your job as %s?'):format(mine.label) }
+    end
+    local ok, r = pcall(function()
+        return exports['orp-target']:OpenMenu(source, { title = loc.label or 'Job centre',
+            subtitle = wait > 0 and ('You can take a new job in %d min'):format(math.ceil(wait / 60)) or 'Salary per paycheck; other jobs hire through their boss',
+            items = items })
+    end)
+    return ok and r == true
+end
+
 AddEventHandler('interactionPressed', function(player, id)
-    if type(id) == 'string' and locations[id:match('^jc_(.+)$') or ''] then listJobs(player.source) end
+    local loc = type(id) == 'string' and locations[id:match('^jc_(.+)$') or '']
+    if not loc then return end
+    if not centreMenu(player.source, loc) then listJobs(player.source) end
 end)
 
 AddEventHandler('onResourceStart', function(name)
