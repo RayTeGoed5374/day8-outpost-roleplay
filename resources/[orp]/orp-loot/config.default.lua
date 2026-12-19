@@ -5,7 +5,8 @@
 -- tables, with the same values. Change those files to change the loot for good, or use the overrides
 -- below to change a few things without touching them.
 Config = {
-    -- 'day8': orp-loot fills every loot container, zombie loot bag and air drop (Day8Core 0.7.149+).
+    -- 'day8': orp-loot fills every loot container, zombie loot bag and air drop (needs a Day8Core
+    -- with the loot natives, SetLootMode).
     -- 'vanilla': the game rolls its own loot.xml. 'off': no loot at all.
     Mode = 'day8',
 

@@ -26,6 +26,7 @@ Like `es_extended` on FiveM, but on Day8's Lua API. Server side only (no client 
   screen of the game's tab bar off, the tab bar is gone too (Day8Core 0.7.94+). Set an entry to `true` to keep
   it. Names: `inventory`, `crafting`, `workstations`, `skills`, `character`, `quests`, `map`, `players`, `xp`,
   `books`, `loot`, `party`, `sleepers`, `bloodmoon`. A bare Day8 server keeps all of them: this is ORP's choice, not Day8's.
+  Loot comes back through orp-loot, which fills every container from Lua ([LOOT.md](LOOT.md)); without orp-loot, `loot = false` means no loot at all.
 - Permissions: the admin commands need the ace `orp.admin` (7DTD admins always have it). Give it to staff
   with `add_ace group.staff orp.admin allow` in day8.cfg.
 
