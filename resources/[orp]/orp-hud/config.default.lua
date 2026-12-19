@@ -5,8 +5,10 @@ Config = {
     HideVanillaHud = true,
     -- Vanilla parts that stay visible while the rest is hidden.
     -- Names: toolbelt, statbars, itemStats (ammo, vehicle), compass, location, questTracker, party, tooltips
-    -- ORP has no inventory or ammo display of its own yet, so the toolbelt and itemStats stay.
-    KeepVanilla = { 'toolbelt', 'itemStats' },
+    -- The toolbelt and the ammo display (itemStats) are orp-inventory's toolbelt bar now. Without it (orp-inventory
+    -- not running, its Toolbelt = false, or a Day8Core without toolbelt natives) the game's toolbelt and itemStats
+    -- come back by themselves.
+    KeepVanilla = {},
 
     -- Turn off the vanilla challenges (list, tracker, popups) and the intro tutorial on this server
     DisableChallenges = true,

@@ -4,6 +4,8 @@ local vanillaHidden = false
 
 local function applyShown()
     SendNUIMessage({ action = (visible and ready) and 'show' or 'hide' })
+    -- orp-inventory's toolbelt bar follows the HUD (/hud, character screen)
+    TriggerEvent('orp-hud:visible', visible and ready)
 end
 
 AddEventHandler('orp:characterSelecting', function()
@@ -105,6 +107,27 @@ RegisterNUICallback('ready', function(_, cb)
 end)
 
 applyVanilla()
+
+-- The game's toolbelt and ammo display stay hidden only while orp-inventory draws its own toolbelt bar.
+local beltReplaced = nil
+local function checkToolbelt()
+    if not vanillaHidden then return end
+    local ok, has = pcall(function() return exports['orp-inventory']:HasToolbelt() end)
+    local replaced = ok and has == true
+    if replaced == beltReplaced then return end
+    beltReplaced = replaced
+    call('SetHudComponentVisible', 'toolbelt', not replaced)
+    call('SetHudComponentVisible', 'itemStats', not replaced)
+end
+
+AddEventHandler('orp-inventory:toolbelt', function() checkToolbelt() end)
+
+CreateThread(function()
+    while true do
+        Wait(beltReplaced == nil and 1000 or 5000)
+        checkToolbelt()
+    end
+end)
 
 CreateThread(function()
     Wait(2000)
