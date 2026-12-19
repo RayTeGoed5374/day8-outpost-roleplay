@@ -685,6 +685,7 @@ local function atGasStation(source)
     return nil
 end
 
+if Config.RefuelCommand then
 RegisterCommand('refuel', function(source)
     local id = charId(source)
     if not id or not native('SetVehicleFuel') then return notify(source, 'Refuelling needs a newer Day8', 'error') end
@@ -705,3 +706,4 @@ RegisterCommand('refuel', function(source)
     end
     notify(source, ('%s filled up (%d%%) for %s'):format(v.plate, missing, cur(price)), 'success')
 end, { help = 'Fill up the vehicle next to you at a gas station' })
+end
