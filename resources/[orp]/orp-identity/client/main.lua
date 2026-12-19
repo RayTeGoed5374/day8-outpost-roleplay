@@ -114,6 +114,7 @@ RegisterNetEvent('orp-identity:reply', function(name, result)
     if name == 'create' or name == 'play' then
         mustChoose = false
         close()
+        loadingScreenDone()
         TriggerEvent('orp:characterReady')
     elseif name == 'delete' and result.slots then
         remember(result.slots)
@@ -122,9 +123,17 @@ RegisterNetEvent('orp-identity:reply', function(name, result)
     end
 end)
 
+-- The loading screen (orp-loadscreen, loadscreen_manual_shutdown) waits for this: it goes the moment the character
+-- screen has drawn, so a joining player goes from the loading screen straight to the characters.
+local function loadingScreenDone()
+    local f = rawget(_G, 'ShutdownLoadingScreen')
+    if f then pcall(f) end
+end
+
 RegisterNUICallback('shown', function(_, cb)
     cb({ ok = true })
     if open then SetNuiFocus(true, true) end
+    loadingScreenDone()
 end)
 
 RegisterNUICallback('escape', function(_, cb)

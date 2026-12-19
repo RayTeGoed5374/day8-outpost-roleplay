@@ -275,18 +275,73 @@ AddEventHandler('playerDowned', function(player, killer)
     end)
 end)
 
-AddEventHandler('playerRespawned', function(player)
-    local id = charId(player.source)
-    if not id then return end
-    clearDowned(id, player.source)
+-- A death always ends at the hospital. During play that happens right at the respawn. A player who joins dead (their
+-- save says so) or who left while downed is settled once their character is chosen: through orp-spawn (which then
+-- offers only the hospital) or, without it, here.
+local chosen, deadOnJoin = {}, {}
+local PENDING = 'hospitalPending'
+
+local function spawnMenuTakesOver()
+    local ok, yes = pcall(function() return exports['orp-spawn']:HandlesSpawn() end)
+    return ok and yes == true
+end
+
+local function hospitalRespawn(src, fresh)
+    local id = charId(src)
+    if not id or not core:GetCharacter(id) then return false, 'unknown player' end
+    clearDowned(id, src)
+    DeletePlayerData(id, PENDING)
+    if fresh then
+        -- the death happened while the server could not see it: record one so the bill and the logs have it
+        local d = GetPlayerData(id, 'lastDeath')
+        if not d or d.billed or d.revivedBy then SetPlayerData(id, 'lastDeath', { t = os.time(), cause = 'unknown', billed = false }) end
+    end
     if Config.RespawnAtHospital then teleport(id, Config.RespawnPoint) end
     local ok, fee = chargeRespawn(id)
-    if ok and fee > 0 then reply(player.source, ('Hospital bill: %s from your bank.'):format(cur(fee))) end
+    if ok and fee > 0 then reply(src, ('Hospital bill: %s from your bank.'):format(cur(fee))) end
+    return true, Config.RespawnPoint
+end
+
+-- Has this player picked their character (orp-identity)? Without orp-identity every player has.
+local function hasChosen(src)
+    if chosen[src] then return true end
+    local ok, yes = pcall(function() return exports['orp-identity']:HasChosen(src) end)
+    if not ok then return true end
+    if yes == true then chosen[src] = true end
+    return yes == true
+end
+
+local function needsHospital(src)
+    if deadOnJoin[src] then return true end
+    local id = charId(src)
+    return id ~= nil and GetPlayerData(id, PENDING) == true
+end
+
+AddEventHandler('playerRespawned', function(player)
+    local src = player.source
+    if not hasChosen(src) then deadOnJoin[src] = true return end
+    hospitalRespawn(src, false)
+end)
+
+AddEventHandler('orp:characterChosen', function(src)
+    chosen[src] = true
+    local id = charId(src)
+    if not id then return end
+    if deadOnJoin[src] then
+        deadOnJoin[src] = nil
+        SetPlayerData(id, PENDING, true)
+        log(('%s joined dead: to the hospital'):format(nameOf(id)))
+    end
+    if GetPlayerData(id, PENDING) ~= true or spawnMenuTakesOver() then return end
+    SetTimeout(1500, function() if GetPlayer(src) and needsHospital(src) then hospitalRespawn(src, true) end end)
 end)
 
 AddEventHandler('playerDropped', function(player)
-    local id = charId(player.source)
-    if id then clearDowned(id, player.source) end
+    local src = player.source
+    local id = charId(src)
+    if id and downed[id] then SetPlayerData(id, PENDING, true) end   -- left while down: counts as dead
+    if id then clearDowned(id, src) end
+    chosen[src], deadOnJoin[src] = nil, nil
 end)
 
 AddEventHandler('orp:characterDeleted', function(id)
@@ -315,6 +370,9 @@ exports('IsDowned', function(player) local id = charId(player) return id ~= nil 
 exports('Revive', revive)
 exports('ReportDeath', reportDeath)
 exports('ChargeRespawn', chargeRespawn)
+exports('NeedsHospital', needsHospital)
+exports('HospitalRespawn', function(src) return hospitalRespawn(src, true) end)
+exports('GetRespawnPoint', function() return Config.RespawnPoint end)
 exports('GetLastDeath', function(player) local id = charId(player) return id and GetPlayerData(id, 'lastDeath') or nil end)
 exports('TakeSupplies', takeSupplies)
 exports('GetSupplies', function() return Config.Supplies end)

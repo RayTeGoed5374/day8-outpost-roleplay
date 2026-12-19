@@ -76,9 +76,20 @@ AddEventHandler('playerSpawned', function(player, respawnType)
     if (respawnType == 'JoinMultiplayer' or respawnType == 'EnterMultiplayer') and not identityRunning() then allowed[player.source] = true end
 end)
 
+-- orp-ems: a player who died (also: joined dead, or left while downed) goes to the hospital, nowhere else.
+local function emsHospital(source)
+    local ok, yes = pcall(function() return exports['orp-ems']:NeedsHospital(source) end)
+    if not ok or yes ~= true then return nil end
+    local ok2, p = pcall(function() return exports['orp-ems']:GetRespawnPoint() end)
+    if not ok2 or type(p) ~= 'table' then return nil end
+    return { id = 'ems-hospital', name = 'Hospital', subtitle = 'You were brought to the hospital', x = p.x, y = p.y, z = p.z, ems = true }
+end
+
 local function openSpawnFor(source)
     local list = {}
-    if Config.AllowLastLocation ~= false then
+    local hospital = emsHospital(source)
+    if hospital then list[1] = hospital end
+    if not hospital and Config.AllowLastLocation ~= false then
         local key = charKey(source)
         local raw = key and GetResourceKvp(key) or nil
         if raw and raw ~= '' then
@@ -93,7 +104,7 @@ local function openSpawnFor(source)
             end
         end
     end
-    for _, loc in ipairs(Config.Locations or {}) do
+    for _, loc in ipairs(hospital and {} or Config.Locations or {}) do
         list[#list + 1] = { id = loc.id, name = loc.name, subtitle = loc.subtitle or '', x = loc.x, y = loc.y, z = loc.z }
     end
     if #list == 0 then return end
@@ -121,7 +132,10 @@ RegisterNetEvent('orp-spawn:choose', function(locId)
     local target = type(locId) == 'string' and ids[locId] or nil
     local hold = rawget(_G, 'SetPlayerHeld')
     if hold then pcall(hold, source, false) end
-    if target and type(target.x) == 'number' and type(target.z) == 'number' then
+    if target and target.ems then
+        local ok, done, p = pcall(function() return exports['orp-ems']:HospitalRespawn(source) end)
+        if ok and done and type(p) == 'table' then lastKnown[source] = { x = p.x, y = p.y, z = p.z } end
+    elseif target and type(target.x) == 'number' and type(target.z) == 'number' then
         local y = target.y
         if type(y) ~= 'number' then
             local gh = rawget(_G, 'GetTerrainHeight')

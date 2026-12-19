@@ -483,6 +483,7 @@ AddEventHandler('onResourceStart', function(name)
 end)
 
 exports('IsRegistered', isRegistered)
+exports('HasChosen', function(src) return chosen[src] == true end)
 exports('OpenScreen', openScreen)
 exports('GetLook', function(player) return GetPlayerData(idOf(player), 'look') end)
 exports('Register', register)
