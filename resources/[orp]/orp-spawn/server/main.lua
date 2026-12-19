@@ -27,8 +27,8 @@ local function saveLastPos(source)
     if offered[source] then return end
     local key = charKey(source)
     if not key then return end
-    local gp = rawget(_G, 'GetPlayerPosition')
-    local pos = gp and gp(source) or nil
+    local p = GetPlayer(source)
+    local pos = p and p.position or nil
     if not validPos(pos) then pos = lastKnown[source] end
     if not validPos(pos) then return end
     lastKnown[source] = { x = pos.x, y = pos.y, z = pos.z }
