@@ -1,4 +1,15 @@
 local allowed, offered, lastKnown = {}, {}, {}
+local safeSince = {}
+
+local function safe(source, on)
+    local f = rawget(_G, 'SetPlayerSafe')
+    if f then pcall(f, source, on) end
+    safeSince[source] = on and os.time() or nil
+end
+
+local function handlesSpawn()
+    return Config.OpenOnCharacterReady ~= false and type(Config.Locations) == 'table' and #Config.Locations > 0
+end
 
 local function charKey(source)
     local byChar = rawget(_G, 'GetPlayerCharacterId')
@@ -39,9 +50,21 @@ AddEventHandler('playerDropped', function(player)
     allowed[player.source] = nil
     offered[player.source] = nil
     lastKnown[player.source] = nil
+    safeSince[player.source] = nil
 end)
 
-AddEventHandler('orp:characterChosen', function(source) allowed[source] = true end)
+AddEventHandler('orp:characterChosen', function(source)
+    allowed[source] = true
+    if not handlesSpawn() then return end
+    safe(source, true)
+    local wait = math.max(10, tonumber(Config.SafeTimeoutSeconds) or 120)
+    SetTimeout(wait * 1000, function()
+        if allowed[source] and not offered[source] and safeSince[source] then
+            safe(source, false)
+            TriggerEvent('orp-spawn:spawned', source, nil)
+        end
+    end)
+end)
 
 local function identityRunning()
     local ok = pcall(function() return exports['orp-identity']:IsRegistered(0) end)
@@ -79,6 +102,7 @@ local function openSpawnFor(source)
     offered[source] = ids
     local hold = rawget(_G, 'SetPlayerHeld')
     if hold then pcall(hold, source, true) end
+    safe(source, true)
     TriggerClientEvent('orp-spawn:open', source, list)
 end
 
@@ -106,6 +130,11 @@ RegisterNetEvent('orp-spawn:choose', function(locId)
         SetPlayerPosition(source, { x = target.x, y = y, z = target.z }, tonumber(target.rotY))
         lastKnown[source] = { x = target.x, y = y, z = target.z }
     end
+    SetTimeout(math.max(0, tonumber(Config.SafeAfterSpawnSeconds) or 3) * 1000, function()
+        if offered[source] or not GetPlayer(source) then return end
+        safe(source, false)
+        TriggerEvent('orp-spawn:spawned', source, target and target.id or nil)
+    end)
 end)
 
 if Config.SpawnCommandAce then
@@ -115,3 +144,4 @@ if Config.SpawnCommandAce then
 end
 
 exports('OpenSpawnMenu', openSpawnFor)
+exports('HandlesSpawn', handlesSpawn)
