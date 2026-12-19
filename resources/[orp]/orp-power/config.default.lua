@@ -33,7 +33,7 @@ Config = {
     -- Unpaid bills before the power is cut off. /powerbill pays what is open and reconnects.
     MaxArrears = 3,
     -- Job account that receives the money (nil: the city; the money leaves the economy)
-    Society = nil,
+    Society = 'electrician',
     -- Minutes between two meter readings being stored
     SaveMinutes = 5,
 }
