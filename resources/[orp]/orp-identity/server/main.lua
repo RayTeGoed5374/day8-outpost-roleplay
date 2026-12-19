@@ -356,7 +356,8 @@ RegisterNetEvent('orp-identity:create', function(data)
     chosen[src] = true
     screenOpen[src] = nil
     lastSwitch[src] = os.time()
-    hold(src, false)
+    -- With orp-spawn the player stays held and safe until they press spawn there (it releases them).
+    if not spawnTakesOver() then hold(src, false) end
     answer(src, 'create', { ok = true, name = res })
     characterChosen(src)
     afterChoice(src, true)
@@ -373,7 +374,8 @@ RegisterNetEvent('orp-identity:play', function(slot)
     applyLook(src, GetPlayerData(idOf(src), 'look'))
     chosen[src] = true
     screenOpen[src] = nil
-    hold(src, false)
+    -- A new character (or the first choice after joining) spawns through orp-spawn when it runs: held until then.
+    if not (switched and spawnTakesOver()) then hold(src, false) end
     local c = core:GetCharacter(src)
     if switched then queueKit(src) end
     answer(src, 'play', { ok = true })

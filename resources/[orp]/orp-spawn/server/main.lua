@@ -60,6 +60,9 @@ AddEventHandler('orp:characterChosen', function(source)
     local wait = math.max(10, tonumber(Config.SafeTimeoutSeconds) or 120)
     SetTimeout(wait * 1000, function()
         if allowed[source] and not offered[source] and safeSince[source] then
+            -- the spawn menu never opened: let the player go where they stand
+            local hold = rawget(_G, 'SetPlayerHeld')
+            if hold then pcall(hold, source, false) end
             safe(source, false)
             TriggerEvent('orp-spawn:spawned', source, nil)
         end
