@@ -1,11 +1,13 @@
 OrpLoot = OrpLoot or {}
 local Roller = OrpLoot.Roller
+local System = OrpLoot.System
 
 local runtime = { items = {}, groups = {}, containers = {} }
 local noHooks = {}
 local extraRules, hooksBefore, hooksAfter = {}, {}, {}
 local nextId = 0
-local stats = { rolls = 0, stacks = 0, empty = 0, safe = 0, unknown = 0, hookErrors = 0, byKind = {} }
+local stats = { rolls = 0, stacks = 0, empty = 0, safe = 0, unknown = 0, hookErrors = 0, byGame = 0, byKind = {} }
+local globalNeutral = false
 
 local function native(name)
     return rawget(_G, name)
@@ -39,10 +41,20 @@ local function configure()
     if mq then s.maxTier = math.max(1, math.min(s.maxTier < 0 and 6 or s.maxTier, mq)) end
     s.sandbox = Config.Sandbox or {}
     s.events = Config.Events or {}
+    local ls = Config.LootStage or {}
+    globalNeutral = Config.UseGameSettings ~= false and (tonumber(Config.Abundance) or 1) == 1 and next(Config.AbundanceByKind or {}) == nil
+        and (mq == nil or mq >= 6) and (tonumber(ls.Scale) or 1) == 1 and (tonumber(ls.Bonus) or 0) == 0
+        and (tonumber(ls.Min) or 1) <= 1 and (tonumber(ls.Max) or 10000) >= 10000
+        and next(Config.Items or {}) == nil and next(Config.Groups or {}) == nil
+        and next(runtime.items) == nil and next(runtime.groups) == nil
+    local containers = merged(Config.Containers, runtime.containers)
+    for list, orp in pairs(System.listOwner) do
+        if containers[list] ~= nil and containers[orp] == nil then containers[orp] = containers[list] end
+    end
     Roller.configure(s, {
         items = merged(Config.Items, runtime.items),
         groups = merged(Config.Groups, runtime.groups),
-        containers = merged(Config.Containers, runtime.containers),
+        containers = containers,
     })
 end
 
@@ -102,7 +114,13 @@ end
 local function ruleHolds(when, ctx)
     if type(when) ~= 'table' then return true end
     if when.kind ~= nil and not oneOf(when.kind, ctx.kind) then return false end
-    if when.containers ~= nil and not oneOf(when.containers, ctx.lootList) then return false end
+    if when.containers ~= nil and not oneOf(when.containers, ctx.lootList) then
+        local any = false
+        for _, l in ipairs(ctx.gameLists or {}) do
+            if oneOf(when.containers, l) then any = true break end
+        end
+        if not any then return false end
+    end
     if when.biome ~= nil and not oneOf(when.biome, ctx.biome or ctx.playerBiome) then return false end
     if when.poiTier ~= nil then
         local lo, hi = Roller.range(when.poiTier, 0, 99)
@@ -147,12 +165,38 @@ local function allRules()
     return list
 end
 
+local function inTown(p)
+    for _, z in ipairs(Config.Towns or {}) do
+        if inZone(z, p) then return true end
+    end
+    return false
+end
+
 local function plan(ctx)
     local p = { abundance = 1, lsScale = (Config.LootStage or {}).Scale or 1, lsBonus = (Config.LootStage or {}).Bonus or 0, extra = {} }
     for _, z in ipairs(Config.SafeZones or {}) do
         if inZone(z, ctx.position) then
             p.safe = true
             return p
+        end
+    end
+    local cat = System.categoryOf[ctx.lootList]
+    local byCat = cat and (Config.Categories or {})[cat]
+    if byCat == false then
+        p.empty = true
+        return p
+    end
+    if tonumber(byCat) then p.abundance = p.abundance * tonumber(byCat) end
+    if next(Config.Towns or {}) ~= nil then
+        if inTown(ctx.position) then
+            ctx.town = true
+            p.abundance = p.abundance * (tonumber(Config.TownAbundance) or 1)
+            if type(Config.TownBlocked) == 'table' and #Config.TownBlocked > 0 then
+                p.blocked = p.blocked or {}
+                for _, n in ipairs(Config.TownBlocked) do p.blocked[n] = true end
+            end
+        else
+            p.abundance = p.abundance * (tonumber(Config.WildAbundance) or 1)
         end
     end
     for _, rule in ipairs(allRules()) do
@@ -202,6 +246,14 @@ local function sortedHooks(t)
     return list
 end
 
+local function gameCanRoll(list, p)
+    if not System.active or not globalNeutral then return false end
+    if p.abundance ~= 1 or p.lsScale ~= 1 or p.lsBonus ~= 0 or p.blocked or #p.extra > 0 then return false end
+    if Roller.overrides and Roller.overrides.containers[list] ~= nil then return false end
+    if next(hooksBefore) ~= nil or next(hooksAfter) ~= nil then return false end
+    return true
+end
+
 local function roll(container, player)
     local list = container.lootList
     if not Roller.container(list) then
@@ -214,6 +266,7 @@ local function roll(container, player)
         slots = container.slots, lootStage = container.lootStage, gameStage = container.gameStage, biome = container.biome,
         playerBiome = container.playerBiome, poi = container.poi, poiName = container.poiName, poiTier = container.poiTier,
         source = player and player.source or nil, playerName = player and player.name or nil,
+        gameLists = (LootSystem.containers and LootSystem.containers[list] or {}).lists,
     }
     local p = plan(ctx)
     if p.safe then
@@ -223,6 +276,10 @@ local function roll(container, player)
     if p.empty or (p.chance and math.random() >= p.chance) then
         stats.empty = stats.empty + 1
         return false
+    end
+    if gameCanRoll(list, p) then
+        stats.byGame = stats.byGame + 1
+        return nil
     end
     ctx.lootStage = lootStage(container.lootStage, p)
     local replaced = runHooks(sortedHooks(hooksBefore), ctx)
@@ -254,12 +311,22 @@ local function applyRespawn()
     local opts = { emptyOnly = Config.RespawnOnlyWhenEmpty ~= false, playersBlock = Config.RespawnBlockedByPlayers ~= false }
     if tonumber(Config.RespawnHours) then pcall(set, '*', tonumber(Config.RespawnHours), opts) end
     for name, rule in pairs(merged(Config.Containers, runtime.containers)) do
-        if type(rule) == 'table' and tonumber(rule.respawnHours) then pcall(set, name, tonumber(rule.respawnHours), opts) end
+        if type(rule) == 'table' and tonumber(rule.respawnHours) then
+            pcall(set, name, tonumber(rule.respawnHours), opts)
+            if System.listOwner[name] then pcall(set, System.listOwner[name], tonumber(rule.respawnHours), opts) end
+        end
     end
 end
 
 local function start()
+    local ok, why = System.register()
     configure()
+    if ok then
+        print('own container system: ' .. System.describe())
+        for _, p in ipairs(System.problems) do print('  ' .. p) end
+    else
+        print(('own container system not registered (%s): the game\'s containers, rolled in Lua'):format(tostring(why)))
+    end
     local mode = Config.Mode or 'day8'
     local setMode = native('SetLootMode')
     if not setMode then
@@ -300,7 +367,28 @@ exports('RollGroup', function(name, stage, opts)
 end)
 
 exports('RollFor', function(container, player)
-    return roll(container or {}, player)
+    container = container or {}
+    local items = roll(container, player)
+    if items == nil and System.active and rawget(_G, 'RollGameLoot') and container.lootList then
+        items = RollGameLoot(container.lootList, tonumber(container.lootStage) or 1, { player = player and player.source or nil })
+    end
+    return items
+end)
+
+exports('RollCache', function(name, stage, source)
+    if not System.caches[name] and not (LootSystem.caches or {})[name] then return nil, 'no job cache ' .. tostring(name) end
+    if System.active and rawget(_G, 'RollGameLoot') then
+        return RollGameLoot(name, tonumber(stage) or 1, { player = source })
+    end
+    return Roller.rollContainer(name, tonumber(stage) or 1, {})
+end)
+
+exports('GetSystem', function()
+    local containers = {}
+    for name, def in pairs(LootSystem.containers or {}) do containers[name] = { category = def.category, lists = def.lists } end
+    local caches = {}
+    for name, def in pairs(LootSystem.caches or {}) do caches[name] = { job = def.job } end
+    return { active = System.active, categories = LootSystem.categories, containers = containers, caches = caches, summary = System.describe() }
 end)
 
 exports('GetContainer', function(name) return LootData.containers and LootData.containers[name] end)
@@ -374,7 +462,8 @@ RegisterCommand('loot', function(source, args)
     else
         local mode, by = 'unknown', ''
         if native('GetLootMode') then mode, by = GetLootMode() end
-        say(source, ('loot %s (%s): %d rolls, %d stacks, %d empty, %d in safe zones, %d unknown lists, %d hook errors'):format(
-            mode, by, stats.rolls, stats.stacks, stats.empty, stats.safe, stats.unknown, stats.hookErrors))
+        say(source, ('loot %s (%s): %d rolls in Lua, %d left to the game, %d stacks, %d empty, %d in safe zones, %d unknown lists, %d hook errors'):format(
+            mode, by, stats.rolls, stats.byGame, stats.stacks, stats.empty, stats.safe, stats.unknown, stats.hookErrors))
+        say(source, 'own containers: ' .. (System.active and System.describe() or 'not registered'))
     end
 end, { ace = Config.AdminAce or 'orp.admin', help = 'loot statistics, or /loot roll <container> [loot stage]' })

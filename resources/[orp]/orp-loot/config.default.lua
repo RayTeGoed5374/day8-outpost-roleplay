@@ -1,14 +1,36 @@
 -- orp-loot settings. Day8 copies this file to config.lua on the first start; change config.lua,
 -- never this file. Missing settings in config.lua fall back to these defaults.
 --
--- What is in the loot itself (containers, groups, templates) is in data/*.lua: the game's loot.xml as Lua
--- tables, with the same values. Change those files to change the loot for good, or use the overrides
--- below to change a few things without touching them.
+-- ORP's own loot containers are in data/system.lua (by category, made from the game's values) and the job
+-- caches in data/caches.lua. orp-loot registers them in the game while the server runs and points every
+-- container block of the game at them (Day8 direct layer); the game rolls them with its own code. The game's
+-- loot.xml as Lua tables (data/containers.lua, groups.lua, templates.lua) is what the Lua roller uses when a
+-- setting below changes a roll. Change the data files to change the loot for good, or use the settings below.
 Config = {
-    -- 'day8': orp-loot fills every loot container, zombie loot bag and air drop (needs a Day8Core
+    -- 'day8': orp-loot decides for every loot container, zombie loot bag and air drop: empty in safe zones,
+    -- rolled in Lua when a setting or rule below changes the roll, else the game rolls it (needs a Day8Core
     -- with the loot natives, SetLootMode).
-    -- 'vanilla': the game rolls its own loot.xml. 'off': no loot at all.
+    -- 'vanilla': the game rolls everything (ORP's containers too); safe zones, towns and rules do nothing.
+    -- 'off': no loot at all.
     Mode = 'day8',
+
+    -- true: register ORP's own container system (data/system.lua, data/caches.lua) and point the game's
+    -- container blocks at it. false: the game's own containers (as before). Needs a Day8Core with the
+    -- direct layer (RegisterLootContainer); without it the game's containers are used.
+    System = true,
+
+    -- How much loot per category of data/system.lua (1 = as it is, 0.5 = half, false = always empty):
+    --   kitchen, trash, home, office, workshop, vehicles, shops, supplies, medical, military, valuables, outdoors
+    --   e.g. { valuables = 0.5, military = 0.3 }
+    Categories = {},
+
+    -- Towns: zone names (see Zones) where the city is. Containers in a town get TownAbundance, the rest
+    -- WildAbundance (1 = as it is). TownBlocked: items or groups that never drop in a town, e.g.
+    -- { 'groupWeaponsAllScaled', 'gunHandgunT1Pistol' }
+    Towns = {},
+    TownAbundance = 1.0,
+    WildAbundance = 1.0,
+    TownBlocked = {},
 
     -- A loot list orp-loot does not know (a container from another mod): 'game' lets the game roll it,
     -- 'empty' leaves it empty

@@ -1,8 +1,8 @@
 name 'orp-loot'
-version '0.1.0'
+version '0.2.0'
 author 'Steel Hull Studio'
-description 'Every loot container, zombie loot bag and air drop filled from Lua: the game loot.xml as Lua tables with the same values, a fast roller, overrides, rules and safe zones in one config table'
+description 'Outpost Roleplay loot: its own container system in the game (containers by category, the game container blocks pointed at them, job caches), rolled by the game, with safe zones, towns, rules and overrides rolled in Lua'
 game_version '3.5'
 
 config 'config.lua'
-server_scripts { 'data/*.lua', 'server/roller.lua', 'server/main.lua' }
+server_scripts { 'data/*.lua', 'server/roller.lua', 'server/system.lua', 'server/main.lua' }
