@@ -1,6 +1,6 @@
 -- orp-chat settings
 Config = {
-    -- Key that opens the chat (FiveM key names: T, Y, RETURN, ...). Players can change it in their key settings.
+    -- Key that opens the chat (key names: T, Y, RETURN, ...). Players can change it in their key settings.
     OpenKey = 'T',
     -- Lines kept on screen and in the scroll-back
     MaxLines = 80,
