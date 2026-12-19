@@ -70,6 +70,25 @@
 .vital.low .num { color: var(--c); }
 @keyframes vital-low { 50% { opacity: 0.35; } }
 
+/* Injuries and illnesses (orp-health), above the vitals */
+.conditions {
+  position: absolute; left: 1.2vh; bottom: calc(1.4vh + 7.6rem); width: 25vh;
+  display: flex; flex-direction: column; gap: 0.25rem;
+  animation: orp-fade 0.3s var(--orp-ease);
+}
+.condition {
+  display: grid; grid-template-columns: 1.5rem 1fr auto; align-items: center; gap: 0.5rem;
+  padding: 0.28rem 0.55rem; font-size: 0.76rem; font-weight: 600;
+  background: rgba(10, 11, 13, 0.78); border: 1px solid var(--orp-line); border-left: 2px solid var(--orp-danger);
+  border-radius: var(--orp-radius-sm); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.condition.illness { border-left-color: var(--orp-warn); }
+.condition.treated { border-left-color: var(--orp-ok); }
+.condition img, .condition .ph { width: 1.5rem; height: 1.5rem; object-fit: contain; }
+.condition .ph { border-radius: 50%; background: rgba(255, 255, 255, 0.08); }
+.condition .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.condition .meta { font-size: 0.7rem; color: var(--orp-muted); font-variant-numeric: tabular-nums; }
+
 /* Money and job, top right */
 .hud {
   position: absolute; top: 1.6vh; right: 1.8vh; width: 24vh;
