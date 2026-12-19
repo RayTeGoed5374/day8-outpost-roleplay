@@ -106,6 +106,13 @@ RegisterNetEvent('orp-identity:open', function(payload)
     SendNUIMessage(payload)
 end)
 
+-- The loading screen (orp-loadscreen, loadscreen_manual_shutdown) waits for this: it goes the moment the character
+-- screen has drawn, so a joining player goes from the loading screen straight to the characters.
+local function loadingScreenDone()
+    local f = rawget(_G, 'ShutdownLoadingScreen')
+    if f then pcall(f) end
+end
+
 RegisterNetEvent('orp-identity:reply', function(name, result)
     local cb = waiting[name]
     waiting[name] = nil
@@ -122,13 +129,6 @@ RegisterNetEvent('orp-identity:reply', function(name, result)
         showLook(selected and looks[selected])
     end
 end)
-
--- The loading screen (orp-loadscreen, loadscreen_manual_shutdown) waits for this: it goes the moment the character
--- screen has drawn, so a joining player goes from the loading screen straight to the characters.
-local function loadingScreenDone()
-    local f = rawget(_G, 'ShutdownLoadingScreen')
-    if f then pcall(f) end
-end
 
 RegisterNUICallback('shown', function(_, cb)
     cb({ ok = true })
