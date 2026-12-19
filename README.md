@@ -28,7 +28,7 @@ Early development. The roadmap is in this repository's [milestones](https://gith
 | `orp-vehicles` | dealer, gas stations, registration papers, plates, car keys and locks | [docs/VEHICLES.md](docs/VEHICLES.md) |
 | `orp-housing` | houses and rooms to rent or buy, keys, rent and eviction, protection and a break-in alarm | [docs/HOUSING.md](docs/HOUSING.md) |
 | `orp-power` | electricity without a cable to every lamp: panels, circuits, timers, hidden wires, meters and bills | [docs/POWER.md](docs/POWER.md) |
-| `orp-loot` | every loot container, zombie bag and air drop filled from Lua: the game's loot as Lua tables, overrides, rules and safe zones | [docs/LOOT.md](docs/LOOT.md) |
+| `orp-loot` | ORP's own loot containers by category and job caches, put in the game and on the game's container blocks; safe zones, towns, rules and overrides | [docs/LOOT.md](docs/LOOT.md) |
 | `orp-jobs` | trucker deliveries and job lockers | [docs/JOBS.md](docs/JOBS.md) |
 | `orp-trader` | traders, shops, black market and job buyers: stock, moving prices, deals, reputation, licences, robberies | [docs/TRADER.md](docs/TRADER.md) |
 | `orp-ui` | the shared look of every ORP screen (colours, type, panels, buttons, fields) | |
