@@ -1,17 +1,42 @@
 # orp-loot
 
-Every loot container, zombie loot bag and air drop in Outpost Roleplay is filled from Lua. The loot itself is the game's own `loot.xml`, turned into Lua tables with the same values, so out of the box the loot is what players know from the game. From there a server changes it in one readable table instead of XML.
+Outpost Roleplay has its own loot system: its own loot containers, sorted by what they are in the city (kitchen, trash, home, office, workshop, vehicles, shops, supply piles, medical, military and police, valuables, outdoors), plus caches for jobs. orp-loot puts them **in the game itself** while the server runs, points every container block of the game at them, and lets the game roll them with its own code. Out of the box the values are the game's own, so the loot is what players know; from there a server changes it in readable Lua tables, without XML.
 
-Needs a Day8Core with the loot natives (`SetLootMode`, `RegisterLootHandler`; see day8-core `docs/LOOT.md`).
+Needs a Day8Core with the loot natives (`SetLootMode`, `RegisterLootHandler`) and the direct layer (`RegisterLootContainer`, `SetBlockLootList`; see day8-core `docs/LOOT.md` and `docs/CONTENT_API.md`). With an older Day8Core it falls back to the game's containers, rolled in Lua.
 
 ## How it works
-- orp-core switches the game's loot system off (`VanillaSystems.loot = false`). orp-loot takes loot over with `SetLootMode('day8')`, which keeps containers searchable, and registers its loot handler.
-- When a player opens a container nobody opened yet (or one that refilled), a zombie loot bag or an air drop crate, Day8 asks orp-loot. orp-loot rolls the container's loot list from `data/*.lua` with the game's own rules: the number of picks, probabilities and probability templates by loot stage, groups in groups, quality templates, the loot abundance options, loot stage count modifiers, requirements and the POI tier bonus (the loot stage comes from Day8, as the game computes it).
-- The items go into the container on the server and players take them out in the game's loot window (Take all, or Shift-click).
+- **At start** orp-loot registers ORP's containers (`data/system.lua`), the job caches and their groups (`data/caches.lua`) in the game's own loot tables (`RegisterLootGroup`, `RegisterLootContainer`), and points every container block of the game at its ORP container (`SetBlockLootList`). No `loot.xml`, no restart: `day8 restart orp-loot` reloads it all, and stopping orp-loot gives the game its own containers back.
+- **Containers in the world** follow their block: a new one uses ORP's container at once, one already in the world when it is first opened (or first opened after a refill). A container that still holds loot keeps its list until then.
+- **Who rolls.** orp-core switches the game's loot system off (`VanillaSystems.loot = false`); orp-loot takes loot over with `SetLootMode('day8')`, which keeps containers searchable, and registers its loot handler. For every container, zombie loot bag and air drop the handler decides:
+  - in a safe zone, or a category switched off: empty;
+  - a setting or rule changes this roll (abundance, a category's or town's amount, blocked items, a rule's extra loot, an override, a hook): orp-loot rolls it in Lua with the game's rules (the number of picks, probabilities and templates by loot stage, groups in groups, quality templates, abundance, loot stage count modifiers, requirements, the POI tier bonus);
+  - otherwise: the game rolls ORP's container itself, with its own code (perks, requirements and loot bundles exactly as in the game).
+- The items go into the container on the server and players take them out in the game's loot window.
+- Zombie loot bags and air drops keep the game's lists (`zPackReg`, `airDrop`, ...); the handler and settings work on them the same way.
 - A loot list orp-loot does not know (a container of another mod) is left to the game (`Unknown = 'game'`).
-- Stop orp-loot and the loot goes back to what orp-core says.
 
-## The data: `data/*.lua`
+## ORP's containers: `data/system.lua` and `data/caches.lua`
+```lua
+LootSystem.containers.orpKitchenCupboard = {
+    category = 'kitchen', lists = { 'cupboard' },
+    count = 1, size = { 6, 3 },
+    sound_open = 'UseActions/open_cupboard', sound_close = 'UseActions/close_cupboard',
+    loot_quality_template = 'qualBaseTemplate',
+    items = {
+        { group = 'groupCupboard' },
+    },
+}
+```
+- `category`: one of `LootSystem.categories` (id, label, what is in it).
+- `lists`: the game's loot lists whose blocks use this container. Lists with exactly the same definition in the game share one ORP container.
+- The other keys are `loot.xml`'s attribute names, as in Day8's `RegisterLootContainer`; a range is a list. `items` name the game's loot groups (`data/groups.lua`) or ORP's own.
+- 146 containers cover the 149 loot lists the game's blocks use, except player storage, editor and test boxes, quest satchels and buried treasure (those stay the game's).
+- `data/caches.lua` has ORP's own groups and the job caches (`orpCachePolice`, `orpCacheMedical`, `orpCacheMechanic`, `orpCacheFarmer`, each with the `job` it is for). They are not on any block: a job resource fills a crate with one, e.g. `FillLootContainer(pos, exports['orp-loot']:RollCache('orpCachePolice', 50, source))`.
+- The game's own `loot.xml` as Lua tables (`data/containers.lua`, `data/groups.lua`, `data/templates.lua`, `data/items.lua`) stays: it is what the Lua roller uses, and the shape of Day8's content API.
+
+Edit `data/system.lua` and `data/caches.lua` to change ORP's loot for good. They were made once from the game's files with a converter (kept out of this repository); after a game update they can be made again.
+
+## The game's loot.xml as Lua: `data/*.lua`
 | File | What |
 |---|---|
 | `containers.lua` | `LootData.containers.<name>`: every loot container (`cntBirdnest`, `gunSafe`, `airDrop`, the zombie bags, ...) |
@@ -29,19 +54,17 @@ LootData.groups.groupBirdnest = {
     },
 }
 ```
-Edit these files to change the loot for good. They were made once with a converter from the game's `loot.xml` (kept out of this repository); after a game update they can be made again.
+They were made once with a converter from the game's `loot.xml` (kept out of this repository); after a game update they can be made again.
 
-The same shape is Day8's content API (`LootContainer`, `LootGroup`, `LootProbTemplate`, ...). To make the game itself use these tables as its `loot.xml` (for the game's own rolls, loot bundles and quest rewards too), add to orp-loot's `resource.lua`:
-```lua
-content_scripts { 'data/*.lua', 'content/loot.lua' }
-owns_config { 'loot' }
-```
-A test checks that this gives the same `loot.xml` as the game's own.
+The same shape is Day8's content API. orp-loot does not use it: no XML is made and the game's `loot.xml` is not replaced; ORP's containers go into the game through the direct layer while the server runs. (`content/loot.lua` is only there for a test that checks these tables against the game's own `loot.xml`.)
 
 ## Settings: `config.lua`
 | Setting | Default | What |
 |---|---|---|
-| `Mode` | `'day8'` | `'day8'` (orp-loot fills loot), `'vanilla'` (the game's own loot.xml, also with orp-core's switch off), `'off'` (no loot) |
+| `Mode` | `'day8'` | `'day8'` (orp-loot decides: safe zones, rules, else the game rolls), `'vanilla'` (the game rolls everything, ORP's containers too), `'off'` (no loot) |
+| `System` | `true` | register ORP's own containers and point the game's blocks at them; `false`: the game's own containers |
+| `Categories` | `{}` | how much loot per category (`{ valuables = 0.5 }`), `false` = always empty |
+| `Towns`, `TownAbundance`, `WildAbundance`, `TownBlocked` | `{}`, `1`, `1`, `{}` | zones where the city is; the amount of loot inside and outside them; items or groups that never drop in a town |
 | `Unknown` | `'game'` | loot lists orp-loot does not know: `'game'` or `'empty'` |
 | `UseGameSettings` | `true` | start from the server's own loot options (abundance, abundance per kind, max tier, treasure map chance) |
 | `Abundance` | `1.0` | how much loot: 0.5 half, 2 double, 0 none |
@@ -52,10 +75,10 @@ A test checks that this gives the same `loot.xml` as the game's own.
 | `RespawnOnlyWhenEmpty`, `RespawnBlockedByPlayers` | `true` | the game's refill rules |
 | `Items` | `{}` | per item, everywhere: `false` (never), `{ probScale = 0.5 }`, `{ countScale = 2 }`, `{ count = { 5, 30 }, prob = 0.2 }`, `{ quality = { 1, 3 } }` |
 | `Groups` | `{}` | per group: `false`, `{ count = ..., add = { entries }, remove = { names }, items = { ... } }` |
-| `Containers` | `{}` | per container: the same as groups, plus `respawnHours`, `abundance`, `use = 'otherContainer'`, `bonus = { entries tried once each }`, or `false` (always empty) |
+| `Containers` | `{}` | per container (ORP's name, or the game's list name it covers): the same as groups, plus `respawnHours`, `abundance`, `use = 'otherContainer'`, `bonus = { entries tried once each }`, or `false` (always empty) |
 | `Zones` | `{}` | named places: `{ center = { x, y, z }, radius = 60 }` or `{ min = {...}, max = {...} }` |
 | `SafeZones` | `{}` | zones where containers stay empty (spawn, towns, the police station) |
-| `Rules` | `{}` | conditions (`biome`, `zone`, `poi`, `poiTier`, `hours`, `kind`, `containers`, `job`, `onDuty`) with changes (`abundance`, `lootStageScale`, `lootStageBonus`, `empty`, `chance`, `remove`, `add`) |
+| `Rules` | `{}` | conditions (`biome`, `zone`, `poi`, `poiTier`, `hours`, `kind`, `containers` (ORP or game list names), `job`, `onDuty`) with changes (`abundance`, `lootStageScale`, `lootStageBonus`, `empty`, `chance`, `remove`, `add`) |
 | `Sandbox`, `Events` | | values some loot entries look at (harvest output options, the christmas event) |
 
 Examples are in `config.default.lua`. A few notes:
@@ -67,7 +90,9 @@ Examples are in `config.default.lua`. A few notes:
 |---|---|
 | `Roll(container, lootStage, { slots, abundance })` | a roll of a container's loot: `{ { name, count, quality, mods, durability }, ... }` (to fill a crate with `FillLootContainer`, or give a job reward) |
 | `RollGroup(group, lootStage)` | a roll of one group |
-| `RollFor(container, player)` | what orp-loot would put in a container for that player (all settings and rules) |
+| `RollFor(container, player)` | what orp-loot would put in a container for that player (all settings and rules; the game's roll where the game would roll) |
+| `RollCache(name, lootStage, source)` | a roll of a job cache (`orpCachePolice`, ...), with the game's code |
+| `GetSystem()` | ORP's categories, containers (with their category and game lists), job caches, and whether they are registered |
 | `GetContainer(name)`, `GetGroup(name)` | the data |
 | `SetOverride(kind, name, value)` | change `Items`, `Groups` or `Containers` while the server runs (e.g. an event doubles the ammo) |
 | `AddRule(rule)` / `RemoveRule(id)` | a rule as in `Rules`, while the server runs |
@@ -85,4 +110,4 @@ end, GetCurrentResourceName())
 Day8's loot events (`lootContainerOpened`, `lootContainerFilled`, `lootContainerEmptied`) work next to it, for jobs and alarms.
 
 ## Admin
-`/loot` shows the statistics; `/loot roll <container> [loot stage]` shows a roll (ace `orp.admin`).
+`/loot` shows the statistics (rolls in Lua, rolls left to the game, ORP's containers); `/loot roll <container> [loot stage]` shows a roll (ace `orp.admin`). `day8 loot` in the server console lists every direct-layer change and any that no longer applies.
