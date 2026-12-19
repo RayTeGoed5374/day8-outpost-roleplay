@@ -23,6 +23,7 @@ Early development. The roadmap is in this repository's [milestones](https://gith
 | `orp-dispatch` | calls to jobs (/911, /ems, /mechanic, /taxi), /calls, /respond, /panic | [docs/DISPATCH.md](docs/DISPATCH.md) |
 | `orp-police` | cuffs, search, fines, jail, police record | [docs/POLICE.md](docs/POLICE.md) |
 | `orp-ems` | death alerts, hospital bill, medical supplies, revives (later) | [docs/EMS.md](docs/EMS.md) |
+| `orp-health` | injuries and illnesses from the game's own (bleeding, sprain, broken leg, concussion, infection, dysentery, food poisoning), cured with the game's medical items or by a medic | [docs/HEALTH.md](docs/HEALTH.md) |
 | `orp-billing` | invoices from EMS, mechanics and taxi drivers, paid into the job account | [docs/BILLING.md](docs/BILLING.md) |
 | `orp-vehicles` | dealer, gas stations, registration papers, plates, car keys and locks | [docs/VEHICLES.md](docs/VEHICLES.md) |
 | `orp-housing` | houses and rooms to rent or buy, keys, rent and eviction, protection and a break-in alarm | [docs/HOUSING.md](docs/HOUSING.md) |
@@ -34,7 +35,7 @@ Early development. The roadmap is in this repository's [milestones](https://gith
 | `orp-notify` | notifications and Press-E prompts in the ORP style | [docs/UI.md](docs/UI.md) |
 | `orp-chat` | the chat window, roleplay chat (local range, /me, /do, /ooc) | [docs/UI.md](docs/UI.md) |
 
-Ensure them in this order: `orp-core`, `orp-logs`, `orp-admin`, `orp-identity`, `orp-bank`, `orp-jobcenter`, `orp-dispatch`, `orp-police`, `orp-ems`, `orp-billing`, `orp-vehicles`, `orp-housing`, `orp-power`, `orp-jobs`, `orp-trader`, then `orp-ui`, `orp-hud`, `orp-notify`, `orp-chat`. Each resource's database tables are in its `sql/` folder.
+Ensure them in this order: `orp-core`, `orp-logs`, `orp-admin`, `orp-identity`, `orp-bank`, `orp-jobcenter`, `orp-dispatch`, `orp-police`, `orp-ems`, `orp-health`, `orp-billing`, `orp-vehicles`, `orp-housing`, `orp-power`, `orp-jobs`, `orp-trader`, then `orp-ui`, `orp-hud`, `orp-notify`, `orp-chat`. Each resource's database tables are in its `sql/` folder.
 
 ## Places in the world
 Every ORP place has a spot to stand on with "Press E" (Day8Core 0.7.26 or newer): banks and ATMs, the job centre, duty at the police

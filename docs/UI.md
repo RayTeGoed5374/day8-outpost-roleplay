@@ -9,6 +9,8 @@ with an older Day8 nothing changes and the vanilla UI stays.
   temperature below it.
 - **Top right:** cash, bank, black money (only when you have some), job, grade and duty, with money changes as
   they happen.
+- **Above the vitals:** your injuries and illnesses from orp-health, with the game's icon of what cures them, the
+  stage of an infection and the time left; green when treated.
 - `/hud` hides or shows it.
 - It hides the vanilla HUD, except what `KeepVanilla` keeps. By default that is the toolbelt and `itemStats` (ammo
   and vehicle bars), because ORP has no inventory or ammo display of its own yet. The vanilla challenges and the

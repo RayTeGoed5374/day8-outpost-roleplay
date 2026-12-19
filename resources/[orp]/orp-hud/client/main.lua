@@ -93,9 +93,14 @@ RegisterCommand('hud', function()
     applyShown()
 end)
 
+AddEventHandler('orp-hud:conditions', function(list)
+    SendNUIMessage({ action = 'conditions', list = list })
+end)
+
 RegisterNUICallback('ready', function(_, cb)
     cb({ ok = true })
     sendConfig()
+    TriggerEvent('orp-hud:ready')
     TriggerServerEvent('orp-hud:ready')
 end)
 

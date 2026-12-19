@@ -157,6 +157,7 @@
           iconCache[n] = map[n] || '';
         }
         renderBlips();
+        renderConditions();
       })
       .catch(() => {
         for (const n of missing) iconPending.delete(n);
@@ -234,6 +235,32 @@
     layout();
   }
 
+  /* Injuries and illnesses (orp-health) */
+  let conditionList = [];
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`); }
+  function duration(s) {
+    if (!Number.isFinite(s) || s <= 0) return '';
+    const m = Math.floor(s / 60);
+    return m > 0 ? `${m}m` : `${Math.ceil(s)}s`;
+  }
+  function renderConditions() {
+    const box = $('conditions');
+    box.hidden = conditionList.length === 0;
+    box.innerHTML = conditionList.map((c) => {
+      const src = c.icon ? iconCache[c.icon] : '';
+      const icon = src ? `<img src="${src}" alt="">` : '<span class="ph"></span>';
+      const stage = c.stage ? ` ${c.stage}${c.maxStage ? '/' + c.maxStage : ''}` : '';
+      const meta = c.treated ? 'treated' : duration(Number(c.left));
+      const kind = c.kind === 'illness' ? 'illness' : 'injury';
+      return `<div class="condition ${kind}${c.treated ? ' treated' : ''}">${icon}<span class="name">${esc(c.label)}${esc(stage)}</span><span class="meta">${esc(meta)}</span></div>`;
+    }).join('');
+  }
+  function conditions(list) {
+    conditionList = Array.isArray(list) ? list : (list && typeof list === 'object' ? Object.values(list) : []);
+    fetchIcons(conditionList.map((c) => c.icon));
+    renderConditions();
+  }
+
   function config(m) {
     for (const k of Object.keys(cfg)) if (m[k] !== undefined) cfg[k] = m[k];
     document.body.classList.toggle('vanilla', m.hideVanilla === false);
@@ -248,6 +275,7 @@
       case 'money': delta(m.account, m.delta); setValue(m.account, m.balance); break;
       case 'stats': stats(m.stats); break;
       case 'location': location(m.location); break;
+      case 'conditions': conditions(m.list); break;
       case 'show': show.hud = true; layout(); break;
       case 'hide': show.hud = false; layout(); break;
     }
