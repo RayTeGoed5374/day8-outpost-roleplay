@@ -2,7 +2,7 @@
 -- never this file. Missing settings in config.lua fall back to these defaults.
 Config = {
     -- Map and compass icons for the duty places (Day8Core 0.7.44+): job = game UI sprite. Remove a line to hide it.
-    DutyBlips = { police = 'ui_game_symbol_defense', ems = 'ui_game_symbol_medical', mechanic = 'ui_game_symbol_wrench' },
+    DutyBlips = { police = 'ui_game_symbol_defense', ems = 'ui_game_symbol_medical', mechanic = 'ui_game_symbol_wrench', railways = 'ui_game_symbol_map_bed' },
     -- Shown in front of amounts in chat messages
     Currency = '$',
 
@@ -27,6 +27,8 @@ Config = {
         driver  = 'Driver licence',
         hunting = 'Hunting licence',
         business = 'Business licence',
+        rail_driver = 'Train driver licence',
+        rail_dispatcher = 'Rail dispatcher licence',
     },
 
     -- /coords shows your position and heading on screen. true: only admins (ace command.coords);
@@ -104,6 +106,16 @@ Config = {
             [0] = { name = 'driver', label = 'Driver', salary = 50 },
             [1] = { name = 'senior', label = 'Senior driver', salary = 75 },
             [2] = { name = 'boss', label = 'Haulage owner', salary = 150, boss = true },
+        } },
+        railways = { label = 'Railways', society = true,
+            duty = { label = 'Diersville Rail Yard', point = { x = 1230, y = 62, z = 540 },
+                     shape = { type = 'box', min = { x = 1190, y = 50, z = 500 }, max = { x = 1270, y = 95, z = 580 } } },
+            grades = {
+            [0] = { name = 'shunter', label = 'Yard Shunter', salary = 90 },
+            [1] = { name = 'driver', label = 'Train Driver', salary = 140 },
+            [2] = { name = 'senior_driver', label = 'Senior Driver', salary = 180 },
+            [3] = { name = 'dispatcher', label = 'Dispatcher', salary = 220 },
+            [4] = { name = 'director', label = 'Railway Director', salary = 300, boss = true },
         } },
         -- gathering jobs: a small salary, the money comes from selling at the buyers (orp-jobs)
         lumberjack = { label = 'Lumberjack', grades = {
