@@ -1,0 +1,119 @@
+local visible = Config.VisibleByDefault ~= false
+local ready = Config.WaitForCharacter == false
+local zooms = type(Config.Zooms) == 'table' and #Config.Zooms > 0 and Config.Zooms or { 0.75, 1.0, 1.35, 1.8 }
+local zoomIdx = math.max(1, math.min(#zooms, tonumber(Config.DefaultZoom) or 2))
+local warned = false
+
+local function shown() return visible and ready end
+
+local function applyShown()
+    SendNUIMessage({ action = shown() and 'show' or 'hide' })
+end
+
+local function sendConfig()
+    SendNUIMessage({
+        action = 'config',
+        width = tonumber(Config.Width) or 25,
+        height = tonumber(Config.Height) or 20,
+        offsetX = tonumber(Config.OffsetX) or 0,
+        offsetY = tonumber(Config.OffsetY) or 0,
+        followConditions = Config.FollowConditions ~= false,
+        rotate = Config.Rotate ~= false,
+        blips = Config.ShowBlips ~= false,
+        waypoint = Config.ShowWaypoint ~= false,
+        zoom = zooms[zoomIdx],
+    })
+    applyShown()
+end
+
+local function scan()
+    local fn = rawget(_G, 'GetRadarVoxels')
+    if not fn then
+        if not warned then
+            warned = true
+            print('[orp-minimap] GetRadarVoxels is missing: no terrain on the map (needs Day8Core 0.7.156 or newer)')
+        end
+        return nil
+    end
+    local ok, v = pcall(fn, tonumber(Config.VoxelRadius) or 28, 1)
+    if not ok or type(v) ~= 'table' then return nil end
+    local keep = {}
+    for _, e in ipairs(v.entities or {}) do
+        if (e.isPlayer and Config.ShowPlayers ~= false) or (e.hostile and Config.ShowHostiles == true) then
+            keep[#keep + 1] = { x = e.x, z = e.z, player = e.isPlayer == true }
+        end
+    end
+    v.entities = keep
+    return v
+end
+
+AddEventHandler('orp:characterSelecting', function()
+    ready = false
+    applyShown()
+end)
+
+AddEventHandler('orp:characterReady', function()
+    ready = true
+    applyShown()
+end)
+
+-- orp-health tells orp-hud which injuries and illnesses to list above the vitals
+AddEventHandler('orp-hud:conditions', function(list)
+    local n = 0
+    if type(list) == 'table' then for _ in pairs(list) do n = n + 1 end end
+    SendNUIMessage({ action = 'conditions', count = n })
+end)
+
+RegisterNetEvent('orp-map:waypoint', function(wp)
+    SendNUIMessage({ action = 'waypoint', waypoint = type(wp) == 'table' and { x = wp.x, z = wp.z } or false })
+end)
+
+local function toggle()
+    visible = not visible
+    applyShown()
+end
+
+local function zoom(step)
+    zoomIdx = math.max(1, math.min(#zooms, zoomIdx + step))
+    SendNUIMessage({ action = 'zoom', zoom = zooms[zoomIdx] })
+end
+
+RegisterCommand('minimap', toggle, false)
+RegisterCommand('+orp_minimap', function() if not IsNuiFocused() then toggle() end end, false)
+RegisterCommand('+orp_minimap_in', function() if not IsNuiFocused() then zoom(1) end end, false)
+RegisterCommand('+orp_minimap_out', function() if not IsNuiFocused() then zoom(-1) end end, false)
+RegisterKeyMapping('+orp_minimap', 'Show or hide the minimap', 'keyboard', Config.ToggleKey or 'N')
+RegisterKeyMapping('+orp_minimap_in', 'Minimap zoom in', 'keyboard', Config.ZoomInKey or 'EQUALS')
+RegisterKeyMapping('+orp_minimap_out', 'Minimap zoom out', 'keyboard', Config.ZoomOutKey or 'MINUS')
+
+RegisterNUICallback('ready', function(_, cb)
+    cb({ ok = true })
+    sendConfig()
+end)
+
+exports('SetMinimapVisible', function(on)
+    visible = on == true
+    applyShown()
+end)
+
+exports('IsMinimapVisible', function() return shown() end)
+
+CreateThread(function()
+    Wait(1000)
+    sendConfig()
+    local tick = 0
+    while true do
+        Wait(math.max(100, tonumber(Config.RefreshMs) or 200))
+        if shown() then
+            local ped = PlayerPedId()
+            local pos = ped and GetEntityCoords(ped)
+            if pos then
+                tick = tick + 1
+                local msg = { action = 'tick', x = pos.x, z = pos.z, heading = GetEntityHeading(ped) or 0 }
+                -- terrain every second tick keeps the scan cheap
+                if tick % 2 == 1 then msg.voxels = scan() end
+                SendNUIMessage(msg)
+            end
+        end
+    end
+end)
