@@ -18,6 +18,13 @@ AddEventHandler('orp:characterReady', function()
     applyShown()
 end)
 
+-- The server's answer to orp-hud:ready when the character was chosen before this instance started (an ensure).
+RegisterNetEvent('orp-hud:resume', function()
+    if ready then return end
+    ready = true
+    applyShown()
+end)
+
 local function call(name, ...)
     local fn = rawget(_G, name)
     if not fn then return false end
@@ -138,4 +145,10 @@ CreateThread(function()
     if stats then ok, s = pcall(stats) end
     diag.stats = ok and type(s) == 'table' and (tostring(s.health) .. '/' .. tostring(s.maxHealth)) or tostring(s)
     TriggerServerEvent('orp-hud:diag', diag)
+end)
+
+-- Stopped for good the vanilla HUD would stay hidden; a restart hides it again at once.
+AddEventHandler('onClientResourceStop', function(name)
+    if name ~= GetCurrentResourceName() or not vanillaHidden then return end
+    call('SetHudHidden', false)
 end)

@@ -155,6 +155,7 @@ CreateThread(function()
     Wait(400)
     Electrician.loadAll()
     Electrician.initGrid()
+    Electrician.restoreFaults()
     Electrician.initPropertyConnections()
     registerInteractionsAndBlips()
 

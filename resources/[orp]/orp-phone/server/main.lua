@@ -174,3 +174,17 @@ RegisterNetEvent('orp-phone:postFeed', function(text)
     while #feedPosts > cap do table.remove(feedPosts) end
     TriggerClientEvent('orp-phone:state', source, buildState(source), false)
 end)
+
+-- The city feed only lives in memory: keep it over an ensure of this resource, start empty after a server start.
+AddEventHandler('onResourceStop', function(name)
+    if name == GetCurrentResourceName() then SetResourceKvp('feed', feedPosts) end
+end)
+
+AddEventHandler('onResourceStart', function(name, restarted)
+    if name ~= GetCurrentResourceName() then return end
+    local saved = GetResourceKvp('feed')
+    DeleteResourceKvp('feed')
+    if restarted and type(saved) == 'table' then
+        for _, post in ipairs(saved) do feedPosts[#feedPosts + 1] = post end
+    end
+end)

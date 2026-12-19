@@ -3,6 +3,14 @@ local pendingDeliveries = {}
 local deliverySeq = 0
 local safePlayers = {}
 
+-- Day8 drops a safe mode when the resource that set it stops, so staff who were in god mode are kept on disk and put
+-- back after an ensure. A key only counts while the same account is still on that source.
+local function account(src) return GetPlayerSteamId(src) or GetPlayerName(src) end
+local function rememberSafe(src, on)
+    local key = 'safe:' .. tostring(src)
+    if on then SetResourceKvp(key, tostring(account(src))) else DeleteResourceKvp(key) end
+end
+
 local COMMON_NEGATIVE_BUFFS = {
     'buffInjuryBleeding',
     'buffInjuryBleedingOne',
@@ -849,6 +857,7 @@ RegisterNetEvent('orp-admin:staffAction', {
             local fine, err = pcall(setSafe, source, nextOn)
             if fine then
                 safePlayers[source] = nextOn
+                rememberSafe(source, nextOn)
                 ok = true
                 msg = nextOn and 'Safe / God mode enabled.' or 'Safe / God mode disabled.'
                 log('admin', ('%s %s safe mode'):format(name(source), nextOn and 'enabled' or 'disabled'))
@@ -899,10 +908,28 @@ end)
 AddEventHandler('playerDropped', function(player)
     lastReport[player.source] = nil
     safePlayers[player.source] = nil
+    rememberSafe(player.source, false)
     for tok, entry in pairs(pendingDeliveries) do
         if entry.target == player.source then
             entry.done = true
             pendingDeliveries[tok] = nil
+        end
+    end
+end)
+
+AddEventHandler('onResourceStart', function(res)
+    if res ~= GetCurrentResourceName() then return end
+    local keep = {}
+    for _, s in ipairs(GetPlayers() or {}) do keep[tostring(s)] = tostring(account(tonumber(s) or s)) end
+    local setSafe = rawget(_G, 'SetPlayerSafe')
+    for _, key in ipairs(GetResourceKvpKeys('safe:') or {}) do
+        local s = key:match('^safe:(%d+)$')
+        local src = tonumber(s)
+        if src and keep[s] and keep[s] == tostring(GetResourceKvp(key)) and isStaff(src) and type(setSafe) == 'function'
+            and pcall(setSafe, src, true) then
+            safePlayers[src] = true
+        else
+            DeleteResourceKvp(key)
         end
     end
 end)

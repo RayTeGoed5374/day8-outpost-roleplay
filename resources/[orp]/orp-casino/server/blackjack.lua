@@ -352,4 +352,13 @@ Casino.games.blackjack = {
     cleanup = function(source)
         sessions[source] = nil
     end,
+
+    -- Chips still on the table in an unfinished hand (bets are only settled when the dealer plays)
+    openStake = function(source)
+        local sess = sessions[source]
+        if not sess or sess.phase ~= 'player' then return 0 end
+        local sum = 0
+        for _, h in ipairs(sess.hands) do sum = sum + (tonumber(h.bet) or 0) end
+        return sum
+    end,
 }

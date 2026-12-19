@@ -186,4 +186,22 @@ Casino.games.slots = {
     cleanup = function(source)
         freeSpins[source] = nil
     end,
+
+    -- Free spins only live in memory: kept on disk per character across an ensure
+    saveForRestart = function()
+        for src, fs in pairs(freeSpins) do
+            local id = Casino.charId(src)
+            if id and fs.count > 0 then SetResourceKvp('orp_casino:freespins:' .. id, { count = fs.count, bet = fs.bet }) end
+        end
+    end,
+    loadAfterRestart = function(src)
+        local id = Casino.charId(src)
+        if not id then return end
+        local key = 'orp_casino:freespins:' .. id
+        local fs = GetResourceKvp(key)
+        if type(fs) == 'table' and tonumber(fs.count) and tonumber(fs.count) > 0 then
+            freeSpins[src] = { count = math.floor(tonumber(fs.count)), bet = math.floor(tonumber(fs.bet) or 0) }
+        end
+        DeleteResourceKvp(key)
+    end,
 }

@@ -220,8 +220,82 @@ RegisterNetEvent('orp-target:entity', function(hit)
     TriggerClientEvent('orp-target:entityMenu', source, hit.entityId, title, subtitle, out)
 end)
 
+-- Look-at targets that other resources registered in each player's game, kept here so they can be given back after
+-- an ensure of this resource (the client side forgets them). On disk only across that restart, per source and account.
+local kept = {}
+local MAX_KEPT = 200
+local function account(src) return tostring(GetPlayerSteamId(src) or GetPlayerName(src)) end
+
+RegisterNetEvent('orp-target:keep', function(kind, key, opt)
+    local source = source
+    if (kind ~= 'block' and kind ~= 'entityType') or type(key) ~= 'string' or #key > 120 or type(opt) ~= 'table' then return end
+    local id = str(opt.id, 120)
+    if not id then return end
+    local list = kept[source] or {}
+    kept[source] = list
+    local slot = kind .. '|' .. key .. '|' .. id
+    if not list[slot] and list.n and list.n >= MAX_KEPT then return end
+    if not list[slot] then list.n = (list.n or 0) + 1 end
+    list[slot] = { kind = kind, key = key, opt = {
+        id = id, label = str(opt.label, 80), icon = str(opt.icon, 40), description = str(opt.description, 200),
+        distance = num(opt.distance), event = str(opt.event, 120), serverEvent = str(opt.serverEvent, 120) } }
+end)
+
+RegisterNetEvent('orp-target:forget', function(id)
+    local list = kept[source]
+    if not list or type(id) ~= 'string' then return end
+    for slot, t in pairs(list) do
+        if slot ~= 'n' and t.opt.id == id then list[slot] = nil list.n = list.n - 1 end
+    end
+end)
+
+local function keptList(src)
+    local out = {}
+    for slot, t in pairs(kept[src] or {}) do if slot ~= 'n' then out[#out + 1] = t end end
+    return out
+end
+
+RegisterNetEvent('orp-target:restore', function()
+    local source = source
+    TriggerClientEvent('orp-target:restore', source, keptList(source))
+end)
+
 AddEventHandler('playerDropped', function(player)
-    if player and player.source then lastAsk[player.source] = nil end
+    if player and player.source then lastAsk[player.source], kept[player.source] = nil, nil end
+end)
+
+AddEventHandler('onResourceStop', function(name)
+    if name == GetCurrentResourceName() then
+        for src in pairs(kept) do SetResourceKvp('kept:' .. src, { account = account(src), list = keptList(src) }) end
+        return
+    end
+    -- the players' games drop the targets of a stopped resource too (ids start with its name)
+    local prefix = name .. ':'
+    for _, list in pairs(kept) do
+        for slot, t in pairs(list) do
+            if slot ~= 'n' and t.opt.id:sub(1, #prefix) == prefix then list[slot] = nil list.n = list.n - 1 end
+        end
+    end
+end)
+
+AddEventHandler('onResourceStart', function(name, restarted)
+    if name ~= GetCurrentResourceName() then return end
+    for _, key in ipairs(GetResourceKvpKeys('kept:') or {}) do
+        local src, s = tonumber(key:sub(6)), GetResourceKvp(key)
+        DeleteResourceKvp(key)
+        if restarted and src and GetPlayer(src) and type(s) == 'table' and s.account == account(src) and type(s.list) == 'table' then
+            local list = { n = 0 }
+            for _, t in ipairs(s.list) do
+                if type(t) == 'table' and type(t.kind) == 'string' and type(t.key) == 'string' and type(t.opt) == 'table' and type(t.opt.id) == 'string' then
+                    list[t.kind .. '|' .. t.key .. '|' .. t.opt.id] = t
+                    list.n = list.n + 1
+                end
+            end
+            kept[src] = list
+            -- the client asks too once it runs; whichever comes second just replaces by id
+            TriggerClientEvent('orp-target:restore', src, s.list)
+        end
+    end
 end)
 
 exports('OpenMenu', openMenu)

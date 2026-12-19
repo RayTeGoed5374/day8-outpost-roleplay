@@ -2,6 +2,17 @@ local core = exports['orp-core']
 local stationById = {}
 local craftingBusy = {}
 
+-- A craft in progress (ingredients already taken, result not given yet) is also kept on disk, so a restart of this
+-- resource does not swallow the ingredients: on start the player gets the result, or the ingredients back.
+local function crafter(source)
+    local byChar = rawget(_G, 'GetPlayerCharacterId')
+    return byChar and byChar(source) or GetPlayerSteamId(source)
+end
+local function saveCraft(source, rec)
+    local key = 'craft:' .. tostring(source)
+    if rec then rec.who = tostring(crafter(source)); SetResourceKvp(key, rec) else DeleteResourceKvp(key) end
+end
+
 local function canUseStation(source, st)
     if not st.job then return true end
     local job = core:GetJob(source)
@@ -63,8 +74,30 @@ local function openStation(source, st)
     sendStation(source, st, 'orp-crafting:open')
 end
 
-AddEventHandler('onResourceStart', function(name)
+-- Settles crafts the previous run did not finish: a fully paid craft gives its result, a half-paid one refunds.
+local function settleCrafts(restarted)
+    local online = {}
+    if restarted then
+        for _, src in ipairs(GetPlayers() or {}) do online[tostring(src)] = tostring(crafter(src)) end
+    end
+    for _, key in ipairs(GetResourceKvpKeys('craft:') or {}) do
+        local src, rec = key:match('^craft:(%d+)$'), GetResourceKvp(key)
+        DeleteResourceKvp(key)
+        if src and type(rec) == 'table' and online[src] and online[src] == rec.who then
+            local source = tonumber(src)
+            local ok = rec.item and GiveItem(source, rec.item, rec.count or 1)
+            if ok then
+                Notify(source, string.format('Crafted %dx %s', rec.count or 1, rec.label or rec.item), { type = 'success' })
+            else
+                for _, prev in ipairs(rec.taken or {}) do GiveItem(source, prev.item, prev.count) end
+            end
+        end
+    end
+end
+
+AddEventHandler('onResourceStart', function(name, restarted)
     if name ~= GetCurrentResourceName() then return end
+    settleCrafts(restarted == true)
     for _, st in ipairs(Config.Stations or {}) do
         stationById[st.id] = st
         if st.pos then
@@ -112,20 +145,23 @@ RegisterNetEvent('orp-crafting:craft', function(stationId, recipeId)
     local taken = {}
 
     local function giveBack()
+        saveCraft(source, nil)
         for _, prev in ipairs(taken) do GiveItem(source, prev.item, prev.count) end
     end
 
     local function finish()
         local ms = tonumber(recipe.timeMs) or 3000
         TriggerClientEvent('orp-crafting:progress', source, recipe.label or recipe.item, ms)
+        saveCraft(source, { taken = taken, item = recipe.item, count = recipe.count or 1, label = recipe.label })
         SetTimeout(ms, function()
             craftingBusy[source] = nil
-            if not GetPlayer(source) then return end
+            if not GetPlayer(source) then saveCraft(source, nil) return end
             local ok, err = GiveItem(source, recipe.item, recipe.count or 1)
             if not ok then
                 giveBack()
                 Notify(source, 'Crafting failed: ' .. tostring(err), { type = 'error' })
             else
+                saveCraft(source, nil)
                 Notify(source, string.format('Crafted %dx %s', recipe.count or 1, recipe.label or recipe.item), { type = 'success' })
             end
             sendStation(source, st, 'orp-crafting:refresh')
@@ -144,6 +180,7 @@ RegisterNetEvent('orp-crafting:craft', function(stationId, recipeId)
                 return
             end
             taken[#taken + 1] = { item = ing.item, count = ing.count }
+            saveCraft(source, { taken = taken })
             take(i + 1)
         end)
     end

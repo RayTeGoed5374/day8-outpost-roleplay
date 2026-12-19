@@ -52,10 +52,35 @@ local function dropBlip(id)
     if remove then pcall(remove, 'call_' .. id) end
 end
 
+-- Open calls are kept on disk so an ensure of this resource does not lose them (responders, ids other resources hold).
+local function save()
+    local list = {}
+    for _, c in pairs(calls) do list[#list + 1] = c end
+    SetResourceKvp('calls', json.encode({ nextId = nextId, calls = list }))
+end
+
 local function expire()
-    local now = os.time()
+    local now, changed = os.time(), false
     for id, c in pairs(calls) do
-        if now - c.t > Config.CallMinutes * 60 then calls[id] = nil; dropBlip(id) end
+        if now - c.t > Config.CallMinutes * 60 then calls[id] = nil; dropBlip(id); changed = true end
+    end
+    if changed then save() end
+end
+
+do
+    local raw = GetResourceKvp('calls')
+    local ok, data = pcall(json.decode, raw or '')
+    if ok and type(data) == 'table' then
+        nextId = math.max(nextId, tonumber(data.nextId) or 1)
+        for _, c in ipairs(type(data.calls) == 'table' and data.calls or {}) do
+            if type(c) == 'table' and tonumber(c.id) then
+                c.id = tonumber(c.id)
+                c.responders = type(c.responders) == 'table' and c.responders or {}
+                calls[c.id] = c
+            end
+        end
+        expire()
+        for _, c in pairs(calls) do callBlip(c) end
     end
 end
 
@@ -77,6 +102,7 @@ local function addCall(job, caller, message, pos, kind)
     local c = { id = n, job = job, t = os.time(), caller = id, callerName = id and nameOf(id) or 'alarm',
                 message = tostring(message or ''):sub(1, 160), pos = pos, kind = kind or 'call', responders = {} }
     calls[n] = c
+    save()
     callBlip(c)
     local receivers = core:GetPlayersOnDuty(job)
     for _, src in ipairs(receivers) do
@@ -109,6 +135,7 @@ local function respond(player, callId)
     local id = charId(player)
     for _, r in ipairs(c.responders) do if r == id then return false, 'already responding' end end
     table.insert(c.responders, id)
+    save()
     reply(c.caller and sourceOf(c.caller), ('%s %s is on the way.'):format(jobLabel(c.job), nameOf(id)))
     return true, c
 end
@@ -118,6 +145,7 @@ local function closeCall(player, callId)
     if not c then return false, 'no such call' end
     if player ~= 0 and not mayHandle(player, c) then return false, 'not your job, or you are off duty' end
     calls[c.id] = nil
+    save()
     dropBlip(c.id)
     return true
 end
@@ -126,6 +154,7 @@ local function moveCall(callId, pos)
     local c = calls[tonumber(callId)]
     if not c or type(pos) ~= 'table' or not tonumber(pos.x) or not tonumber(pos.z) then return false, 'no such call' end
     c.pos = { x = tonumber(pos.x), y = tonumber(pos.y) or 0, z = tonumber(pos.z) }
+    save()
     callBlip(c)
     TriggerEvent('orp:dispatchMoved', c.job, c)
     return true

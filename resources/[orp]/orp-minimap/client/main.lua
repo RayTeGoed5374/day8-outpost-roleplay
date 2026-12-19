@@ -57,6 +57,13 @@ AddEventHandler('orp:characterReady', function()
     applyShown()
 end)
 
+-- The server's answer to orp-minimap:ready when the character was chosen before this instance started (an ensure).
+RegisterNetEvent('orp-minimap:resume', function()
+    if ready then return end
+    ready = true
+    applyShown()
+end)
+
 -- orp-health tells orp-hud which injuries and illnesses to list above the vitals
 AddEventHandler('orp-hud:conditions', function(list)
     local n = 0
@@ -101,6 +108,7 @@ exports('IsMinimapVisible', function() return shown() end)
 CreateThread(function()
     Wait(1000)
     sendConfig()
+    if not ready then TriggerServerEvent('orp-minimap:ready') end
     local tick = 0
     while true do
         Wait(math.max(100, tonumber(Config.RefreshMs) or 200))

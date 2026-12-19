@@ -238,11 +238,37 @@ AddEventHandler('playerDropped', function(player)
     end
 end)
 
+-- Rounds live in memory only. On an ensure the unfinished ones are called off and their chips go back, so nobody
+-- loses a bet that was already taken; free spins are kept for the new instance.
+AddEventHandler('onResourceStop', function(name)
+    if name ~= GetCurrentResourceName() then return end
+    for _, src in ipairs(GetPlayers() or {}) do
+        src = tonumber(src) or src
+        local back = 0
+        for _, g in pairs(Casino.games) do
+            if g.openStake then back = back + math.floor(tonumber(g.openStake(src)) or 0) end
+        end
+        if back > 0 and Casino.addChips(src, back, 'round void (casino restart)') then
+            Casino.notify(src, ('The casino restarted: %d chips from your open round are back on your balance.'):format(back), 'info')
+        end
+    end
+    for _, g in pairs(Casino.games) do
+        if g.saveForRestart then g.saveForRestart() end
+    end
+end)
+
 AddEventHandler('onResourceStart', function(name)
     if name ~= GetCurrentResourceName() then return end
     Casino.seedRng()
     Casino.loadState()
     registerWorldPoints()
+    for _, src in ipairs(GetPlayers() or {}) do
+        for _, g in pairs(Casino.games) do
+            if g.loadAfterRestart then g.loadAfterRestart(tonumber(src) or src) end
+        end
+    end
+    -- whatever is left belongs to players who left during the restart; they would have lost it by leaving anyway
+    for _, key in ipairs(GetResourceKvpKeys('orp_casino:freespins:') or {}) do DeleteResourceKvp(key) end
     print(('started %s (jackpot: %d chips)'):format(Config.CasinoName or 'Outpost Grand Casino', Casino.getJackpot()))
 end)
 

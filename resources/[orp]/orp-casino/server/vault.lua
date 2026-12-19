@@ -177,4 +177,12 @@ Casino.games.vault = {
     cleanup = function(source)
         sessions[source] = nil
     end,
+
+    -- A run in progress: what a cash out would pay now, or the stake when no tumbler is open yet
+    openStake = function(source)
+        local sess = sessions[source]
+        if not sess or sess.phase ~= 'cracking' then return 0 end
+        if sess.stage >= 1 then return tonumber(sess.potentialPayout) or 0 end
+        return tonumber(sess.bet) or 0
+    end,
 }

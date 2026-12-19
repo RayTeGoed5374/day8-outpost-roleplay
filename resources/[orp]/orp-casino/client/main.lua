@@ -69,13 +69,34 @@ RegisterNUICallback('close', function(_, cb)
     cb({ ok = true })
 end)
 
+-- orp-target keeps its options in a list, so adding them again after an ensure would show every option twice
+local targetIds = {}
+
+-- An ensure while the casino is open: give the cursor back and take this instance's options out of orp-target
+AddEventHandler('onClientResourceStop', function(res)
+    if res ~= GetCurrentResourceName() then return end
+    if isOpen then
+        isOpen = false
+        SetNuiFocus(false, false)
+    end
+    pcall(function()
+        local target = exports['orp-target']
+        for _, id in ipairs(targetIds) do target:RemoveTarget(id) end
+    end)
+end)
+
 CreateThread(function()
     Wait(3000)
     pcall(function()
         local target = exports['orp-target']
+        local function addTarget(block, opt)
+            targetIds[#targetIds + 1] = opt.id
+            target:RemoveTarget(opt.id)
+            target:AddBlockTarget(block, opt)
+        end
         local blocks = Config and Config.TargetBlocks or {}
         for _, block in ipairs(blocks.Cashier or {}) do
-            target:AddBlockTarget(block, {
+            addTarget(block, {
                 id = 'orp-casino:cashier:' .. block,
                 label = 'Casino Cashier',
                 icon = '$',
@@ -84,7 +105,7 @@ CreateThread(function()
             })
         end
         for _, block in ipairs(blocks.Machines or {}) do
-            target:AddBlockTarget(block, {
+            addTarget(block, {
                 id = 'orp-casino:slots:' .. block,
                 label = 'Play Outpost Slots',
                 icon = 'S',
@@ -93,7 +114,7 @@ CreateThread(function()
             })
         end
         for _, block in ipairs(blocks.Vault or {}) do
-            target:AddBlockTarget(block, {
+            addTarget(block, {
                 id = 'orp-casino:vault:' .. block,
                 label = 'Crack The Vault',
                 icon = 'V',

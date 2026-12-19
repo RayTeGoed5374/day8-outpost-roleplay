@@ -28,6 +28,23 @@ local function clearFaultWorldMarkers(id)
     if rmBlip then pcall(rmBlip, faultBlipId(id)) end
 end
 
+local function addFaultWorldMarkers(fault)
+    AddInteraction(faultBlipId(fault.id), {
+        pos = { x = fault.pos.x, y = fault.pos.y + 1.0, z = fault.pos.z },
+        radius = (Config.Faults and Config.Faults.RepairDistance) or 6.0,
+        text = 'Press {key} to repair: ' .. fault.label,
+        cooldownMs = 1000,
+    })
+    local addBlip = Electrician.native('AddBlip')
+    if Config.Blips and addBlip then
+        pcall(addBlip, faultBlipId(fault.id), {
+            pos = fault.pos,
+            label = 'Grid Fault: ' .. fault.label,
+            sprite = Config.FaultBlipSprite or 'ui_game_symbol_exclamation',
+        })
+    end
+end
+
 function Electrician.createFault(spec)
     if type(spec) ~= 'table' or not spec.pos then return nil end
     if spec.targetId and findActiveFaultAt(spec.kind, spec.targetId) then
@@ -60,25 +77,13 @@ function Electrician.createFault(spec)
     if Electrician.gridEnabled and spec.tripNode then
         local setSw = Electrician.native('SetPowerSwitch')
         if setSw then pcall(setSw, fault.pos, false) end
+        fault.tripped = true
         if fault.targetId and Electrician.substations[fault.targetId] then
             Electrician.substations[fault.targetId].tripped = true
         end
     end
 
-    AddInteraction(faultBlipId(id), {
-        pos = { x = fault.pos.x, y = fault.pos.y + 1.0, z = fault.pos.z },
-        radius = (Config.Faults and Config.Faults.RepairDistance) or 6.0,
-        text = 'Press {key} to repair: ' .. fault.label,
-        cooldownMs = 1000,
-    })
-    local addBlip = Electrician.native('AddBlip')
-    if Config.Blips and addBlip then
-        pcall(addBlip, faultBlipId(id), {
-            pos = fault.pos,
-            label = 'Grid Fault: ' .. fault.label,
-            sprite = Config.FaultBlipSprite or 'ui_game_symbol_exclamation',
-        })
-    end
+    addFaultWorldMarkers(fault)
 
     Electrician.notifyElectricians(('GRID ALERT [%s]: %s — open F8 tablet for GPS.'):format(fault.district, fault.label), 'warning')
     Electrician.log('job', ('Fault #%d created (%s at %s)'):format(id, fault.label, fault.district))
@@ -488,4 +493,29 @@ function Electrician.getOpenWorkOrders()
     end
     table.sort(list, function(a, b) return a.id < b.id end)
     return list
+end
+
+-- Open faults kept through an ensure (state.lua saves them on stop): back on the map, claims kept, and a node the
+-- fault had switched off goes off again (the grid was rebuilt switched on).
+function Electrician.restoreFaults()
+    local saved = Electrician.savedFaults
+    Electrician.savedFaults = nil
+    if type(saved) ~= 'table' or type(saved.items) ~= 'table' then return end
+    local setSw = Electrician.native('SetPowerSwitch')
+    for _, f in pairs(saved.items) do
+        local id = type(f) == 'table' and tonumber(f.id) or nil
+        if id and f.status ~= 'resolved' and type(f.pos) == 'table' and not Electrician.faults[id] then
+            f.id = id
+            Electrician.faults[id] = f
+            Electrician.nextFaultId = math.max(Electrician.nextFaultId, id + 1)
+            if f.tripped and Electrician.gridEnabled then
+                if setSw then pcall(setSw, f.pos, false) end
+                if f.targetId and Electrician.substations[f.targetId] then
+                    Electrician.substations[f.targetId].tripped = true
+                end
+            end
+            addFaultWorldMarkers(f)
+        end
+    end
+    Electrician.nextFaultId = math.max(Electrician.nextFaultId, tonumber(saved.nextId) or 1)
 end

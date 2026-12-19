@@ -60,6 +60,16 @@ AddEventHandler('orp:characterReady', function()
     applyShown()
 end)
 
+-- After an ensure orp:characterReady does not come again: ask the server whether the character is already in the world
+AddEventHandler('onClientResourceStart', function(res, restarted)
+    if res == GetCurrentResourceName() and restarted and not ready then TriggerServerEvent('orp-weather:askReady') end
+end)
+
+RegisterNetEvent('orp-weather:ready', function()
+    ready = true
+    applyShown()
+end)
+
 RegisterNUICallback('ready', function(_, cb)
     cb({ ok = true })
     sendConfig()

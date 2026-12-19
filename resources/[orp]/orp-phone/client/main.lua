@@ -50,3 +50,11 @@ RegisterNUICallback('post', function(d, cb)
     if d then TriggerServerEvent('orp-phone:postFeed', d.text) end
     if cb then cb({ ok = true }) end
 end)
+
+-- Give the cursor back when this resource stops with the phone open.
+AddEventHandler('onClientResourceStop', function(name)
+    if name == GetCurrentResourceName() and isOpen then
+        isOpen = false
+        SetNuiFocus(false, false)
+    end
+end)

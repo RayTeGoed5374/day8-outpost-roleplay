@@ -262,6 +262,14 @@ function Electrician.saveAll(force)
         })
         Electrician.dirty.grid = nil
     end
+    -- Faults only live in memory; an ensure keeps the open ones through this key (read once by the next start).
+    if force then
+        local open = {}
+        for _, f in pairs(Electrician.faults) do
+            if f.status ~= 'resolved' then open[#open + 1] = f end
+        end
+        SetResourceKvp('orp_elec:faults', { nextId = Electrician.nextFaultId, items = open })
+    end
 end
 
 function Electrician.loadAll()
@@ -279,6 +287,11 @@ function Electrician.loadAll()
     local g = GetResourceKvp('orp_elec:grid')
     if type(g) == 'table' then
         Electrician.savedGrid = g
+    end
+    local f = GetResourceKvp('orp_elec:faults')
+    DeleteResourceKvp('orp_elec:faults')
+    if type(f) == 'table' then
+        Electrician.savedFaults = f
     end
 end
 

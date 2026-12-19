@@ -26,6 +26,11 @@ RegisterNetEvent('orp-scoreboard:snapshot', function(data)
     end
 end)
 
+-- An ensure while the board is open: give the cursor back before this instance goes away
+AddEventHandler('onClientResourceStop', function(res)
+    if res == GetCurrentResourceName() then closeBoard() end
+end)
+
 RegisterNUICallback('close', function(_, cb)
     closeBoard()
     if cb then cb({ ok = true }) end

@@ -1,7 +1,6 @@
 local core, dispatch = exports['orp-core'], exports['orp-dispatch']
 local calls = {}
 local downed = {}
-local supplied = {}
 
 local function native(name) return rawget(_G, name) end
 local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
@@ -90,9 +89,19 @@ local function downedScreen(src, d)
     end
 end
 
+-- Who lies downed is also kept on disk, so an ensure of this resource does not leave them without revive, respawn
+-- prompt or bleed-out. An entry only counts while the same account is still on that source and still downed.
+local function account(src) return tostring(GetPlayerSteamId(src) or GetPlayerName(src)) end
+local function saveDowned(id)
+    local d = downed[id]
+    if not d then return DeleteResourceKvp('downed:' .. id) end
+    SetResourceKvp('downed:' .. id, { t = d.t, src = d.src, pos = d.pos, call = calls[id], account = account(d.src) })
+end
+
 local function clearDowned(id, src)
     local d = downed[id]
     downed[id] = nil
+    if d then DeleteResourceKvp('downed:' .. id) end
     if not d then return end
     local clr, ri = native('ClearDownedScreen'), native('RemoveInteraction')
     src = src or d.src
@@ -138,7 +147,7 @@ local function takeSupplies(medic, index)
     if not isMedicOnDuty(id) then return false, 'only for EMS on duty' end
     local s = Config.Supplies[tonumber(index)]
     if not s then return false, 'no such supply (/supplies)' end
-    local last = supplied[id]
+    local last = tonumber(GetResourceKvp('supplied:' .. id))
     if last and os.time() - last < Config.SupplyCooldownMinutes * 60 then
         return false, ('wait %d min'):format(math.ceil((last + Config.SupplyCooldownMinutes * 60 - os.time()) / 60))
     end
@@ -151,7 +160,8 @@ local function takeSupplies(medic, index)
         core:AddSocietyMoney(Config.Job, s.cost, 'supplies refund')
         return false, 'could not give the items: ' .. tostring(gerr)
     end
-    supplied[id] = os.time()
+    -- on disk, so a restart does not reset the cooldown
+    SetResourceKvp('supplied:' .. id, os.time())
     log(('%s took %s x%d (%s)'):format(nameOf(id), s.item, s.count, cur(s.cost)))
     return true, s
 end
@@ -248,17 +258,10 @@ AddEventHandler('playerDownedMoved', function(player, pos)
     dispatch:MoveCall(call, pos)
 end)
 
-AddEventHandler('playerDowned', function(player, killer)
-    local id, src = charId(player.source), player.source
-    if not id then return end
-    local token = {}
-    local d = { t = os.time(), pos = player.position, src = src, token = token }
-    downed[id] = d
-    local extend = native('SetDownedTimeout')
-    if extend then extend(src, Config.MaxDownedSeconds + 30) end
-    reportDeath(src, player.position, causeOf(killer))
-    downedScreen(src, d)
-    SetTimeout(Config.BleedOutSeconds * 1000, function()
+-- The bleed-out prompt and the final death, counted from when the player went down (also after a restart).
+local function armDowned(id, d)
+    local src = d.src
+    SetTimeout(math.max(100, (d.t + Config.BleedOutSeconds - os.time()) * 1000), function()
         if downed[id] ~= d then return end
         local addI = native('AddInteraction')
         if addI then
@@ -267,12 +270,25 @@ AddEventHandler('playerDowned', function(player, killer)
         end
         downedScreen(src, d)
     end)
-    SetTimeout(Config.MaxDownedSeconds * 1000, function()
+    SetTimeout(math.max(100, (d.t + Config.MaxDownedSeconds - os.time()) * 1000), function()
         if downed[id] ~= d then return end
         local kill = native('KillPlayer')
         clearDowned(id)
         if kill then kill(src) end
     end)
+end
+
+AddEventHandler('playerDowned', function(player, killer)
+    local id, src = charId(player.source), player.source
+    if not id then return end
+    local d = { t = os.time(), pos = player.position, src = src, token = {} }
+    downed[id] = d
+    local extend = native('SetDownedTimeout')
+    if extend then extend(src, Config.MaxDownedSeconds + 30) end
+    reportDeath(src, player.position, causeOf(killer))
+    saveDowned(id)
+    downedScreen(src, d)
+    armDowned(id, d)
 end)
 
 -- A death always ends at the hospital. During play that happens right at the respawn. A player who joins dead (their
@@ -345,13 +361,33 @@ AddEventHandler('playerDropped', function(player)
 end)
 
 AddEventHandler('orp:characterDeleted', function(id)
-    downed[id], supplied[id] = nil, nil
+    clearDowned(id)
+    DeleteResourceKvp('supplied:' .. id)
     DeletePlayerData(id, 'lastDeath')
 end)
 
-AddEventHandler('onResourceStart', function(name)
+AddEventHandler('onResourceStart', function(name, restarted)
     if name ~= GetCurrentResourceName() then return end
     AddZone(Config.Hospital.id, Config.Hospital.shape)
+    -- after an ensure, pick the downed players up again; after a server start nobody is downed any more
+    local isDowned = native('IsPlayerDowned')
+    for _, key in ipairs(GetResourceKvpKeys('downed:') or {}) do
+        local id, s = key:sub(8), GetResourceKvp(key)
+        local src = type(s) == 'table' and tonumber(s.src) or nil
+        if restarted and src and GetPlayer(src) and tostring(charId(src)) == id and account(src) == s.account
+            and (not isDowned or isDowned(src) == true) then
+            local d = { t = tonumber(s.t) or os.time(), pos = s.pos, src = src, token = {} }
+            downed[id], calls[id] = d, s.call
+            downedScreen(src, d)
+            armDowned(id, d)
+        else
+            DeleteResourceKvp(key)
+        end
+    end
+    for _, key in ipairs(GetResourceKvpKeys('supplied:') or {}) do
+        local t = tonumber(GetResourceKvp(key))
+        if not t or os.time() - t >= Config.SupplyCooldownMinutes * 60 then DeleteResourceKvp(key) end
+    end
     local add = native('AddInteraction')
     if add and Config.Hospital.SupplyPoint then
         add('ems_supplies', { pos = Config.Hospital.SupplyPoint, radius = 2.5, text = 'Press {key} for medical supplies', visibleTo = {} })

@@ -1,6 +1,24 @@
 local allowed, offered, lastKnown = {}, {}, {}
 local safeSince = {}
 
+-- Who still has to pick a spawn point is also kept on disk: after an ensure of this resource those players get the
+-- picker again (and only they; players who already spawned are left alone). A key only counts while the same
+-- account is still on that source.
+local function account(src) return tostring(GetPlayerSteamId(src) or GetPlayerName(src)) end
+local function setPending(src, on)
+    local key = 'pending:' .. tostring(src)
+    if on then SetResourceKvp(key, account(src)) else DeleteResourceKvp(key) end
+end
+local resume = {}
+do
+    local keep = {}
+    for _, s in ipairs(GetPlayers() or {}) do keep[tostring(s)] = account(tonumber(s) or s) end
+    for _, key in ipairs(GetResourceKvpKeys('pending:') or {}) do
+        local s = key:match('^pending:(%d+)$')
+        if s and keep[s] and keep[s] == tostring(GetResourceKvp(key)) then resume[tonumber(s)] = true else DeleteResourceKvp(key) end
+    end
+end
+
 local function safe(source, on)
     local f = rawget(_G, 'SetPlayerSafe')
     if f then pcall(f, source, on) end
@@ -24,7 +42,7 @@ local function validPos(pos)
 end
 
 local function saveLastPos(source)
-    if offered[source] then return end
+    if offered[source] or resume[source] then return end
     local key = charKey(source)
     if not key then return end
     local p = GetPlayer(source)
@@ -49,13 +67,17 @@ AddEventHandler('playerDropped', function(player)
     saveLastPos(player.source)
     allowed[player.source] = nil
     offered[player.source] = nil
+    resume[player.source] = nil
+    setPending(player.source, false)
     lastKnown[player.source] = nil
     safeSince[player.source] = nil
 end)
 
 AddEventHandler('orp:characterChosen', function(source)
     allowed[source] = true
+    resume[source] = nil
     if not handlesSpawn() then return end
+    setPending(source, true)
     safe(source, true)
     local wait = math.max(10, tonumber(Config.SafeTimeoutSeconds) or 120)
     SetTimeout(wait * 1000, function()
@@ -64,6 +86,7 @@ AddEventHandler('orp:characterChosen', function(source)
             local hold = rawget(_G, 'SetPlayerHeld')
             if hold then pcall(hold, source, false) end
             safe(source, false)
+            setPending(source, false)
             TriggerEvent('orp-spawn:spawned', source, nil)
         end
     end)
@@ -114,6 +137,7 @@ local function openSpawnFor(source)
     local ids = {}
     for _, l in ipairs(list) do ids[l.id] = l end
     offered[source] = ids
+    setPending(source, true)
     local hold = rawget(_G, 'SetPlayerHeld')
     if hold then pcall(hold, source, true) end
     safe(source, true)
@@ -132,6 +156,7 @@ RegisterNetEvent('orp-spawn:choose', function(locId)
     local ids = offered[source]
     if not ids then return end
     offered[source] = nil
+    setPending(source, false)
     local target = type(locId) == 'string' and ids[locId] or nil
     local hold = rawget(_G, 'SetPlayerHeld')
     if hold then pcall(hold, source, false) end
@@ -152,6 +177,26 @@ RegisterNetEvent('orp-spawn:choose', function(locId)
         safe(source, false)
         TriggerEvent('orp-spawn:spawned', source, target and target.id or nil)
     end)
+end)
+
+-- The new client instance after an ensure asks for this once its page is up.
+RegisterNetEvent('orp-spawn:resume', function()
+    local source = source
+    if not resume[source] then return end
+    resume[source] = nil
+    setPending(source, false)
+    openSpawnFor(source)
+end)
+
+-- Nobody may stay held or safe because this resource went away mid-pick: release them now, the pending keys bring
+-- the picker back when the resource starts again.
+AddEventHandler('onResourceStop', function(name)
+    if name ~= GetCurrentResourceName() then return end
+    local hold = rawget(_G, 'SetPlayerHeld')
+    for src in pairs(offered) do
+        if hold then pcall(hold, src, false) end
+    end
+    for src in pairs(safeSince) do safe(src, false) end
 end)
 
 if Config.SpawnCommandAce then

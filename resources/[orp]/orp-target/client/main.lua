@@ -10,7 +10,28 @@ local pending = nil
 
 local function addOption(bucket, key, opt)
     if not bucket[key] then bucket[key] = {} end
-    table.insert(bucket[key], opt)
+    local list = bucket[key]
+    -- the same id again replaces the old one, so a resource that is ensured and registers again leaves no duplicate
+    if opt.id ~= nil then
+        for i = #list, 1, -1 do if list[i].id == opt.id then table.remove(list, i) end end
+    end
+    table.insert(list, opt)
+end
+
+-- Targets live in this Lua state only. Plain ones (an id and events, no functions) are also handed to the server,
+-- which gives them back after an ensure of this resource, so other resources do not have to register again.
+local KEPT = { id = true, label = true, icon = true, description = true, distance = true, event = true, serverEvent = true }
+local function keep(kind, key, opt)
+    if type(opt.id) ~= 'string' then return end
+    local plain = {}
+    for k, v in pairs(opt) do
+        if not KEPT[k] then
+            if type(v) == 'function' then return end
+        elseif type(v) == 'string' or type(v) == 'number' then
+            plain[k] = v
+        end
+    end
+    TriggerServerEvent('orp-target:keep', kind, key, plain)
 end
 
 local function removeById(bucket, id)
@@ -203,12 +224,14 @@ end)
 exports('AddBlockTarget', function(blockName, opt)
     if type(blockName) ~= 'string' or type(opt) ~= 'table' then return false end
     addOption(blockTargets, string.lower(blockName), opt)
+    keep('block', string.lower(blockName), opt)
     return true
 end)
 
 exports('AddEntityTypeTarget', function(entityType, opt)
     if type(entityType) ~= 'string' or type(opt) ~= 'table' then return false end
     addOption(entityTypeTargets, string.lower(entityType), opt)
+    keep('entityType', string.lower(entityType), opt)
     return true
 end)
 
@@ -223,6 +246,36 @@ exports('RemoveTarget', function(id)
     removeById(blockTargets, id)
     removeById(entityTypeTargets, id)
     removeById(entityTargets, id)
+    if type(id) == 'string' then TriggerServerEvent('orp-target:forget', id) end
+end)
+
+RegisterNetEvent('orp-target:restore', function(list)
+    for _, t in ipairs(type(list) == 'table' and list or {}) do
+        local bucket = t.kind == 'block' and blockTargets or t.kind == 'entityType' and entityTypeTargets or nil
+        if bucket and type(t.key) == 'string' and type(t.opt) == 'table' then addOption(bucket, t.key, t.opt) end
+    end
+end)
+
+AddEventHandler('onClientResourceStart', function(name, restarted)
+    if name == GetCurrentResourceName() and restarted then TriggerServerEvent('orp-target:restore') end
+end)
+
+AddEventHandler('onClientResourceStop', function(name)
+    if name == GetCurrentResourceName() then
+        -- give the cursor back when this resource stops with the menu open
+        if isOpen then isOpen = false SetNuiFocus(false, false) end
+        return
+    end
+    -- targets of a resource that stops would fire events into nothing; by convention their ids start with its name
+    local prefix = name .. ':'
+    for _, bucket in ipairs({ blockTargets, entityTypeTargets, entityTargets }) do
+        for k, list in pairs(bucket) do
+            for i = #list, 1, -1 do
+                if type(list[i].id) == 'string' and list[i].id:sub(1, #prefix) == prefix then table.remove(list, i) end
+            end
+            if #list == 0 then bucket[k] = nil end
+        end
+    end
 end)
 
 exports('OpenMenu', function(menu)

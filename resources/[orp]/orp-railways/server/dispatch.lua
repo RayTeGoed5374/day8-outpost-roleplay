@@ -20,6 +20,19 @@ function Railways.initConfiguredBarriers()
     end
 end
 
+-- d8-rails keeps barriers after this resource stops and the next start spawns the configured ones again: take
+-- ours (and the station markers) away on stop so an ensure does not double them.
+AddEventHandler('onResourceStop', function(name)
+    if name ~= GetCurrentResourceName() then return end
+    for _, rec in pairs(Railways.barriers) do
+        if rec.barrierId then Railways.d8Call('RemoveManagedBarrier', rec.barrierId) end
+    end
+    local remove = rawget(_G, 'RemoveTrackMarker')
+    if remove then
+        for _, mid in pairs(Railways.stationMarkers) do pcall(remove, mid) end
+    end
+end)
+
 function Railways.trackBarrierMarker(markerId, state)
     if not markerId then return end
     local m = GetTrackMarker(markerId)

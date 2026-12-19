@@ -34,6 +34,19 @@ AddEventHandler('orp-hud:ready', function()
     SetTimeout(250, emit)
 end)
 
+-- On a live ensure this fresh state has lost the other resources' lines: ask them to send their list again (as the
+-- HUD does when its page loads), or our next emit would wipe the injuries from the HUD.
+AddEventHandler('onClientResourceStart', function(name, restarted)
+    if name == GetCurrentResourceName() and restarted then TriggerEvent('orp-hud:ready') end
+end)
+
+-- Take our line off the HUD when we stop, so it does not stay there frozen.
+AddEventHandler('onClientResourceStop', function(name)
+    if name ~= GetCurrentResourceName() or not mine then return end
+    mine = nil
+    TriggerEvent('orp-hud:conditions', others)
+end)
+
 RegisterNetEvent('orp-hygiene:status', function(entry)
     local had = mine ~= nil
     mine = type(entry) == 'table' and entry or nil

@@ -57,3 +57,8 @@ RegisterNUICallback('close', function(_, cb)
     closeUi()
     if cb then cb({ ok = true }) end
 end)
+
+-- A restart mid-use must not leave the cursor captured by a page that is gone.
+AddEventHandler('onClientResourceStop', function(name)
+    if name == GetCurrentResourceName() then closeUi() end
+end)

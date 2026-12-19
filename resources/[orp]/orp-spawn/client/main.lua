@@ -20,3 +20,19 @@ RegisterNUICallback('choose', function(data, cb)
     TriggerServerEvent('orp-spawn:choose', data and data.id or 'last')
     if cb then cb({ ok = true }) end
 end)
+
+-- A live ensure: a player who was still picking gets the picker back (the server knows who); the wait lets the
+-- page load first.
+AddEventHandler('onClientResourceStart', function(name, restarted)
+    if name ~= GetCurrentResourceName() or not restarted then return end
+    CreateThread(function()
+        Wait(1500)
+        TriggerServerEvent('orp-spawn:resume')
+    end)
+end)
+
+AddEventHandler('onClientResourceStop', function(name)
+    if name ~= GetCurrentResourceName() or not isOpen then return end
+    isOpen = false
+    SetNuiFocus(false, false)
+end)

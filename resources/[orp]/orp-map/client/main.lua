@@ -30,6 +30,16 @@ RegisterNetEvent('orp-map:waypoint', function(wp)
     SendNUIMessage({ action = 'waypoint', waypoint = wp or false })
 end)
 
+-- An ensure while the map is open: give the cursor back before this instance goes away
+AddEventHandler('onClientResourceStop', function(res)
+    if res == GetCurrentResourceName() then closeMap() end
+end)
+
+-- After an ensure the waypoint is only known to the server (kept on disk there): ask for it again
+AddEventHandler('onClientResourceStart', function(res, restarted)
+    if res == GetCurrentResourceName() and restarted then TriggerServerEvent('orp-map:resync') end
+end)
+
 RegisterCommand('+orp_map', function()
     if isOpen then closeMap() return end
     isOpen = true

@@ -94,3 +94,9 @@ CreateThread(function()
         end
     end)
 end)
+
+AddEventHandler('onClientResourceStop', function(name)
+    if name ~= GetCurrentResourceName() or not isOpen then return end
+    isOpen = false
+    SetNuiFocus(false, false)
+end)

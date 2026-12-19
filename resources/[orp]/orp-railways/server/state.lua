@@ -282,6 +282,10 @@ function Railways.saveAll(force)
         })
         Railways.dirty.contracts = nil
     end
+    -- Scheduled routes only live in memory; an ensure keeps them through this key (read once by the next start).
+    if force then
+        SetResourceKvp('orp_railways:routes', { routes = Railways.driverRoutes, cooldown = Railways.driverCooldown })
+    end
 end
 
 function Railways.loadAll()
@@ -298,6 +302,36 @@ function Railways.loadAll()
     if type(c) == 'table' then
         Railways.nextContractId = tonumber(c.nextId) or 1
         if type(c.items) == 'table' then Railways.contracts = c.items end
+    end
+
+    -- Trains spawned from the fleet stay on the network (d8-rails) through an ensure of this resource: track them
+    -- again, so their condition and fuel keep belonging to the fleet unit instead of starting fresh.
+    for _, unit in pairs(Railways.fleet) do
+        local tid = type(unit) == 'table' and tonumber(unit.spawnedTrainId) or nil
+        if tid and GetTrain(tid) then
+            Railways.activeTrains[tid] = {
+                trainId = tid,
+                fleetId = unit.id,
+                depotId = unit.depotId,
+                owner = unit.owner,
+                label = unit.label,
+            }
+            Railways.trainCondition[tid] = unit.condition or 100.0
+        end
+    end
+
+    local r = GetResourceKvp('orp_railways:routes')
+    DeleteResourceKvp('orp_railways:routes')
+    if type(r) == 'table' then
+        for charId, rt in pairs(type(r.routes) == 'table' and r.routes or {}) do
+            if type(rt) == 'table' and tonumber(rt.trainId) and GetTrain(tonumber(rt.trainId)) then
+                rt.trainId = tonumber(rt.trainId)
+                Railways.driverRoutes[charId] = rt
+            end
+        end
+        for charId, t in pairs(type(r.cooldown) == 'table' and r.cooldown or {}) do
+            Railways.driverCooldown[charId] = tonumber(t)
+        end
     end
 end
 

@@ -501,7 +501,12 @@ AddEventHandler('onResourceStart', function(name)
 end)
 
 AddEventHandler('onResourceStop', function(name)
-    if name == GetCurrentResourceName() then pcall(storeStates) end
+    if name ~= GetCurrentResourceName() then return end
+    pcall(storeStates)
+    -- The meters go with the resource: book what they counted since the last round, or a restart forgets it.
+    for _, pr in ipairs(props) do
+        if meters[pr.id] then pcall(read, pr) end
+    end
 end)
 
 RegisterCommand('powerbill', function(source)

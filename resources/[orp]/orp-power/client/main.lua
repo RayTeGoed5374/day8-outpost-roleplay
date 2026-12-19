@@ -76,3 +76,11 @@ CreateThread(function()
         end
     end)
 end)
+
+-- A restart with the panel open must not leave the cursor captured by a page that is gone.
+AddEventHandler('onClientResourceStop', function(name)
+    if name == GetCurrentResourceName() and open then
+        open = false
+        SetNuiFocus(false, false)
+    end
+end)

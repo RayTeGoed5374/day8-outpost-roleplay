@@ -1,5 +1,5 @@
 name 'orp-phone'
-version '0.2.1'
+version '0.2.2'
 author 'Steel Hull Studio'
 description 'NUI smartphone: Bank transfers, SMS messages, 911 Services dispatch and City Feed'
 game_version '3.5'

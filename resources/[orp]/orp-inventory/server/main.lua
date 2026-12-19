@@ -209,6 +209,13 @@ RegisterNetEvent('orp-inventory:requestSearch', function(hit)
     end)
 end)
 
+-- A client started by a live ensure asks whether its player already plays a character (orp-identity knows).
+RegisterNetEvent('orp-inventory:resume', function()
+    local source = source
+    local ok, chosen = pcall(function() return exports['orp-identity']:HasChosen(source) end)
+    TriggerClientEvent('orp-inventory:resume', source, (not ok) or chosen == true)
+end)
+
 exports('RegisterStash', function(stashId, label, maxSlots)
     stashMeta[stashId] = { label = label or stashId, slots = maxSlots or (Config.StashSlots or 24) }
 end)

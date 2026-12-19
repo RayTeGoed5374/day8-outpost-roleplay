@@ -73,8 +73,27 @@ if Config.LogJoins then
     end)
 end
 
+-- Lines still waiting for the next batch would be lost on an ensure: keep them on disk and send them after the start
+AddEventHandler('onResourceStop', function(name)
+    if name ~= GetCurrentResourceName() then return end
+    for category, q in pairs(queue) do
+        -- one key per category, newest 60 lines, to stay under the 64 KB a stored value may have
+        local keep = {}
+        for i = math.max(1, #q - 59), #q do keep[#keep + 1] = q[i] end
+        if #keep > 0 then SetResourceKvp('pending:' .. category, keep) end
+    end
+end)
+
 AddEventHandler('onResourceStart', function(name)
     if name ~= GetCurrentResourceName() then return end
+    for _, key in ipairs(GetResourceKvpKeys('pending:') or {}) do
+        local category, q = key:sub(9), GetResourceKvp(key)
+        if type(q) == 'table' and Config.Categories[category] then
+            queue[category] = queue[category] or {}
+            for _, m in ipairs(q) do table.insert(queue[category], m) end
+        end
+        DeleteResourceKvp(key)
+    end
     local set = webhook('money') ~= '' or webhook('admin') ~= ''
     print(('started: %s, batches every %d s%s'):format(set and 'webhook set' or 'no webhook (set orp_logs_webhook in day8.cfg)',
         Config.BatchSeconds, Config.DryRun and ', DRY RUN' or ''))

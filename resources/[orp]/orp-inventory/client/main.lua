@@ -354,6 +354,38 @@ CreateThread(function()
     if not ok then print('orp-target is not running: searching players is off') end
 end)
 
+-- Live ensure: the player may still be on the character screen (or already playing); keep the bar hidden until the
+-- server says which, instead of assuming a fresh join where orp:characterSelecting would follow.
+AddEventHandler('onClientResourceStart', function(name, restarted)
+    if name ~= GetCurrentResourceName() or not restarted then return end
+    hudShown = false
+    showBelt()
+    TriggerServerEvent('orp-inventory:resume')
+end)
+
+RegisterNetEvent('orp-inventory:resume', function(chosen)
+    hudShown = chosen == true
+    showBelt()
+end)
+
+-- The page and its focus go with the resource; also hand an open container back to the game so its lock is freed,
+-- and tell orp-hud the game's toolbelt is back (Day8 restores the vanilla HUD parts we hid).
+AddEventHandler('onClientResourceStop', function(name)
+    if name ~= GetCurrentResourceName() then return end
+    local focused = isOpen or loot ~= nil
+    if loot then
+        loot = nil
+        local fn = rawget(_G, 'CloseContainer')
+        if fn then pcall(fn) end
+    end
+    isOpen = false
+    if focused then SetNuiFocus(false, false) end
+    if beltActive then
+        beltActive = false
+        TriggerEvent('orp-inventory:toolbelt', false)
+    end
+end)
+
 RegisterNUICallback('close', function(_, cb)
     closeInventory()
     cb({ ok = true })

@@ -224,4 +224,10 @@ Casino.games.poker = {
     cleanup = function(source)
         sessions[source] = nil
     end,
+
+    openStake = function(source)
+        local sess = sessions[source]
+        if not sess or sess.phase ~= 'draw' then return 0 end
+        return tonumber(sess.bet) or 0
+    end,
 }

@@ -368,6 +368,11 @@ local function closePanel()
     if wasOpen then SendNUIMessage({ action = 'close' }) end
 end
 
+-- An ensure while the panel is open: give the cursor back before this instance goes away
+AddEventHandler('onClientResourceStop', function(res)
+    if res == GetCurrentResourceName() and isOpen then closePanel() end
+end)
+
 -- other resources (and the showcase) can close the admin panel
 RegisterNetEvent('orp-admin:closeUi', function() closePanel() end)
 

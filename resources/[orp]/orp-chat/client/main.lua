@@ -1,4 +1,5 @@
 local active = false
+local typing = false
 
 local function hideVanilla()
     local fn = rawget(_G, 'SetHudComponentVisible')
@@ -14,6 +15,7 @@ local function open()
     if not active then return end
     SendNUIMessage({ action = 'open' })
     SetNuiFocus(true, false)
+    typing = true
 end
 
 RegisterCommand('+orp_chat', open)
@@ -27,6 +29,7 @@ end)
 
 RegisterNUICallback('send', function(data, cb)
     SetNuiFocus(false, false)
+    typing = false
     local text = type(data) == 'table' and data.text or nil
     if type(text) == 'string' then
         text = text:gsub('^%s+', ''):gsub('%s+$', '')
@@ -41,6 +44,7 @@ end)
 
 RegisterNUICallback('close', function(_, cb)
     SetNuiFocus(false, false)
+    typing = false
     cb({ ok = true })
 end)
 
@@ -50,3 +54,11 @@ RegisterNUICallback('ready', function(_, cb)
         maxLength = Config.MaxLength, history = Config.History })
 end)
 
+
+-- An ensure while typing must not leave the keyboard caught by a page that is gone; stopped for good the vanilla
+-- chat comes back (a restart hides it again at once).
+AddEventHandler('onClientResourceStop', function(name)
+    if name ~= GetCurrentResourceName() then return end
+    if typing then SetNuiFocus(false, false) end
+    if active then pcall(SetHudComponentVisible, 'chat', true) end
+end)

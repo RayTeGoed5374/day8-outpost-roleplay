@@ -278,4 +278,9 @@ Casino.games.craps = {
     cleanup = function(source)
         sessions[source] = nil
     end,
+
+    openStake = function(source)
+        local sess = sessions[source]
+        return sess and totalActiveBet(sess) or 0
+    end,
 }

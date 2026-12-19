@@ -54,7 +54,7 @@ local function refuelAt(source, st)
         return
     end
 
-    busy[source] = true
+    busy[source] = { veh = veh, maxFuel = maxFuel, cost = cost, account = paidAccount }
     local ms = math.max(800, math.min(6000, missing * (tonumber(Config.RefuelMsPerUnit) or 35)))
     Notify(source, string.format('Refuelling (%d units, $%d via %s)...', missing, cost, paidAccount), { type = 'info' })
 
@@ -93,6 +93,22 @@ AddEventHandler('onResourceStart', function(name)
             end
         end
     end
+end)
+
+-- A refuel is paid up front and filled by a timer; when the resource stops in between, fill the tank now (or give the
+-- money back) so the payment is not lost with the timer.
+AddEventHandler('onResourceStop', function(name)
+    if name ~= GetCurrentResourceName() then return end
+    local setFuel = rawget(_G, 'SetVehicleFuel')
+    for source, job in pairs(busy) do
+        if type(job) == 'table' and GetPlayer(source) then
+            local ok, filled = false, false
+            if setFuel then ok, filled = pcall(setFuel, job.veh.entityId, job.maxFuel) end
+            filled = ok and filled
+            if not filled then pcall(function() core:AddMoney(source, job.account, job.cost, 'fuel_refund') end) end
+        end
+    end
+    busy = {}
 end)
 
 AddEventHandler('interactionPressed', function(player, id)

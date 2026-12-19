@@ -4,6 +4,12 @@ local ACCOUNTS = { cash = true, bank = true, black = true }
 local online = {}
 local duty = {}
 local refreshDutyPoints
+local schedulePayday, nextPayday
+local coordsOn = {}
+
+-- Session state (who is loaded since when, duty, /coords overlay, next paycheck) only lives in memory; it is written
+-- here on stop so a live ensure of orp-core picks it up again instead of dropping everyone off duty.
+local SESSION_KEY = 'session'
 
 local function log(category, message, data)
     print(('%s: %s'):format(category, message))
@@ -316,7 +322,14 @@ local function payday()
             end
         end
     end
-    SetTimeout(math.max(1, Config.PaycheckMinutes) * 60000, payday)
+    schedulePayday()
+end
+
+schedulePayday = function(delayMs)
+    local period = math.max(1, Config.PaycheckMinutes) * 60000
+    delayMs = math.min(period, math.max(1000, delayMs or period))
+    nextPayday = os.time() + math.ceil(delayMs / 1000)
+    SetTimeout(delayMs, payday)
 end
 
 AddEventHandler('playerJoined', function(player)
@@ -451,22 +464,62 @@ end
 
 AddEventHandler('onResourceStop', function(name)
     if name ~= GetCurrentResourceName() then return end
+    local players = {}
+    for source, o in pairs(online) do
+        local c = duty[o.id] and getCharacter(o.id)
+        players[tostring(source)] = {
+            id = o.id, since = o.since,
+            duty = c and c.job and c.job.name or nil,
+            coords = coordsOn[source] or nil,
+        }
+    end
+    SetResourceKvp(SESSION_KEY, { players = players, nextPayday = nextPayday })
     local reset = rawget(_G, 'ResetWorldSystem')
     if not reset or type(Config.VanillaSystems) ~= 'table' then return end
     for system in pairs(Config.VanillaSystems) do pcall(reset, system) end
 end)
 
-AddEventHandler('onResourceStart', function(resourceName)
+AddEventHandler('onResourceStart', function(resourceName, restarted)
     if resourceName ~= GetCurrentResourceName() then return end
     applyVanillaSystems()
+    -- Only a live ensure may reuse the saved session; after a server boot the sources belong to other connections.
+    local session = restarted and GetResourceKvp(SESSION_KEY) or nil
+    DeleteResourceKvp(SESSION_KEY)
+    local saved = type(session) == 'table' and type(session.players) == 'table' and session.players or nil
+    local missed = {}
     for _, source in ipairs(GetPlayers()) do
         local p = GetPlayer(source)
         local id = steamId64(source)
         if p and id then
-            online[source] = { id = id, name = p.name }
-            loadCharacter(source, p.name)
+            local s = saved and saved[tostring(source)]
+            if s and s.id == id then saved[tostring(source)] = nil else s = nil end
+            online[source] = { id = id, name = p.name, since = s and tonumber(s.since) or os.time() }
+            local char, created = loadCharacter(source, p.name)
+            if s then
+                if s.duty and char and char.job and char.job.name == s.duty and needsDuty(s.duty) then duty[id] = true end
+                if s.coords then coordsOn[source] = true end
+            elseif saved then
+                -- Joined or switched character while orp-core was down: the other resources never got their load event.
+                missed[#missed + 1] = { source = source, char = char, created = created == true }
+            end
         end
     end
+    -- Whoever is left in the saved session disconnected (or switched character) while orp-core was down: settle
+    -- their playtime and tell the other resources, as playerDropped would have.
+    for src, s in pairs(saved or {}) do
+        if type(s) == 'table' and s.id then
+            local minutes = tonumber(s.since) and math.floor((os.time() - tonumber(s.since)) / 60) or 0
+            UpdatePlayerData(s.id, CHAR_KEY, function(c)
+                if c == nil then return nil end
+                c.playtime = (c.playtime or 0) + minutes
+                c.lastPlayed = os.time()
+                return c
+            end)
+            if s.duty then TriggerEvent('orp:dutyChanged', s.id, s.duty, false) end
+            TriggerEvent('orp:playerUnloaded', tonumber(src), s.id)
+        end
+    end
+    for _, m in ipairs(missed) do TriggerEvent('orp:playerLoaded', m.source, copy(m.char), m.created) end
     for name, def in pairs(Config.Jobs) do
         if def.duty then
             AddZone('duty_' .. name, def.duty.shape)
@@ -477,7 +530,8 @@ AddEventHandler('onResourceStart', function(resourceName)
             end
         end
     end
-    SetTimeout(math.max(1, Config.PaycheckMinutes) * 60000, payday)
+    local due = session and tonumber(session.nextPayday)
+    schedulePayday(due and (due - os.time()) * 1000 or nil)
     SetTimeout(500, refreshDutyPoints)
     log('core', ('started: %d jobs, paycheck every %d min'):format((function() local n = 0 for _ in pairs(Config.Jobs) do n = n + 1 end return n end)(), Config.PaycheckMinutes))
 end)
@@ -675,8 +729,6 @@ AddEventHandler('zoneEnter', function(player, zone)
         reply(player.source, ('[ffd200]%s[-]: /duty to go on duty'):format(jobDef(job).duty.label))
     end
 end)
-
-local coordsOn = {}
 
 RegisterCommand('coords', function(source)
     local set = rawget(_G, 'SetCoordsOverlay')

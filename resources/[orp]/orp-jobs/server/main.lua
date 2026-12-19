@@ -299,8 +299,38 @@ AddEventHandler('orp:characterDeleted', function(id)
     DeletePlayerData(id, 'lastRoute')
 end)
 
-AddEventHandler('onResourceStart', function(name)
+-- Running routes, work trucks and locker cooldowns only live in memory. They are put on disk when this resource
+-- stops and taken back after an ensure, so a trucker keeps the route he carries the cargo for and his truck is not
+-- left behind in the world. After a server start they are thrown away.
+AddEventHandler('onResourceStop', function(name)
     if name ~= GetCurrentResourceName() then return end
+    local drop = {}
+    for eid in pairs(dropTruck) do drop[tostring(eid)] = true end   -- string keys: a sparse number-keyed table is no JSON
+    SetResourceKvp('live', { routes = routes, trucks = trucks, dropTruck = drop, lockerUsed = lockerUsed })
+end)
+
+local function restore(live)
+    if type(live) ~= 'table' then return end
+    for id, r in pairs(live.routes or {}) do
+        if type(r) == 'table' and sourceOf(id) then routes[id] = r end
+    end
+    for eid in pairs(live.dropTruck or {}) do
+        if tonumber(eid) then dropTruck[tonumber(eid)] = true end
+    end
+    for id, eid in pairs(live.trucks or {}) do
+        trucks[id] = tonumber(eid)
+        if not trucks[id] or not sourceOf(id) or not hasJob(id, D.Job) then removeTruck(id) end
+    end
+    for k, t in pairs(live.lockerUsed or {}) do
+        if tonumber(t) and os.time() - t < Config.LockerCooldownMinutes * 60 then lockerUsed[k] = tonumber(t) end
+    end
+end
+
+AddEventHandler('onResourceStart', function(name, restarted)
+    if name ~= GetCurrentResourceName() then return end
+    local live = GetResourceKvp('live')
+    DeleteResourceKvp('live')
+    if restarted then restore(live) end
     local function add(zid, kind, def) AddZone(zid, def.shape) zones[zid] = { kind = kind, def = def } end
     add('jobs_' .. D.Depot.id, 'depot', D.Depot)
     for _, d in ipairs(D.Destinations) do add('jobs_' .. d.id, 'dest', d) end

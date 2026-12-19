@@ -1,3 +1,18 @@
+-- Ingredients already taken for a craft that has not finished yet: given back if the resource stops first
+-- (the craft timer dies with it).
+local inFlight = {}
+
+AddEventHandler('onResourceStop', function(name)
+    if name ~= GetCurrentResourceName() then return end
+    local giveItem = Electrician.native('GiveItem')
+    if not giveItem then return end
+    for src, taken in pairs(inFlight) do
+        if GetPlayer(src) then
+            for _, ing in ipairs(taken) do pcall(giveItem, src, ing.item, ing.count) end
+        end
+    end
+end)
+
 local function findRecipe(recipeId)
     for _, r in ipairs(Config.WorkshopRecipes or {}) do
         if r.id == recipeId then return r end
@@ -123,11 +138,13 @@ function Electrician.craftRecipe(source, recipeId, onDone)
         end
     end
 
+    inFlight[source] = taken
     local ms = tonumber(recipe.timeMs) or 3000
     TriggerClientEvent('orp-electrician:craftProgress', source, recipe.label or recipe.item, ms)
 
     SetTimeout(ms, function()
         Electrician.craftingBusy[source] = nil
+        inFlight[source] = nil
         if not GetPlayer(source) then return end
         if giveItem then
             local ok, gave = pcall(giveItem, source, recipe.item, recipe.count or 1)

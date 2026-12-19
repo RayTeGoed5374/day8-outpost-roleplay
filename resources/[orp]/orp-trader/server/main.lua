@@ -271,25 +271,27 @@ local function canRob(player, shopId)
     return true
 end
 
-local function startRobbery(source, shopId)
-    local ok, err = canRob(source, shopId)
-    if not ok then return false, err end
-    local s, id = shops[shopId], charId(source)
-    robberies[shopId] = { robber = id, source = source, started = os.time() }
-    SetResourceKvp('robbed:' .. shopId, os.time())
-    dispatch:AddCall('police', nil, ('Silent alarm: robbery at %s'):format(s.label), s.pos, 'ALARM')
-    log(('%s started robbing %s'):format(nameOf(id), shopId))
+-- A running robbery is also kept on disk, so an ensure of this resource does not swallow the take.
+local function account(src) return tostring(GetPlayerSteamId(src) or GetPlayerName(src)) end
+local function endRobbery(shopId)
+    robberies[shopId] = nil
+    DeleteResourceKvp('robbery:' .. shopId)
+end
+
+local function runRobbery(shopId, first)
+    local r = robberies[shopId]
+    local source, id = r.source, r.robber
     local ticks = math.ceil(Config.Robbery.Seconds / 5)
     local function tick(i)
-        if not robberies[shopId] then return end
+        if robberies[shopId] ~= r then return end
         if not GetPlayer(source) or not IsPlayerInZone(source, 'shop_' .. shopId) then
-            robberies[shopId] = nil
+            endRobbery(shopId)
             notify(source, 'You left: the robbery failed.', 'error')
             log(('robbery at %s failed (left)'):format(shopId))
             return
         end
         if i >= ticks then
-            robberies[shopId] = nil
+            endRobbery(shopId)
             local take = math.random(Config.Robbery.Take[1], Config.Robbery.Take[2])
             core:AddMoney(id, 'black', take, 'robbery ' .. shopId)
             notify(source, ('You got %s. Get out.'):format(cur(take, true)), 'success')
@@ -300,7 +302,19 @@ local function startRobbery(source, shopId)
         if i % 3 == 0 then notify(source, ('Emptying the till... %d s'):format((ticks - i) * 5)) end
         SetTimeout(5000, function() tick(i + 1) end)
     end
-    SetTimeout(5000, function() tick(1) end)
+    SetTimeout(5000, function() tick(first) end)
+end
+
+local function startRobbery(source, shopId)
+    local ok, err = canRob(source, shopId)
+    if not ok then return false, err end
+    local s, id = shops[shopId], charId(source)
+    robberies[shopId] = { robber = id, source = source, started = os.time() }
+    SetResourceKvp('robbery:' .. shopId, { robber = id, source = source, started = os.time(), account = account(source) })
+    SetResourceKvp('robbed:' .. shopId, os.time())
+    dispatch:AddCall('police', nil, ('Silent alarm: robbery at %s'):format(s.label), s.pos, 'ALARM')
+    log(('%s started robbing %s'):format(nameOf(id), shopId))
+    runRobbery(shopId, 1)
     return true
 end
 
@@ -512,9 +526,20 @@ AddEventHandler('orp:characterDeleted', function(id)
     DeletePlayerData(id, 'buyerSales')
 end)
 
-AddEventHandler('onResourceStart', function(name)
+AddEventHandler('onResourceStart', function(name, restarted)
     if name ~= GetCurrentResourceName() then return end
     build()
+    -- after an ensure the robber goes on where he was; after a server start the robbery is over
+    for _, key in ipairs(GetResourceKvpKeys('robbery:') or {}) do
+        local shopId, r = key:sub(9), GetResourceKvp(key)
+        local src = type(r) == 'table' and tonumber(r.source) or nil
+        if restarted and shops[shopId] and src and GetPlayer(src) and account(src) == r.account and tostring(charId(src)) == tostring(r.robber) then
+            robberies[shopId] = { robber = r.robber, source = src, started = tonumber(r.started) or os.time() }
+            runRobbery(shopId, math.max(1, math.floor((os.time() - robberies[shopId].started) / 5)))
+        else
+            DeleteResourceKvp(key)
+        end
+    end
     local addI, addB, addM = native('AddInteraction'), native('AddBlip'), native('AddMarker')
     for _, s in ipairs(order) do
         AddZone('shop_' .. s.id, { type = 'sphere', center = s.pos, radius = s.radius })
