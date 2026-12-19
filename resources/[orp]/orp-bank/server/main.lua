@@ -80,6 +80,35 @@ local function amountArg(source, arg, account)
     return tonumber(arg)
 end
 
+local function openMenu(source, m)
+    local ok, r = pcall(function() return exports['orp-target']:OpenMenu(source, m) end)
+    return ok and r == true
+end
+
+local function bankMenu(source, loc)
+    local cash, bank = math.floor(core:GetMoney(source, 'cash') or 0), math.floor(core:GetMoney(source, 'bank') or 0)
+    local isBank = loc.type == 'bank'
+    local maxW = isBank and bank or math.min(bank, Config.AtmMaxWithdraw)
+    local items = {
+        { label = 'Deposit', icon = '+', description = 'Cash into your account', command = 'deposit {amount}', disabled = cash < 1,
+          inputs = { { name = 'amount', label = 'Amount', type = 'number', min = 1, max = math.max(1, cash), default = cash } } },
+        { label = 'Deposit all cash', icon = '+', right = cur(cash), command = 'deposit all', disabled = cash < 1 },
+        { label = 'Withdraw', icon = '-', command = 'withdraw {amount}', disabled = maxW < 1,
+          description = not isBank and ('An ATM gives at most %s at a time'):format(cur(Config.AtmMaxWithdraw)) or 'Cash from your account',
+          inputs = { { name = 'amount', label = 'Amount', type = 'number', min = 1, max = math.max(1, maxW) } } },
+    }
+    if isBank then
+        items[#items + 1] = { label = 'Withdraw everything', icon = '-', right = cur(bank), command = 'withdraw all', disabled = bank < 1,
+            confirm = ('Take all %s out of the bank?'):format(cur(bank)) }
+        items[#items + 1] = { label = 'Transfer', icon = '>', command = 'transfer {id} {amount}', disabled = bank < 1,
+            description = Config.TransferFeePercent > 0 and ('Fee %s%%'):format(tostring(Config.TransferFeePercent)) or 'To another player',
+            inputs = { { name = 'id', label = 'Player id', type = 'number', min = 1, max = 100000 },
+                       { name = 'amount', label = 'Amount', type = 'number', min = 1, max = math.max(1, bank) } } }
+        items[#items + 1] = { label = 'Statement', icon = '?', command = 'statement', description = 'Your last transactions' }
+    end
+    return openMenu(source, { title = loc.label, subtitle = ('Cash %s, bank %s'):format(cur(cash), cur(bank)), items = items })
+end
+
 RegisterCommand('deposit', function(source, args)
     local loc = here(source)
     if not loc then return notHere(source) end
@@ -116,6 +145,13 @@ RegisterCommand('statement', function(source)
     if not here(source, true) then return notHere(source, true) end
     local s = GetPlayerData(source, 'statement') or {}
     if #s == 0 then return reply(source, 'Your statement is empty.') end
+    local lines = {}
+    for i = 1, math.min(20, #s) do
+        local l = s[i]
+        lines[#lines + 1] = { label = ('%s %s'):format(l.kind, cur(l.amount)), description = os.date('%d-%m %H:%M', l.t),
+            right = cur(l.balance or 0), disabled = true }
+    end
+    if openMenu(source, { title = 'Statement', subtitle = 'Your last transactions, newest first', items = lines }) then return end
     for i = 1, math.min(8, #s) do
         local l = s[i]
         reply(source, ('%s %s %s -> %s'):format(os.date('%d-%m %H:%M', l.t), l.kind, cur(l.amount), cur(l.balance or 0)))
@@ -139,6 +175,7 @@ AddEventHandler('interactionPressed', function(player, id)
     local loc = type(id) == 'string' and locations[id:match('^bank_(.+)$') or '']
     if not loc then return end
     local s = player.source
+    if bankMenu(s, loc) then return end
     notify(s, ('%s: cash %s, bank %s'):format(loc.label, cur(core:GetMoney(s, 'cash')), cur(core:GetMoney(s, 'bank'))))
     reply(s, loc.type == 'bank' and '/deposit <amount|all>, /withdraw <amount|all>, /transfer <id> <amount>, /statement'
         or ('/deposit <amount|all>, /withdraw <amount|all> (max %s)'):format(cur(Config.AtmMaxWithdraw)))
