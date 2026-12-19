@@ -220,3 +220,148 @@ end)
 exports('GetStash', function(stashId)
     return loadStash(stashId)
 end)
+
+-- ---- ORP loot window: the game opens the container (its lock: one player at a time), the server moves the items ----
+
+local looting = {}   -- [source] = { target = { x, y, z } | entityId, busy = bool }
+
+local function lootTarget(t)
+    if type(t) == 'number' and t >= 0 and t == math.floor(t) then return t end
+    if type(t) == 'table' and tonumber(t.x) and tonumber(t.y) and tonumber(t.z) then
+        return { x = math.floor(tonumber(t.x)), y = math.floor(tonumber(t.y)), z = math.floor(tonumber(t.z)) }
+    end
+    return nil
+end
+
+local function lootNear(source, c)
+    local p = GetPlayer(source)
+    if not p or not p.position or type(c) ~= 'table' or type(c.position) ~= 'table' then return false end
+    local dx, dy, dz = p.position.x - c.position.x, p.position.y - c.position.y, p.position.z - c.position.z
+    return dx * dx + dy * dy + dz * dz <= (tonumber(Config.LootReach) or 8.0) ^ 2
+end
+
+-- Reads the container again (the server's own copy); closes the window when the player no longer has it open or walked away.
+local function readLoot(source)
+    local l = looting[source]
+    if not l then return nil end
+    local c = GetContainer(l.target)
+    if not c or c.openBy ~= source or not lootNear(source, c) then
+        looting[source] = nil
+        TriggerClientEvent('orp-inventory:lootGone', source, not c and 'The container is gone.' or nil)
+        return nil
+    end
+    return c
+end
+
+local function sendLoot(source, note)
+    local c = readLoot(source)
+    if not c then return nil end
+    TriggerClientEvent('orp-inventory:loot', source, {
+        label = c.label, kind = c.kind, slots = c.slots, size = c.size, items = c.items,
+    }, note)
+    return c
+end
+
+local function lootReady(source)
+    local l = looting[source]
+    if not l or l.busy then return nil end
+    return l
+end
+
+local function lootDone(source, l)
+    return function(ok, detail)
+        l.busy = false
+        if looting[source] ~= l then return end
+        sendLoot(source, (not ok) and tostring(detail) or nil)
+    end
+end
+
+RegisterNetEvent('orp-inventory:lootOpen', function(target)
+    local source = source
+    if not rawget(_G, 'GetContainer') then return end
+    local t = lootTarget(target)
+    if not t then return end
+    local c = GetContainer(t)
+    -- only what the game itself opened for this player (it holds the game's lock)
+    if not c or c.openBy ~= source then return end
+    looting[source] = { target = t, busy = false }
+    sendLoot(source)
+end)
+
+RegisterNetEvent('orp-inventory:lootClose', function()
+    looting[source] = nil
+end)
+
+RegisterNetEvent('orp-inventory:lootTake', function(slot, count, name)
+    local source = source
+    local l = lootReady(source)
+    slot = math.floor(tonumber(slot) or 0)
+    if not l or slot < 1 then return end
+    if not readLoot(source) then return end
+    l.busy = true
+    TakeFromContainer(source, l.target, slot, {
+        count = math.max(0, math.floor(tonumber(count) or 0)),
+        name = type(name) == 'string' and name or nil,
+    }, lootDone(source, l))
+end)
+
+RegisterNetEvent('orp-inventory:lootPut', function(area, slot, count, toSlot, name)
+    local source = source
+    local l = lootReady(source)
+    slot = math.floor(tonumber(slot) or 0)
+    if not l or (area ~= 'bag' and area ~= 'belt') or slot < 1 then return end
+    if not readLoot(source) then return end
+    l.busy = true
+    PutIntoContainer(source, l.target, area, slot, {
+        count = math.max(0, math.floor(tonumber(count) or 0)),
+        toSlot = math.max(0, math.floor(tonumber(toSlot) or 0)),
+        name = type(name) == 'string' and name or nil,
+    }, lootDone(source, l))
+end)
+
+RegisterNetEvent('orp-inventory:lootMove', function(from, to, count)
+    local source = source
+    local l = lootReady(source)
+    from, to = math.floor(tonumber(from) or 0), math.floor(tonumber(to) or 0)
+    if not l or from < 1 or to < 1 then return end
+    if not readLoot(source) then return end
+    local ok, err = MoveContainerSlot(source, l.target, from, to, math.max(0, math.floor(tonumber(count) or 0)))
+    sendLoot(source, (not ok) and tostring(err) or nil)
+end)
+
+-- Everything, one stack after the other (one move at a time); stops at the first one that does not fit.
+RegisterNetEvent('orp-inventory:lootTakeAll', function()
+    local source = source
+    local l = lootReady(source)
+    if not l then return end
+    local c = readLoot(source)
+    if not c then return end
+    local queue = {}
+    for _, it in ipairs(c.items or {}) do queue[#queue + 1] = { slot = it.slot, name = it.name } end
+    table.sort(queue, function(a, b) return a.slot < b.slot end)
+    local i = 0
+    local function step(ok, detail)
+        if i > 0 then
+            if looting[source] ~= l then l.busy = false return end
+            if not ok then
+                l.busy = false
+                sendLoot(source, tostring(detail))
+                return
+            end
+        end
+        i = i + 1
+        local it = queue[i]
+        if not it then
+            l.busy = false
+            sendLoot(source)
+            return
+        end
+        TakeFromContainer(source, l.target, it.slot, { name = it.name }, step)
+    end
+    l.busy = true
+    step(true)
+end)
+
+AddEventHandler('playerDropped', function(player)
+    if player and player.source then looting[player.source] = nil end
+end)
