@@ -10,6 +10,9 @@ local function closeUi()
     TriggerServerEvent('orp-casino:close')
 end
 
+-- other resources (and the showcase) can close the casino screen
+RegisterNetEvent('orp-casino:closeUi', function() closeUi() end)
+
 RegisterNetEvent('orp-casino:open', function(payload)
     if type(payload) ~= 'table' then return end
     payload.action = 'open'

@@ -1,5 +1,5 @@
 name 'orp-admin'
-version '0.2.1'
+version '0.2.2'
 author 'Steel Hull Studio'
 description 'Creative item spawn menu, staff panel, player reports, announcements, kick and ban for ORP servers'
 game_version '3.5'

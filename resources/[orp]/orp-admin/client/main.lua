@@ -368,6 +368,9 @@ local function closePanel()
     if wasOpen then SendNUIMessage({ action = 'close' }) end
 end
 
+-- other resources (and the showcase) can close the admin panel
+RegisterNetEvent('orp-admin:closeUi', function() closePanel() end)
+
 RegisterNetEvent('orp-admin:open', function(payload)
     if type(payload) ~= 'table' then return end
     payload.action = 'open'
