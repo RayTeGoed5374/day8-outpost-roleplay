@@ -363,9 +363,43 @@ RegisterCommand('evict', function(source, args)
     reply(source, ok and 'Evicted.' or ('Not evicted: ' .. tostring(err)))
 end, { ace = 'orp.admin', help = 'Evicts a resident (admins)', params = { { name = 'id' }, { name = 'property' } } })
 
+local function propertyMenu(source, p, s, r, keyHolder)
+    local items = {}
+    local sub
+    if r then
+        sub = r.kind == 'own' and 'Your home' or ('Rent paid until %s'):format(os.date('%d-%m %H:%M', r.paidUntil))
+        items[#items + 1] = { label = 'Give a key', icon = 'K', command = 'givekey {id} ' .. p.id,
+            inputs = { { name = 'id', label = 'Player id', type = 'number', min = 1, max = 100000 } } }
+        items[#items + 1] = { label = 'Take a key back', icon = 'K', command = 'takekey {id} ' .. p.id,
+            inputs = { { name = 'id', label = 'Player id', type = 'number', min = 1, max = 100000 } } }
+        if r.kind == 'own' then
+            items[#items + 1] = { label = 'Sell to the city', icon = '$', command = 'sellproperty ' .. p.id,
+                confirm = ('Sell %s to the city? This cannot be undone.'):format(p.label) }
+        else
+            items[#items + 1] = { label = 'Move out', icon = 'x', command = 'moveout ' .. p.id,
+                confirm = ('End your rent of %s?'):format(p.label) }
+        end
+    elseif keyHolder then
+        sub = 'You have a key'
+        items[#items + 1] = { label = 'You have a key to this place', disabled = true }
+    else
+        sub = status(p, s)
+        items[#items + 1] = { label = 'Rent', icon = 'R', right = cur(p.rent), command = 'rent',
+            description = ('Every %d h from your bank'):format(Config.RentPeriodHours),
+            confirm = ('Rent %s for %s every %d h?'):format(p.label, cur(p.rent), Config.RentPeriodHours) }
+        if p.price then
+            items[#items + 1] = { label = 'Buy', icon = '$', right = cur(p.price), command = 'buyproperty',
+                confirm = ('Buy %s for %s from your bank?'):format(p.label, cur(p.price)) }
+        end
+    end
+    local ok, res = pcall(function() return exports['orp-target']:OpenMenu(source, { title = p.label, subtitle = sub, items = items }) end)
+    return ok and res == true
+end
+
 local function pressed(source, p)
     local s, id = state(p.id), charId(source)
     local r = id and s.residents['s' .. id]
+    if propertyMenu(source, p, s, r, not r and id and hasAccess(id, p.id)) then return end
     local n = native('Notify')
     local function tell(t, kind) if n then n(source, t, { type = kind or 'info' }) else reply(source, t) end end
     if r then

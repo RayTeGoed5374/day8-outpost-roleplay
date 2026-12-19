@@ -65,7 +65,7 @@ RegisterNUICallback('close', function(_, cb)
 end)
 
 RegisterCommand('powerpanel', aim, false)
-RegisterKeyMapping('powerpanel', 'Open the electrical panel you aim at', 'keyboard', Config.Key or 'K')
+if Config.Key then RegisterKeyMapping('powerpanel', 'Open the electrical panel you aim at', 'keyboard', Config.Key) end
 
 CreateThread(function()
     Wait(3000)

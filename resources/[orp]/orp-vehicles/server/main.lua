@@ -312,8 +312,29 @@ AddEventHandler('vehiclePlaced', function(player, vehicle)
     if lock and Config.LockOnPlace ~= false then lock(vehicle.entityId, true, {}) end
 end)
 
+local function openMenu(source, m)
+    local ok, r = pcall(function() return exports['orp-target']:OpenMenu(source, m) end)
+    return ok and r == true
+end
+
+local function dealerMenu(source)
+    local items = {}
+    for _, v in ipairs(Config.Catalog) do
+        items[#items + 1] = { item = v.item, label = v.label, right = cur(v.price), command = 'buyvehicle ' .. v.model,
+            confirm = ('Buy a %s for %s from your bank?'):format(v.label, cur(v.price)) }
+    end
+    items[#items + 1] = { header = true, label = 'Sell' }
+    items[#items + 1] = { label = 'Sell a vehicle back', icon = '$', command = 'sellvehicle {plate}',
+        description = ('Pick it up first; the dealer pays %d%% of the price'):format(Config.SellBackPercent or 0),
+        inputs = { { name = 'plate', label = 'Plate', type = 'text', maxLength = 12 } } }
+    return openMenu(source, { title = Config.Dealer.label, subtitle = 'Paid from your bank', items = items })
+end
+
 AddEventHandler('interactionPressed', function(player, id)
-    if id == 'veh_dealer' then return showDealer(player.source) end
+    if id == 'veh_dealer' then
+        if dealerMenu(player.source) then return end
+        return showDealer(player.source)
+    end
     if type(id) == 'string' and id:match('^veh_gas_') then
         local n = native('Notify')
         local text = ('Gas cans: %s each, paid in %s. /fuel <cans>'):format(cur(Config.FuelPrice), Config.FuelAccount)
@@ -605,6 +626,57 @@ AddEventHandler('onResourceStart', function(name)
         if addB and Config.Blips ~= false then pcall(addB, g.id, { pos = centre(g.shape), icon = 'ui_game_symbol_4x4', label = g.label }) end
     end
     if Config.Impound and addB and Config.Blips ~= false then pcall(addB, Config.Impound.id, { pos = centre(Config.Impound.shape), icon = 'ui_game_symbol_lock', label = Config.Impound.label }) end
+end)
+
+local function garageMenu(source, g, impound)
+    local items = {}
+    if not impound then
+        items[#items + 1] = { label = 'Put my vehicle in', icon = 'G', command = 'garage store', description = 'The vehicle you stand next to' }
+        items[#items + 1] = { header = true, label = 'Stored here and elsewhere' }
+    end
+    local n = 0
+    for _, x in ipairs(getVehicles(charId(source)) or {}) do
+        if impound and x.impounded then
+            n = n + 1
+            items[#items + 1] = { label = x.plate, description = x.label or x.model, right = cur(Config.Impound.fee or 0),
+                icon = '!', command = 'unimpound ' .. x.plate, confirm = ('Pay %s from your bank to get %s back?'):format(cur(Config.Impound.fee or 0), x.plate) }
+        elseif not impound and x.garage then
+            n = n + 1
+            items[#items + 1] = { label = x.plate, description = (x.label or x.model) .. ', ' .. (x.garageLabel or 'garage'),
+                icon = 'V', command = 'garage take ' .. x.plate }
+        end
+    end
+    if n == 0 then items[#items + 1] = { label = impound and 'None of your vehicles is impounded' or 'Nothing stored', disabled = true } end
+    return openMenu(source, { title = g.label, items = items })
+end
+
+AddEventHandler('interactionPressed', function(player, id)
+    if type(id) ~= 'string' then return end
+    local gid = id:match('^veh_garage_(.+)$')
+    if gid then
+        for _, g in ipairs(Config.Garages or {}) do
+            if g.id == gid and not garageMenu(player.source, g, false) then reply(player.source, '/garage store, /garage take <plate>') end
+        end
+    elseif id == 'veh_impound' and Config.Impound then
+        garageMenu(player.source, Config.Impound, true)
+    end
+end)
+
+AddEventHandler('onResourceStart', function(name)
+    if name ~= GetCurrentResourceName() then return end
+    local addI, addM = native('AddInteraction'), native('AddMarker')
+    if not addI then return end
+    local function centre(shape) return shape.center or { x = (shape.min.x + shape.max.x) / 2, y = shape.min.y + 1, z = (shape.min.z + shape.max.z) / 2 } end
+    local function point(def, iid, text)
+        if def.point then
+            pcall(addI, iid, { pos = def.point, radius = 3, text = text })
+            if addM then pcall(addM, iid, { pos = { x = def.point.x, y = def.point.y - 0.95, z = def.point.z }, type = 'cylinder', color = { r = 227, g = 84, b = 26, a = 90 } }) end
+        else
+            pcall(addI, iid, { pos = centre(def.shape), radius = math.min(25, tonumber(def.shape.radius) or 10), text = text })
+        end
+    end
+    for _, g in ipairs(Config.Garages or {}) do point(g, 'veh_garage_' .. g.id, 'Press {key} for the garage') end
+    if Config.Impound then point(Config.Impound, 'veh_impound', 'Press {key} for the impound lot') end
 end)
 
 local function atGasStation(source)

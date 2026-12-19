@@ -216,6 +216,13 @@ local function doLocker(source, args)
     local l = zoneOf(source, 'locker')
     if not l then return reply(source, 'Not at a job locker.') end
     if not args[1] then
+        local items = {}
+        for i, it in ipairs(l.items) do
+            items[#items + 1] = { item = it.item, label = it.item, right = cur(it.cost), description = ('x%d, paid by the job account'):format(it.count),
+                command = 'locker ' .. i }
+        end
+        local ok, r = pcall(function() return exports['orp-target']:OpenMenu(source, { title = l.label, subtitle = l.job .. ' on duty', items = items }) end)
+        if ok and r == true then return end
         reply(source, ('[ffd200]%s[-] (%s on duty, paid by the job account): /locker <number>'):format(l.label, l.job))
         for i, s in ipairs(l.items) do reply(source, ('%d. %s x%d, %s'):format(i, s.item, s.count, cur(s.cost))) end
         return

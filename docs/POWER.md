@@ -9,8 +9,9 @@ Needs Day8Core 0.7.138 or newer with `day8_power day8` (the default) in day8.cfg
 
 ## For players
 1. Give a relay power as usual: wire it to a generator, a battery bank or solar.
-2. Aim at the relay and press the panel key (`K`, changeable in the key settings; `/powerpanel` and
-   the target menu do the same).
+2. Aim at the relay and press the target key (Left Alt), then choose Electrical panel; `/powerpanel`
+   does the same. A server can give the panel its own key with `Key` in config.lua (none by default,
+   because K is the phone).
 3. Add a circuit (Living room), then pick that circuit for each lamp and switch in the list on the
    right. Point at a row to see a marker over that lamp in the room.
 4. The lamps follow the circuit: its button in the panel, any switch on it, and its timer (dusk to

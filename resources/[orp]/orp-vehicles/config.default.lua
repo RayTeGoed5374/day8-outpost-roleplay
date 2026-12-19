@@ -49,6 +49,8 @@ Config = {
     -- Garages (Day8Core 0.7.46+): /garage store puts the vehicle you own (within KeyRange) away, /garage take <plate>
     -- brings it back next to you, at any garage. /garage lists what is stored. The vehicle keeps its contents, fuel,
     -- damage, lock and keys. GarageFee is paid from the bank when you take a vehicle out (0 = free).
+    -- Pressing E anywhere in a garage (or the impound lot) opens a menu to store, take or get back a vehicle;
+    -- give a garage point = { x, y, z } to show that prompt at one spot with a marker instead.
     Garages = {
         { id = 'garage_dealer',   label = 'Garage at Navezgane Motors', shape = { type = 'sphere', center = { x = 913,  y = 62, z = -1812 }, radius = 30 } },
         { id = 'garage_mechanic', label = 'Garage at the auto mechanic', shape = { type = 'sphere', center = { x = 1403, y = 76, z = 656 },  radius = 25 } },
