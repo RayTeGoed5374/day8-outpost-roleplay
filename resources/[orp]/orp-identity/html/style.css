@@ -186,7 +186,7 @@
 .figure svg { height: 100%; width: auto; max-width: 100%; filter: drop-shadow(0 1.2rem 1.8rem rgba(0, 0, 0, 0.55)); transition: transform 0.35s var(--orp-ease); transform-origin: 50% 100%; }
 .stage-hint { position: absolute; left: 50%; bottom: 0.8rem; transform: translateX(-50%); padding: 0.45rem 0.9rem; font-size: 0.76rem; font-weight: 600; color: var(--orp-muted); background: var(--orp-bg); border: 1px solid var(--orp-line); border-radius: 999px; }
 .stage-hint[hidden] { display: none; }
-.app.live-model { background: transparent; }
+.app.live-model { background: linear-gradient(90deg, rgba(4, 6, 7, 0.82), rgba(4, 6, 7, 0.45) 38%, transparent 62%); }
 .app.live-model::before { display: none; }
 .app.live-model .figure, .app.live-model .stage::before { display: none; }
 
@@ -208,17 +208,22 @@
 .dd-item.is-selected { color: #fff; background: var(--orp-accent-soft); }
 
 .app.live-model .view-select { align-items: flex-start; justify-content: center; padding: 0 0 4vh 4%; }
-.app.live-model .slots { flex-direction: column; flex-wrap: nowrap; width: 27rem; gap: 0.8rem; }
-.app.live-model .slot { width: 100%; min-height: 0; flex-direction: row; align-items: center; gap: 1.1rem; padding: 1.1rem 1.3rem; text-align: left; }
+.app.live-model .slots { flex-direction: column; flex-wrap: nowrap; width: 30rem; gap: 0.9rem; }
+.app.live-model .slot { width: 100%; min-height: 0; transform: none; }
 .app.live-model .slot:hover { transform: translateX(0.25rem); }
-.app.live-model .slot[aria-pressed="true"]::after { left: auto; right: 1rem; top: -0.6rem; transform: none; }
-.app.live-model .avatar { width: 3.6rem; height: 3.6rem; font-size: 1.1rem; }
-.app.live-model .slot-main { margin-top: 0; align-items: flex-start; }
-.app.live-model .slot-stats { margin-top: 0.6rem; padding-top: 0.6rem; }
-.app.live-model .slot-meta { padding-top: 0.5rem; }
-.app.live-model .slot.empty { justify-content: flex-start; }
-.app.live-model .select-foot { width: 27rem; }
-.app.live-model #play { width: 100%; min-width: 0; }
+.app.live-model .file-who { padding: 0.8rem 1rem 0.6rem; gap: 0.9rem; }
+.app.live-model .avatar { width: 3.6rem; height: 4.3rem; font-size: 1.25rem; }
+.app.live-model .slot-name { font-size: 1.45rem; }
+.app.live-model .slot-stats { grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0 1rem; margin: 0 1rem 0.8rem; padding-top: 0.45rem; }
+.app.live-model .field { flex-direction: column; align-items: flex-start; gap: 0.1rem; padding: 0.2rem 0; border-bottom: 0; }
+.app.live-model .field b { font-size: 0.95rem; }
+.app.live-model .slot.empty { min-height: 5.5rem; }
+.app.live-model .file-empty { flex-direction: row; justify-content: flex-start; gap: 0.9rem; padding: 0.7rem 1rem 0.9rem; text-align: left; }
+.app.live-model .file-empty .avatar { width: 3rem; height: 3rem; font-size: 1.6rem; }
+.app.live-model .file-empty .slot-name { margin-top: 0; font-size: 1.25rem; }
+.app.live-model .select-foot { width: 30rem; }
+.app.live-model .select-foot .orp-btn { width: 100%; }
+.app.live-model .top { align-self: center; width: 100%; max-width: 92rem; padding-left: 4%; text-align: left; margin-left: 0; }
 
 /* ---- starter kit: the same slots, icons, counts and quality stripe as orp-inventory ---- */
 .kit-head { margin-bottom: 0.7rem; }
@@ -258,3 +263,4 @@
 .field span, .field b { white-space: nowrap; }
 .field b { font-size: 0.98rem; }
 .slot-stats { gap: 0 0.8rem; }
+.app.live-model #play { min-width: 0; }
