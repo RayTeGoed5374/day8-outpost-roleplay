@@ -22,6 +22,11 @@ RegisterCommand('+orp_chat', open)
 RegisterCommand('-orp_chat', function() end)
 if active then RegisterKeyMapping('+orp_chat', 'Open the chat', 'keyboard', Config.OpenKey or 'T') end
 
+-- Another resource (a showcase, a cutscene) can keep the lines on screen without opening the input: hold(true/false).
+AddEventHandler('orp-chat:hold', function(on)
+    SendNUIMessage({ action = 'hold', on = on ~= false })
+end)
+
 AddEventHandler('chatLineReceived', function(line)
     if not active or type(line) ~= 'table' then return end
     SendNUIMessage({ action = 'line', author = line.author, text = line.text, color = line.color, channel = line.channel })
