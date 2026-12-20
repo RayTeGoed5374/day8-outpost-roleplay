@@ -2,12 +2,14 @@ local isOpen = false
 
 SetNuiFocus(false, false)
 
+-- Closes whatever opened the page (also a page another resource showed directly); the server is told only when it
+-- opened the panel itself.
 local function closePanel()
-    if not isOpen then return end
+    local wasOpen = isOpen
     isOpen = false
     SetNuiFocus(false, false)
     SendNUIMessage({ action = 'close' })
-    TriggerServerEvent('orp-railways:closePanel')
+    if wasOpen then TriggerServerEvent('orp-railways:closePanel') end
 end
 
 RegisterNetEvent('orp-railways:showPanel', function(payload)

@@ -2,12 +2,14 @@ local isOpen = false
 
 SetNuiFocus(false, false)
 
+-- Closes whatever opened the page (also a page another resource showed directly): it must always be possible to get
+-- the tablet off the screen. The server is told only when it opened the panel itself.
 local function closePanel()
-    if not isOpen then return end
+    local wasOpen = isOpen
     isOpen = false
     SetNuiFocus(false, false)
     SendNUIMessage({ action = 'close' })
-    TriggerServerEvent('orp-electrician:closePanel')
+    if wasOpen then TriggerServerEvent('orp-electrician:closePanel') end
 end
 
 RegisterNetEvent('orp-electrician:showPanel', function(payload)

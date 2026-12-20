@@ -52,7 +52,8 @@ function OrpHygiene.HudEntry(value, cfg)
     local label = OrpHygiene.Label(value, cfg.Levels) or 'Unwashed'
     return {
         name = 'hygiene',
-        label = ('%s %d%%'):format(label, math.floor(value + 0.5)),
+        -- 'Filthy · hygiene 0%': the word says how bad it is, the number is how clean you are (100% = just washed)
+        label = ('%s · hygiene %d%%'):format(label, math.floor(value + 0.5)),
         kind = 'illness',
         icon = cfg.HudIcon,
         hygiene = true,

@@ -494,6 +494,19 @@ RegisterCommand('treat', function(source, args)
     if not ok then SendChatMessage(source, msg) end
 end, { help = 'EMS: treat a patient with the items you carry' })
 
+RegisterCommand('cure', function(source, args)
+    -- staff: take away every injury and illness (yourself, or a player by id)
+    local target = tonumber(args[1] or '') or source
+    if target <= 0 or not players[target] then
+        if source > 0 then SendChatMessage(source, 'Usage: /cure [player id]') end
+        return
+    end
+    clearAll(target, true)
+    publish(target)
+    if source > 0 then SendChatMessage(source, target == source and 'You are cured.' or ('Player %d is cured.'):format(target)) end
+    if target ~= source then SendChatMessage(target, 'A staff member cured you.') end
+end, true)
+
 AddEventHandler('onResourceStart', function(name)
     if name ~= NAME then return end
     if Config.ReplaceGameConditions then

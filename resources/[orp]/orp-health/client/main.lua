@@ -9,6 +9,11 @@ AddEventHandler('itemUsed', function(item, count, consumed)
     if type(item) == 'string' then TriggerServerEvent('orp-health:used', item, consumed ~= false) end
 end)
 
+-- Asks the server for the real status again, e.g. after a showcase or cutscene showed demo conditions on the HUD.
+AddEventHandler('orp-health:refresh', function()
+    TriggerServerEvent('orp-health:ready')
+end)
+
 AddEventHandler('orp-hud:ready', function()
     TriggerEvent('orp-hud:conditions', last)
 end)

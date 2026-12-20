@@ -21,8 +21,8 @@ local function enrichPayload(payload)
     return payload
 end
 
+-- Closes whatever opened the page (also a page another resource showed directly).
 local function closeUi()
-    if not isOpen then return end
     isOpen = false
     SetNuiFocus(false, false)
     SendNUIMessage({ action = 'close' })
