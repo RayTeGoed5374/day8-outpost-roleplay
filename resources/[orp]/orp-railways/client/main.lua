@@ -87,3 +87,6 @@ AddEventHandler('onClientResourceStop', function(name)
     isOpen = false
     SetNuiFocus(false, false)
 end)
+
+-- Another resource (a showcase, a cutscene) can close the panel like Escape does.
+AddEventHandler('orp-railways:close', function() closePanel() end)

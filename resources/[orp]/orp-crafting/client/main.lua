@@ -62,3 +62,6 @@ end)
 AddEventHandler('onClientResourceStop', function(name)
     if name == GetCurrentResourceName() then closeUi() end
 end)
+
+-- Another resource (a showcase, a cutscene) can close the bench like Escape does.
+AddEventHandler('orp-crafting:close', function() closeUi() end)

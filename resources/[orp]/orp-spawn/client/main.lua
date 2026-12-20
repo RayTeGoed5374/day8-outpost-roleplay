@@ -36,3 +36,12 @@ AddEventHandler('onClientResourceStop', function(name)
     isOpen = false
     SetNuiFocus(false, false)
 end)
+
+-- Closes the picker page without choosing, for a page another resource opened locally to show it (a showcase).
+-- A picker the server offered stays pending there: the player is still held until they choose.
+AddEventHandler('orp-spawn:closePage', function()
+    if not isOpen then return end
+    isOpen = false
+    SetNuiFocus(false, false)
+    SendNUIMessage({ action = 'close' })
+end)
