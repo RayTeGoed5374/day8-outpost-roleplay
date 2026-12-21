@@ -152,3 +152,16 @@ AddEventHandler('onClientResourceStop', function(name)
     if name ~= GetCurrentResourceName() or not vanillaHidden then return end
     call('SetHudHidden', false)
 end)
+
+-- First or third person on a key (Day8 SetCameraView; the server's camera setting still decides what is allowed)
+if Config.ViewKey ~= false and rawget(_G, 'SetCameraView') then
+    RegisterCommand('orp_view', function()
+        if IsNuiFocused() then return end
+        local ok, why = SetCameraView('toggle')
+        if not ok and why then
+            local notify = rawget(_G, 'Notify')
+            if notify then pcall(notify, why) end
+        end
+    end, false)
+    RegisterKeyMapping('orp_view', 'First or third person', 'keyboard', Config.ViewKey or 'F5')
+end

@@ -28,4 +28,6 @@ Config = {
     LowVital = 0.25,
     -- true: the HUD appears only once the player is in the world with a character (orp-identity says so); false without orp-identity
     WaitForCharacter = true,
+    -- Key that switches between first and third person (players can change it in the key settings); false: no key
+    ViewKey = 'F5',
 }
