@@ -475,8 +475,8 @@ RegisterNUICallback('lootTake', function(d, cb)
     cb({ ok = true })
 end)
 
-RegisterNUICallback('lootTakeAll', function(_, cb)
-    if loot then TriggerServerEvent('orp-inventory:lootTakeAll') end
+RegisterNUICallback('lootTakeAll', function(d, cb)
+    if loot then TriggerServerEvent('orp-inventory:lootTakeAll', type(d) == 'table' and d.close == true) end
     cb({ ok = true })
 end)
 

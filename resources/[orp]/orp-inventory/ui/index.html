@@ -630,6 +630,11 @@
   window.addEventListener('keydown', e => {
     if (lootOpen) {
       if (e.key === 'Escape' || e.key === 'Tab' || e.key === 'e' || e.key === 'E') { e.preventDefault(); hideMenu(); post('lootClose'); }
+      else if ((e.key === 'r' || e.key === 'R') && !e.repeat) {
+        // R: take everything and close, as in the game's own loot window; an empty container just closes
+        e.preventDefault(); hideMenu();
+        post($('btnTakeAll').disabled ? 'lootClose' : 'lootTakeAll', { close: true });
+      }
       return;
     }
     if (!$('overlay').classList.contains('open')) return;

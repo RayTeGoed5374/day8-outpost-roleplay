@@ -337,8 +337,10 @@ RegisterNetEvent('orp-inventory:lootMove', function(from, to, count)
 end)
 
 -- Everything, one stack after the other (one move at a time); stops at the first one that does not fit.
-RegisterNetEvent('orp-inventory:lootTakeAll', function()
+-- closeAfter (the R key): the window closes when everything was taken; if something did not fit it stays open with why.
+RegisterNetEvent('orp-inventory:lootTakeAll', function(closeAfter)
     local source = source
+    closeAfter = closeAfter == true
     local l = lootReady(source)
     if not l then return end
     local c = readLoot(source)
@@ -360,7 +362,12 @@ RegisterNetEvent('orp-inventory:lootTakeAll', function()
         local it = queue[i]
         if not it then
             l.busy = false
-            sendLoot(source)
+            if closeAfter then
+                looting[source] = nil
+                TriggerClientEvent('orp-inventory:lootGone', source)
+            else
+                sendLoot(source)
+            end
             return
         end
         TakeFromContainer(source, l.target, it.slot, { name = it.name }, step)
