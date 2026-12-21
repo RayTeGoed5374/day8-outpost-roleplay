@@ -422,6 +422,21 @@ RegisterNetEvent('orp-identity:delete', function(slot)
     answer(src, 'delete', { ok = true, slots = (slotList(src)) })
 end)
 
+-- A character deleted anywhere (also orp-core's DeleteCharacter, which removes the data first): its name is free
+-- again, and its look and starter-kit choice go with it as on the character screen.
+AddEventHandler('orp:characterDeleted', function(id)
+    if type(id) ~= 'string' or id == '' then return end
+    UpdateResourceKvp('names', function(names)
+        if type(names) ~= 'table' then return names end
+        for key, owner in pairs(names) do
+            if owner == id then names[key] = nil end
+        end
+        return names
+    end)
+    DeletePlayerData(id, 'look')
+    if Kits.AgainAfterDelete == true then DeletePlayerData(id, KIT_KEY) end
+end)
+
 AddEventHandler('playerDropped', function(player)
     setChosen(player.source, false)
     screenOpen[player.source] = nil

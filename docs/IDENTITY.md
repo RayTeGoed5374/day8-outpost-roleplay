@@ -16,7 +16,8 @@ checks.
   Letters with accents are not accepted yet.
 - Date of birth: a real date (leap years included), age `MinAge` to `MaxAge` (18 to 90).
 - `UniqueNames = true`: every full name exists only once on the server (claimed atomically, so two
-  players cannot take the same name at the same moment).
+  players cannot take the same name at the same moment). A deleted character frees its name again, also when it is
+  deleted outside the character screen (orp-core's `DeleteCharacter`); its look goes with it.
 
 ## Starter kit
 New characters pick one starter pack in the character screen, after the clothing step and before the
@@ -57,3 +58,5 @@ again. Money and job stay. The old name becomes free again.
 
 Event: `orp:identityRegistered` (player, full name, date of birth). The data itself is stored by
 orp-core (`UpdateCharacterInfo`, `ClearCharacterInfo`).
+
+Tests: `luajit resources/[orp]/orp-identity/tests/stub_run.lua resources/[orp]/orp-identity`.
