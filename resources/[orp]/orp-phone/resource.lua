@@ -1,7 +1,7 @@
 name 'orp-phone'
-version '0.2.3'
+version '0.3.0'
 author 'Steel Hull Studio'
-description 'NUI smartphone: Bank transfers, SMS messages, 911 Services dispatch and City Feed'
+description 'Smartphone: messages (also to characters not in town), contacts, bank transfers, 911 services, the city feed and a directory; every character keeps a phone number of its own.'
 game_version '3.5'
 
 dependencies { 'orp-core' }
