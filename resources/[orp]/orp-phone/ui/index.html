@@ -105,6 +105,9 @@
     };
   });
 
+  // Lua sends an empty list as {} (an object): treat anything list-like as a list, anything else as empty.
+  const list = v => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+
   function render(s) {
     if (!s) return;
     document.getElementById('pName').textContent = `${s.name || 'Citizen'} · ${s.job || ''}`;
@@ -114,7 +117,7 @@
 
     const sel = document.getElementById('smsTo');
     sel.innerHTML = '';
-    (s.contacts || []).forEach(c => {
+    list(s.contacts).forEach(c => {
       const opt = document.createElement('option');
       opt.value = c.id;
       opt.textContent = `#${c.id} ${c.name} (${c.number})`;
@@ -126,7 +129,7 @@
 
     const smsList = document.getElementById('smsList');
     smsList.innerHTML = '';
-    (s.inbox || []).slice().reverse().forEach(m => {
+    list(s.inbox).slice().reverse().forEach(m => {
       const d = document.createElement('div'); d.className = 'item';
       d.innerHTML = '<div class="meta"><span class="a"></span><span class="t"></span></div><div class="b"></div>';
       d.querySelector('.a').textContent = `${m.from} (#${m.fromId})`;
@@ -137,7 +140,7 @@
 
     const feedList = document.getElementById('feedList');
     feedList.innerHTML = '';
-    (s.feed || []).forEach(f => {
+    list(s.feed).forEach(f => {
       const d = document.createElement('div'); d.className = 'item';
       d.innerHTML = '<div class="meta"><span class="a"></span><span class="t"></span></div><div class="b"></div>';
       d.querySelector('.a').textContent = f.author || 'Citizen';
@@ -170,7 +173,11 @@
 
   window.addEventListener('message', e => {
     const d = e.data || {};
-    if (d.action === 'open') { render(d.state); wrap.style.display = 'flex'; }
+    if (d.action === 'open') {
+      // a page that fails to draw must not keep the mouse: close again instead of leaving the cursor stuck
+      try { render(d.state || {}); wrap.style.display = 'flex'; }
+      catch (err) { console.error('orp-phone: could not draw the phone: ' + err); post('close'); }
+    }
     else if (d.action === 'sync') render(d.state);
     else if (d.action === 'close') wrap.style.display = 'none';
   });
