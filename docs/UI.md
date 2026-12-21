@@ -12,9 +12,11 @@ with an older Day8 nothing changes and the vanilla UI stays.
 - **Above the vitals:** your injuries and illnesses from orp-health, with the game's icon of what cures them, the
   stage of an infection and the time left; green when treated.
 - `/hud` hides or shows it.
-- It hides the vanilla HUD, except what `KeepVanilla` keeps. By default that is the toolbelt and `itemStats` (ammo
-  and vehicle bars), because ORP has no inventory or ammo display of its own yet. The vanilla challenges and the
-  intro tutorial are switched off (`DisableChallenges`, `DisableTutorial`).
+- It hides the vanilla HUD, except what `KeepVanilla` keeps (nothing by default). The toolbelt and the ammo display
+  are orp-inventory's toolbelt bar ([INVENTORY.md](INVENTORY.md)); without it (orp-inventory not running, or its
+  `Toolbelt = false`) the game's toolbelt and `itemStats` (ammo and vehicle bars) come back by themselves. The vanilla
+  challenges and the intro tutorial are switched off (`DisableChallenges`, `DisableTutorial`).
+- **F5** (`ViewKey`) switches between first and third person, as far as the server's camera setting allows.
 - Settings: `ShowVitals`, `ShowCompass`, `ShowMoney`, `ShowTemperature`, `ClockFormat` (24 or 12),
   `TemperatureUnit` ('C' or 'F').
 
