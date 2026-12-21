@@ -1,0 +1,175 @@
+-- Runs orp-ems' server script against stub natives, a fake orp-core and a fake orp-dispatch.
+-- usage: luajit tests/stub_run.lua <path to resources/[orp]/orp-ems>   (LuaJIT or Lua 5.1: uses setfenv)
+local dir = assert(arg[1], 'usage: luajit tests/stub_run.lua <orp-ems folder>')
+local passes, failures = 0, 0
+local function check(ok, what)
+    if ok then passes = passes + 1; print('PASS ' .. what) else failures = failures + 1; print('FAIL ' .. what) end
+end
+
+local function deepcopy(v)
+    if type(v) ~= 'table' then return v end
+    local o = {}
+    for k, x in pairs(v) do o[deepcopy(k)] = deepcopy(x) end
+    return o
+end
+
+local function newWorld()
+    local W = { kvp = {}, pdata = {}, players = {}, chars = {}, jobs = {}, duty = {}, bank = {}, society = {}, notes = {}, chat = {},
+        cmds = {}, events = {}, exports = {}, timers = {}, calls = {}, nextCall = 1, killed = {}, revived = {} }
+    local S = { pairs = pairs, ipairs = ipairs, next = next, type = type, tostring = tostring, tonumber = tonumber, math = math, string = string,
+        table = table, os = os, pcall = pcall, error = error, print = function() end, select = select, rawget = rawget }
+    S._G = S
+    local function idOf(p) if type(p) == 'number' then return W.chars[p] end return p end
+    S.GetResourceKvp = function(k) return deepcopy(W.kvp[k]) end
+    S.SetResourceKvp = function(k, v) W.kvp[k] = deepcopy(v) end
+    S.DeleteResourceKvp = function(k) W.kvp[k] = nil end
+    S.GetResourceKvpKeys = function(prefix) local t = {} for k in pairs(W.kvp) do if k:sub(1, #prefix) == prefix then t[#t + 1] = k end end return t end
+    S.GetPlayerData = function(p, k) return deepcopy((W.pdata[idOf(p)] or {})[k]) end
+    S.SetPlayerData = function(p, k, v) local id = idOf(p) W.pdata[id] = W.pdata[id] or {} W.pdata[id][k] = deepcopy(v) end
+    S.DeletePlayerData = function(p, k) local id = idOf(p) if W.pdata[id] then W.pdata[id][k] = nil end end
+    S.GetPlayerCharacterId = function(src) return W.chars[src] end
+    S.GetPlayerSteamId = function(src) return 'Steam_' .. tostring(W.chars[src]) end
+    S.GetPlayerName = function(src) return W.players[src] and W.players[src].name end
+    S.GetPlayer = function(src) return W.players[src] and deepcopy(W.players[src]) or nil end
+    S.IsPlayerInZone = function() return true end
+    S.AddZone = function() end
+    S.Notify = function(src, text, opts) W.notes[#W.notes + 1] = { src = src, text = text, type = opts and opts.type } end
+    S.SendChatMessage = function(src, text) W.chat[#W.chat + 1] = { src = src, text = text } end
+    S.RegisterCommand = function(name, fn) W.cmds[name] = fn end
+    S.AddEventHandler = function(name, fn) W.events[name] = W.events[name] or {}; table.insert(W.events[name], fn) end
+    S.TriggerEvent = function() end
+    S.SetTimeout = function(ms, fn) W.timers[#W.timers + 1] = { ms = ms, fn = fn } end
+    S.GetCurrentResourceName = function() return 'orp-ems' end
+    S.SetPlayerPosition = function() return true end
+    S.RevivePlayer = function(src) W.revived[#W.revived + 1] = src return true end
+    S.KillPlayer = function(src) W.killed[#W.killed + 1] = src return true end
+    S.AddInteraction = function() end
+    S.RemoveInteraction = function() end
+    S.SetDownedScreen = function() end
+    S.ClearDownedScreen = function() end
+    S.GiveItem = function() return true end
+    local core = {
+        GetOnlinePlayers = function() local t = {} for src, id in pairs(W.chars) do t[#t + 1] = { source = src, id = id } end return t end,
+        GetCharacter = function(_, p) local id = idOf(p) return id and W.jobs[id] and { name = 'Char ' .. id } or nil end,
+        GetJob = function(_, p) return { name = W.jobs[idOf(p)] or 'unemployed' } end,
+        IsOnDuty = function(_, p) return W.duty[idOf(p)] == true end,
+        GetPlayersOnDuty = function(_, job) local t = {} for src, id in pairs(W.chars) do if W.duty[id] and W.jobs[id] == job then t[#t + 1] = src end end return t end,
+        GetPlayersWithJob = function() return {} end,
+        GetMoney = function(_, p) return W.bank[idOf(p)] or 0 end,
+        RemoveMoney = function(_, p, acc, n) local id = idOf(p) W.bank[id] = (W.bank[id] or 0) - n return true end,
+        AddSocietyMoney = function(_, job, n) W.society[job] = (W.society[job] or 0) + n return true end,
+        RemoveSocietyMoney = function(_, job, n) W.society[job] = (W.society[job] or 0) - n return true end,
+    }
+    local dispatch = {
+        AddCall = function(_, job, caller, message, pos, kind)
+            local n = W.nextCall
+            W.nextCall = n + 1
+            W.calls[n] = { job = job, caller = caller, message = message, kind = kind }
+            return true, n, 1
+        end,
+        CloseCall = function(_, player, id) if not W.calls[id] then return false, 'no such call' end W.calls[id] = nil return true end,
+        MoveCall = function() return true end,
+    }
+    S.exports = setmetatable({}, {
+        __index = function(_, res)
+            if res == 'orp-core' then return core end
+            if res == 'orp-dispatch' then return dispatch end
+            if res == 'orp-identity' then return { HasChosen = function() return true end } end
+            error('no running resource ' .. tostring(res))
+        end,
+        __call = function(_, name, fn) W.exports[name] = fn end,
+    })
+    local cfgEnv = {}
+    local cf = assert(loadfile(dir .. '/config.default.lua'))
+    setfenv(cf, cfgEnv); cf()
+    S.Config = cfgEnv.Config
+    local f = assert(loadfile(dir .. '/server/main.lua'))
+    setfenv(f, S); f()
+    for _, fn in ipairs(W.events.onResourceStart or {}) do fn('orp-ems', false) end
+    function W.join(src, id, job, bank)
+        W.players[src] = { source = src, name = 'P' .. src, position = { x = src, y = 0, z = 0 } }
+        W.chars[src] = id
+        W.jobs[id] = job or 'unemployed'
+        W.bank[id] = bank or 0
+    end
+    function W.fire(name, ...) for _, fn in ipairs(W.events[name] or {}) do fn(...) end end
+    function W.cmd(src, name, ...) W.cmds[name](src, { ... }) end
+    function W.openCalls() local n = 0 for _ in pairs(W.calls) do n = n + 1 end return n end
+    function W.runTimers(maxMs)
+        local list = W.timers
+        W.timers = {}
+        for _, t in ipairs(list) do if t.ms <= maxMs then t.fn() else W.timers[#W.timers + 1] = t end end
+    end
+    function W.clock(sec) os.time = function() return sec end end
+    function W.noted(src, pat, kind)
+        for _, n in ipairs(W.notes) do
+            if n.src == src and n.text:find(pat, 1, true) and (kind == nil or n.type == kind) then return true end
+        end
+        return false
+    end
+    W.clock(10000)
+    return W
+end
+
+-- 1. downed, then revived: the medics' call closes, both are told
+do
+    local W = newWorld()
+    W.join(1, '1001', 'unemployed', 500); W.join(2, '2002', 'ambulance')
+    W.duty['2002'] = true
+    W.fire('playerDowned', W.players[1], nil)
+    check(W.openCalls() == 1, 'downed: the medics get a call')
+    W.cmd(2, 'revive', '1')
+    check(#W.revived == 1 and W.openCalls() == 0, 'revive: the call closes')
+    check(W.noted(2, 'is revived', 'success') and W.noted(1, 'You have been revived. Treatment: $100', 'success'), 'revive: both told as notifications')
+end
+
+-- 2. downed, then given up: one call for the incident, closed; the death that follows is no second call
+do
+    local W = newWorld()
+    W.join(1, '1001', 'unemployed', 500)
+    W.fire('playerDowned', W.players[1], nil)
+    W.clock(10000 + 200)
+    W.cmd(1, 'giveup')
+    check(#W.killed == 1 and W.openCalls() == 0, 'give up: the call closes')
+    W.fire('playerDied', W.players[1], nil)
+    check(W.openCalls() == 0 and W.nextCall == 2, 'give up: the death that follows opens no second call')
+    W.fire('playerRespawned', W.players[1])
+    check(W.bank['1001'] == 250 and W.noted(1, 'Hospital bill: $250'), 'give up: the hospital bill, as a notification')
+end
+
+-- 3. downed until the end: bled out, the same
+do
+    local W = newWorld()
+    W.join(1, '1001', 'unemployed', 0)
+    W.fire('playerDowned', W.players[1], nil)
+    W.clock(10000 + 700)
+    W.runTimers(1e9)
+    check(#W.killed == 1 and W.openCalls() == 0, 'bleed out: the call closes')
+    W.fire('playerDied', W.players[1], nil)
+    check(W.nextCall == 2, 'bleed out: no second call')
+end
+
+-- 4. a plain death: a call until the respawn; a new death replaces the old call
+do
+    local W = newWorld()
+    W.join(1, '1001', 'unemployed', 1000)
+    W.fire('playerDied', W.players[1], nil)
+    check(W.openCalls() == 1 and W.noted(1, 'No medics are on duty', 'error') == false and W.noted(1, 'medics on duty got your position'), 'death: a call, the player is told')
+    W.fire('playerRespawned', W.players[1])
+    check(W.openCalls() == 0, 'respawn: the call closes')
+    W.fire('playerDied', W.players[1], nil)
+    W.fire('playerDied', W.players[1], nil)
+    check(W.openCalls() == 1, 'death: one open call per person')
+end
+
+-- 5. leaving while downed: counts as dead, the call closes
+do
+    local W = newWorld()
+    W.join(1, '1001', 'unemployed', 1000)
+    W.fire('playerDowned', W.players[1], nil)
+    W.fire('playerDropped', W.players[1])
+    check(W.openCalls() == 0 and W.pdata['1001'].hospitalPending == true, 'leave while downed: the call closes, the hospital waits')
+end
+
+print(('%d passed, %d failed'):format(passes, failures))
+os.exit(failures == 0 and 0 or 1)

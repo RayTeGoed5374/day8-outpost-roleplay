@@ -1,9 +1,24 @@
 local core, dispatch = exports['orp-core'], exports['orp-dispatch']
 local calls = {}
 local downed = {}
+local diedDown = {}   -- [character id] = time: the end of a downed state that the game reports as a death next
 
 local function native(name) return rawget(_G, name) end
 local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
+
+local function notify(s, t, kind)
+    if type(s) ~= 'number' or s <= 0 then return end
+    local n = rawget(_G, 'Notify')
+    if n then n(s, t, { type = kind or 'info' }) else SendChatMessage(s, t) end
+end
+
+-- The medics' call for this person ends once there is nothing left to do: revived, respawned, or gone.
+local function closeDeathCall(id)
+    local call = id and calls[id]
+    if not call then return end
+    calls[id] = nil
+    pcall(function() dispatch:CloseCall(0, call) end)
+end
 local function cur(n) return '$' .. tostring(math.floor(n)) end
 
 local function charId(player)
@@ -103,6 +118,7 @@ local function clearDowned(id, src)
     downed[id] = nil
     if d then DeleteResourceKvp('downed:' .. id) end
     if not d then return end
+    closeDeathCall(id)
     local clr, ri = native('ClearDownedScreen'), native('RemoveInteraction')
     src = src or d.src
     if src and clr then clr(src) end
@@ -117,6 +133,7 @@ local function giveUp(id)
     if not kill then return false, 'Day8 cannot do this yet' end
     local src = d.src
     clearDowned(id)
+    diedDown[id] = os.time()
     kill(src)
     return true
 end
@@ -180,11 +197,11 @@ local function distance(a, b)
 end
 
 RegisterCommand('medics', function(source)
-    reply(source, ('EMS on duty: %d'):format(#core:GetPlayersOnDuty(Config.Job)))
+    notify(source, ('EMS on duty: %d'):format(#core:GetPlayersOnDuty(Config.Job)))
 end, { help = 'How many medics are on duty' })
 
 local function showSupplies(source)
-    if not isMedicOnDuty(source) then return reply(source, 'Only for EMS on duty.') end
+    if not isMedicOnDuty(source) then return notify(source, 'Only for EMS on duty.', 'error') end
     if IsPlayerInZone(source, Config.Hospital.id) then
         local items = {}
         for i, it in ipairs(Config.Supplies) do
@@ -214,39 +231,42 @@ AddEventHandler('orp:jobChanged', function() SetTimeout(100, refreshSupplyPoint)
 AddEventHandler('orp:playerLoaded', function() SetTimeout(100, refreshSupplyPoint) end)
 
 RegisterCommand('takesupplies', function(source, args)
-    if not IsPlayerInZone(source, Config.Hospital.id) then return reply(source, 'Only at the ' .. Config.Hospital.label .. '.') end
+    if not IsPlayerInZone(source, Config.Hospital.id) then return notify(source, 'Only at the ' .. Config.Hospital.label .. '.', 'error') end
     local ok, res = takeSupplies(source, args[1])
-    reply(source, ok and ('%s x%d is at your feet.'):format(res.item, res.count) or ('Not taken: ' .. tostring(res)))
+    notify(source, ok and ('%s x%d is at your feet.'):format(res.item, res.count) or ('Not taken: ' .. tostring(res)), ok and 'success' or 'error')
 end, { help = 'Takes medical supplies (EMS on duty, at the hospital)', params = { { name = 'number', help = 'see /supplies' } } })
 
 RegisterCommand('revive', function(source, args)
     local target = targetArg(args[1])
-    if not target then return reply(source, 'Usage: /revive <player id>') end
-    if distance(source, target) > Config.ReviveDistance then return reply(source, 'Too far away.') end
+    if not target then return notify(source, 'Usage: /revive <player id>', 'error') end
+    if distance(source, target) > Config.ReviveDistance then return notify(source, 'Too far away.', 'error') end
     local ok, res = revive(source, target)
-    if not ok then return reply(source, 'Not revived: ' .. tostring(res)) end
-    reply(source, 'Revived.')
-    reply(target, ('You have been revived.%s'):format(res > 0 and (' Treatment: ' .. cur(res) .. '.') or ''))
+    if not ok then return notify(source, 'Not revived: ' .. tostring(res), 'error') end
+    notify(source, ('%s is revived.'):format(nameOf(charId(target))), 'success')
+    notify(target, ('You have been revived.%s'):format(res > 0 and (' Treatment: ' .. cur(res) .. '.') or ''), 'success')
 end, { help = 'Revives a downed player next to you (EMS on duty)', params = { { name = 'id' } } })
 
 RegisterCommand('giveup', function(source)
     local ok, err = giveUp(charId(source))
-    if not ok then reply(source, 'Not now: ' .. tostring(err)) end
+    if not ok then notify(source, 'Not now: ' .. tostring(err), 'error') end
 end, { help = 'Respawns at the hospital when downed (after the wait)' })
 
 AddEventHandler('interactionPressed', function(player, iid)
     if iid == 'ems_respawn_' .. tostring(player.source) then giveUp(charId(player.source)) end
 end)
 
+-- A death at the end of a downed state (given up, bled out, or more damage) was reported when the player went down.
 AddEventHandler('playerDied', function(player, killer)
     local id = charId(player.source)
     if not id then return end
-    local wasDown = downed[id] ~= nil
+    local wasDown = downed[id] ~= nil or (diedDown[id] ~= nil and os.time() - diedDown[id] < 30)
+    diedDown[id] = nil
     clearDowned(id, player.source)
     if wasDown then return end
+    closeDeathCall(id)
     local ok, count = reportDeath(player.source, player.position, causeOf(killer))
     if ok and Config.DeathAlert then
-        reply(player.source, count > 0 and ('%d medics on duty got your position.'):format(count) or 'No medics are on duty.')
+        notify(player.source, count > 0 and ('%d medics on duty got your position.'):format(count) or 'No medics are on duty.', count > 0 and 'info' or 'error')
     end
 end)
 
@@ -274,7 +294,7 @@ local function armDowned(id, d)
         if downed[id] ~= d then return end
         local kill = native('KillPlayer')
         clearDowned(id)
-        if kill then kill(src) end
+        if kill then diedDown[id] = os.time() kill(src) end
     end)
 end
 
@@ -312,9 +332,10 @@ local function hospitalRespawn(src, fresh)
         local d = GetPlayerData(id, 'lastDeath')
         if not d or d.billed or d.revivedBy then SetPlayerData(id, 'lastDeath', { t = os.time(), cause = 'unknown', billed = false }) end
     end
+    closeDeathCall(id)
     if Config.RespawnAtHospital then teleport(id, Config.RespawnPoint) end
     local ok, fee = chargeRespawn(id)
-    if ok and fee > 0 then reply(src, ('Hospital bill: %s from your bank.'):format(cur(fee))) end
+    if ok and fee > 0 then notify(src, ('Hospital bill: %s from your bank.'):format(cur(fee))) end
     return true, Config.RespawnPoint
 end
 
@@ -356,7 +377,7 @@ AddEventHandler('playerDropped', function(player)
     local src = player.source
     local id = charId(src)
     if id and downed[id] then SetPlayerData(id, PENDING, true) end   -- left while down: counts as dead
-    if id then clearDowned(id, src) end
+    if id then clearDowned(id, src) closeDeathCall(id) diedDown[id] = nil end
     chosen[src], deadOnJoin[src] = nil, nil
 end)
 

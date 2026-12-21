@@ -15,6 +15,10 @@ Medics are hired through `orp-jobcenter` (`/hire` by the chief of medicine) and 
 When you die, the medics on duty get your position and the cause, and you see how many got it. When
 you respawn, the hospital bills `RespawnFee` (250) from your bank, or what is left there.
 
+The medics' call for a person (orp-dispatch, with its map blip) closes by itself once there is nothing left to do:
+the person is revived, respawns, or leaves. A downed player who gives up or bleeds out stays one call, not two.
+Results (revived, the hospital bill, supplies) show as notifications.
+
 ## For medics
 | Command | Where | What |
 |---|---|---|
@@ -42,6 +46,8 @@ orp-ems switches these on by itself; the start line in the server log says which
 `ReportDeath(player, pos, cause)`, `ChargeRespawn(player)`, `GetLastDeath(player)`,
 `TakeSupplies(medic, index)`, `GetSupplies()`, `Revive(medic, target)`, `IsDowned(player)`.
 Everything goes to `orp:log` category `ems`.
+
+Tests: `luajit resources/[orp]/orp-ems/tests/stub_run.lua resources/[orp]/orp-ems`.
 
 ## Database
 `sql/orp-ems.sql`: `orp_ems_deaths`, `orp_ems_supplies`. See CONTRIBUTING.md, "Database".
