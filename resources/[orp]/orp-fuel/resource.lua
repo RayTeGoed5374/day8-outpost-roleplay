@@ -1,5 +1,5 @@
 name 'orp-fuel'
-version '0.1.1'
+version '0.1.2'
 author 'Steel Hull Studio'
 description 'Petrol stations: map blips, pump interactions, live refuel pricing via orp-core and SetVehicleFuel'
 game_version '3.5'
