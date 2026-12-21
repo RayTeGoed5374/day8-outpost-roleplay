@@ -434,6 +434,9 @@ RegisterNetEvent('orp-identity:closed', function()
     local src = source
     if not screenOpen[src] or not chosen[src] then return end
     screenOpen[src] = nil
+    -- still has to pick a spawn point (joined at the waiting spot): orp-spawn keeps them held until then
+    local ok, waiting = pcall(function() return exports['orp-spawn']:IsWaiting(src) end)
+    if ok and waiting == true then return end
     hold(src, false)
     safe(src, false)
 end)

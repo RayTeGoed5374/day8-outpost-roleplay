@@ -4,6 +4,10 @@ Config = {
     -- Who may use /spawn to open the spawn menu at any time (a teleport): an ace, or false for nobody
     SpawnCommandAce = 'orp.admin',
     AllowLastLocation = true,
+    -- Joining players wait here (high in the air, unseen, frozen and safe) until they picked a spawn point, so the world
+    -- around their last position is not loaded or shown before they choose it. false: they join where they were saved.
+    HoldJoins = true,
+    WaitingSpot = { x = 850, y = 250, z = 665 },
     -- Seconds the player stays safe (no damage, cold, hunger, zombies) after the spawn teleport, so the ground can load
     SafeAfterSpawnSeconds = 3,
     -- If the spawn menu never opens after a character was chosen, the player is made unsafe again after this many seconds

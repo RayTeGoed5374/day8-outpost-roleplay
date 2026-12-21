@@ -1,5 +1,7 @@
 local allowed, offered, lastKnown = {}, {}, {}
 local safeSince = {}
+-- Players standing where they chose to be (not at the join waiting spot): only their position is saved as last location.
+local placed = {}
 
 -- Who still has to pick a spawn point is also kept on disk: after an ensure of this resource those players get the
 -- picker again (and only they; players who already spawned are left alone). A key only counts while the same
@@ -17,6 +19,16 @@ do
         local s = key:match('^pending:(%d+)$')
         if s and keep[s] and keep[s] == tostring(GetResourceKvp(key)) then resume[tonumber(s)] = true else DeleteResourceKvp(key) end
     end
+end
+
+local function hold(source, on)
+    local f = rawget(_G, 'SetPlayerHeld')
+    if f then pcall(f, source, on) end
+end
+
+local function held(source)
+    local f = rawget(_G, 'IsPlayerHeld')
+    return f ~= nil and f(source) == true
 end
 
 local function safe(source, on)
@@ -42,7 +54,7 @@ local function validPos(pos)
 end
 
 local function saveLastPos(source)
-    if offered[source] or resume[source] then return end
+    if offered[source] or resume[source] or not placed[source] or held(source) then return end
     local key = charKey(source)
     if not key then return end
     local p = GetPlayer(source)
@@ -66,6 +78,7 @@ AddEventHandler('playerDropped', function(player)
     if not player or not player.source then return end
     saveLastPos(player.source)
     allowed[player.source] = nil
+    placed[player.source] = nil
     offered[player.source] = nil
     resume[player.source] = nil
     setPending(player.source, false)
@@ -73,18 +86,38 @@ AddEventHandler('playerDropped', function(player)
     safeSince[player.source] = nil
 end)
 
+-- Where a player goes when they are let go without a choice: their last position, else the first spawn point.
+local function fallbackSpot(source)
+    local key = charKey(source)
+    local raw = key and GetResourceKvp(key) or nil
+    local ok, lp = pcall(json.decode, raw or '')
+    if ok and validPos(lp) then return lp end
+    local jo = rawget(_G, 'GetPlayerJoinOrigin')
+    local o = jo and jo(source) or nil
+    if validPos(o) then return o end
+    local loc = (Config.Locations or {})[1]
+    if not loc then return nil end
+    local gh = rawget(_G, 'GetTerrainHeight')
+    return { x = loc.x, y = (gh and gh(loc.x, loc.z) or 62) + 1.5, z = loc.z }
+end
+
 AddEventHandler('orp:characterChosen', function(source)
     allowed[source] = true
     resume[source] = nil
-    if not handlesSpawn() then return end
+    if not handlesSpawn() then placed[source] = true return end
     setPending(source, true)
+    if not placed[source] then hold(source, true) end   -- still at the waiting spot: stay held until the choice
     safe(source, true)
     local wait = math.max(10, tonumber(Config.SafeTimeoutSeconds) or 120)
     SetTimeout(wait * 1000, function()
         if allowed[source] and not offered[source] and safeSince[source] then
-            -- the spawn menu never opened: let the player go where they stand
-            local hold = rawget(_G, 'SetPlayerHeld')
-            if hold then pcall(hold, source, false) end
+            -- the spawn menu never opened: let the player go (from the waiting spot to their last position)
+            if not placed[source] then
+                local spot = fallbackSpot(source)
+                if spot then SetPlayerPosition(source, spot) end
+                placed[source] = true
+            end
+            hold(source, false)
             safe(source, false)
             setPending(source, false)
             TriggerEvent('orp-spawn:spawned', source, nil)
@@ -99,7 +132,11 @@ end
 
 AddEventHandler('playerSpawned', function(player, respawnType)
     if not player or not player.source then return end
-    if (respawnType == 'JoinMultiplayer' or respawnType == 'EnterMultiplayer') and not identityRunning() then allowed[player.source] = true end
+    local joining = respawnType == 'JoinMultiplayer' or respawnType == 'EnterMultiplayer'
+    if joining and not identityRunning() then allowed[player.source] = true end
+    -- a join without the waiting spot (hold off) stands where it was saved: that is a real position
+    if joining and not held(player.source) then placed[player.source] = true end
+    if not joining then placed[player.source] = true end
 end)
 
 -- orp-ems: a player who died (also: joined dead, or left while downed) goes to the hospital, nowhere else.
@@ -118,8 +155,15 @@ local function openSpawnFor(source)
     if not hospital and Config.AllowLastLocation ~= false then
         local key = charKey(source)
         local raw = key and GetResourceKvp(key) or nil
-        if raw and raw ~= '' then
-            local ok, lp = pcall(json.decode, raw)
+        local ok, lp = false, nil
+        if raw and raw ~= '' then ok, lp = pcall(json.decode, raw) end
+        if not (ok and validPos(lp)) then
+            -- no last position of our own yet: where the game saved them before the join hold
+            local jo = rawget(_G, 'GetPlayerJoinOrigin')
+            lp = jo and jo(source) or nil
+            ok = validPos(lp)
+        end
+        do
             if ok and validPos(lp) then
                 list[#list + 1] = {
                     id = 'last',
@@ -138,8 +182,7 @@ local function openSpawnFor(source)
     for _, l in ipairs(list) do ids[l.id] = l end
     offered[source] = ids
     setPending(source, true)
-    local hold = rawget(_G, 'SetPlayerHeld')
-    if hold then pcall(hold, source, true) end
+    hold(source, true)
     safe(source, true)
     TriggerClientEvent('orp-spawn:open', source, list)
 end
@@ -158,8 +201,11 @@ RegisterNetEvent('orp-spawn:choose', function(locId)
     offered[source] = nil
     setPending(source, false)
     local target = type(locId) == 'string' and ids[locId] or nil
-    local hold = rawget(_G, 'SetPlayerHeld')
-    if hold then pcall(hold, source, false) end
+    if not target and not placed[source] then
+        -- no valid choice while still at the waiting spot: never let them fall from there
+        local spot = fallbackSpot(source)
+        if spot then target = { id = 'fallback', x = spot.x, y = spot.y, z = spot.z } end
+    end
     if target and target.ems then
         local ok, done, p = pcall(function() return exports['orp-ems']:HospitalRespawn(source) end)
         if ok and done and type(p) == 'table' then lastKnown[source] = { x = p.x, y = p.y, z = p.z } end
@@ -172,6 +218,8 @@ RegisterNetEvent('orp-spawn:choose', function(locId)
         SetPlayerPosition(source, { x = target.x, y = y, z = target.z }, tonumber(target.rotY))
         lastKnown[source] = { x = target.x, y = y, z = target.z }
     end
+    placed[source] = true
+    hold(source, false)   -- after the move: the chosen place loads only now
     SetTimeout(math.max(0, tonumber(Config.SafeAfterSpawnSeconds) or 3) * 1000, function()
         if offered[source] or not GetPlayer(source) then return end
         safe(source, false)
@@ -192,10 +240,7 @@ end)
 -- the picker back when the resource starts again.
 AddEventHandler('onResourceStop', function(name)
     if name ~= GetCurrentResourceName() then return end
-    local hold = rawget(_G, 'SetPlayerHeld')
-    for src in pairs(offered) do
-        if hold then pcall(hold, src, false) end
-    end
+    for src in pairs(offered) do hold(src, false) end
     for src in pairs(safeSince) do safe(src, false) end
 end)
 
@@ -207,3 +252,19 @@ end
 
 exports('OpenSpawnMenu', openSpawnFor)
 exports('HandlesSpawn', handlesSpawn)
+-- True while this player still has to pick a spawn point (other resources keep them held until then).
+exports('IsWaiting', function(source) return handlesSpawn() and (not placed[source] or offered[source] ~= nil) end)
+
+-- Joining players wait at the waiting spot until they chose (Day8 SetJoinHold): their last position loads only then.
+do
+    local f = rawget(_G, 'SetJoinHold')
+    local spot = Config.WaitingSpot
+    if f and handlesSpawn() and Config.HoldJoins ~= false then
+        f(type(spot) == 'table' and { position = { x = spot.x, y = spot.y, z = spot.z } } or true)
+    end
+    -- players already in the world when this resource (re)starts stand where they chose, unless they still pick
+    for _, s in ipairs(GetPlayers() or {}) do
+        local src = tonumber(s) or s
+        if not resume[src] and not held(src) then placed[src] = true end
+    end
+end
