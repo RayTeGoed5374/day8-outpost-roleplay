@@ -192,5 +192,21 @@ do
     check(#W.menus == 1 and #W.menus[1].items == 2, 'locker: the menu lists the supplies')
 end
 
+-- 6. the work truck is a vehicle item the game has (orp-items holds the game's own item list)
+do
+    local cfgEnv = {}
+    local cf = assert(loadfile(dir .. '/config.default.lua'))
+    setfenv(cf, cfgEnv); cf()
+    local item = cfgEnv.Config.Deliveries.Truck and cfgEnv.Config.Deliveries.Truck.item
+    local fh = io.open(dir .. '/../orp-items/content/items/vehicle.lua', 'r')
+    if fh then
+        local src = fh:read('*a')
+        fh:close()
+        check(item ~= nil and src:find("Item('" .. item .. "'", 1, true) ~= nil, 'truck: ' .. tostring(item) .. ' is a game item')
+    else
+        print('SKIP truck: orp-items not next to this resource')
+    end
+end
+
 print(('%d passed, %d failed'):format(passes, failures))
 os.exit(failures == 0 and 0 or 1)
