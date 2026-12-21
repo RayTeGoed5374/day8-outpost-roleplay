@@ -24,6 +24,27 @@ local function nameOf(id)
     return c and c.name or tostring(id)
 end
 
+local function notify(source, text, kind)
+    if type(source) ~= 'number' or source <= 0 then return end
+    local n = native('Notify')
+    if n then n(source, text, { type = kind or 'info' }) else reply(source, text) end
+end
+
+-- The game knows players, not characters: a vanilla owner or key holder is a Steam account (a character id is
+-- SteamID64, or SteamID64#slot from slot 2, which the game does not accept).
+local function steamOf(id)
+    if not id then return nil end
+    return (tostring(id):gsub('#.*$', ''))
+end
+local function steamList(ids)
+    local seen, out = {}, {}
+    for _, id in ipairs(ids or {}) do
+        local s = steamOf(id)
+        if s and s ~= '' and not seen[s] then seen[s] = true; out[#out + 1] = s end
+    end
+    return out
+end
+
 local function log(message) TriggerEvent('orp:log', 'vehicles', message, {}) end
 
 local function model(m)
@@ -32,6 +53,15 @@ local function model(m)
 end
 
 local function normPlate(p) return p and tostring(p):upper():gsub('%s+', '-') or nil end
+
+local function keysOf(plate) return GetResourceKvp('keys:' .. plate) or {} end
+
+local function allowedFor(plate, owner)
+    local list = {}
+    if owner then list[#list + 1] = owner end
+    for k in pairs(keysOf(plate)) do list[#list + 1] = k end
+    return list
+end
 
 local function getVehicles(player)
     local id = charId(player)
@@ -44,9 +74,15 @@ local function register(player, m, price)
     local v = model(m)
     if not v then return false, 'unknown model' end
     if #getVehicles(id) >= Config.MaxVehicles then return false, ('at most %d vehicles'):format(Config.MaxVehicles) end
-    local n
-    UpdateResourceKvp('plateCounter', function(c) n = (tonumber(c) or 0) + 1; return n end)
-    local plate = ('%s-%04d'):format(Config.PlatePrefix, n % 10000)
+    -- the counter wraps at 10000: a plate that is still registered (or impounded) is never given twice
+    local plate
+    for _ = 1, 10000 do
+        local n
+        UpdateResourceKvp('plateCounter', function(c) n = (tonumber(c) or 0) + 1; return n end)
+        local p = ('%s-%04d'):format(Config.PlatePrefix, n % 10000)
+        if not GetResourceKvp('plate:' .. p) and not GetResourceKvp('impound:' .. p) then plate = p break end
+    end
+    if not plate then return false, 'no free plate left' end
     UpdatePlayerData(id, 'vehicles', function(list)
         list = list or {}
         list[#list + 1] = { plate = plate, model = v.model, label = v.label, price = price or 0, t = os.time() }
@@ -89,8 +125,13 @@ local function transfer(from, to, plate)
     if not unregister(f, plate) then return false, 'not your vehicle' end
     UpdatePlayerData(t, 'vehicles', function(list) list = list or {}; list[#list + 1] = mine; return list end)
     SetResourceKvp('plate:' .. plate, { owner = t, model = mine.model })
-    local setOwner = native('SetVehicleOwner')
-    if setOwner and mine.entityId then setOwner(mine.entityId, t) end
+    -- new papers, new keys: the seller and the seller's key holders can no longer use or pick it up
+    local setOwner, lock, get = native('SetVehicleOwner'), native('SetVehicleLocked'), native('GetVehicle')
+    local v = mine.entityId and get and get(mine.entityId)
+    if v then
+        if setOwner then setOwner(mine.entityId, steamOf(t)) end
+        if lock then lock(mine.entityId, v.locked == true, steamList({ t })) end
+    end
     log(('%s transferred %s to %s'):format(nameOf(f), plate, nameOf(t)))
     return true
 end
@@ -216,7 +257,7 @@ local function nearestHint(source, kind)
             end
         end
     end
-    reply(source, best and ('Go to %s, about %d m away.'):format(best.label, math.floor(bestD)) or 'There is none on this map.')
+    notify(source, best and ('Go to %s, about %d m away.'):format(best.label, math.floor(bestD)) or 'There is none on this map.', 'error')
 end
 
 local function targetArg(arg)
@@ -233,18 +274,18 @@ end
 RegisterCommand('dealer', showDealer, { help = 'What the vehicle dealer sells' })
 
 RegisterCommand('buyvehicle', function(source, args)
-    if not args[1] then return reply(source, 'Usage: /buyvehicle <model> (see /dealer)') end
+    if not args[1] then return notify(source, 'Usage: /buyvehicle <model> (see /dealer)', 'error') end
     if not at(source, 'dealer') then return nearestHint(source, 'dealer') end
     local ok, res = buy(source, args[1]:lower())
-    if not ok then return reply(source, 'Not bought: ' .. tostring(res)) end
-    reply(source, ('Bought, plate %s. The vehicle is at your feet: place it to drive. /myvehicles'):format(res))
+    if not ok then return notify(source, 'Not bought: ' .. tostring(res), 'error') end
+    notify(source, ('Bought, plate %s. The vehicle is at your feet: place it to drive. /myvehicles'):format(res), 'success')
 end, { help = 'Buys a vehicle (at the dealer)', params = { { name = 'model' } } })
 
 RegisterCommand('sellvehicle', function(source, args)
-    if not args[1] then return reply(source, 'Usage: /sellvehicle <plate> (the vehicle picked up, in your bag)') end
+    if not args[1] then return notify(source, 'Usage: /sellvehicle <plate> (the vehicle picked up, in your bag)', 'error') end
     if not at(source, 'dealer') then return nearestHint(source, 'dealer') end
     sell(source, args[1], function(ok, res)
-        reply(source, ok and ('Sold for %s.'):format(cur(res)) or ('Not sold: ' .. tostring(res)))
+        notify(source, ok and ('Sold for %s.'):format(cur(res)) or ('Not sold: ' .. tostring(res)), ok and 'success' or 'error')
     end)
 end, { help = 'Sells a vehicle back to the dealer', params = { { name = 'plate' } } })
 
@@ -256,28 +297,28 @@ end, { help = 'Your registered vehicles' })
 
 RegisterCommand('transfervehicle', function(source, args)
     local target = targetArg(args[1])
-    if not target or not args[2] then return reply(source, 'Usage: /transfervehicle <player id> <plate>') end
+    if not target or not args[2] then return notify(source, 'Usage: /transfervehicle <player id> <plate>', 'error') end
     local a, b = GetPlayer(source), GetPlayer(target)
     if not a or not b or math.sqrt((a.position.x - b.position.x) ^ 2 + (a.position.z - b.position.z) ^ 2) > 5 then
-        return reply(source, 'Stand next to the new owner.')
+        return notify(source, 'Stand next to the new owner.', 'error')
     end
     local ok, err = transfer(source, target, args[2])
-    if not ok then return reply(source, 'Not transferred: ' .. tostring(err)) end
-    reply(source, 'Papers handed over.')
-    reply(target, ('You are now the registered owner of %s.'):format(normPlate(args[2])))
+    if not ok then return notify(source, 'Not transferred: ' .. tostring(err), 'error') end
+    notify(source, ('Papers of %s handed over to %s.'):format(normPlate(args[2]), nameOf(charId(target))), 'success')
+    notify(target, ('You are now the registered owner of %s.'):format(normPlate(args[2])), 'success')
 end, { help = 'Hands a vehicle\'s papers to another player', params = { { name = 'id' }, { name = 'plate' } } })
 
 RegisterCommand('runplate', function(source, args)
     local j = core:GetJob(source)
-    if j.name ~= 'police' or not core:IsOnDuty(source) then return reply(source, 'Only for police on duty.') end
+    if j.name ~= 'police' or not core:IsOnDuty(source) then return notify(source, 'Only for police on duty.', 'error') end
     local r = findPlate(table.concat(args, '-'))
-    reply(source, r and ('%s: %s, owner %s'):format(r.plate, (model(r.model) or {}).label or r.model, r.ownerName) or 'No vehicle with that plate.')
+    notify(source, r and ('%s: %s, owner %s'):format(r.plate, (model(r.model) or {}).label or r.model, r.ownerName) or 'No vehicle with that plate.', r and 'info' or 'error')
 end, { help = 'Looks up a plate (police on duty)', params = { { name = 'plate' } } })
 
 RegisterCommand('fuel', function(source, args)
     if not at(source, 'gas') then return nearestHint(source, 'gas') end
     local ok, res = buyFuel(source, args[1])
-    reply(source, ok and ('%s gas cans for %s are at your feet.'):format(args[1], cur(res)) or ('Not bought: ' .. tostring(res)))
+    notify(source, ok and ('%s gas cans for %s are at your feet.'):format(args[1], cur(res)) or ('Not bought: ' .. tostring(res)), ok and 'success' or 'error')
 end, { help = 'Buys gas cans (at a gas station)', params = { { name = 'cans' } } })
 
 RegisterCommand('givevehicle', function(source, args)
@@ -290,27 +331,37 @@ RegisterCommand('givevehicle', function(source, args)
     reply(source, ok and ('Given, plate %s.'):format(plate) or ('Given, but not registered: ' .. tostring(plate)))
 end, { ace = 'orp.admin', help = 'Gives and registers a vehicle (admins)', params = { { name = 'id' }, { name = 'model' } } })
 
+-- A placed vehicle item becomes the registered vehicle: a new one, or one that was picked up and placed again (a new
+-- entity, so its plate, owner and lock go back on; the keys stay with the plate).
 AddEventHandler('vehiclePlaced', function(player, vehicle)
     local id = charId(player.source)
     if not id or not vehicle then return end
+    local get = native('GetVehicle')
+    local function fits(x)
+        return not x.garage and not x.impounded and model(x.model) ~= nil and type(vehicle.class) == 'string'
+            and vehicle.class:lower():find(x.model, 1, true) ~= nil
+    end
     local plate
     UpdatePlayerData(id, 'vehicles', function(list)
         if list == nil then return nil end
+        local pick
         for _, x in ipairs(list) do
-            local v = model(x.model)
-            if not x.entityId and v and vehicle.class and vehicle.class:lower():find(x.model, 1, true) then
-                x.entityId, plate = vehicle.entityId, x.plate
-                break
+            if fits(x) and not x.entityId then pick = x break end
+        end
+        if not pick then
+            for _, x in ipairs(list) do
+                if fits(x) and x.entityId ~= vehicle.entityId and not (get and get(x.entityId)) then pick = x break end
             end
         end
+        if pick then pick.entityId, plate = vehicle.entityId, pick.plate end
         return list
     end)
     if not plate then return end
     local setOwner, setPlate = native('SetVehicleOwner'), native('SetVehiclePlate')
-    if setOwner then setOwner(vehicle.entityId, id) end
+    if setOwner then setOwner(vehicle.entityId, steamOf(id)) end
     if setPlate then setPlate(vehicle.entityId, plate) end
     local lock = native('SetVehicleLocked')
-    if lock and Config.LockOnPlace ~= false then lock(vehicle.entityId, true, {}) end
+    if lock and Config.LockOnPlace ~= false then lock(vehicle.entityId, true, steamList(allowedFor(plate, id))) end
 end)
 
 local function openMenu(source, m)
@@ -351,7 +402,10 @@ AddEventHandler('zoneEnter', function(player, zone)
 end)
 
 AddEventHandler('orp:characterDeleted', function(id)
-    for _, v in ipairs(GetPlayerData(id, 'vehicles') or {}) do DeleteResourceKvp('plate:' .. v.plate) end
+    for _, v in ipairs(GetPlayerData(id, 'vehicles') or {}) do
+        DeleteResourceKvp('plate:' .. v.plate)
+        DeleteResourceKvp('keys:' .. v.plate)
+    end
     DeletePlayerData(id, 'vehicles')
 end)
 
@@ -423,14 +477,6 @@ AddEventHandler('onResourceStart', function(name)
     for _, g in ipairs(Config.GasStations) do blip(g.id, g.point, g.shape, 'ui_game_symbol_gas', g.label) end
 end)
 
-local function keysOf(plate) return GetResourceKvp('keys:' .. plate) or {} end
-
-local function allowedFor(plate, owner)
-    local list = {}
-    if owner then list[#list + 1] = owner end
-    for k in pairs(keysOf(plate)) do list[#list + 1] = k end
-    return list
-end
 
 local function ownerOfPlate(plate)
     local reg = GetResourceKvp('plate:' .. plate)
@@ -452,17 +498,12 @@ local function nearestVehicle(source, mayUse)
     return best
 end
 
-local function notify(source, text, kind)
-    local n = native('Notify')
-    if n then n(source, text, { type = kind or 'info' }) else reply(source, text) end
-end
-
 RegisterCommand('lock', function(source)
     local id = charId(source)
     if not id or not native('SetVehicleLocked') then return notify(source, 'Vehicle locks need a newer Day8', 'error') end
     local v = nearestVehicle(source, function(v) return ownerOfPlate(v.plate) == id or keysOf(v.plate)[id] ~= nil end)
     if not v then return notify(source, 'No vehicle of yours (or with your key) nearby', 'error') end
-    local ok, err = SetVehicleLocked(v.entityId, not v.locked, allowedFor(v.plate, ownerOfPlate(v.plate)))
+    local ok, err = SetVehicleLocked(v.entityId, not v.locked, steamList(allowedFor(v.plate, ownerOfPlate(v.plate))))
     if not ok then return notify(source, 'Could not: ' .. tostring(err), 'error') end
     notify(source, ('%s %s'):format(v.plate, v.locked and 'unlocked' or 'locked'), 'success')
 end, { help = 'Lock or unlock the nearest vehicle you own or have a key for' })
@@ -478,7 +519,7 @@ local function keyCommand(give)
         keys[target] = give and true or nil
         SetResourceKvp('keys:' .. v.plate, keys)
         local lock = native('SetVehicleLocked')
-        if lock then lock(v.entityId, v.locked, allowedFor(v.plate, id)) end
+        if lock then lock(v.entityId, v.locked, steamList(allowedFor(v.plate, id))) end
         notify(source, ('%s %s %s'):format(give and 'Gave a key of' or 'Took the key of', v.plate, give and ('to ' .. nameOf(target)) or ('from ' .. nameOf(target))), 'success')
         local ts = sourceOf(target)
         if ts then notify(ts, ('%s %s of %s'):format(nameOf(id), give and 'gave you a key' or 'took back your key', v.plate), 'info') end
