@@ -62,7 +62,7 @@ local BUILTIN = {
     { name = 'vehicleBicyclePlaceable', label = 'Bicycle', group = 'Decor/Miscellaneous', stack = 1, quality = false },
     { name = 'vehicleMinibikePlaceable', label = 'Minibike', group = 'Decor/Miscellaneous', stack = 1, quality = false },
     { name = 'vehicleMotorcyclePlaceable', label = 'Motorcycle', group = 'Decor/Miscellaneous', stack = 1, quality = false },
-    { name = 'vehicle4x4TruckPlaceable', label = '4x4 Truck', group = 'Decor/Miscellaneous', stack = 1, quality = false },
+    { name = 'vehicleTruck4x4Placeable', label = '4x4 Truck', group = 'Decor/Miscellaneous', stack = 1, quality = false },
     { name = 'vehicleGyrocopterPlaceable', label = 'Gyrocopter', group = 'Decor/Miscellaneous', stack = 1, quality = false },
     { name = 'casinoCoin', label = 'Duke Casino Token', group = 'Decor/Miscellaneous', stack = 20000, quality = false },
 }
