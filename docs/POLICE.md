@@ -29,11 +29,15 @@ chief); the jobs that count as police are in `PoliceJobs`.
 | `/calls`, `/respond <call>`, `/closecall <call>`, `/panic` | anywhere | orp-dispatch |
 
 Officers go off duty when they leave the server or the police job, and are only paid on duty.
+Every result shows as a notification, to the officer and to the suspect (cuffed, fined, jailed, released, a licence);
+lists (a search, `/fines`, `/records`) stay in the chat.
 
 ## Teleport and cuffs (Day8Core 0.7.18 or newer)
 - **Cuffs** put the buff `buffOrpCuffed` on the player (`content/buffs.lua`): no items at all (weapons,
   tools, food, medicine, placing, bare hands), no looting, slow walking, no real running, no jumping.
   Death does not take it off, the game keeps it across a reconnect, and orp-police puts it back on join.
+  The game keeps the buff with the player, not the character: playing another character takes it off, and coming
+  back to the cuffed character puts it back.
   Opening one's own backpack is still possible, but nothing in it can be used.
 - **Jail** puts the prisoner in `JailCell`, brings them back when they walk out of the jail zone, and
   releases them at `ReleasePoint`. Check both positions in game for your station.
@@ -59,6 +63,8 @@ orp-logs can send it to a Discord channel (`orp_logs_webhook_police`).
 Player data `fines`, `jail`, `cuffed`, `record` (the last `RecordLines`); resource values `nextFine`
 and `evidence` (the last 200). `orp:characterDeleted` removes a
 player's police data.
+
+Tests: `luajit resources/[orp]/orp-police/tests/stub_run.lua resources/[orp]/orp-police`.
 
 ## Database
 `sql/orp-police.sql`: `orp_police_fines`, `orp_police_jail`, `orp_police_cuffs`, `orp_police_records`,
