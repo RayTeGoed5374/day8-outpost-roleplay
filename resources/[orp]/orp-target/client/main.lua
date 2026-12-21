@@ -78,13 +78,22 @@ local function openMenu(title, subtitle, list, hit)
     return true
 end
 
+-- An option with canInteract(hit) only shows when that says so (it runs in the resource that added the option; an
+-- error or a resource that is gone hides it).
+local function canShow(opt, hit)
+    if opt.canInteract == nil then return true end
+    if type(opt.canInteract) ~= 'function' then return false end
+    local ok, show = pcall(opt.canInteract, hit)
+    return ok and show ~= nil and show ~= false
+end
+
 local function collectOptions(hit)
     local out = {}
     local function pushList(list)
         if not list then return end
         for _, opt in ipairs(list) do
             local maxD = tonumber(opt.distance) or (Config.MaxDistance or 4.0)
-            if (hit.distance or 0) <= maxD then table.insert(out, opt) end
+            if (hit.distance or 0) <= maxD and canShow(opt, hit) then table.insert(out, opt) end
         end
     end
     if hit.kind == 'block' and hit.block then
@@ -225,6 +234,19 @@ exports('AddBlockTarget', function(blockName, opt)
     if type(blockName) ~= 'string' or type(opt) ~= 'table' then return false end
     addOption(blockTargets, string.lower(blockName), opt)
     keep('block', string.lower(blockName), opt)
+    return true
+end)
+
+-- An option on every block, for a resource that knows by its own rules which blocks it works on (every chair and bed,
+-- every crop): canInteract(hit) says when it shows. opt = { id = '<resource>:<name>' (the same id again replaces it;
+-- dropped when that resource stops), label, icon, description, distance, canInteract = function(hit) -> true,
+-- action = function(hit) | event = 'name' | serverEvent = 'name' }. hit is GetAimTarget's block hit
+-- ({ kind = 'block', block, name, distance, pos, blockPos }). Options with functions are not kept over an ensure of
+-- orp-target: add them again on onClientResourceStart('orp-target').
+exports('AddGlobalBlockOption', function(opt)
+    if type(opt) ~= 'table' then return false end
+    addOption(blockTargets, '*', opt)
+    keep('block', '*', opt)
     return true
 end)
 

@@ -72,3 +72,18 @@ its name and icon), `header`, `disabled`, `confirm`, `command` (without `/`, wit
 `exports['orp-target']:IsReady()` tells whether menus are available; `CloseMenu(source)` closes one. Client scripts
 can open a menu with `exports['orp-target']:OpenMenu(menu)`, with `event`, `serverEvent` or `action` on an item, and
 add look-at options with `AddBlockTarget`, `AddEntityTypeTarget` and `AddEntityTarget`.
+
+A resource that works on many blocks by its own rules (every chair and bed, every crop) adds one option for all blocks
+and says when it shows (client, orp-target 0.3.3+):
+```lua
+exports['orp-target']:AddGlobalBlockOption({
+    id = 'my-resource:inspect',          -- the same id again replaces it; dropped when my-resource stops
+    label = 'Inspect', icon = '?', distance = 3.0,
+    canInteract = function(hit) return hit.block:find('^planted') ~= nil end,
+    action = function(hit) print('looking at', hit.block, hit.blockPos.x, hit.blockPos.y, hit.blockPos.z) end,
+})
+```
+`hit` is the block looked at (`block`, `name`, `distance`, `pos`, `blockPos`). Every look-at option may have
+`canInteract(hit)`; it runs in the resource that added the option, and an error hides the option. Options with functions
+are not kept over an ensure of orp-target: add them again on `onClientResourceStart` for `'orp-target'`. d8-sit adds
+Sit, Lie down and Stand up this way when orp-target runs.
