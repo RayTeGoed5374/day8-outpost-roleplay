@@ -182,13 +182,15 @@ local function openInventory(stash)
         hud('toolbelt', false)
     end
     pushInventory()
-    SendNUIMessage({ action = 'open' })
+    -- the page closes on the same key as the game (while it has the keyboard, the game does not see the key)
+    SendNUIMessage({ action = 'open', key = Config.Key or 'TAB' })
     showBelt()
 end
 
 local function closeInventory()
     if not isOpen then return end
     isOpen = false
+    if activeStash then TriggerServerEvent('orp-inventory:stashClose') end
     activeStash = nil
     SetNuiFocus(false, false)
     hud('toolbelt', not beltActive)
@@ -322,8 +324,7 @@ AddEventHandler('playerStatsChanged', function(s)
     if isOpen then SendNUIMessage({ action = 'stats', stats = s }) end
 end)
 
-RegisterNetEvent('orp-inventory:openStash', function(stash)
-    if loot then closeLoot(false) end
+local function decorate(stash)
     if type(stash) == 'table' and type(stash.items) == 'table' then
         for _, entry in pairs(stash.items) do
             if type(entry) == 'table' and entry.name then
@@ -335,7 +336,19 @@ RegisterNetEvent('orp-inventory:openStash', function(stash)
             end
         end
     end
-    openInventory(stash)
+    return stash
+end
+
+RegisterNetEvent('orp-inventory:openStash', function(stash)
+    if loot then closeLoot(false) end
+    openInventory(decorate(stash))
+end)
+
+-- The stash changed (this player or another one who has it open too): only an open window on that stash follows.
+RegisterNetEvent('orp-inventory:stash', function(stash)
+    if not isOpen or type(stash) ~= 'table' or not activeStash or activeStash.id ~= stash.id then return end
+    activeStash = decorate(stash)
+    pushInventory()
 end)
 
 CreateThread(function()

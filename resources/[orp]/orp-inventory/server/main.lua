@@ -1,5 +1,12 @@
 local stashes = {}      -- [stashId] = { id, label, slots, items = { [slotIdx] = { name, count, quality } } }
 local stashMeta = {}    -- [stashId] = { label, slots }
+local MAX_COUNT = 10000 -- GiveItem gives at most this many at once; never take more than can be given back
+
+local function countOf(v)
+    local n = tonumber(v)
+    if not n or n ~= n or n < 1 or n == math.huge then return nil end
+    return math.min(math.floor(n), MAX_COUNT)
+end
 
 local function saveStash(id)
     local st = stashes[id]
@@ -15,25 +22,26 @@ local function saveStash(id)
     end
 end
 
+-- A label or size given later (RegisterStash, OpenStash) wins over the defaults of a first load without them.
 local function loadStash(id, label, maxSlots)
-    if stashes[id] then return stashes[id] end
-    local meta = stashMeta[id] or {}
-    local items = {}
-    local raw = GetResourceKvp('stash:' .. id)
-    if raw and raw ~= '' then
-        local ok, parsed = pcall(json.decode, raw)
-        if ok and type(parsed) == 'table' then items = parsed end
+    local st = stashes[id]
+    if not st then
+        local meta = stashMeta[id] or {}
+        local items = {}
+        local raw = GetResourceKvp('stash:' .. id)
+        if raw and raw ~= '' then
+            local ok, parsed = pcall(json.decode, raw)
+            if ok and type(parsed) == 'table' then items = parsed end
+        end
+        st = { id = id, label = meta.label or id, slots = meta.slots or (Config.StashSlots or 24), items = items }
+        stashes[id] = st
     end
-    stashes[id] = {
-        id = id,
-        label = label or meta.label or id,
-        slots = maxSlots or meta.slots or (Config.StashSlots or 24),
-        items = items,
-    }
-    return stashes[id]
+    if type(label) == 'string' and label ~= '' then st.label = label end
+    if tonumber(maxSlots) and tonumber(maxSlots) >= 1 then st.slots = math.floor(tonumber(maxSlots)) end
+    return st
 end
 
-local opened = {}
+local opened = {}       -- [source] = { id, pos }: the stash the server opened for that player, and where it was opened
 
 local function mayUse(source, stashId)
     local o = opened[source]
@@ -46,72 +54,161 @@ end
 
 AddEventHandler('playerDropped', function(player) if player and player.source then opened[player.source] = nil end end)
 
+local function stashView(st)
+    return { id = st.id, label = st.label, slots = st.slots, items = st.items }
+end
+
 local function openStashFor(source, stashId, label, maxSlots)
     local st = loadStash(stashId, label, maxSlots)
     local p = GetPlayer(source)
     opened[source] = { id = stashId, pos = p and p.position and { x = p.position.x, y = p.position.y, z = p.position.z } or nil }
-    TriggerClientEvent('orp-inventory:openStash', source, {
-        id = st.id,
-        label = st.label,
-        slots = st.slots,
-        items = st.items,
-    })
+    TriggerClientEvent('orp-inventory:openStash', source, stashView(st))
 end
 
-RegisterNetEvent('orp-inventory:stashPut', function(stashId, itemName, count)
+-- Everyone who has this stash open sees the change at once (the place it was opened from stays the same).
+local function refreshStash(stashId)
+    local st = stashes[stashId]
+    if not st then return end
+    for src, o in pairs(opened) do
+        if o.id == stashId then TriggerClientEvent('orp-inventory:stash', src, stashView(st)) end
+    end
+end
+
+RegisterNetEvent('orp-inventory:stashClose', function()
     local source = source
-    if type(stashId) ~= 'string' or type(itemName) ~= 'string' or not mayUse(source, stashId) then return end
-    count = math.floor(tonumber(count) or 1)
-    if count < 1 then return end
-    TakeItem(source, itemName, count, function(ok, taken)
-        if not ok then
-            Notify(source, 'You do not have enough of that item.', { type = 'error' })
-            return
+    opened[source] = nil
+end)
+
+local function lower(s) return type(s) == 'string' and s:lower() or '' end
+
+local function byQuality(list, name)
+    local out = {}
+    name = lower(name)
+    for _, it in ipairs(type(list) == 'table' and list or {}) do
+        if type(it) == 'table' and lower(it.name) == name then
+            local q = math.max(0, math.floor(tonumber(it.quality) or 0))
+            out[q] = (out[q] or 0) + (tonumber(it.count) or 0)
         end
-        taken = tonumber(taken) or count
-        if not mayUse(source, stashId) then
-            GiveItem(source, itemName, taken)
-            return
-        end
-        local st = loadStash(stashId)
-        local placed = false
-        for i = 1, st.slots do
-            local slot = st.items[tostring(i)]
-            if slot and slot.name == itemName then
-                slot.count = (slot.count or 0) + taken
-                placed = true
-                break
-            end
-        end
-        if not placed then
+    end
+    return out
+end
+
+-- TakeItem does not say which stacks it took: the inventory before and after does, so a weapon keeps its quality.
+local function takenByQuality(before, after, taken)
+    local parts, sum = {}, 0
+    for q, n in pairs(before) do
+        local d = n - (after[q] or 0)
+        if d > 0 then parts[#parts + 1] = { q = q, n = d }; sum = sum + d end
+    end
+    if sum ~= taken then
+        local bestQ, bestN = 0, -1
+        for q, n in pairs(before) do if n > bestN then bestQ, bestN = q, n end end
+        return { { q = bestQ, n = taken } }
+    end
+    table.sort(parts, function(a, b) return a.q < b.q end)
+    return parts
+end
+
+-- Items without quality stack onto the same item; an item with quality (weapons, tools) gets a slot of its own.
+local function place(st, name, parts)
+    local left = {}
+    for _, p in ipairs(parts) do
+        local n = p.n
+        if p.q <= 0 then
             for i = 1, st.slots do
-                local k = tostring(i)
-                if not st.items[k] then
-                    st.items[k] = { name = itemName, count = taken, quality = 0 }
-                    placed = true
+                local s = st.items[tostring(i)]
+                if s and s.name == name and (tonumber(s.quality) or 0) <= 0 then
+                    s.count = (s.count or 0) + n
+                    n = 0
                     break
                 end
             end
         end
-        if not placed then
-            GiveItem(source, itemName, taken)
-            Notify(source, 'Stash is full.', { type = 'error' })
+        while n > 0 do
+            local free
+            for i = 1, st.slots do
+                if not st.items[tostring(i)] then free = tostring(i) break end
+            end
+            if not free then break end
+            local c = p.q > 0 and 1 or n
+            st.items[free] = { name = name, count = c, quality = p.q }
+            n = n - c
+        end
+        if n > 0 then left[#left + 1] = { q = p.q, n = n } end
+    end
+    return left
+end
+
+-- Takes count of an item from a player; cb(parts) with what was taken per quality, or cb(nil, why).
+local function takeItem(source, itemName, count, cb)
+    GetInventory(source, function(before)
+        local had = byQuality(before, itemName)
+        local called = pcall(TakeItem, source, itemName, count, function(ok, taken)
+            if not ok then
+                -- the game never hands over an item with mods attached; say so instead of "not enough"
+                local have = 0
+                for _, n in pairs(had) do have = have + n end
+                if have >= count and tostring(taken):find('^not enough') then return cb(nil, 'items with mods attached stay in your bag') end
+                return cb(nil, taken)
+            end
+            taken = tonumber(taken) or count
+            GetInventory(source, function(after) cb(takenByQuality(had, byQuality(after, itemName), taken)) end)
+        end)
+        if not called then cb(nil, 'that item cannot be moved') end
+    end)
+end
+
+-- Returns the parts that could not be given, and why.
+local function giveParts(source, itemName, parts)
+    local failed, err = {}, nil
+    for _, p in ipairs(parts) do
+        local ok, why = GiveItem(source, itemName, p.n, p.q)
+        if not ok then failed[#failed + 1] = p; err = why end
+    end
+    return failed, err
+end
+
+local function total(parts)
+    local n = 0
+    for _, p in ipairs(parts) do n = n + p.n end
+    return n
+end
+
+RegisterNetEvent('orp-inventory:stashPut', function(stashId, itemName, count)
+    local source = source
+    count = countOf(count)
+    if type(stashId) ~= 'string' or type(itemName) ~= 'string' or not count or not mayUse(source, stashId) then return end
+    takeItem(source, itemName, count, function(parts, why)
+        if not parts then
+            why = tostring(why or '')
+            Notify(source, (why == '' or why:find('^not enough')) and 'You do not have enough of that item.' or ('Not stored: ' .. why), { type = 'error' })
             return
         end
+        if not mayUse(source, stashId) then
+            giveParts(source, itemName, parts)
+            return
+        end
+        local st = loadStash(stashId)
+        local left = place(st, itemName, parts)
+        giveParts(source, itemName, left)
+        if #left > 0 then Notify(source, 'The stash is full.', { type = 'error' }) end
         saveStash(stashId)
-        openStashFor(source, stashId, st.label, st.slots)
+        refreshStash(stashId)
     end)
 end)
 
 RegisterNetEvent('orp-inventory:stashTake', function(stashId, slotKey, count)
     local source = source
-    if type(stashId) ~= 'string' or not slotKey or not mayUse(source, stashId) then return end
-    count = math.floor(tonumber(count) or 1)
-    if count < 1 then return end
+    count = countOf(count)
+    if type(stashId) ~= 'string' or not slotKey or not count or not mayUse(source, stashId) then return end
     local st = loadStash(stashId)
     local k = tostring(slotKey)
     local entry = st.items[k]
-    if not entry or (entry.count or 0) <= 0 then return end
+    if not entry or (entry.count or 0) <= 0 then
+        Notify(source, 'That is no longer in the stash.', { type = 'error' })
+        TriggerClientEvent('orp-inventory:stash', source, stashView(st))
+        return
+    end
     local take = math.min(count, entry.count)
     local ok, err = GiveItem(source, entry.name, take, entry.quality or 0)
     if not ok then
@@ -121,14 +218,13 @@ RegisterNetEvent('orp-inventory:stashTake', function(stashId, slotKey, count)
     entry.count = entry.count - take
     if entry.count <= 0 then st.items[k] = nil end
     saveStash(stashId)
-    openStashFor(source, stashId, st.label, st.slots)
+    refreshStash(stashId)
 end)
 
 RegisterNetEvent('orp-inventory:give', function(itemName, count)
     local source = source
-    if type(itemName) ~= 'string' then return end
-    count = math.floor(tonumber(count) or 1)
-    if count < 1 then return end
+    count = countOf(count)
+    if type(itemName) ~= 'string' or not count then return end
     local me = GetPlayer(source)
     if not me or not me.position then return end
     local maxD = tonumber(Config.GiveDistance) or 4.0
@@ -149,21 +245,22 @@ RegisterNetEvent('orp-inventory:give', function(itemName, count)
         Notify(source, 'No player nearby to give items to.', { type = 'info' })
         return
     end
-    TakeItem(source, itemName, count, function(ok, taken)
-        if not ok then
-            Notify(source, 'You do not have that item.', { type = 'error' })
+    takeItem(source, itemName, count, function(parts, why)
+        if not parts then
+            why = tostring(why or '')
+            Notify(source, (why == '' or why:find('^not enough')) and 'You do not have that item.' or ('Not given: ' .. why), { type = 'error' })
             return
         end
-        taken = tonumber(taken) or count
-        local given, err = false, 'that player left'
-        if GetPlayer(nearest.source) then given, err = GiveItem(nearest.source, itemName, taken) end
-        if not given then
-            GiveItem(source, itemName, taken)
+        local failed, err = parts, 'that player left'
+        if GetPlayer(nearest.source) then failed, err = giveParts(nearest.source, itemName, parts) end
+        if #failed > 0 then
+            giveParts(source, itemName, failed)
             Notify(source, 'Transfer failed: ' .. tostring(err), { type = 'error' })
-            return
         end
-        Notify(source, string.format('Gave %dx %s to %s', taken, itemName, nearest.name), { type = 'success' })
-        Notify(nearest.source, string.format('Received %dx %s from %s', taken, itemName, me.name), { type = 'success' })
+        local given = total(parts) - total(failed)
+        if given <= 0 then return end
+        Notify(source, string.format('Gave %dx %s to %s', given, itemName, nearest.name), { type = 'success' })
+        Notify(nearest.source, string.format('Received %dx %s from %s', given, itemName, me.name), { type = 'success' })
     end)
 end)
 
@@ -218,6 +315,7 @@ end)
 
 exports('RegisterStash', function(stashId, label, maxSlots)
     stashMeta[stashId] = { label = label or stashId, slots = maxSlots or (Config.StashSlots or 24) }
+    if stashes[stashId] then loadStash(stashId, label, maxSlots) end
 end)
 
 exports('OpenStash', function(source, stashId, label, maxSlots)
@@ -296,6 +394,7 @@ RegisterNetEvent('orp-inventory:lootOpen', function(target)
 end)
 
 RegisterNetEvent('orp-inventory:lootClose', function()
+    local source = source
     looting[source] = nil
 end)
 

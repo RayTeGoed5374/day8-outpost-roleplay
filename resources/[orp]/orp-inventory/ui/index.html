@@ -207,6 +207,12 @@
   let state = null, selected = null, drag = null;
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // A Lua list arrives as an array, but an empty one (or one with gaps) as an object.
+  const list = v => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.keys(v).sort((a, b) => a - b).map(k => v[k]) : []);
+  // The game's key name (Config.Key) as the page sees it: the page closes on it too.
+  const KEYNAMES = { lmenu: 'alt', rmenu: 'alt', lcontrol: 'control', rcontrol: 'control', lshift: 'shift', rshift: 'shift', return: 'enter', back: 'backspace', space: ' ', capital: 'capslock' };
+  const keyName = k => { k = String(k || '').toLowerCase(); return KEYNAMES[k] || k; };
+  let closeKey = 'tab';
   const own = a => a === 'bag' || a === 'belt';
 
   function toast(text) {
@@ -593,10 +599,11 @@
 
   window.addEventListener('message', e => {
     const d = e.data || {};
-    if (d.action === 'open') $('overlay').classList.add('open');
+    if (d.action === 'open') { if (d.key) closeKey = keyName(d.key); $('overlay').classList.add('open'); }
     else if (d.action === 'close') { endDrag(); $('overlay').classList.remove('open'); selected = null; hideTip(); hideMenu(); $('search').value = ''; }
     else if (d.action === 'stats') { if (state) { state.stats = d.stats; renderStats(); } }
     else if (d.action === 'toolbelt') {
+      d.slots = list(d.slots);
       belt = d;
       const names = (d.slots || []).filter(s => s && !s.empty).map(s => s.icon || s.name);
       if (d.ammo && d.ammo.icon) names.push(d.ammo.icon);
@@ -606,8 +613,8 @@
     else if (d.action === 'toolbeltShown') $('beltbar').hidden = !d.shown;
     else if (d.action === 'loot') {
       if (!lootOpen) { lootOpen = true; loot = {}; selected = null; $('loot').classList.add('open'); }
-      if (d.container) loot.container = d.container;
-      if (d.player) loot.player = d.player;
+      if (d.container) { d.container.slots = list(d.container.slots); loot.container = d.container; }
+      if (d.player) { d.player.bag = list(d.player.bag); d.player.belt = list(d.player.belt); loot.player = d.player; }
       const names = [];
       for (const s of ((loot.container || {}).slots || []).concat((loot.player || {}).bag || [], (loot.player || {}).belt || [])) if (s && !s.empty) names.push(s.icon || s.name);
       loadIcons(names);
@@ -617,6 +624,7 @@
     else if (d.action === 'lootClose') closeLootUi();
     else if (d.action === 'lootNote') toast(d.note);
     else if (d.action === 'sync') {
+      d.belt = list(d.belt); d.bag = list(d.bag);
       state = d;
       selected = null;
       const names = [];
@@ -629,7 +637,8 @@
   });
   window.addEventListener('keydown', e => {
     if (lootOpen) {
-      if (e.key === 'Escape' || e.key === 'Tab' || e.key === 'e' || e.key === 'E') { e.preventDefault(); hideMenu(); post('lootClose'); }
+      const k = String(e.key || '').toLowerCase();
+      if (k === 'escape' || k === 'tab' || k === 'e' || k === closeKey) { e.preventDefault(); hideMenu(); post('lootClose'); }
       else if ((e.key === 'r' || e.key === 'R') && !e.repeat) {
         // R: take everything and close, as in the game's own loot window; an empty container just closes
         e.preventDefault(); hideMenu();
@@ -639,7 +648,7 @@
     }
     if (!$('overlay').classList.contains('open')) return;
     const typing = document.activeElement === $('search');
-    if (e.key === 'Escape' || (e.key === 'Tab' && !typing)) { e.preventDefault(); hideMenu(); post('close'); }
+    if (e.key === 'Escape' || (!typing && String(e.key || '').toLowerCase() === closeKey)) { e.preventDefault(); hideMenu(); post('close'); }
   });
 })();
 </script>
