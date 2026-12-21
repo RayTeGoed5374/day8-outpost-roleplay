@@ -1,5 +1,5 @@
 name 'orp-spawn'
-version '0.3.0'
+version '0.3.1'
 author 'Steel Hull Studio'
 description 'NUI spawn selector with Last Location and safe terrain-height teleports'
 game_version '3.5'

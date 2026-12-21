@@ -74,6 +74,17 @@ CreateThread(function()
     end
 end)
 
+-- A character switch (orp-core unloads the old character): keep where it stood under its own id, and save nothing for
+-- the new character until it has spawned somewhere of its own choosing.
+AddEventHandler('orp:playerUnloaded', function(src, id)
+    if type(src) ~= 'number' or not id or not placed[src] or offered[src] or resume[src] then return end
+    local p = GetPlayer(src)
+    local pos = p and p.position or nil
+    if validPos(pos) then SetResourceKvp('lastpos:' .. tostring(id), json.encode({ x = pos.x, y = pos.y, z = pos.z })) end
+    placed[src] = nil
+    lastKnown[src] = nil
+end)
+
 AddEventHandler('playerDropped', function(player)
     if not player or not player.source then return end
     saveLastPos(player.source)
