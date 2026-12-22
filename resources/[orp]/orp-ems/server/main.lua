@@ -2,14 +2,15 @@ local core, dispatch = exports['orp-core'], exports['orp-dispatch']
 local calls = {}
 local downed = {}
 local diedDown = {}   -- [character id] = time: the end of a downed state that the game reports as a death next
+local lastHit = {}    -- [source] = the last hit Day8 reported: the cause when nothing killed them outright
 
 local function native(name) return rawget(_G, name) end
 local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
 
-local function notify(s, t, kind)
+local function notify(s, t, kind, seconds)
     if type(s) ~= 'number' or s <= 0 then return end
     local n = rawget(_G, 'Notify')
-    if n then n(s, t, { type = kind or 'info' }) else SendChatMessage(s, t) end
+    if n then n(s, t, { type = kind or 'info', seconds = seconds }) else SendChatMessage(s, t) end
 end
 
 -- The medics' call for this person ends once there is nothing left to do: revived, respawned, or gone.
@@ -53,10 +54,83 @@ local function teleport(id, pos)
     return f(src, pos) == true
 end
 
-local function causeOf(killer)
-    if not killer then return 'unknown' end
-    if killer.isPlayer then return 'player ' .. tostring(killer.name or '') end
-    return tostring(killer.class or killer.name or 'unknown')
+-- What took them down, in words: for the downed screen, the death notice, the medics' call and the logs.
+local DAMAGE = {
+    falling = 'a fall', heat = 'fire or heat', cold = 'the cold', radiation = 'radiation', toxic = 'poison',
+    disease = 'an illness', infection = 'an infection', bloodLoss = 'blood loss', electrical = 'an electric shock',
+    suffocation = 'drowning', bashing = 'a blow', crushing = 'being crushed', piercing = 'a stab or a shot',
+    slashing = 'a cut', explosion = 'an explosion', starvation = 'starving', dehydration = 'thirst',
+}
+
+local function creature(class)
+    class = tostring(class or '')
+    if class == '' then return nil end
+    if class:find('^animalZombie') then return 'a zombie animal' end
+    if class:find('^zombie') then return 'a zombie' end
+    local animal = class:match('^animal(%u%l+)')
+    if animal then return 'a ' .. animal:lower() end
+    return class
+end
+
+local buffLabels
+local function buffLabel(name)
+    if not buffLabels then
+        buffLabels = {}
+        local all = native('GetGameBuffs')
+        local ok, list = pcall(function() return all and all() end)
+        for _, b in ipairs(ok and type(list) == 'table' and list or {}) do
+            if type(b) == 'table' and b.name then buffLabels[b.name] = b.label end
+        end
+    end
+    return buffLabels[name] or name
+end
+
+-- A game buff that wears health down without a hit (starving, dehydrated, burning ...): Config.DeathCauseBuffs, or
+-- these when an older config.lua has none.
+local CAUSE_BUFFS = {
+    '^buffStatusHungry03$', '^buffStatusThirsty03$', '^buffIsOnFire$', '^buffRadiation', '^buffElementFreezing$',
+    '^buffElementSweltering$', '^buffDrowning', '^buffInjuryBleeding$', '^buffInternalBleeding$', '^buffInfection0',
+    '^buffDysentery01',
+}
+local function buffCause(src)
+    local get = native('GetPlayerBuffs')
+    local ok, list = pcall(function() return get and get(src) end)
+    if not ok or type(list) ~= 'table' then return nil end
+    for _, b in ipairs(list) do
+        if type(b) == 'table' and b.game ~= false and not b.hidden then
+            for _, pat in ipairs(Config.DeathCauseBuffs or CAUSE_BUFFS) do
+                if tostring(b.name):find(pat) then return b.label or buffLabel(b.name) end
+            end
+        end
+    end
+    return nil
+end
+
+-- The killer when there is one; otherwise the last hit (orp-health names its own: it hurts without an attacker),
+-- then a buff that takes health.
+local function causeOf(src, killer)
+    if type(killer) == 'table' then
+        if killer.isPlayer then return 'player ' .. tostring(killer.name or '?') end
+        local c = creature(killer.class or killer.name)
+        if c then return c end
+    end
+    local h = lastHit[src]
+    if h and os.time() - h.t > 15 then h = nil end
+    if h and h.isPlayer then return 'another player' end
+    if h and creature(h.class) then return creature(h.class) end
+    local ok, harm = pcall(function() return exports['orp-health']:GetLastHarm(src, 15) end)
+    if ok and type(harm) == 'string' and harm ~= '' then return harm end
+    if h and h.buff then return buffLabel(h.buff) end
+    if h and h.type then return DAMAGE[h.type] or tostring(h.type) end
+    return buffCause(src) or 'unknown'
+end
+
+-- Named at the death itself too: the game's own death screen cannot show it, so a notification and a chat line
+-- (which stays) say what it was.
+local function tellDeath(src, cause)
+    local text = ('You died: %s.'):format(cause or 'unknown')
+    notify(src, text, 'error', 15)
+    if rawget(_G, 'Notify') then SendChatMessage(src, text) end
 end
 
 local function reportDeath(player, pos, cause)
@@ -90,17 +164,18 @@ local function downedScreen(src, d)
     local set = native('SetDownedScreen')
     local medics = #core:GetPlayersOnDuty(Config.Job)
     local canGo = os.time() >= d.t + Config.BleedOutSeconds
-    local lines = {
-        medics > 0 and ('%d medic%s on duty got your position.'):format(medics, medics == 1 and '' or 's') or 'No medics are on duty.',
-        canGo and 'Hold E to respawn at the hospital.' or 'Wait for EMS.',
-    }
+    local lines = {}
+    if d.cause then lines[#lines + 1] = 'Cause: ' .. d.cause end
+    lines[#lines + 1] = medics > 0 and ('%d medic%s on duty got your position.'):format(medics, medics == 1 and '' or 's') or 'No medics are on duty.'
+    lines[#lines + 1] = canGo and 'Hold E to respawn at the hospital.' or 'Wait for EMS.'
     if set then
         set(src, { title = 'You are down', lines = lines,
             timer = canGo and (d.t + Config.MaxDownedSeconds - os.time()) or (d.t + Config.BleedOutSeconds - os.time()),
             timerText = canGo and 'You die in {t}' or 'Respawn possible in {t}' })
     else
         local n = native('Notify')
-        if n then n(src, 'You are down. ' .. lines[1] .. ' ' .. lines[2], { type = 'error', seconds = 10 }) else reply(src, 'You are down. ' .. lines[1]) end
+        local text = 'You are down. ' .. table.concat(lines, ' ')
+        if n then n(src, text, { type = 'error', seconds = 10 }) else reply(src, text) end
     end
 end
 
@@ -110,7 +185,7 @@ local function account(src) return tostring(GetPlayerSteamId(src) or GetPlayerNa
 local function saveDowned(id)
     local d = downed[id]
     if not d then return DeleteResourceKvp('downed:' .. id) end
-    SetResourceKvp('downed:' .. id, { t = d.t, src = d.src, pos = d.pos, call = calls[id], account = account(d.src) })
+    SetResourceKvp('downed:' .. id, { t = d.t, src = d.src, pos = d.pos, call = calls[id], account = account(d.src), cause = d.cause })
 end
 
 local function clearDowned(id, src)
@@ -266,17 +341,30 @@ end)
 
 -- A death at the end of a downed state (given up, bled out, or more damage) was reported when the player went down.
 AddEventHandler('playerDied', function(player, killer)
-    local id = charId(player.source)
+    local src = player.source
+    local id = charId(src)
     if not id then return end
-    local wasDown = downed[id] ~= nil or (diedDown[id] ~= nil and os.time() - diedDown[id] < 30)
+    local ours = diedDown[id] ~= nil and os.time() - diedDown[id] < 30   -- bled out or gave up: told already
+    local wasDown = downed[id] ~= nil or ours
     diedDown[id] = nil
-    clearDowned(id, player.source)
-    if wasDown then return end
+    clearDowned(id, src)
+    if wasDown then
+        if not ours then tellDeath(src, causeOf(src, killer)) end   -- finished off while down
+        return
+    end
     closeDeathCall(id)
-    local ok, count = reportDeath(player.source, player.position, causeOf(killer))
+    local cause = causeOf(src, killer)
+    tellDeath(src, cause)
+    local ok, count = reportDeath(src, player.position, cause)
     if ok and Config.DeathAlert then
         notify(player.source, count > 0 and ('%d medics on duty got your position.'):format(count) or 'No medics are on duty.', count > 0 and 'info' or 'error')
     end
+end)
+
+-- Raised for every hit: only what the cause needs is kept.
+AddEventHandler('playerDamaged', function(player, hit)
+    if type(player) ~= 'table' or type(hit) ~= 'table' or not player.source then return end
+    lastHit[player.source] = { t = os.time(), type = hit.type, class = hit.attackerClass, isPlayer = hit.attackerIsPlayer == true, buff = hit.buff }
 end)
 
 AddEventHandler('playerDownedMoved', function(player, pos)
@@ -314,12 +402,12 @@ end
 AddEventHandler('playerDowned', function(player, killer)
     local id, src = charId(player.source), player.source
     if not id then return end
-    local d = { t = os.time(), pos = player.position, src = src, token = {} }
+    local d = { t = os.time(), pos = player.position, src = src, token = {}, cause = causeOf(src, killer) }
     closeDeathCall(id)   -- going down again before the last call was closed: the medics keep one call per person
     downed[id] = d
     local extend = native('SetDownedTimeout')
     if extend then extend(src, Config.MaxDownedSeconds + 30) end
-    reportDeath(src, player.position, causeOf(killer))
+    reportDeath(src, player.position, d.cause)
     saveDowned(id)
     downedScreen(src, d)
     armDowned(id, d)
@@ -405,7 +493,7 @@ AddEventHandler('playerDropped', function(player)
     local id = charId(src)
     if id and downed[id] then SetPlayerData(id, PENDING, true) end   -- left while down: counts as dead
     if id then clearDowned(id, src) closeDeathCall(id) diedDown[id] = nil end
-    chosen[src], deadOnJoin[src] = nil, nil
+    chosen[src], deadOnJoin[src], lastHit[src] = nil, nil, nil
 end)
 
 AddEventHandler('orp:characterDeleted', function(id)
@@ -424,7 +512,7 @@ AddEventHandler('onResourceStart', function(name, restarted)
         local src = type(s) == 'table' and tonumber(s.src) or nil
         if restarted and src and GetPlayer(src) and tostring(charId(src)) == id and account(src) == s.account
             and (not isDowned or isDowned(src) == true) then
-            local d = { t = tonumber(s.t) or os.time(), pos = s.pos, src = src, token = {} }
+            local d = { t = tonumber(s.t) or os.time(), pos = s.pos, src = src, token = {}, cause = type(s.cause) == 'string' and s.cause or nil }
             downed[id], calls[id] = d, s.call
             downedScreen(src, d)
             armDowned(id, d)

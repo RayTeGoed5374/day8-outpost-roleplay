@@ -1,5 +1,5 @@
 name 'orp-chat'
-version '0.2.3'
+version '0.2.5'
 author 'Steel Hull Studio'
 description 'Roleplay chat: local talk by distance, /me, /do, /ooc under character names, in an ORP chat window in place of the vanilla one'
 game_version '3.5'

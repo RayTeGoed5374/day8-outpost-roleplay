@@ -23,6 +23,9 @@ Config = {
         player  = { enabled = true, color = 9807270, title = 'Players' },
         core    = { enabled = false, color = 9807270, title = 'Core' },
     },
+    -- Categories of other resources that are not listed above (police, ems, vehicles, housing, ...): true sends them
+    -- under their own name, false drops them. List one above to give it a colour and title, or switch it off.
+    OtherCategories = true,
 
     -- Also log joins and leaves (category player)
     LogJoins = true,

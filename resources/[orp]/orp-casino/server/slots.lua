@@ -1,5 +1,3 @@
-local freeSpins = {}
-
 local SYMBOLS = {
     { id = 'vault',   label = 'Outpost Vault',  weight = 2,  mult3 = 0  },
     { id = 'wild',    label = 'Rad Wild',       weight = 3,  mult3 = 50 },
@@ -23,6 +21,27 @@ end
 
 local function cfg()
     return (Config.Games and Config.Games.Slots) or {}
+end
+
+-- Free spins belong to the character who won them and are kept on disk: leaving, a character switch or a restart
+-- neither loses them nor hands them to another character
+local function freeKey(id)
+    return 'orp_casino:freespins:' .. tostring(id)
+end
+
+local function getFree(source)
+    local id = Casino.charId(source)
+    local fs = id and GetResourceKvp(freeKey(id))
+    if type(fs) ~= 'table' then return nil end
+    local count, bet = Casino.whole(fs.count) or 0, Casino.whole(fs.bet) or 0
+    if count <= 0 or bet <= 0 then return nil end
+    return { count = count, bet = bet }
+end
+
+local function setFree(source, fs)
+    local id = Casino.charId(source)
+    if not id then return end
+    SetResourceKvp(freeKey(id), (fs and fs.count > 0) and { count = fs.count, bet = fs.bet } or nil)
 end
 
 local function rollSymbol()
@@ -110,7 +129,7 @@ end
 Casino.games.slots = {
     getState = function(source)
         local c = cfg()
-        local fs = freeSpins[source]
+        local fs = getFree(source)
         return {
             jackpot = Casino.getJackpot(),
             minBet = c.MinBet or 10,
@@ -126,15 +145,15 @@ Casino.games.slots = {
             return false, 'Unknown slots action.'
         end
         local c = cfg()
-        local fs = freeSpins[source]
+        local fs = getFree(source)
         local usedFree = false
         local bet = 0
 
-        if fs and fs.count > 0 then
+        if fs then
             usedFree = true
             bet = fs.bet
             fs.count = fs.count - 1
-            if fs.count <= 0 then freeSpins[source] = nil end
+            setFree(source, fs)
         else
             local err
             bet, err = Casino.validateBet(data.bet, c.MinBet or 10, c.MaxBet or 1000)
@@ -160,16 +179,17 @@ Casino.games.slots = {
         end
 
         if bonusFree > 0 then
-            local cur = freeSpins[source]
+            local cur = getFree(source)
             if cur then
                 cur.count = cur.count + bonusFree
                 cur.bet = math.max(cur.bet, bet)
             else
-                freeSpins[source] = { count = bonusFree, bet = bet }
+                cur = { count = bonusFree, bet = bet }
             end
+            setFree(source, cur)
         end
 
-        local curFs = freeSpins[source]
+        local curFs = getFree(source)
         return true, winLabel, {
             reels = { r1, r2, r3 },
             bet = bet,
@@ -183,25 +203,7 @@ Casino.games.slots = {
         }
     end,
 
-    cleanup = function(source)
-        freeSpins[source] = nil
-    end,
-
-    -- Free spins only live in memory: kept on disk per character across an ensure
-    saveForRestart = function()
-        for src, fs in pairs(freeSpins) do
-            local id = Casino.charId(src)
-            if id and fs.count > 0 then SetResourceKvp('orp_casino:freespins:' .. id, { count = fs.count, bet = fs.bet }) end
-        end
-    end,
-    loadAfterRestart = function(src)
-        local id = Casino.charId(src)
-        if not id then return end
-        local key = 'orp_casino:freespins:' .. id
-        local fs = GetResourceKvp(key)
-        if type(fs) == 'table' and tonumber(fs.count) and tonumber(fs.count) > 0 then
-            freeSpins[src] = { count = math.floor(tonumber(fs.count)), bet = math.floor(tonumber(fs.bet) or 0) }
-        end
-        DeleteResourceKvp(key)
+    cleanup = function(id, all)
+        if all then DeleteResourceKvp(freeKey(id)) end
     end,
 }

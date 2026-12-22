@@ -328,6 +328,8 @@ local function compileContainer(name)
     local overrides = R.overrides
     local rule = overrides.containers[name]
     if type(rule) == 'table' and rule.use and rule.use ~= name then
+        -- false while it is built, so containers that use each other in a circle end up unknown
+        compiledContainers[name] = false
         c = compileContainer(rule.use)
         compiledContainers[name] = c or false
         return c

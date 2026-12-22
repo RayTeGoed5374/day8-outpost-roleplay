@@ -32,6 +32,13 @@
   const Q_NAMES = ['', 'Q1 Poor', 'Q2 Fair', 'Q3 Good', 'Q4 Fine', 'Q5 Superior', 'Q6 Master'];
   const moneyFmt = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 
+  // A Lua list arrives as an array, but an empty one (or one with gaps) as an object.
+  const list = (v) => (Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.keys(v).sort((a, b) => a - b).map((k) => v[k]) : []));
+  // The game's key names (CreativeKey, StaffKey) as the page sees them: the page closes on them too.
+  const KEYNAMES = { lmenu: 'alt', rmenu: 'alt', lcontrol: 'control', rcontrol: 'control', lshift: 'shift', rshift: 'shift', return: 'enter', back: 'backspace', space: ' ', capital: 'capslock' };
+  const keyName = (k) => { const s = String(k || '').toLowerCase(); return KEYNAMES[s] || s; };
+  let closeKeys = [];
+
   function readStore(key) {
     try {
       const raw = localStorage.getItem(key);
@@ -140,22 +147,15 @@
     toastTimer = setTimeout(() => { t.hidden = true; }, 3200);
   }
 
+  // In parts (orp-icons.js): an icon too big for one answer stays missing, the others still come.
   function loadIcons(names) {
     const missing = [...new Set(names.filter((n) => n && !(n in icons)))];
-    if (!missing.length) return;
+    if (!missing.length || !window.ORPIcons) return;
     missing.forEach((n) => { icons[n] = null; });
-    const ask = (list) => {
-      post('__day8_icons', { icons: list }).then((r) => {
-        if (r && r.icons) {
-          Object.assign(icons, r.icons);
-          patchVisibleIcons();
-        }
-        if (r && Array.isArray(r.more) && r.more.length) {
-          ask(r.more);
-        }
-      });
-    };
-    ask(missing);
+    window.ORPIcons.request(post, missing, (map) => {
+      Object.assign(icons, map);
+      patchVisibleIcons();
+    });
   }
 
   function patchVisibleIcons() {
@@ -221,9 +221,8 @@
     $('viewReports').hidden = tab !== 'reports';
     $('viewTools').hidden = tab !== 'tools';
     hideTooltip();
-    if (tab === 'creative') {
-      setTimeout(() => $('itemSearch').focus(), 20);
-    } else if (tab === 'players') {
+    // No focus in the search box here: the key that opened the panel has to close it again.
+    if (tab === 'players') {
       renderPlayers();
     } else if (tab === 'reports') {
       renderReports();
@@ -316,8 +315,8 @@
 
   async function fetchGroups() {
     const res = await post('getGroups', {});
-    if (res && res.ok && Array.isArray(res.groups)) {
-      state.dynamicGroups = res.groups;
+    if (res && res.ok) {
+      state.dynamicGroups = list(res.groups);
       renderCategories();
     } else if (state.open) {
       showToast(`Categories: ${failText(res)}`, false);
@@ -822,7 +821,7 @@
 
     const wGrid = $('weatherGrid');
     wGrid.innerHTML = '';
-    for (const preset of (state.weather && state.weather.presets) || []) {
+    for (const preset of list(state.weather && state.weather.presets)) {
       const label = preset.charAt(0).toUpperCase() + preset.slice(1);
       wGrid.append(el('button', {
         type: 'button',
@@ -841,10 +840,10 @@
       state.hasNativeCatalog = payload.hasNativeCatalog;
       state.catalogSource = payload.hasNativeCatalog ? 'native' : 'fallback';
     }
-    if (Array.isArray(payload.players)) state.players = payload.players;
-    if (Array.isArray(payload.reports)) state.reports = payload.reports;
-    if (Array.isArray(payload.jobs)) state.jobs = payload.jobs;
-    if (payload.weather) state.weather = payload.weather;
+    if (payload.players !== undefined) state.players = list(payload.players);
+    if (payload.reports !== undefined) state.reports = list(payload.reports);
+    if (payload.jobs !== undefined) state.jobs = list(payload.jobs);
+    if (payload.weather) state.weather = { available: payload.weather.available === true, presets: list(payload.weather.presets) };
     if (payload.selfSafe !== undefined) state.selfSafe = payload.selfSafe === true;
     if (payload.config) Object.assign(state.config, payload.config);
 
@@ -1019,17 +1018,27 @@
     if (e.target === $('modalBackdrop')) closeModal();
   });
 
-  // Esc closes an open modal first, then the panel (which releases NUI focus).
+  // Esc closes an open modal first, then the panel (which releases NUI focus). The keys that open the panel close it
+  // as well, but not while typing or with a modal open.
   window.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    if (modalOpen()) {
+    if (e.key === 'Escape') {
+      if (modalOpen()) {
+        e.preventDefault();
+        closeModal();
+        return;
+      }
+      if (!state.open) return;
       e.preventDefault();
-      closeModal();
+      closeAll();
       return;
     }
-    if (!state.open) return;
-    e.preventDefault();
-    closeAll();
+    if (!state.open || e.repeat || modalOpen()) return;
+    const a = document.activeElement;
+    const typing = a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !['button', 'checkbox', 'radio'].includes(a.type)));
+    if (!typing && closeKeys.includes(keyName(e.key))) {
+      e.preventDefault();
+      closeAll();
+    }
   });
 
   window.addEventListener('message', (e) => {
@@ -1037,6 +1046,7 @@
     if (!msg || typeof msg !== 'object') return;
     if (msg.action === 'open') {
       closeModal();
+      closeKeys = list(msg.keys).map(keyName);
       state.open = true;
       $('root').hidden = false;
       applyState(msg, true);
@@ -1047,6 +1057,10 @@
       }
     } else if (msg.action === 'state') {
       applyState(msg, false);
+    } else if (msg.action === 'reports') {
+      state.reports = list(msg.reports);
+      renderTopBar();
+      if (state.tab === 'reports') renderReports();
     } else if (msg.action === 'close') {
       hideTooltip();
       closeModal();

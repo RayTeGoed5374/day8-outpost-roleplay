@@ -15,6 +15,17 @@
   let state = null;
   let activeTab = 'grid';
   let craftTimer = null;
+  // an order or an invoice is sent once until the server answered (a double click must not send two)
+  let sending = false;
+
+  // Lua sends an empty list as {}: every list from the server is read as a list
+  const list = (v) => (Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []));
+
+  // The tablet's own key (PanelKey) as the page sees it: while the page has the keyboard the game does not see the key,
+  // so the page closes on it too.
+  const KEYNAMES = { lmenu: 'alt', rmenu: 'alt', lcontrol: 'control', rcontrol: 'control', lshift: 'shift', rshift: 'shift', return: 'enter', back: 'backspace', space: ' ', capital: 'capslock' };
+  const keyName = (k) => { k = String(k || '').toLowerCase(); return KEYNAMES[k] || k; };
+  let closeKey = '';
 
   function post(endpoint, body) {
     return fetch(`https://${resource}/${endpoint}`, {
@@ -41,12 +52,14 @@
     return cur + Math.floor(Number(n) || 0);
   }
 
-  function setTab(tab) {
+  // tell: the player picked the tab, so the server learns which tab is shown (refreshes keep it)
+  function setTab(tab, tell) {
     activeTab = tab;
     tabsEl.querySelectorAll('button[data-tab]').forEach((btn) => {
       btn.setAttribute('aria-pressed', btn.dataset.tab === activeTab ? 'true' : 'false');
     });
     render();
+    if (tell) sendAction('tab', { tab });
   }
 
   function startCraftBar(label, ms) {
@@ -101,7 +114,7 @@
     </section>`;
 
     html += `<section class="card"><div class="card-head"><span class="card-title">District Substations</span><span class="row-sub">Tripped: ${esc(g.trippedBreakers || 0)}</span></div>`;
-    const subs = g.substations || [];
+    const subs = list(g.substations);
     if (!subs.length) {
       html += `<div class="empty">No substations configured.</div>`;
     } else {
@@ -128,9 +141,9 @@
 
   function renderFaults() {
     const pl = state.player || {};
-    const faults = state.faults || [];
-    const orders = state.workOrders || [];
-    const orderTypes = state.orderTypes || [];
+    const faults = list(state.faults);
+    const orders = list(state.workOrders);
+    const orderTypes = list(state.orderTypes);
 
     let html = `<div class="grid-2">`;
 
@@ -193,7 +206,7 @@
 
   function renderWorkshop() {
     const pl = state.player || {};
-    const recipes = state.workshop || [];
+    const recipes = list(state.workshop);
     let html = `<section class="card">
       <div class="card-head">
         <span class="card-title">Electrical Workshop</span>
@@ -203,7 +216,7 @@
       html += `<div class="empty">No workshop recipes configured.</div>`;
     } else {
       for (const r of recipes) {
-        const ings = (r.ingredients || []).map((i) =>
+        const ings = list(r.ingredients).map((i) =>
           `<span class="ing-pill ${i.have >= i.need ? 'ok' : 'miss'}">${esc(i.item)}: ${esc(i.have)}/${esc(i.need)}</span>`
         ).join('');
         html += `<div class="row">
@@ -223,14 +236,14 @@
 
   function renderCustomers() {
     const pl = state.player || {};
-    const list = state.customers || [];
-    const tiers = state.breakerTiers || [];
+    const customers = list(state.customers);
+    const tiers = list(state.breakerTiers);
     let html = `<section class="card">
-      <div class="card-head"><span class="card-title">Property Connections, Breakers &amp; Meters (${list.length})</span></div>`;
-    if (!list.length) {
+      <div class="card-head"><span class="card-title">Property Connections, Breakers &amp; Meters (${customers.length})</span></div>`;
+    if (!customers.length) {
       html += `<div class="empty">No metered properties available.</div>`;
     } else {
-      for (const c of list) {
+      for (const c of customers) {
         const stBadge = c.cut ? 'badge-bad' : c.connected ? 'badge-ok' : 'badge-warn';
         const stText = c.cut ? 'SHUT OFF' : c.connected ? 'CONNECTED' : 'DISCONNECTED';
         const tierOpts = tiers.map((t) =>
@@ -260,15 +273,43 @@
     return html;
   }
 
+  // A form field by its id or its data attributes, to find it again after a render
+  function fieldKey(el) {
+    if (el.id) return el.id;
+    const d = el.dataset || {};
+    return Object.keys(d).map((k) => `${k}=${d[k]}`).join('&');
+  }
+
   function render() {
     if (!state) return;
+    // a refresh (every 5 s on the grid, a new fault on the faults tab) keeps what the player typed or picked, the
+    // focus and the scroll position
+    const typed = new Map();
+    let focused = null;
+    content.querySelectorAll('input, select').forEach((el) => {
+      const k = fieldKey(el);
+      if (!k) return;
+      typed.set(k, el.value);
+      if (el === document.activeElement) focused = k;
+    });
+    const scroll = content.scrollTop;
+    renderTab();
+    content.querySelectorAll('input, select').forEach((el) => {
+      const k = fieldKey(el);
+      if (k && typed.has(k)) el.value = typed.get(k);
+      if (k && k === focused) el.focus();
+    });
+    content.scrollTop = scroll;
+  }
+
+  function renderTab() {
     const pl = state.player || {};
     statusBadge.textContent = pl.isElectrician
       ? `${pl.gradeLabel} (${pl.onDuty ? 'On Duty' : 'Off Duty'})`
       : 'Citizen Service Portal';
     dutyBtn.hidden = !pl.isElectrician;
     dutyBtn.textContent = pl.onDuty ? 'Clock Off' : 'Clock On';
-    customersTabBtn.hidden = !pl.isElectrician && !(state.customers && state.customers.length);
+    customersTabBtn.hidden = !pl.isElectrician && !list(state.customers).length;
 
     if (activeTab === 'grid') content.innerHTML = renderGrid();
     else if (activeTab === 'faults') content.innerHTML = renderFaults();
@@ -279,7 +320,7 @@
   tabsEl.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-tab]');
     if (!btn) return;
-    setTab(btn.dataset.tab);
+    setTab(btn.dataset.tab, true);
   });
 
   dutyBtn.addEventListener('click', () => sendAction('toggleDuty'));
@@ -290,6 +331,8 @@
     const btn = e.target.closest('button[data-act], #submitOrderBtn');
     if (!btn) return;
     if (btn.id === 'submitOrderBtn') {
+      if (sending) return;
+      sending = true;
       const typeEl = document.getElementById('orderType');
       const notesEl = document.getElementById('orderNotes');
       const feeEl = document.getElementById('orderFee');
@@ -298,6 +341,7 @@
         notes: notesEl ? notesEl.value : '',
         fee: feeEl ? Number(feeEl.value) : 350,
       });
+      if (notesEl) notesEl.value = '';
       return;
     }
     const act = btn.dataset.act;
@@ -319,7 +363,7 @@
     } else if (act === 'claimOrder') {
       sendAction('claimOrder', { orderId: Number(btn.dataset.id) });
     } else if (act === 'completeOrder') {
-      sendAction('completeOrder', { orderId: Number(btn.dataset.id), amount: Number(btn.dataset.fee) });
+      sendAction('completeOrder', { orderId: Number(btn.dataset.id) });
     } else if (act === 'cancelOrder') {
       sendAction('cancelOrder', { orderId: Number(btn.dataset.id) });
     } else if (act === 'craft') {
@@ -332,6 +376,8 @@
     } else if (act === 'setShutoff') {
       sendAction('setShutoff', { propId: btn.dataset.id, cut: btn.dataset.val === '1' });
     } else if (act === 'billCustomer') {
+      if (sending) return;
+      sending = true;
       const amtEl = content.querySelector(`input[data-bill-amt="${btn.dataset.id}"]`);
       const rsnEl = content.querySelector(`input[data-bill-rsn="${btn.dataset.id}"]`);
       sendAction('billCustomer', {
@@ -351,7 +397,11 @@
   });
 
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !root.hidden) {
+    if (root.hidden) return;
+    const a = document.activeElement;
+    const typing = !!a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'checkbox'));
+    if (e.key === 'Escape' || (closeKey && !typing && !e.repeat && String(e.key || '').toLowerCase() === closeKey)) {
+      e.preventDefault();
       post('close');
     }
   });
@@ -360,11 +410,18 @@
     const msg = event.data;
     if (!msg || typeof msg !== 'object') return;
     if (msg.action === 'show') {
+      // a refresh keeps the tab the player looks at; an open shows the tab it was opened for
+      const keepTab = msg.refresh === true && state !== null && !root.hidden;
       state = msg;
+      sending = false;
+      closeKey = keyName(msg.key);
       root.hidden = false;
-      setTab(msg.tab || activeTab);
+      if (keepTab) render();
+      else setTab(msg.tab || activeTab);
     } else if (msg.action === 'close') {
       root.hidden = true;
+      state = null;
+      sending = false;
     } else if (msg.action === 'craftProgress') {
       startCraftBar(msg.label, msg.ms);
     }

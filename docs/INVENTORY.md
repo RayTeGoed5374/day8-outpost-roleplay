@@ -15,6 +15,10 @@ The same key or **Esc** closes it again.
 
 **Give** (drag onto Give, or the menu) hands the item to the nearest player within `GiveDistance` metres.
 
+Icons come from the player's own game in parts (orp-ui's `orp-icons.js`). One that is too big for one answer (some
+content packs ship very large icons) is left out and shows by name; before, it took every other icon of that request
+with it.
+
 ## Stashes
 
 - Everyone who has the same stash open sees every change at once.

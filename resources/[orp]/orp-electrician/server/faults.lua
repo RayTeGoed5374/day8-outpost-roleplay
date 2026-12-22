@@ -40,7 +40,7 @@ local function addFaultWorldMarkers(fault)
         pcall(addBlip, faultBlipId(fault.id), {
             pos = fault.pos,
             label = 'Grid Fault: ' .. fault.label,
-            sprite = Config.FaultBlipSprite or 'ui_game_symbol_exclamation',
+            icon = Config.FaultBlipSprite or 'ui_game_symbol_exclamation',
         })
     end
 end
@@ -88,6 +88,7 @@ function Electrician.createFault(spec)
     Electrician.notifyElectricians(('GRID ALERT [%s]: %s — open F8 tablet for GPS.'):format(fault.district, fault.label), 'warning')
     Electrician.log('job', ('Fault #%d created (%s at %s)'):format(id, fault.label, fault.district))
     TriggerEvent('orp-electrician:faultCreated', id, fault)
+    Electrician.faultsChanged()
     if spec.causesOutage then
         TriggerEvent('orp-electrician:gridOutage', {
             faultId = id,
@@ -106,79 +107,108 @@ function Electrician.claimFault(source, faultId)
     local f = Electrician.faults[tonumber(faultId)]
     if not f or f.status == 'resolved' then return false, 'fault not found' end
     local cid = Electrician.charId(source)
-    if f.claimedBy and f.claimedBy ~= cid and not Electrician.isStaff(source) then
+    if Electrician.claimedByOther(f, cid) and not Electrician.isStaff(source) then
         return false, 'Already claimed by ' .. tostring(f.claimedName or f.claimedBy)
     end
     f.claimedBy = cid
     f.claimedName = Electrician.nameOf(cid)
     f.status = 'claimed'
-    TriggerClientEvent('orp-electrician:waypoint', source, f.pos, f.label)
-    return true, ('Claimed fault #%d — GPS waypoint set to %s.'):format(f.id, f.district)
+    Electrician.faultsChanged(source)
+    if Electrician.sendWaypoint(source, f.pos, f.label) then
+        return true, ('Claimed fault #%d: GPS set to %s.'):format(f.id, f.district)
+    end
+    return true, ('Claimed fault #%d in %s.'):format(f.id, f.district)
 end
 
-function Electrician.repairFault(source, faultId)
-    if not Electrician.isOnDuty(source) and not Electrician.isStaff(source) then
-        return false, 'Clock on duty as an electrician to perform repairs.'
+-- done(ok, message) is called once, when the parts were taken (TakeItem answers later) or the repair was refused.
+function Electrician.repairFault(source, faultId, done)
+    done = done or function() end
+    local staff = Electrician.isStaff(source)
+    if not Electrician.isOnDuty(source) and not staff then
+        return done(false, 'Clock on duty as an electrician to perform repairs.')
     end
     local f = Electrician.faults[tonumber(faultId)]
-    if not f or f.status == 'resolved' then return false, 'fault already resolved' end
+    if not f or f.status == 'resolved' then return done(false, 'fault already resolved') end
+    local cid = Electrician.charId(source)
+    if not staff and Electrician.claimedByOther(f, cid) then
+        return done(false, ('Fault #%d is claimed by %s.'):format(f.id, tostring(f.claimedName or f.claimedBy)))
+    end
     local p = GetPlayer(source)
     local maxDist = (Config.Faults and Config.Faults.RepairDistance) or 8.0
-    if not Electrician.isStaff(source) and (not p or not p.position or Electrician.dist3(p.position, f.pos) > maxDist + 2.0) then
-        return false, 'You must be at the fault site to repair it.'
+    if not staff and (not p or not p.position or Electrician.dist3(p.position, f.pos) > maxDist + 2.0) then
+        return done(false, 'You must be at the fault site to repair it.')
     end
 
     if f.kind == 'low_plant_fuel' then
-        return Electrician.refuelPowerPlant(source)
+        return Electrician.refuelPowerPlant(source, done)
     end
+    -- one repair at a time per fault: a second press while the game takes the parts is refused
+    if f.repairing then return done(false, ('Fault #%d is being repaired already.'):format(f.id)) end
+    local need = (not staff and f.repairItem and (tonumber(f.repairItemCount) or 0) > 0) and tonumber(f.repairItemCount) or 0
 
-    if f.repairItem and f.repairItemCount and f.repairItemCount > 0 and not Electrician.isStaff(source) then
-        local takeItem = Electrician.native('RemoveItem')
-        if takeItem then
-            local ok, took = pcall(takeItem, source, f.repairItem, f.repairItemCount)
-            if not ok or took ~= true then
-                return false, ('Need %dx %s to complete this repair.'):format(f.repairItemCount, f.repairItem)
+    local function complete()
+        f.repairing = nil
+        if f.status == 'resolved' then
+            -- resolved in the meantime: the parts go back
+            if need > 0 then pcall(GiveItem, source, f.repairItem, need) end
+            return done(false, 'fault already resolved')
+        end
+        if Electrician.gridEnabled then
+            local resetW = Electrician.native('ResetPowerWire')
+            local setSw = Electrician.native('SetPowerSwitch')
+            if resetW and f.fromPos then
+                pcall(resetW, f.fromPos, f.pos)
+            end
+            if setSw then
+                pcall(setSw, f.pos, true)
             end
         end
-    end
 
-    if Electrician.gridEnabled then
-        local resetW = Electrician.native('ResetPowerWire')
-        local setSw = Electrician.native('SetPowerSwitch')
-        if resetW and f.fromPos then
-            pcall(resetW, f.fromPos, f.pos)
+        if f.targetId and Electrician.substations[f.targetId] then
+            Electrician.substations[f.targetId].tripped = false
+            Electrician.substations[f.targetId].on = true
         end
-        if setSw then
-            pcall(setSw, f.pos, true)
+        if f.targetId and Electrician.transformers[f.targetId] then
+            Electrician.transformers[f.targetId].tripped = false
+            Electrician.transformers[f.targetId].condition = 100
+            Electrician.markDirty('grid')
         end
+
+        f.status = 'resolved'
+        f.resolvedAt = os.time()
+        f.resolvedBy = cid
+        clearFaultWorldMarkers(f.id)
+
+        Electrician.payElectrician(cid, f.reward, 'Grid repair: ' .. f.label)
+        local actor = Electrician.nameOf(cid)
+        Electrician.log('job', ('%s resolved fault #%d (%s, %s) — paid %s'):format(actor, f.id, f.label, f.district, Electrician.moneyStr(f.reward)))
+        Electrician.notifyElectricians(('GRID RESTORED: %s resolved %s in %s.'):format(actor, f.label, f.district), 'success')
+        TriggerEvent('orp-electrician:faultResolved', f.id, f.resolvedBy, f)
+        Electrician.faultsChanged(source)
+        done(true, ('Fault repaired! Earned %s.'):format(Electrician.moneyStr(f.reward)))
     end
 
-    if f.targetId and Electrician.substations[f.targetId] then
-        Electrician.substations[f.targetId].tripped = false
-        Electrician.substations[f.targetId].on = true
+    if need == 0 then return complete() end
+    f.repairing = source
+    -- TakeItem raises an error for an item the game does not know
+    local asked, err = pcall(TakeItem, source, f.repairItem, need, function(ok)
+        if not ok then
+            f.repairing = nil
+            return done(false, ('Need %dx %s to complete this repair.'):format(need, f.repairItem))
+        end
+        complete()
+    end)
+    if not asked then
+        f.repairing = nil
+        done(false, 'Not repaired: ' .. tostring(err))
     end
-    if f.targetId and Electrician.transformers[f.targetId] then
-        Electrician.transformers[f.targetId].tripped = false
-        Electrician.transformers[f.targetId].condition = 100
-        Electrician.markDirty('grid')
-    end
-
-    f.status = 'resolved'
-    f.resolvedAt = os.time()
-    f.resolvedBy = Electrician.charId(source)
-    clearFaultWorldMarkers(f.id)
-
-    Electrician.payElectrician(source, f.reward, 'Grid repair: ' .. f.label)
-    local actor = Electrician.nameOf(f.resolvedBy)
-    Electrician.log('job', ('%s resolved fault #%d (%s, %s) — paid %s'):format(actor, f.id, f.label, f.district, Electrician.moneyStr(f.reward)))
-    Electrician.notifyElectricians(('GRID RESTORED: %s resolved %s in %s.'):format(actor, f.label, f.district), 'success')
-    TriggerEvent('orp-electrician:faultResolved', f.id, f.resolvedBy, f)
-    return true, ('Fault repaired! Earned %s.'):format(Electrician.moneyStr(f.reward))
 end
 
 function Electrician.resolveFaultsByKind(kind, source)
+    local changed = false
     for _, f in pairs(Electrician.faults) do
         if f.status ~= 'resolved' and f.kind == kind then
+            changed = true
             f.status = 'resolved'
             f.resolvedAt = os.time()
             f.resolvedBy = source and Electrician.charId(source) or 'system'
@@ -186,11 +216,13 @@ function Electrician.resolveFaultsByKind(kind, source)
             TriggerEvent('orp-electrician:faultResolved', f.id, f.resolvedBy, f)
         end
     end
+    if changed then Electrician.faultsChanged() end
 end
 
-function Electrician.repairNearestFault(source)
+function Electrician.repairNearestFault(source, done)
+    done = done or function() end
     local p = GetPlayer(source)
-    if not p or not p.position then return false, 'position unavailable' end
+    if not p or not p.position then return done(false, 'position unavailable') end
     local best, bestDist = nil, 999999
     for _, f in pairs(Electrician.faults) do
         if f.status ~= 'resolved' then
@@ -201,12 +233,12 @@ function Electrician.repairNearestFault(source)
             end
         end
     end
-    if not best then return false, 'no active grid faults' end
+    if not best then return done(false, 'no active grid faults') end
     local maxDist = (Config.Faults and Config.Faults.RepairDistance) or 8.0
     if bestDist > maxDist + 2.0 and not Electrician.isStaff(source) then
-        return false, ('Nearest fault (%s) is %dm away.'):format(best.label, math.floor(bestDist))
+        return done(false, ('Nearest fault (%s) is %dm away.'):format(best.label, math.floor(bestDist)))
     end
-    return Electrician.repairFault(source, best.id)
+    return Electrician.repairFault(source, best.id, done)
 end
 
 function Electrician.getActiveFaults()
@@ -366,20 +398,37 @@ function Electrician.createWorkOrder(spec)
     if spec.requesterId and citizenCount >= maxPer then return nil, 'you already have the maximum open work orders' end
 
     local types = Config.WorkOrders and Config.WorkOrders.Types or {}
-    local tdef = types[spec.type] or types.install_panel or { label = 'Electrical Service', suggestedFee = 350 }
+    -- an unknown type (or none, or a table from a client) becomes the default type
+    local typeId = type(spec.type) == 'string' and types[spec.type] and spec.type or nil
+    if not typeId and types.install_panel then typeId = 'install_panel' end
+    if not typeId then
+        for k in pairs(types) do if not typeId or tostring(k) < tostring(typeId) then typeId = k end end
+    end
+    local tdef = typeId and types[typeId] or { label = 'Electrical Service', suggestedFee = 350 }
+    -- the fee the customer agrees to: what the invoice will ask, so nan, infinity, a negative or a huge fee is refused
+    local fee
+    if spec.fee == nil then
+        fee = tonumber(tdef.suggestedFee) or tonumber(Config.WorkOrders and Config.WorkOrders.DefaultFee) or 350
+    else
+        local maxFee = tonumber(Config.WorkOrders and Config.WorkOrders.MaxFee) or 15000
+        fee = Electrician.whole(spec.fee)
+        if not fee or fee < 0 or fee > maxFee then
+            return nil, ('the fee must be between %s and %s'):format(Electrician.moneyStr(0), Electrician.moneyStr(maxFee))
+        end
+    end
     local id = Electrician.nextOrderId
     Electrician.nextOrderId = id + 1
 
     local order = {
         id = id,
-        type = spec.type or 'install_panel',
+        type = typeId or 'install_panel',
         typeLabel = tdef.label or 'Electrical Service',
         requesterId = spec.requesterId,
         requesterName = spec.requesterName or (spec.requesterId and Electrician.nameOf(spec.requesterId)) or 'City Dispatch',
         propertyId = spec.propertyId,
         notes = Electrician.cleanText(spec.notes, 140, tdef.label),
         pos = spec.pos,
-        fee = math.max(0, math.floor(tonumber(spec.fee) or tonumber(tdef.suggestedFee) or (Config.WorkOrders and Config.WorkOrders.DefaultFee) or 350)),
+        fee = math.max(0, math.floor(fee)),
         status = 'open',
         claimedBy = nil,
         claimedName = nil,
@@ -392,6 +441,7 @@ function Electrician.createWorkOrder(spec)
         id, order.typeLabel, order.requesterName, Electrician.moneyStr(order.fee)
     ), 'info')
     Electrician.log('job', ('Work order #%d submitted by %s: %s'):format(id, order.requesterName, order.typeLabel))
+    Electrician.faultsChanged(spec.source)
     return order
 end
 
@@ -402,15 +452,16 @@ function Electrician.claimWorkOrder(source, orderId)
     local o = Electrician.workOrders[tonumber(orderId)]
     if not o or o.status == 'completed' or o.status == 'cancelled' then return false, 'work order unavailable' end
     local cid = Electrician.charId(source)
-    if o.claimedBy and o.claimedBy ~= cid and not Electrician.isStaff(source) then
+    if Electrician.claimedByOther(o, cid) and not Electrician.isStaff(source) then
         return false, 'Already claimed by ' .. tostring(o.claimedName or o.claimedBy)
     end
     o.claimedBy = cid
     o.claimedName = Electrician.nameOf(cid)
     o.status = 'claimed'
     Electrician.markDirty('workOrders')
+    Electrician.faultsChanged(source)
     if o.pos then
-        TriggerClientEvent('orp-electrician:waypoint', source, o.pos, 'Work Order #' .. o.id)
+        Electrician.sendWaypoint(source, o.pos, 'Work Order #' .. o.id)
     end
     local reqSrc = o.requesterId and Electrician.sourceOf(o.requesterId) or nil
     if reqSrc then
@@ -419,40 +470,49 @@ function Electrician.claimWorkOrder(source, orderId)
     return true, ('Claimed work order #%d.'):format(o.id)
 end
 
-function Electrician.completeWorkOrder(source, orderId, billAmount)
+-- The invoice is the fee the order was made with (what the customer agreed to), never an amount from the page.
+function Electrician.completeWorkOrder(source, orderId)
     if not Electrician.isOnDuty(source) and not Electrician.isStaff(source) then
         return false, 'Clock on duty as an electrician.'
     end
     local o = Electrician.workOrders[tonumber(orderId)]
     if not o or o.status == 'completed' or o.status == 'cancelled' then return false, 'work order unavailable' end
     local cid = Electrician.charId(source)
-    if o.claimedBy and o.claimedBy ~= cid and not Electrician.isStaff(source) then
+    if Electrician.claimedByOther(o, cid) and not Electrician.isStaff(source) then
         return false, 'This work order is claimed by another electrician.'
     end
 
-    local amount = math.max(0, math.floor(tonumber(billAmount) or o.fee or 0))
+    local amount = math.max(0, math.floor(tonumber(o.fee) or 0))
+    local reason = ('Work Order #%d: %s'):format(o.id, o.typeLabel)
     local billedMsg = ''
-    if amount > 0 and o.requesterId and o.requesterId ~= cid then
-        local b = Electrician.billing()
-        local sent = false
-        if b then
-            local ok, res = pcall(function()
-                return b:SendBill(source, o.requesterId, amount, ('Work Order #%d: %s'):format(o.id, o.typeLabel))
-            end)
-            if ok and res == true then
-                sent = true
-                billedMsg = (' Invoice of %s sent to %s.'):format(Electrician.moneyStr(amount), o.requesterName)
+    if amount > 0 and o.requesterId == cid then
+        -- one's own order pays nothing: the city does not pay for it, and nobody can invoice themselves
+        billedMsg = ' It was your own order: nobody pays for it.'
+    elseif amount > 0 and o.requesterId then
+        if Electrician.resourceStarted('orp-billing') then
+            local b = Electrician.billing()
+            local ok, sent, res = pcall(function() return b:SendBill(source, o.requesterId, amount, reason) end)
+            if not ok then return false, 'Invoice not sent: ' .. tostring(sent) end
+            if sent ~= true then return false, 'Invoice not sent: ' .. tostring(res or 'refused') end
+            billedMsg = (' Invoice of %s sent to %s.'):format(Electrician.moneyStr(amount), o.requesterName)
+            local reqSrc = Electrician.sourceOf(o.requesterId)
+            if reqSrc then
+                Electrician.notify(reqSrc, ('Electrical invoice #%s (%s): %s. Use /bills to pay.'):format(tostring(res), Electrician.moneyStr(amount), reason), 'info')
             end
-        end
-        if not sent then
-            local okCharge = Electrician.chargePlayer(o.requesterId, amount, 'Electrical work order #' .. o.id)
+        else
+            -- without orp-billing the customer pays the fee of their own order directly; the electrician and the
+            -- society share it (no money is made)
+            local okCharge, err = Electrician.chargePlayer(o.requesterId, amount, 'Electrical work order #' .. o.id)
             if okCharge then
-                Electrician.payElectrician(source, amount, 'Work order #' .. o.id)
-                billedMsg = (' Charged %s directly.'):format(Electrician.moneyStr(amount))
+                Electrician.payElectrician(cid, amount, 'Work order #' .. o.id, true)
+                billedMsg = (' %s paid %s.'):format(o.requesterName, Electrician.moneyStr(amount))
+            else
+                billedMsg = (' %s could not pay %s (%s).'):format(o.requesterName, Electrician.moneyStr(amount), tostring(err))
             end
         end
     elseif amount > 0 then
-        Electrician.payElectrician(source, amount, 'City work order #' .. o.id)
+        -- an order of the city (made by another resource, without a requester): the city pays
+        Electrician.payElectrician(cid, amount, 'City work order #' .. o.id)
         billedMsg = (' Paid %s.'):format(Electrician.moneyStr(amount))
     end
 
@@ -467,6 +527,7 @@ function Electrician.completeWorkOrder(source, orderId, billAmount)
     end
     Electrician.log('job', ('%s completed work order #%d (%s)'):format(Electrician.nameOf(cid), o.id, o.typeLabel))
     TriggerEvent('orp-electrician:workOrderCompleted', o.id, cid, o)
+    Electrician.faultsChanged(source)
     return true, ('Work order #%d completed.%s'):format(o.id, billedMsg)
 end
 
@@ -481,6 +542,7 @@ function Electrician.cancelWorkOrder(source, orderId)
     end
     o.status = 'cancelled'
     Electrician.markDirty('workOrders')
+    Electrician.faultsChanged(source)
     return true, ('Work order #%d cancelled.'):format(o.id)
 end
 
@@ -506,6 +568,7 @@ function Electrician.restoreFaults()
         local id = type(f) == 'table' and tonumber(f.id) or nil
         if id and f.status ~= 'resolved' and type(f.pos) == 'table' and not Electrician.faults[id] then
             f.id = id
+            f.repairing = nil
             Electrician.faults[id] = f
             Electrician.nextFaultId = math.max(Electrician.nextFaultId, id + 1)
             if f.tripped and Electrician.gridEnabled then

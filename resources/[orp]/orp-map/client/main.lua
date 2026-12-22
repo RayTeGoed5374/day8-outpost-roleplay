@@ -44,7 +44,7 @@ RegisterCommand('+orp_map', function()
     if isOpen then closeMap() return end
     isOpen = true
     SetNuiFocus(true, true)
-    SendNUIMessage({ action = 'open', loc = lastLoc, waypoint = waypoint or false, tiers = Config.ShowTiers })
+    SendNUIMessage({ action = 'open', loc = lastLoc, waypoint = waypoint or false, tiers = Config.ShowTiers, key = Config.Key or 'M' })
 end)
 
 RegisterKeyMapping('+orp_map', 'Open the map', 'keyboard', Config.Key or 'M')

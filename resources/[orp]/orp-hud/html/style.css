@@ -84,6 +84,9 @@
 }
 .condition.illness { border-left-color: var(--orp-warn); }
 .condition.treated { border-left-color: var(--orp-ok); }
+/* takes health right now: a red edge that pulses, so it is seen in time */
+.condition.hurts { border-left: 3px solid var(--orp-danger); animation: condition-hurts 1.6s ease-in-out infinite; }
+@keyframes condition-hurts { 50% { background: rgba(120, 18, 18, 0.78); } }
 .condition img, .condition .ph { width: 1.5rem; height: 1.5rem; object-fit: contain; }
 .condition .ph { border-radius: 50%; background: rgba(255, 255, 255, 0.08); }
 .condition .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

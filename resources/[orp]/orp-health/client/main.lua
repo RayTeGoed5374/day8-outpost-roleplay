@@ -22,3 +22,10 @@ CreateThread(function()
     Wait(3000)
     TriggerServerEvent('orp-health:ready')
 end)
+
+-- Take our lines off the HUD when we stop, so they do not stay there frozen.
+AddEventHandler('onClientResourceStop', function(name)
+    if name ~= GetCurrentResourceName() then return end
+    last = {}
+    TriggerEvent('orp-hud:conditions', {})
+end)

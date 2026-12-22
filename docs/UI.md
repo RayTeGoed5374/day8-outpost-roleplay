@@ -10,13 +10,22 @@ with an older Day8 nothing changes and the vanilla UI stays.
 - **Top right:** cash, bank, black money (only when you have some), job, grade and duty, with money changes as
   they happen.
 - **Above the vitals:** your injuries and illnesses from orp-health, with the game's icon of what cures them, the
-  stage of an infection and the time left; green when treated.
+  stage of an infection and the time left; green when treated. One that takes health right now has a red edge
+  that pulses.
+- **The game's own buffs that take health** (Starving, Dehydrated, on fire, freezing, radiation, drowning, storms
+  and biome hazards, and the game's own injuries and illnesses when orp-health does not replace them) were part of the
+  vanilla HUD that orp-hud hides. They are in the same list, and a notification says what helps when one starts
+  ("Starving: you lose health. Eat something."). `GameBuffs` sets which buffs, their item icon and the help text;
+  `false` turns it off. orp-minimap hears how many lines the list has (`orp-hud:conditionsShown`).
 - `/hud` hides or shows it.
 - It hides the vanilla HUD, except what `KeepVanilla` keeps (nothing by default). The toolbelt and the ammo display
   are orp-inventory's toolbelt bar ([INVENTORY.md](INVENTORY.md)); without it (orp-inventory not running, or its
   `Toolbelt = false`) the game's toolbelt and `itemStats` (ammo and vehicle bars) come back by themselves. The vanilla
   challenges and the intro tutorial are switched off (`DisableChallenges`, `DisableTutorial`).
 - **F5** (`ViewKey`) switches between first and third person, as far as the server's camera setting allows.
+- The icons of map points and cures come from the player's game in parts (orp-ui's `orp-icons.js`): an icon too big
+  for one answer is left out and the others still show. A map point without an icon is a dot in its own colour (Day8
+  gives colours from 0 to 1; they were drawn nearly black).
 - Settings: `ShowVitals`, `ShowCompass`, `ShowMoney`, `ShowTemperature`, `ClockFormat` (24 or 12),
   `TemperatureUnit` ('C' or 'F').
 
@@ -39,7 +48,16 @@ Roleplay chat, on the server:
 - **`/me <action>`** describes what your character does, and **`/do <description>`** describes the scene. Both are
   seen within `ActionRange`.
 - **`/ooc <message>`** is out of character, to everyone, under the player's own name (`Ooc`).
-- Colour codes that players type are removed. The colours of each kind of line are in `Colors`.
+- The chat's markup that players type is removed: colour codes (6 and 8 digits, also hidden inside each other) and
+  styles (`[b]`, `[i]`, `[u]`, `[s]`, `[sub]`, `[sup]`, `[url]`), so nobody can dress a line up as a server message.
+  Ordinary brackets stay. The colours of each kind of line are in `Colors`.
+  Tests: `luajit resources/[orp]/orp-chat/tests/stub_run.lua resources/[orp]/orp-chat`.
+
+## orp-scoreboard
+**F9** (`Key`) or **I** (`PlayersKey`) shows who is in town: how many players, the police, EMS and mechanics on duty,
+and everyone with their character name and job (at most `MaxListRows`). The same keys or **Esc** close it again. The
+board takes the keyboard only once the server answered, so a board that does not come up never holds the keyboard.
+Tests: `luajit resources/[orp]/orp-scoreboard/tests/stub_run.lua resources/[orp]/orp-scoreboard`.
 
 ## orp-target: look at something, or press E, and pick from a menu
 - **Left Alt** (`Key`) while looking at a player, a vehicle or a block opens a menu of what you can do with it. On a
@@ -48,8 +66,9 @@ Roleplay chat, on the server:
   only shows when its job and duty match and its command exists for you.
 - **E points** of the bank and ATMs, the job centre, shops, the vehicle dealer, garages, the impound lot, properties,
   job lockers and the EMS supplies open the same menu: click an option (or press 1-9, or arrows and Enter), fill in an
-  amount where asked, and confirm big steps with a second click. Esc goes back or closes. Shops show the game's own item
-  names and icons. The chat commands keep working.
+  amount where asked, and confirm big steps with a second click. Esc goes back or closes; Left Alt (`Key`) closes the
+  menu too. Shops show the game's own item names and icons (asked in parts, so one icon too big for an answer is left
+  out and the rest still show). The chat commands keep working.
 - A menu option runs the same chat command a player could type, so every check (money, job, distance) stays on the
   server.
 
@@ -87,3 +106,19 @@ exports['orp-target']:AddGlobalBlockOption({
 `canInteract(hit)`; it runs in the resource that added the option, and an error hides the option. Options with functions
 are not kept over an ensure of orp-target: add them again on `onClientResourceStart` for `'orp-target'`. d8-sit adds
 Sit, Lie down and Stand up this way when orp-target runs.
+
+## orp-ui: item icons in parts (`orp-icons.js`)
+Pages show the game's own item icons through Day8's built-in `__day8_icons`. One answer has to stay under 128 KB, and
+some content packs ship item icons of 140 KB and more: one such icon made Day8 replace the whole answer with an error
+("a NUI callback answer is 182 KB ... send it in parts"), and every icon of that request stayed blank. Every ORP page
+that shows icons asks through `orp-icons.js` (a copy next to the page, the same as orp-ui's):
+
+```js
+// <script src="orp-icons.js"></script> before the page's own script
+ORPIcons.request(post, ['gunPistol', 'foodCanChili'], (icons) => { Object.assign(myIcons, icons); repaint(); });
+```
+
+It asks at most 100 names per question (Day8 reads 200), follows `more`, and asks a failed batch again one icon at a
+time, so only the icon that is too big stays missing (`null`). `post(name, data)` is the page's own helper; leave it
+out to post to the page's resource. Test: `node resources/[orp]/orp-ui/tests/icons_test.js resources/[orp]/orp-ui`
+(it also checks that no ORP page asks `__day8_icons` itself and that every copy is the same).

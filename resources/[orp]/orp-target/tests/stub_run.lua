@@ -126,5 +126,19 @@ do -- kept over an ensure of orp-target: only plain options (an id and events); 
     check(labels and #labels == 1 and labels[1] == 'Look closer', 'the plain option on every block comes back after an ensure')
 end
 
+do -- the menu closes on the key that opens it (the page has the keyboard), and asks for icons in parts
+    local W = newGame()
+    W.exports.AddBlockTarget('officeChair01Black', { id = 'orp-test:sit2', label = 'Sit', event = 'orp-test:sit' })
+    local labels, msg = W.press(chair)
+    check(labels and msg.key == 'LMENU', 'the open message names the key (Config.Key)')
+    local fh = assert(io.open(dir .. '/ui/index.html', 'r'))
+    local page = fh:read('*a')
+    fh:close()
+    check(page:find('closeKey = keyName(d.key)', 1, true) ~= nil and page:find("=== closeKey) { e.preventDefault(); post('close')", 1, true) ~= nil,
+        'the page closes on that key')
+    check(page:find('ORPIcons.request', 1, true) ~= nil and page:find('__day8_icons', 1, true) == nil and page:find('orp-icons.js', 1, true) ~= nil,
+        'icons come in parts through orp-icons.js')
+end
+
 print(('%d passed, %d failed'):format(passes, failures))
 os.exit(failures == 0 and 0 or 1)

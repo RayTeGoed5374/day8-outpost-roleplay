@@ -3,6 +3,11 @@
   const $ = (id) => document.getElementById(id);
   const root = $('root');
   let state = null;
+  // The panel's own key (Config.Key) as the page sees it: while the panel has the keyboard the game does not see the key,
+  // so the page closes on it too.
+  const KEYNAMES = { lmenu: 'alt', rmenu: 'alt', lcontrol: 'control', rcontrol: 'control', lshift: 'shift', rshift: 'shift', return: 'enter', back: 'backspace', space: ' ', capital: 'capslock' };
+  const keyName = (k) => { k = String(k || '').toLowerCase(); return KEYNAMES[k] || k; };
+  let closeKey = '';
 
   const post = (name, data) => fetch(`https://${resource}/${name}`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data || {}),
@@ -126,6 +131,7 @@
 
   function show(data) {
     state = data;
+    closeKey = keyName(data.closeKey);
     root.hidden = false;
     render();
   }
@@ -142,7 +148,12 @@
     if (d.action === 'show') show(d);
     else if (d.action === 'close') { root.hidden = true; state = null; }
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !root.hidden) close(); });
+  document.addEventListener('keydown', (e) => {
+    if (root.hidden) return;
+    const a = document.activeElement;
+    const typing = !!a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'checkbox'));
+    if (e.key === 'Escape' || (closeKey && !typing && !e.repeat && String(e.key || '').toLowerCase() === closeKey)) { e.preventDefault(); close(); }
+  });
   $('close').onclick = close;
   $('name').onchange = () => act('rename', { name: $('name').value });
   $('wires').onchange = () => act('wires', { hidden: $('wires').checked });

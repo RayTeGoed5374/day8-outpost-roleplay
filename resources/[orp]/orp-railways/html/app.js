@@ -459,8 +459,21 @@
   $('refreshBtn').addEventListener('click', () => act('refresh', { tab: currentTab }));
   $('closeBtn').addEventListener('click', () => post('close'));
 
+  // The panel's own keys (PanelKey, DispatchKey) as the page sees them: while the page has the keyboard the game does
+  // not see them, so the page closes on them too.
+  const KEYNAMES = { lmenu: 'alt', rmenu: 'alt', lcontrol: 'control', rcontrol: 'control', lshift: 'shift', rshift: 'shift', return: 'enter', back: 'backspace', space: ' ', capital: 'capslock' };
+  const keyName = (k) => { k = String(k || '').toLowerCase(); return KEYNAMES[k] || k; };
+  let closeKeys = [];
+
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !root.hidden) post('close');
+    if (root.hidden) return;
+    const a = document.activeElement;
+    const typing = !!a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'checkbox'));
+    const k = String(e.key || '').toLowerCase();
+    if (e.key === 'Escape' || (!typing && !e.repeat && k && closeKeys.includes(k))) {
+      e.preventDefault();
+      post('close');
+    }
   });
 
   window.addEventListener('message', (e) => {
@@ -472,6 +485,7 @@
     }
     if (msg.action === 'show') {
       state = msg;
+      closeKeys = (Array.isArray(msg.keys) ? msg.keys : Object.values(msg.keys || {})).map(keyName).filter(Boolean);
       const desired = msg.tab || currentTab;
       root.hidden = false;
       setTab(desired);

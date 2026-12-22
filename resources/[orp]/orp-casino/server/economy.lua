@@ -39,6 +39,14 @@ function Casino.core()
     return ok and c or nil
 end
 
+-- NaN passes every range check (each comparison with it is false) and a client can send it, also as the text 'nan',
+-- so amounts from players and other resources become whole numbers here first
+function Casino.whole(v)
+    local n = tonumber(v)
+    if not n or n ~= n or n == math.huge or n == -math.huge then return nil end
+    return math.floor(n)
+end
+
 function Casino.charId(player)
     if type(player) == 'string' then
         return (player:match('^%d+$') or player:match('^%d+#%d+$')) and player or nil
@@ -122,8 +130,7 @@ end
 function Casino.getChips(player)
     local id = Casino.charId(player)
     if not id then return 0 end
-    local raw = GetResourceKvp(Casino.kvpChipsKey(id))
-    local n = math.floor(tonumber(raw) or 0)
+    local n = Casino.whole(GetResourceKvp(Casino.kvpChipsKey(id))) or 0
     if n < 0 then n = 0 end
     return n
 end
@@ -131,14 +138,15 @@ end
 function Casino.setChips(player, amount)
     local id = Casino.charId(player)
     if not id then return false, 'unknown character' end
-    local n = math.floor(tonumber(amount) or 0)
+    local n = Casino.whole(amount)
+    if not n then return false, 'invalid amount' end
     if n < 0 then n = 0 end
     SetResourceKvp(Casino.kvpChipsKey(id), n)
     return true, n
 end
 
 function Casino.addChips(player, amount, reason)
-    local n = math.floor(tonumber(amount) or 0)
+    local n = Casino.whole(amount) or 0
     if n <= 0 then return false, 'invalid amount' end
     local cur = Casino.getChips(player)
     local ok, total = Casino.setChips(player, cur + n)
@@ -150,7 +158,7 @@ function Casino.addChips(player, amount, reason)
 end
 
 function Casino.removeChips(player, amount, reason)
-    local n = math.floor(tonumber(amount) or 0)
+    local n = Casino.whole(amount) or 0
     if n <= 0 then return false, 'invalid amount' end
     local cur = Casino.getChips(player)
     if cur < n then return false, 'not enough chips' end
@@ -189,13 +197,15 @@ function Casino.recordTurnover(betAmount)
 end
 
 function Casino.buyChips(source, amount, account)
-    local n = math.floor(tonumber(amount) or 0)
+    local n = Casino.whole(amount) or 0
     local maxBuy = (Config.Limits and Config.Limits.MaxBuyChips) or 250000
     if n <= 0 or n > maxBuy then
         return false, ('Enter between 1 and %d chips.'):format(maxBuy)
     end
     local acct = (account == 'bank') and 'bank' or 'cash'
-    local cost = math.floor(n * Casino.chipRate())
+    -- rounded up here and down on a cash-out: with a chip rate like 2.5, single chips bought for 2 and cashed out
+    -- together for 2.5 each would make money
+    local cost = math.ceil(n * Casino.chipRate() - 1e-9)
     if cost <= 0 then return false, 'invalid amount' end
 
     local c = Casino.core()
@@ -221,7 +231,7 @@ function Casino.buyChips(source, amount, account)
 end
 
 function Casino.cashoutChips(source, amount, account)
-    local n = math.floor(tonumber(amount) or 0)
+    local n = Casino.whole(amount) or 0
     local maxOut = (Config.Limits and Config.Limits.MaxCashoutChips) or 250000
     if n <= 0 or n > maxOut then
         return false, ('Enter between 1 and %d chips.'):format(maxOut)
@@ -235,7 +245,7 @@ function Casino.cashoutChips(source, amount, account)
     local c = Casino.core()
     if not c then return false, 'orp-core unavailable' end
 
-    local gross = math.floor(n * Casino.chipRate())
+    local gross = math.floor(n * Casino.chipRate() + 1e-9)
     local feePct = math.max(0, math.min(25, tonumber(Config.Limits and Config.Limits.CashoutFeePercent) or 0))
     local fee = math.floor(gross * feePct / 100)
     local payout = math.max(0, gross - fee)
@@ -269,7 +279,7 @@ function Casino.jackpotSeed()
 end
 
 function Casino.loadState()
-    local jp = tonumber(GetResourceKvp('orp_casino:jackpot'))
+    local jp = Casino.whole(GetResourceKvp('orp_casino:jackpot'))
     if not jp or jp < Casino.jackpotSeed() then
         jp = Casino.jackpotSeed()
         SetResourceKvp('orp_casino:jackpot', jp)
@@ -293,7 +303,7 @@ function Casino.getJackpot()
 end
 
 function Casino.addJackpot(amount)
-    local n = math.floor(tonumber(amount) or 0)
+    local n = Casino.whole(amount) or 0
     if n <= 0 then return Casino.jackpot end
     local cap = math.floor(tonumber(Config.Games and Config.Games.Slots and Config.Games.Slots.MaxJackpot) or 1000000)
     Casino.jackpot = math.min(cap, Casino.jackpot + n)
@@ -373,10 +383,10 @@ function Casino.recordBigWin(source, game, payout, bet, label, isJackpot)
 end
 
 function Casino.validateBet(bet, minBet, maxBet)
-    local n = math.floor(tonumber(bet) or 0)
+    local n = Casino.whole(bet)
     local lo = math.max(1, math.floor(tonumber(minBet) or (Config.Limits and Config.Limits.MinBet) or 10))
     local hi = math.max(lo, math.floor(tonumber(maxBet) or (Config.Limits and Config.Limits.MaxBet) or 5000))
-    if n < lo or n > hi then
+    if not n or n < lo or n > hi then
         return nil, ('Bet must be between %d and %d chips.'):format(lo, hi)
     end
     return n
@@ -397,9 +407,13 @@ function Casino.isAtCasino(source)
     return (dx * dx + dz * dz) <= ((r + 5) * (r + 5))
 end
 
+-- A new character in the same slot gets the same id: nothing of the old one may come back to it
 AddEventHandler('orp:characterDeleted', function(id)
     if id then
         SetResourceKvp(Casino.kvpChipsKey(id), 0)
+        for _, g in pairs(Casino.games) do
+            if g.cleanup then g.cleanup(id, true) end
+        end
     end
 end)
 

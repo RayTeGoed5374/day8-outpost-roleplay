@@ -8,8 +8,9 @@ Config = {
     License = 'electrical_license',
     -- Currency prefix for chat and UI messages
     Currency = '$',
-    -- Default keybind to open the Electrician Tablet / Grid Monitor (RegisterKeyMapping)
-    PanelKey = 'F8',
+    -- Default key for the Electrician Tablet / Grid Monitor; players change it in the game's Controls settings (Day8
+    -- tab). Day8 cannot bind F1, F8 or Escape. nil: no key (/elecpanel still works).
+    PanelKey = 'F10',
     -- Show map and compass blips for the power plant, substations, workshop, and parts counter
     Blips = true,
     PlantBlipSprite = 'ui_game_symbol_electric_generator',
@@ -219,6 +220,8 @@ Config = {
         MaxOpen = 20,
         MaxPerCitizen = 3,
         DefaultFee = 350,
+        -- Highest fee a citizen can set on a work order (orp-billing sends invoices up to $15000)
+        MaxFee = 15000,
         Types = {
             install_panel = { label = 'Install Electrical Panel', suggestedFee = 450 },
             upgrade_breaker = { label = 'Upgrade Property Breaker Tier', suggestedFee = 750 },

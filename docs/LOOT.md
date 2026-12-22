@@ -63,7 +63,7 @@ The same shape is Day8's content API. orp-loot does not use it: no XML is made a
 |---|---|---|
 | `Mode` | `'day8'` | `'day8'` (orp-loot decides: safe zones, rules, else the game rolls), `'vanilla'` (the game rolls everything, ORP's containers too), `'off'` (no loot) |
 | `System` | `true` | register ORP's own containers and point the game's blocks at them; `false`: the game's own containers |
-| `Categories` | `{}` | how much loot per category (`{ valuables = 0.5 }`), `false` = always empty |
+| `Categories` | `{}` | how much loot per category (`{ valuables = 0.5 }`), `false` = always empty; with `System = false` (or without the direct layer) for the game's lists of that category |
 | `Towns`, `TownAbundance`, `WildAbundance`, `TownBlocked` | `{}`, `1`, `1`, `{}` | zones where the city is; the amount of loot inside and outside them; items or groups that never drop in a town |
 | `Unknown` | `'game'` | loot lists orp-loot does not know: `'game'` or `'empty'` |
 | `UseGameSettings` | `true` | start from the server's own loot options (abundance, abundance per kind, max tier, treasure map chance) |
@@ -72,11 +72,11 @@ The same shape is Day8's content API. orp-loot does not use it: no XML is made a
 | `MaxQuality` | `6` | highest quality loot can have |
 | `LootStage` | `Scale 1, Bonus 0, Min 1, Max 10000` | the loot stage used: the game's loot stage times Scale plus Bonus |
 | `RespawnHours` | the game's | hours after a container was looted until it fills again; 0 = never |
-| `RespawnOnlyWhenEmpty`, `RespawnBlockedByPlayers` | `true` | the game's refill rules |
-| `Items` | `{}` | per item, everywhere: `false` (never), `{ probScale = 0.5 }`, `{ countScale = 2 }`, `{ count = { 5, 30 }, prob = 0.2 }`, `{ quality = { 1, 3 } }` |
+| `RespawnOnlyWhenEmpty`, `RespawnBlockedByPlayers` | `true` | the game's refill rules; set to `false` they also work with `RespawnHours = nil` (then after the game's `loot_respawn_days`) |
+| `Items` | `{}` | per item, everywhere (job caches too): `false` (never), `{ probScale = 0.5 }`, `{ countScale = 2 }`, `{ count = { 5, 30 }, prob = 0.2 }`, `{ quality = { 1, 3 } }` |
 | `Groups` | `{}` | per group: `false`, `{ count = ..., add = { entries }, remove = { names }, items = { ... } }` |
-| `Containers` | `{}` | per container (ORP's name, or the game's list name it covers): the same as groups, plus `respawnHours`, `abundance`, `use = 'otherContainer'`, `bonus = { entries tried once each }`, or `false` (always empty) |
-| `Zones` | `{}` | named places: `{ center = { x, y, z }, radius = 60 }` or `{ min = {...}, max = {...} }` |
+| `Containers` | `{}` | per container (the game's list name, e.g. `gunSafe`, or ORP's, `orpValuablesGunSafe`): the same as groups, plus `respawnHours`, `abundance`, `use = 'otherContainer'`, `bonus = { entries tried once each }`, or `false` (always empty) |
+| `Zones` | `{}` | named places: `{ center = { x = ..., y = ..., z = ... }, radius = 60 }` or `{ min = { x = ..., ... }, max = { ... } }`; `{ x, y, z }` lists work too |
 | `SafeZones` | `{}` | zones where containers stay empty (spawn, towns, the police station) |
 | `Rules` | `{}` | conditions (`biome`, `zone`, `poi`, `poiTier`, `hours`, `kind`, `containers` (ORP or game list names), `job`, `onDuty`) with changes (`abundance`, `lootStageScale`, `lootStageBonus`, `empty`, `chance`, `remove`, `add`) |
 | `Sandbox`, `Events` | | values some loot entries look at (harvest output options, the christmas event) |
@@ -84,6 +84,8 @@ The same shape is Day8's content API. orp-loot does not use it: no XML is made a
 Examples are in `config.default.lua`. A few notes:
 - `add` in a group or container puts entries in the list the game picks from (as in `loot.xml`). For something extra on top, use `bonus` (containers) or a rule's `add`: those entries are tried once each, after the container's own loot.
 - Entries that need a perk, a quest or a book perk do not drop: ORP has no perks (skills are off), as in a game where nobody has them.
+- A name in `Groups` or `Containers` that is no loot group or container is reported in the server console at start (it would change nothing).
+- Game lists that share one ORP container share its settings: `charcoalGrill` and `gasGrill`, `trashShelves` and `junk`, `mailbox` and `PObox`. `Containers = { junk = false }` empties the trash shelves too.
 
 ## For other resources
 | Export | What |
@@ -91,23 +93,27 @@ Examples are in `config.default.lua`. A few notes:
 | `Roll(container, lootStage, { slots, abundance })` | a roll of a container's loot: `{ { name, count, quality, mods, durability }, ... }` (to fill a crate with `FillLootContainer`, or give a job reward) |
 | `RollGroup(group, lootStage)` | a roll of one group |
 | `RollFor(container, player)` | what orp-loot would put in a container for that player (all settings and rules; the game's roll where the game would roll) |
-| `RollCache(name, lootStage, source)` | a roll of a job cache (`orpCachePolice`, ...), with the game's code |
+| `RollCache(name, lootStage, source)` | a roll of a job cache (`orpCachePolice`, ...): the game's code, or the Lua roller when a setting changes the roll (`Items`, `Groups`, `Containers`, `Abundance`, `MaxQuality`, ...), as for containers; in `vanilla` mode always the game's |
 | `GetSystem()` | ORP's categories, containers (with their category and game lists), job caches, and whether they are registered |
 | `GetContainer(name)`, `GetGroup(name)` | the data |
-| `SetOverride(kind, name, value)` | change `Items`, `Groups` or `Containers` while the server runs (e.g. an event doubles the ammo) |
-| `AddRule(rule)` / `RemoveRule(id)` | a rule as in `Rules`, while the server runs |
-| `OnBeforeRoll(fn, resource)` / `OnAfterRoll(fn, resource)` / `RemoveHook(id)` | `fn(ctx)` before a roll: return false (empty), a list of items (use these), or nil; `fn(ctx, items)` after: return a new list or nil. `ctx` has the container, loot stage, place and player |
+| `SetOverride(kind, name, value)` | change `Items`, `Groups` or `Containers` while the server runs (e.g. an event doubles the ammo); `value` nil takes it back, with the refill rule it set |
+| `AddRule(rule, resource)` / `RemoveRule(id)` | a rule as in `Rules`, while the server runs; with `resource` (`GetCurrentResourceName()`) it goes when that resource stops, so a restart of it does not add it twice |
+| `OnBeforeRoll(fn, resource)` / `OnAfterRoll(fn, resource)` / `RemoveHook(id)` | `fn(ctx)` before a roll: return false (empty), a list of items (use these), or nil (the first answer counts); `fn(ctx, items)` after: return a new list or nil, each after hook gets the list the one before returned. A hook goes when its resource stops. `ctx` has the container (`lootList`: ORP's container, `gameLists`: the game's lists it covers), loot stage, place and player |
 | `Stats()` | rolls, stacks, empty containers, safe zone hits |
 
 ```lua
 exports['orp-loot']:OnAfterRoll(function(ctx, items)
-    if ctx.lootList == 'cntCashRegister' then
+    if ctx.lootList == 'orpShopsCashRegister' then   -- ORP's container for the game's cashRegister
         items[#items + 1] = { name = 'casinoCoin', count = 25 }
         return items
     end
 end, GetCurrentResourceName())
 ```
+Hooks, rules and overrides live in orp-loot while it runs: after `ensure orp-loot` they are gone, so a resource that adds them does that again on `onResourceStart` for `orp-loot`. Ids are never handed out twice, also over a restart, so an old id never removes another resource's hook or rule. An override stays until it is set to nil (do that on your resource's `onResourceStop`).
+
 Day8's loot events (`lootContainerOpened`, `lootContainerFilled`, `lootContainerEmptied`) work next to it, for jobs and alarms.
 
 ## Admin
-`/loot` shows the statistics (rolls in Lua, rolls left to the game, ORP's containers); `/loot roll <container> [loot stage]` shows a roll (ace `orp.admin`). `day8 loot` in the server console lists every direct-layer change and any that no longer applies.
+`/loot` shows the statistics (rolls in Lua, rolls left to the game, ORP's containers); `/loot roll <container> [loot stage]` shows a roll, a long one over several chat lines (ace `orp.admin`). `day8 loot` in the server console lists every direct-layer change and any that no longer applies.
+
+Tests: `luajit resources/[orp]/orp-loot/tests/stub_run.lua resources/[orp]/orp-loot`.

@@ -22,6 +22,13 @@ Every revive counts, not only a medic's: after staff heal somebody (orp-admin) o
 whether that player is really still down, and a player who bleeds out is told so.
 Results (revived, the hospital bill, supplies) show as notifications.
 
+**The cause, on screen.** The downed screen's first line names what took the player down, and the death itself is
+named in a notification and a chat line ("You died: a zombie."), because the game's own death screen cannot show it.
+The medics' call and the logs carry the same cause. It is the killer when there is one (another player, a zombie, an
+animal); otherwise the last hit Day8 reported (a fall, fire, drowning ...), where orp-health names its own conditions
+(Bleeding, Infection (stage 4)); otherwise the first game buff from `DeathCauseBuffs` the player has (Starving,
+Dehydrated ...). A bleed-out is told as such once; a `/giveup` needs no notice.
+
 ## For medics
 | Command | Where | What |
 |---|---|---|

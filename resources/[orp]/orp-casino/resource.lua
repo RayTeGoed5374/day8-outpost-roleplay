@@ -1,5 +1,5 @@
 name 'orp-casino'
-version '0.2.2'
+version '0.2.4'
 author 'Steel Hull Studio'
 description 'Server-authoritative multiplayer casino with chips economy, cashier, progressive jackpot and six games'
 game_version '3.5'

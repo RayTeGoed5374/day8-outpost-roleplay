@@ -99,17 +99,54 @@
   function tick() {
     for (const el of document.querySelectorAll('main.orp-panel, .orp-rig')) {
       if (el.classList.contains('orp-rig-off')) continue;
-      if (!rigs.has(el)) rigs.set(el, build(el));
+      if (!rigs.has(el)) { rigs.set(el, build(el)); sizes.observe(el); }
     }
     for (const [el, r] of rigs) {
-      if (!el.isConnected) { r.layer.remove(); rigs.delete(el); continue; }
+      if (!el.isConnected) { sizes.unobserve(el); r.layer.remove(); rigs.delete(el); continue; }
       const rect = el.getBoundingClientRect();
       const show = visible(el) && rect.width > 200 && rect.height > 160;
       r.layer.style.display = show ? 'block' : 'none';
       if (show) place(r, rect);
     }
-    requestAnimationFrame(tick);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(tick));
-  else requestAnimationFrame(tick);
+
+  // No loop per frame: the layers are placed again only when something can have moved a window - a change in the
+  // page (an element added or removed, a class or style changed), a resize, a scroll, or a CSS transition or
+  // animation (followed frame by frame while it runs). With nothing changing, the page does no work and paints nothing.
+  let queued = false, until = 0, moving = 0, quietSince = 0;
+  function frame(now) {
+    queued = false;
+    tick();
+    if (moving > 0 && now - quietSince > 3000) moving = 0;   // a transition that never reported its end
+    if (moving > 0 || now < until) { queued = true; requestAnimationFrame(frame); }
+  }
+  function wake(ms) {
+    until = Math.max(until, performance.now() + (ms || 0));
+    if (!queued) { queued = true; requestAnimationFrame(frame); }
+  }
+  const ours = (n) => n.nodeType === 1 && (n.classList.contains('orp-wear') || n.closest && n.closest('.orp-wear'));
+  const changes = new MutationObserver((list) => {
+    for (const m of list) {
+      if (ours(m.target)) continue;
+      if (m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every(ours)) continue;
+      wake(50);   // the next frames, while the layout settles
+      return;
+    }
+  });
+  const sizes = new ResizeObserver(() => wake());
+  const motion = (e) => { if (ours(e.target)) return; moving++; quietSince = performance.now(); wake(); };
+  const rest = (e) => { if (ours(e.target)) return; if (moving > 0) moving--; quietSince = performance.now(); wake(50); };
+  function start() {
+    changes.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'open'] });
+    window.addEventListener('resize', () => wake(50));
+    document.addEventListener('scroll', () => wake(), true);
+    document.addEventListener('transitionrun', motion, true);
+    document.addEventListener('transitionend', rest, true);
+    document.addEventListener('transitioncancel', rest, true);
+    document.addEventListener('animationstart', (e) => { if (!ours(e.target)) wake(1500); }, true);
+    document.addEventListener('animationend', (e) => { if (!ours(e.target)) wake(50); }, true);
+    wake(50);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();

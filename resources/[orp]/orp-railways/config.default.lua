@@ -25,10 +25,11 @@ Config = {
     DepotBlipSprite = 'ui_game_symbol_wrench',
     StationBlipSprite = 'ui_game_symbol_map_bed',
 
-    -- Targetable blocks registered with orp-target (Left Alt) if present.
+    -- Targetable blocks registered with orp-target (Left Alt) if present: the game's block names (blocks.xml) and
+    -- d8-rails' station post.
     TargetBlocks = {
-        StationBoard = { 'd8railStationPost', 'signShopOpen', 'bulletinBoard' },
-        FuelPump = { 'cntGasPump', 'cntGasPumpEmpty', 'gasPump' },
+        StationBoard = { 'd8railStationPost', 'signShopOpen', 'signBulletinBoard01', 'signBulletinBoard02' },
+        FuelPump = { 'cntGasPumpFull', 'cntGasPumpEmpty' },
     },
 
     -- Licences required for driving, freight contracts, and dispatching.

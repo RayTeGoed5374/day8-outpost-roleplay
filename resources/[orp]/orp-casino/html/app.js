@@ -121,7 +121,23 @@
     body: JSON.stringify(data || {}),
   }).catch(() => {});
 
-  const sendGame = (game, subAction, data) => post('gameAction', { game, subAction, data: data || {} });
+  // one request per game (and one at the cashier) until its answer is back: a double click must not hit, pick or buy
+  // twice; an answer that never comes frees it after 5 seconds
+  const pending = {};
+  const busy = (key) => {
+    if (pending[key]) return true;
+    pending[key] = setTimeout(() => { pending[key] = null; }, 5000);
+    return false;
+  };
+  const done = (key) => {
+    if (pending[key]) clearTimeout(pending[key]);
+    pending[key] = null;
+  };
+  const sendGame = (game, subAction, data) => {
+    if (busy(game)) return false;
+    post('gameAction', { game, subAction, data: data || {} });
+    return true;
+  };
   const arr = (v) => (Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []));
   const numFmt = (n) => Math.floor(Number(n) || 0).toLocaleString('en-US');
   const moneyFmt = (n) => `${(state && state.currency) || '$'}${numFmt(n)}`;
@@ -530,11 +546,11 @@
         text: roulSpinning ? 'Spinning...' : 'Spin Wheel',
         disabled: roulSpinning || roulBets.length === 0,
         onclick: () => {
+          if (!sendGame('roulette', 'spin', { bets: roulBets })) return;
           roulSpinning = true;
           roulLastBets = roulBets.map((b) => ({ ...b }));
           Sfx.spin();
           renderStage();
-          sendGame('roulette', 'spin', { bets: roulBets });
         },
       }),
     ]);
@@ -595,10 +611,10 @@
         text: slotsSpinning ? 'Spinning...' : (hasFree ? `Free Spin (${g.freeSpins})` : 'Spin'),
         disabled: slotsSpinning,
         onclick: () => {
+          if (!sendGame('slots', 'spin', { bet: slotsBet })) return;
           slotsSpinning = true;
           Sfx.spin();
           renderStage();
-          sendGame('slots', 'spin', { bet: slotsBet });
         },
       }),
     ]));
@@ -834,10 +850,10 @@
         text: crapsRolling ? 'Rolling...' : 'Roll Dice',
         disabled: crapsRolling || (g.totalBet || 0) <= 0,
         onclick: () => {
+          if (!sendGame('craps', 'roll')) return;
           crapsRolling = true;
           Sfx.spin();
           renderStage();
-          sendGame('craps', 'roll');
         },
       }),
     ]));
@@ -980,6 +996,7 @@
 
   function handleResult(msg) {
     if (!state) return;
+    done(msg.kind === 'cashier' ? 'cashier' : msg.game);
     if (msg.balances) state.balances = msg.balances;
     if (typeof msg.jackpot === 'number') state.jackpot = msg.jackpot;
     if (msg.recentWins) state.recentWins = msg.recentWins;
@@ -1150,6 +1167,7 @@
       $('cashierError').textContent = 'Enter a positive chip amount.';
       return;
     }
+    if (busy('cashier')) return;
     post('cashier', { mode: cashierMode, amount: amt, account: cashierAcct });
   });
 
@@ -1174,6 +1192,10 @@
       closeCashier();
     } else if (d.action === 'result') {
       handleResult(d);
+    } else if (d.action === 'roulette' && state) {
+      // another player at the table spun: the new number shows at once (not while our own wheel still turns)
+      if (state.games && state.games.roulette) state.games.roulette.history = arr(d.history);
+      if (currentTab === 'roulette' && !roulSpinning) renderStage();
     } else if (d.action === 'jackpot' && state) {
       if (typeof d.jackpot === 'number') state.jackpot = d.jackpot;
       if (d.recentWins) state.recentWins = d.recentWins;

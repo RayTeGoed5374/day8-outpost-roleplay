@@ -4,8 +4,10 @@ local function cfg()
     return (Config.Games and Config.Games.Craps) or {}
 end
 
+-- Bets belong to the character who placed them: they wait for them when they leave or switch character
 local function getSession(source)
-    local s = sessions[source]
+    local key = Casino.charId(source) or source
+    local s = sessions[key]
     if not s then
         s = {
             point = nil,
@@ -21,7 +23,7 @@ local function getSession(source)
             lastPayout = 0,
             message = 'Place a Pass, Don\'t Pass, or Field bet and Roll.',
         }
-        sessions[source] = s
+        sessions[key] = s
     end
     return s
 end
@@ -97,7 +99,6 @@ Casino.games.craps = {
 
             local okRem = Casino.removeChips(source, amt, 'craps bet')
             if not okRem then return false, 'Not enough chips.', snapshot(sess) end
-            Casino.recordTurnover(amt)
 
             sess.bets[kind] = (sess.bets[kind] or 0) + amt
             sess.message = ('Placed %d chips on %s.'):format(amt, kind)
@@ -154,6 +155,21 @@ Casino.games.craps = {
                 end
             end
 
+            -- a come point stays up after the shooter's point is made, so it is decided on come-out rolls too
+            if sum == 7 then
+                for _, amt in pairs(sess.comePoints) do
+                    stakedResolved = stakedResolved + amt
+                end
+                if next(sess.comePoints) then notes[#notes + 1] = 'Come points lost' end
+                sess.comePoints = {}
+            elseif sess.comePoints[sum] then
+                local amt = sess.comePoints[sum]
+                sess.comePoints[sum] = nil
+                stakedResolved = stakedResolved + amt
+                payout = payout + amt * 2
+                notes[#notes + 1] = ('Come %d hits (+%d)'):format(sum, amt * 2)
+            end
+
             if sess.point == nil then
                 if sum == 7 or sum == 11 then
                     if sess.bets.pass > 0 then
@@ -194,10 +210,6 @@ Casino.games.craps = {
                 end
             else
                 if sum == 7 then
-                    for _, amt in pairs(sess.comePoints) do
-                        stakedResolved = stakedResolved + amt
-                    end
-                    sess.comePoints = {}
                     if sess.bets.come > 0 then
                         local cb = sess.bets.come
                         sess.bets.come = 0
@@ -219,13 +231,6 @@ Casino.games.craps = {
                     end
                     sess.point = nil
                 else
-                    if sess.comePoints[sum] then
-                        local amt = sess.comePoints[sum]
-                        sess.comePoints[sum] = nil
-                        stakedResolved = stakedResolved + amt
-                        payout = payout + amt * 2
-                        notes[#notes + 1] = ('Come %d hits (+%d)'):format(sum, amt * 2)
-                    end
                     if sess.bets.come > 0 then
                         local cb = sess.bets.come
                         sess.bets.come = 0
@@ -259,6 +264,8 @@ Casino.games.craps = {
                 end
             end
 
+            -- the house cut counts once a bet is decided: a bet taken back down with Clear was never wagered
+            Casino.recordTurnover(stakedResolved)
             if payout > 0 then
                 Casino.addChips(source, payout, 'craps win')
                 if payout > stakedResolved then
@@ -275,12 +282,17 @@ Casino.games.craps = {
         return false, 'Unknown craps action.', snapshot(sess)
     end,
 
-    cleanup = function(source)
-        sessions[source] = nil
+    cleanup = function(id, all)
+        local sess = sessions[id]
+        if sess and (all or totalActiveBet(sess) <= 0) then sessions[id] = nil end
     end,
 
-    openStake = function(source)
-        local sess = sessions[source]
-        return sess and totalActiveBet(sess) or 0
+    openStakes = function()
+        local out = {}
+        for id, sess in pairs(sessions) do
+            local sum = totalActiveBet(sess)
+            if sum > 0 then out[id] = sum end
+        end
+        return out
     end,
 }
