@@ -353,6 +353,72 @@ function Railways.storeFleetTrain(source, fleetId)
     return true, ('Stored %s in %s.'):format(unit.label, depot and depot.label or unit.depotId) .. note
 end
 
+-- The own unit whose cars stand nearest to the player (the one they sit in counts as nearest).
+local function ownUnitHere(source)
+    local id, p = Railways.charId(source), GetPlayer(source)
+    if not id or not p or not p.position then return nil end
+    local best, bestD = nil, 20.0
+    for fid, here in pairs(Railways.fleetOnTrack()) do
+        local unit = Railways.fleet[fid]
+        if unit and unit.owner == id then
+            for _, c in ipairs(here.cars) do
+                local at = GetTrainCarPosition(c.train, c.index)
+                local d = at and Railways.dist3(p.position, at)
+                if d and d < bestD then best, bestD = unit, d end
+            end
+        end
+    end
+    return best
+end
+
+local function lentNames(unit)
+    local names = {}
+    for id, name in pairs(type(unit.lent) == 'table' and unit.lent or {}) do names[#names + 1] = type(name) == 'string' and name or id end
+    table.sort(names)
+    return names
+end
+
+-- Lets another character drive the own train the player stands at, until it is taken back. Kept while it is stored.
+function Railways.lendTrain(source, who)
+    local unit = ownUnitHere(source)
+    if not unit then return false, 'stand next to your own train' end
+    if who == '' then
+        local names = lentNames(unit)
+        return true, #names > 0 and ('%s is lent to: %s. /railunlend <player> ends it.'):format(unit.label, table.concat(names, ', '))
+            or ('%s is lent to nobody. /raillend <player> lets someone drive it.'):format(unit.label)
+    end
+    local want, hit, many = who:lower(), nil, false
+    for _, src in ipairs(GetPlayers() or {}) do
+        local id, p = Railways.charId(src), GetPlayer(src)
+        local names = { id and Railways.nameOf(id):lower() or '', p and p.name and p.name:lower() or '' }
+        if src == tonumber(who) or names[1] == want or names[2] == want then hit, many = src, false break end
+        if names[1]:find(want, 1, true) or names[2]:find(want, 1, true) then many = hit ~= nil hit = src end
+    end
+    if many then return false, 'more than one player has that in their name' end
+    local id = hit and Railways.charId(hit)
+    if not id then return false, 'no such player here now' end
+    if id == unit.owner then return false, 'it is yours already' end
+    unit.lent = type(unit.lent) == 'table' and unit.lent or {}
+    unit.lent[id] = Railways.nameOf(id)
+    Railways.markDirty('fleet')
+    Railways.notify(hit, ('%s lends you %s: you may drive it.'):format(Railways.nameOf(unit.owner), unit.label), 'success')
+    return true, ('%s may now drive %s.'):format(unit.lent[id], unit.label)
+end
+
+function Railways.unlendTrain(source, who)
+    local unit = ownUnitHere(source)
+    if not unit then return false, 'stand next to your own train' end
+    local want, ended = who:lower(), {}
+    for id, name in pairs(type(unit.lent) == 'table' and unit.lent or {}) do
+        if want == '' or tostring(name):lower():find(want, 1, true) then ended[#ended + 1] = id end
+    end
+    if #ended == 0 then return false, ('%s is not lent to them'):format(unit.label) end
+    for _, id in ipairs(ended) do unit.lent[id] = nil end
+    if next(unit.lent) == nil then unit.lent = nil end
+    Railways.markDirty('fleet')
+    return true, ('%s is no longer lent to %d player(s).'):format(unit.label, #ended)
+end
+
 function Railways.carHoldsItems(car)
     if car.type ~= 'minecart' then return false end
     local items = Railways.d8Call('GetCartStorage', car.train, car.index)

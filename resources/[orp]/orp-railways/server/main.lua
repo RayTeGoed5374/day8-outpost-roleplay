@@ -492,6 +492,33 @@ exports('CanDriveTrain', function(player)
     return false, (lic.label or 'Train driver licence') .. ' needed (buy at a rail depot' .. key .. ')'
 end)
 
+-- Asked by d8-rails (Config.OwnerCheck): may this player use a car that is not theirs? And whose it is, by the
+-- character's name. nil: d8-rails decides (the owner, the friends they share with, staff).
+exports('CanUseRailCar', function(player, car, action)
+    car = type(car) == 'table' and car or {}
+    local unit = type(car.meta) == 'table' and Railways.fleet[tonumber(car.meta.orpFleetId)] or nil
+    local name = unit and (Railways.nameOf(unit.owner) or unit.ownerName) or nil
+    local ace = rawget(_G, 'IsPlayerAceAllowed')
+    if ace and ace(player, 'command.railgrantlicence') then return true, name end
+    if action ~= 'drive' then return nil, name end
+    local id = Railways.charId(player)
+    if unit and id and (unit.owner == id or (type(unit.lent) == 'table' and unit.lent[id])) then return true, name end
+    if (Config.Driving or {}).RailwayStaffOnDuty ~= false and Railways.isOnDuty(player) then return true, name end
+    return nil, name
+end)
+
+RegisterCommand('raillend', function(source, args)
+    if source <= 0 then return end
+    local ok, msg = Railways.lendTrain(source, table.concat(type(args) == 'table' and args or {}, ' '))
+    Railways.notify(source, msg, ok and 'success' or 'error')
+end, false)
+
+RegisterCommand('railunlend', function(source, args)
+    if source <= 0 then return end
+    local ok, msg = Railways.unlendTrain(source, table.concat(type(args) == 'table' and args or {}, ' '))
+    Railways.notify(source, msg, ok and 'success' or 'error')
+end, false)
+
 exports('HasDriverLicense', function(player)
     local lic = Config.Licenses and Config.Licenses.Driver
     return lic ~= nil and Railways.hasLicense(player, lic.id)
