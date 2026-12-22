@@ -148,10 +148,12 @@ local function discountFor(id, s, item)
     return math.min(total, Config.MaxDiscount), parts
 end
 
+local function piecePrice(entry, n, d)
+    return math.max(1, math.floor(entry.price * priceFactor(n, entry.max) * (100 - d) / 100 + 0.5))
+end
+
 local function unitPrice(s, entry, n, id)
-    local base = entry.price * priceFactor(n, entry.max)
-    local d = id and discountFor(id, s, entry.item) or 0
-    return math.max(1, math.floor(base * (100 - d) / 100 + 0.5))
+    return piecePrice(entry, n, id and discountFor(id, s, entry.item) or 0)
 end
 
 local function quoteBuy(player, shopId, what, count)
@@ -168,8 +170,11 @@ local function quoteBuy(player, shopId, what, count)
     if need and not core:HasLicense(id, need) then return false, ('you need a %s licence (police)'):format(need) end
     local have = stock(shopId)[entry.item] or 0
     if have < n then return false, ('only %d in stock'):format(have) end
-    local unit = unitPrice(s, entry, have, id)
-    return true, { item = entry.item, count = n, unit = unit, total = unit * n, entry = entry }
+    -- piece by piece, as the shelf empties: one price for the whole lot would let a big buyer resell at a profit
+    local d = discountFor(id, s, entry.item)
+    local total = 0
+    for i = 0, n - 1 do total = total + piecePrice(entry, have - i, d) end
+    return true, { item = entry.item, count = n, unit = piecePrice(entry, have, d), total = total, entry = entry }
 end
 
 local function buy(player, shopId, what, count, account)
@@ -180,9 +185,7 @@ local function buy(player, shopId, what, count, account)
     local src = sourceOf(id)
     if not src then return false, 'the buyer must be online' end
     local acc = blackOnly(s) and 'black' or account
-    if acc ~= 'black' then
-        if acc ~= 'cash' and acc ~= 'bank' then acc = core:GetMoney(id, 'cash') >= q.total and 'cash' or 'bank' end
-    end
+    if not blackOnly(s) and acc ~= 'cash' and acc ~= 'bank' then acc = core:GetMoney(id, 'cash') >= q.total and 'cash' or 'bank' end
     local paid, err = core:RemoveMoney(id, acc, q.total, ('%s at %s'):format(q.item, shopId))
     if not paid then return false, ('not enough %s money (%s)'):format(acc, tostring(err)) end
     if not changeStock(shopId, q.item, -q.count, q.entry.max) then
@@ -216,26 +219,34 @@ local function quoteSell(player, shopId, item, count)
     local n = tonumber(count)
     if not n or n < 1 or n ~= math.floor(n) then return false, 'a whole number' end
     n = math.min(n, Config.MaxPerSale)
-    local unit
+    local unit, total
     if b.fixed then
         unit = b.price
         local st = GetPlayerData(id, 'buyerSales')
         local room = Config.BuyerDailyCap - ((st and st.day == today()) and st.total or 0)
         if room < unit then return false, 'you sold the most for today' end
         n = math.min(n, math.floor(room / unit))
+        total = unit * n
     else
         local have = stock(shopId)[item] or b.max
-        local space = b.max * Config.MaxStockFactor - have
+        local space = math.floor(b.max * Config.MaxStockFactor - have)
         if space < 1 then return false, 'the shop has enough of that' end
         n = math.min(n, space)
-        unit = math.floor(b.price * priceFactor(have, b.max) * Config.SellPercent / 100)
+        local function pays(k) return math.floor(b.price * priceFactor(k, b.max) * Config.SellPercent / 100) end
+        unit = pays(have)
         if unit < 1 then return false, 'worth nothing here' end
+        -- piece by piece as the shelf fills, and only the pieces still worth something
+        local sold = 0
+        total = 0
+        while sold < n and pays(have + sold) >= 1 do total, sold = total + pays(have + sold), sold + 1 end
+        n = sold
     end
-    return true, { item = item, count = n, unit = unit, total = unit * n, fixed = b.fixed == true }
+    return true, { item = item, count = n, unit = unit, total = total, fixed = b.fixed == true }
 end
 
 local function payoutSell(player, shopId, q)
     local id, s = charId(player), shops[shopId]
+    if not id or not s then return false, 'unknown player or shop' end
     if q.fixed then
         local allowed = false
         UpdatePlayerData(id, 'buyerSales', function(st)
@@ -247,9 +258,17 @@ local function payoutSell(player, shopId, q)
             return st
         end)
         if not allowed then return false, 'you sold the most for today' end
-        core:AddMoney(id, 'bank', q.total, ('sold %s x%d'):format(q.item, q.count))
+        local paid, err = core:AddMoney(id, 'bank', q.total, ('sold %s x%d'):format(q.item, q.count))
+        if not paid then
+            UpdatePlayerData(id, 'buyerSales', function(st)
+                if st and st.day == today() then st.total = math.max(0, st.total - q.total) end
+                return st
+            end)
+            return false, err
+        end
     else
-        core:AddMoney(id, 'cash', q.total, ('sold %s x%d'):format(q.item, q.count))
+        local paid, err = core:AddMoney(id, 'cash', q.total, ('sold %s x%d'):format(q.item, q.count))
+        if not paid then return false, err end
         local b = s.buysIndex[q.item]
         changeStock(shopId, q.item, q.count, b.max)
     end
@@ -459,15 +478,25 @@ RegisterCommand('sell', function(source, args)
     local item = args[1]
     if not item then return say(source, 'Usage: /sell <item> <count|all>') end
     if selling[source] then return notify(source, 'Sale already in progress.', 'error') end
+    -- the character that sells is paid, also when the game's answer comes after the player left
+    local id = charId(source)
     selling[source] = true
     local function finish() selling[source] = nil end
-    local function sellCount(count)
-        local ok, q = quoteSell(source, s.id, item, count)
-        if not ok then finish(); return notify(source, 'Not sold: ' .. tostring(q), 'error') end
-        TakeItem(source, item, q.count, function(taken, why)
-            if not taken then finish(); return notify(source, 'Not sold: ' .. tostring(why), 'error') end
-            local paid, perr = payoutSell(source, s.id, q)
+    -- TakeItem and GetItemCount raise a Lua error for an item the game does not know: the sale must not stay locked
+    local function ask(native, ...)
+        local ok, err = pcall(native, ...)
+        if not ok then
             finish()
+            notify(source, 'Not sold: ' .. tostring(err), 'error')
+        end
+    end
+    local function sellCount(count)
+        local ok, q = quoteSell(id, s.id, item, count)
+        if not ok then finish(); return notify(source, 'Not sold: ' .. tostring(q), 'error') end
+        ask(TakeItem, source, item, q.count, function(taken, why)
+            finish()
+            if not taken then return notify(source, 'Not sold: ' .. tostring(why), 'error') end
+            local paid, perr = payoutSell(id, s.id, q)
             if not paid then
                 GiveItem(source, item, q.count)
                 return notify(source, 'Not sold: ' .. tostring(perr), 'error')
@@ -477,7 +506,7 @@ RegisterCommand('sell', function(source, args)
     end
     if not args[2] or args[2] == 'all' then
         if not s.buysIndex[item] then finish(); return notify(source, 'Not bought here (/prices).', 'error') end
-        GetItemCount(source, item, function(c)
+        ask(GetItemCount, source, item, function(c)
             if not c or c < 1 then finish(); return notify(source, 'You carry none.', 'error') end
             sellCount(c)
         end)
