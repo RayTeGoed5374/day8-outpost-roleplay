@@ -60,6 +60,7 @@ Config = {
     -- true: only a container that was emptied fills again (the game's way)
     RespawnOnlyWhenEmpty = true,
     -- true: a player within 16 m holds the refill back (the game's way)
+    -- (These two also work with RespawnHours = nil: then after the game's loot_respawn_days.)
     RespawnBlockedByPlayers = true,
 
     -- Changes per item, in every container and group:
@@ -79,17 +80,21 @@ Config = {
     -- entry with force_prob = true is tried on its own, but only while a pick has found nothing yet
     Groups = {},
 
-    -- Changes per loot container (data/containers.lua), the same keys as Groups plus:
-    --   cntGunSafe = { respawnHours = 0 }        never refills
-    --   cntBirdnest = { abundance = 2 }          twice as much in bird nests
-    --   cntTrashBin = false                      always empty
-    --   cntMyCrate = { use = 'cntAmmoCrate' }    rolls another container's loot
-    --   cntBirdnest = { bonus = { { item = 'foodEgg', count = { 1, 2 }, prob = 0.5 } } }
+    -- Changes per loot container: the game's loot list (data/containers.lua) or ORP's container (data/system.lua),
+    -- the same keys as Groups plus:
+    --   gunSafe = { respawnHours = 0 }           never refills
+    --   birdNest = { abundance = 2 }             twice as much in bird nests
+    --   rollingTrashBin = false                  always empty
+    --   cardboardBox = { use = 'ammoPileSmall' } rolls another container's loot
+    --   birdNest = { bonus = { { item = 'foodEgg', count = { 1, 2 }, prob = 0.5 } } }
     --                                            tried once each after the container's own loot
+    -- A name that is no loot container or group is reported in the server console at start.
     Containers = {},
 
-    -- Places by name, for Rules and SafeZones: a sphere { center = { x, y, z }, radius = 60 } or a box
-    -- { min = { x, y, z }, max = { x, y, z } } (Navezgane positions in the examples)
+    -- Places by name, for Rules and SafeZones: a sphere { center = { x = 0, y = 0, z = 0 }, radius = 60 } or a box
+    -- { min = { x = 0, y = 0, z = 0 }, max = { x = 0, y = 0, z = 0 } } ({ x, y, z } lists work too). Navezgane:
+    --   bob = { center = { x = 971, y = 66, z = -1536 }, radius = 60 },                         around Trader Bob
+    --   police = { min = { x = -482, y = 70, z = 1712 }, max = { x = -422, y = 100, z = 1772 } }, the police station
     Zones = {},
 
     -- Zones where loot containers stay empty (towns, spawn, police station), e.g. { 'spawn', 'downtown' }
@@ -98,14 +103,14 @@ Config = {
     -- Rules: when every condition in `when` holds, the roll changes. Conditions (all optional):
     --   biome = 'desert' (or a list), zone = 'downtown' (or a list), poi = 'Gas Station' (a pattern of the
     --   POI's name), poiTier = { 3, 5 }, hours = { 22, 4 } (in-game hours, may wrap), kind = 'container' |
-    --   'bag' | 'airdrop', containers = { 'cntGunSafe', ... }, job = 'police' (or a list, needs orp-core),
+    --   'bag' | 'airdrop', containers = { 'gunSafe', ... }, job = 'police' (or a list, needs orp-core),
     --   onDuty = true
     -- Changes: abundance = 1.5, lootStageScale = 1.2, lootStageBonus = 10, empty = true, chance = 0.5 (the
     --   chance the container has loot at all), remove = { 'item or group', ... }, add = { entries tried
     --   once each, e.g. { item = 'casinoCoin', count = { 5, 20 }, prob = 0.1 } }
     -- Example:
     --   { when = { biome = 'wasteland' }, abundance = 1.3, lootStageBonus = 10 },
-    --   { when = { hours = { 22, 4 }, containers = { 'cntGunSafe' } }, add = { { item = 'gunHandgunT1Pistol', prob = 0.1 } } },
+    --   { when = { hours = { 22, 4 }, containers = { 'gunSafe' } }, add = { { item = 'gunHandgunT1Pistol', prob = 0.1 } } },
     --   { when = { job = 'police', onDuty = true }, empty = true },
     Rules = {},
 
