@@ -45,6 +45,12 @@ local function money(n)
     return Config.Currency .. tostring(math.floor(n))
 end
 
+local function notify(source, text, kind)
+    if type(source) ~= 'number' or source <= 0 then return end
+    local n = rawget(_G, 'Notify')
+    if n then n(source, text, { type = kind or 'info' }) else SendChatMessage(source, text) end
+end
+
 local function copy(t)
     if type(t) ~= 'table' then return t end
     local r = {}
@@ -316,9 +322,9 @@ local function payday()
             end
             if paid then
                 changeMoney(source, 'bank', j.salary, 'salary')
-                SendChatMessage(source, ('Paycheck: %s on your bank (%s, %s).'):format(money(j.salary), j.label, j.gradeLabel))
+                notify(source, ('Paycheck: %s on your bank (%s, %s).'):format(money(j.salary), j.label, j.gradeLabel), 'success')
             else
-                SendChatMessage(source, ('No paycheck: the %s account is empty.'):format(j.label))
+                notify(source, ('No paycheck: the %s account is empty.'):format(j.label), 'error')
             end
         end
     end
@@ -620,12 +626,6 @@ end)
 
 local function reply(source, text) SendChatMessage(source, text) end
 
-local function notify(source, text, kind)
-    if type(source) ~= 'number' or source <= 0 then return end
-    local n = rawget(_G, 'Notify')
-    if n then n(source, text, { type = kind or 'info' }) else SendChatMessage(source, text) end
-end
-
 exports('Notify', notify)
 
 local function targetOf(arg)
@@ -654,12 +654,14 @@ end, { help = 'Shows your job and grade' })
 
 RegisterCommand('pay', function(source, args)
     local target, amount = targetOf(args[1]), args[2]
-    if not target or target == source then return reply(source, 'Usage: /pay <player id> <amount>') end
-    if distance(source, target) > Config.PayDistance then return reply(source, 'Too far away to hand over cash.') end
+    if not target or target == source then return notify(source, 'Usage: /pay <player id> <amount>', 'error') end
+    if distance(source, target) > Config.PayDistance then return notify(source, 'Too far away to hand over cash.', 'error') end
     local ok, err = transferMoney(source, target, 'cash', amount, 'pay')
-    if not ok then return reply(source, 'Not paid: ' .. tostring(err)) end
-    reply(source, ('You gave %s to %s.'):format(money(tonumber(amount)), online[target].name))
-    reply(target, ('%s gave you %s.'):format(online[source].name, money(tonumber(amount))))
+    if not ok then return notify(source, 'Not paid: ' .. tostring(err), 'error') end
+    -- the character's name, not the player's account name
+    local function who(src) local c = getCharacter(src) return c and c.name or online[src].name end
+    notify(source, ('You gave %s to %s.'):format(money(tonumber(amount)), who(target)), 'success')
+    notify(target, ('%s gave you %s.'):format(who(source), money(tonumber(amount))), 'success')
 end, { help = 'Hands cash to a player next to you', params = { { name = 'id', help = 'player id' }, { name = 'amount', help = 'amount' } } })
 
 RegisterCommand('setjob', function(source, args)
