@@ -18,6 +18,9 @@ You get a message when an invoice arrives and, while any are unpaid, every time 
 | `/bill <id> <amount> <reason>` | on duty, within `BillDistance` metres, at most the job's `max` |
 | `/cancelbill <id or SteamID64> <number>` | the sender, or a boss of that job |
 
+Every step shows as a notification on both sides: the invoice sent (with the amount and the customer's name), the
+invoice received, paid (with the sender's commission) and cancelled. `/bills` lists in the chat.
+
 ## Settings
 - `BillingJobs`: which jobs may bill and their highest invoice (EMS 5000, mechanic 10000, taxi 1000).
   The job needs `society = true` in orp-core.
@@ -36,3 +39,5 @@ a player's invoices.
 
 ## Database
 `sql/orp-billing.sql`: `orp_billing_invoices`. See CONTRIBUTING.md, "Database".
+
+Tests: `luajit resources/[orp]/orp-billing/tests/stub_run.lua resources/[orp]/orp-billing`.
