@@ -6,12 +6,14 @@ local function blipId(source) return 'wp:' .. source end
 -- on that source: after a disconnect or a server restart it is thrown away.
 local function account(src) return GetPlayerSteamId(src) or GetPlayerName(src) end
 
-local function clear(source)
+local function clear(source, tell)
     if waypoints[source] then
         RemoveBlip(blipId(source))
         waypoints[source] = nil
     end
     DeleteResourceKvp('wp:' .. tostring(source))
+    -- every screen of that player that shows the waypoint (the map, orp-minimap) hears that it is gone
+    if tell then TriggerClientEvent('orp-map:waypoint', source, false) end
 end
 
 local function addWaypointBlip(source, wp)
@@ -27,7 +29,7 @@ end
 RegisterNetEvent('orp-map:setWaypoint', function(x, z, label)
     local source = source
     x, z = tonumber(x), tonumber(z)
-    if not x or not z then return end
+    if not x or not z or x ~= x or z ~= z then return end
     local info = GetMapInfo()
     if x < info.minX or x > info.maxX or z < info.minZ or z > info.maxZ then return end
     label = tostring(label or 'Waypoint'):sub(1, 60)
@@ -40,7 +42,7 @@ end)
 
 RegisterNetEvent('orp-map:clearWaypoint', function()
     local source = source
-    clear(source)
+    clear(source, true)
 end)
 
 RegisterNetEvent('orp-map:resync', function()
