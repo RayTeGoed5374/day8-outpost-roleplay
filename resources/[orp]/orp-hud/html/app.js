@@ -139,29 +139,20 @@
   const iconCache = {};
   const iconPending = new Set();
 
+  // In parts (orp-icons.js): an icon too big for one answer stays missing, the others still come.
   function fetchIcons(names) {
-    if (typeof GetParentResourceName !== 'function') return;
+    if (typeof GetParentResourceName !== 'function' || !window.ORPIcons) return;
     const missing = names.filter((n) => n && !(n in iconCache) && !iconPending.has(n));
     if (!missing.length) return;
     for (const n of missing) iconPending.add(n);
-    fetch(`https://${GetParentResourceName()}/__day8_icons`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ icons: missing }),
-    })
-      .then((r) => r.json())
-      .then((d) => {
-        const map = (d && d.icons) || {};
-        for (const n of missing) {
-          iconPending.delete(n);
-          iconCache[n] = map[n] || '';
-        }
-        renderBlips();
-        renderConditions();
-      })
-      .catch(() => {
-        for (const n of missing) iconPending.delete(n);
-      });
+    window.ORPIcons.request(null, missing, (map) => {
+      for (const n of Object.keys(map)) {
+        iconPending.delete(n);
+        iconCache[n] = map[n] || '';
+      }
+      renderBlips();
+      renderConditions();
+    }).then(() => { for (const n of missing) iconPending.delete(n); });
   }
 
   function pollBlips() {

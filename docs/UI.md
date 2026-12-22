@@ -17,6 +17,8 @@ with an older Day8 nothing changes and the vanilla UI stays.
   `Toolbelt = false`) the game's toolbelt and `itemStats` (ammo and vehicle bars) come back by themselves. The vanilla
   challenges and the intro tutorial are switched off (`DisableChallenges`, `DisableTutorial`).
 - **F5** (`ViewKey`) switches between first and third person, as far as the server's camera setting allows.
+- The icons of map points and cures come from the player's game in parts (orp-ui's `orp-icons.js`): an icon too big
+  for one answer is left out and the others still show.
 - Settings: `ShowVitals`, `ShowCompass`, `ShowMoney`, `ShowTemperature`, `ClockFormat` (24 or 12),
   `TemperatureUnit` ('C' or 'F').
 
