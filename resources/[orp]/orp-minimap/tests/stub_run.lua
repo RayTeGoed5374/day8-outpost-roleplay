@@ -102,5 +102,19 @@ do
         and index:find('orp-icons.js', 1, true) ~= nil, 'icons: in parts through orp-icons.js')
 end
 
+-- 4. the minimap sits above every line orp-hud shows (its game buffs too), not only above orp-health's list
+do
+    local C = newClient()
+    local function count()
+        for i = #C.nui, 1, -1 do if C.nui[i].action == 'conditions' then return C.nui[i].count end end
+    end
+    C.fire('orp-hud:conditions', { { name = 'bleeding' } })
+    check(count() == 1, 'conditions: an older orp-hud, the list it is sent is counted')
+    C.fire('orp-hud:conditionsShown', 3)
+    check(count() == 3, 'conditions: orp-hud says how many lines it shows (game buffs included)')
+    C.fire('orp-hud:conditions', { { name = 'bleeding' } })
+    check(count() == 3, 'conditions: after that, only orp-hud\'s count counts')
+end
+
 print(('%d passed, %d failed'):format(passes, failures))
 os.exit(failures == 0 and 0 or 1)

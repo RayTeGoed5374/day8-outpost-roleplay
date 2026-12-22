@@ -136,7 +136,7 @@
         if (img && img.complete && img.naturalWidth) {
           ctx.drawImage(img, x - 7, y - 7, 14, 14);
         } else {
-          ctx.fillStyle = Array.isArray(b.color) && b.color.length === 3 ? `rgb(${b.color.join(',')})` : '#e7e7e7';
+          ctx.fillStyle = ORPMinimapColors.blipColor(b.color, '#e7e7e7');
           ctx.strokeStyle = 'rgba(0, 0, 0, 0.7)';
           ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         }

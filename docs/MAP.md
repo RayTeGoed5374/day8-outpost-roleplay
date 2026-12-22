@@ -25,9 +25,13 @@ A small map above the vitals: the terrain around you, the server's blips, player
 (`ShowHostiles`) and the orp-map waypoint, held at the edge when it is off the map. **N** (`ToggleKey`) or `/minimap`
 shows or hides it; `=` and `-` zoom. It follows the waypoint at once when it is set, reached or cleared, also after an
 `ensure` of either resource. Icons come in parts (orp-ui's `orp-icons.js`); one too big for one answer is left out.
+A blip whose icon does not load is a dot in the blip's own colour: Day8 gives colours from 0 to 1 (they were drawn
+nearly black); 0 to 255 and `{ r, g, b }` work as well. With `FollowConditions` the minimap sits above every line
+orp-hud shows, the game's buffs that take health included (`orp-hud:conditionsShown`).
 
 Settings: `VisibleByDefault`, `WaitForCharacter`, `Width`, `Height`, `OffsetX`, `OffsetY`, `FollowConditions`,
 `Rotate`, `Zooms`, `DefaultZoom`, `ShowBlips`, `ShowPlayers`, `ShowHostiles`, `ShowWaypoint`, `VoxelRadius`,
 `RefreshMs`, `ToggleKey`, `ZoomInKey`, `ZoomOutKey`.
 
-Tests: `luajit resources/[orp]/orp-minimap/tests/stub_run.lua resources/[orp]/orp-minimap`.
+Tests: `luajit resources/[orp]/orp-minimap/tests/stub_run.lua resources/[orp]/orp-minimap` and
+`node resources/[orp]/orp-minimap/tests/colors_test.js`.

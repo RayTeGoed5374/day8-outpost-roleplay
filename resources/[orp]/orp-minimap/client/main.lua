@@ -64,8 +64,17 @@ RegisterNetEvent('orp-minimap:resume', function()
     applyShown()
 end)
 
--- orp-health tells orp-hud which injuries and illnesses to list above the vitals
+-- orp-hud lists the injuries and illnesses (orp-health, orp-hygiene) and the game's buffs that take health above the
+-- vitals, and the minimap sits above that list. orp-hud says how many lines it shows; only from an older orp-hud,
+-- which does not, the list it is sent is counted here.
+local hudCounts = false
+AddEventHandler('orp-hud:conditionsShown', function(n)
+    hudCounts = true
+    SendNUIMessage({ action = 'conditions', count = tonumber(n) or 0 })
+end)
+
 AddEventHandler('orp-hud:conditions', function(list)
+    if hudCounts then return end
     local n = 0
     if type(list) == 'table' then for _ in pairs(list) do n = n + 1 end end
     SendNUIMessage({ action = 'conditions', count = n })
