@@ -22,7 +22,8 @@ checks.
 ## Starter kit
 New characters pick one starter pack in the character screen, after the clothing step and before the
 review. Each pack shows its items the way the inventory does: the game's own icons, counts, the quality
-stripe for tools and weapons, and a tooltip with the name and description.
+stripe for tools and weapons, and a tooltip with the name and description. The icons come in parts; one that is too
+big for one answer (some content packs ship very large icons) is left out, the others still show.
 
 - The packs live in `config.lua` under `StarterKits.Packs`: `id`, `label`, `description`, `suits`
   (small tags such as jobs), `money` (cash) and `items` (`name` from the game's items, `count`,
