@@ -13,6 +13,45 @@ local function saveCraft(source, rec)
     if rec then rec.who = tostring(crafter(source)); SetResourceKvp(key, rec) else DeleteResourceKvp(key) end
 end
 
+-- What a player is still owed: the result of a paid craft, or the ingredients of one that could not finish, when they
+-- left (or switched character) during the craft or were not in town over a restart. Given once they stand in the world.
+local function owe(who, list)
+    if not who or type(list) ~= 'table' or #list == 0 then return end
+    UpdateResourceKvp('owed:' .. tostring(who), function(o)
+        o = type(o) == 'table' and o or {}
+        for _, it in ipairs(list) do
+            if type(it) == 'table' and type(it.item) == 'string' then o[#o + 1] = { item = it.item, count = tonumber(it.count) or 1, label = it.label } end
+        end
+        return o
+    end)
+end
+
+local function spawnWaiting(source)
+    local ok, yes = pcall(function() return exports['orp-spawn']:IsWaiting(source) end)
+    return ok and yes == true
+end
+
+local function deliverOwed(source)
+    if not GetPlayer(source) or spawnWaiting(source) then return end
+    local who = crafter(source)
+    local key = who and ('owed:' .. tostring(who))
+    local list = key and GetResourceKvp(key)
+    if type(list) ~= 'table' or #list == 0 then return end
+    DeleteResourceKvp(key)
+    local left = {}
+    for _, it in ipairs(list) do
+        if GiveItem(source, it.item, it.count or 1) then
+            Notify(source, string.format('From the workbench: %dx %s', it.count or 1, it.label or it.item), { type = 'success' })
+        else
+            left[#left + 1] = it
+        end
+    end
+    owe(who, left)
+end
+
+AddEventHandler('orp-spawn:spawned', function(src) deliverOwed(src) end)
+AddEventHandler('orp:playerLoaded', function(src) SetTimeout(10000, function() deliverOwed(src) end) end)
+
 local function canUseStation(source, st)
     if not st.job then return true end
     local job = core:GetJob(source)
@@ -91,6 +130,9 @@ local function settleCrafts(restarted)
             else
                 for _, prev in ipairs(rec.taken or {}) do GiveItem(source, prev.item, prev.count) end
             end
+        elseif type(rec) == 'table' and rec.who then
+            -- not in town any more (or a server start): the result, or the ingredients, wait for them
+            owe(rec.who, rec.item and { { item = rec.item, count = rec.count or 1, label = rec.label } } or rec.taken)
         end
     end
 end
@@ -143,9 +185,12 @@ RegisterNetEvent('orp-crafting:craft', function(stationId, recipeId)
     craftingBusy[source] = true
     local ingredients = recipe.ingredients or {}
     local taken = {}
+    local who = crafter(source)
+    local function here() return GetPlayer(source) ~= nil and crafter(source) == who end
 
     local function giveBack()
         saveCraft(source, nil)
+        if not here() then return owe(who, taken) end
         for _, prev in ipairs(taken) do GiveItem(source, prev.item, prev.count) end
     end
 
@@ -155,7 +200,11 @@ RegisterNetEvent('orp-crafting:craft', function(stationId, recipeId)
         saveCraft(source, { taken = taken, item = recipe.item, count = recipe.count or 1, label = recipe.label })
         SetTimeout(ms, function()
             craftingBusy[source] = nil
-            if not GetPlayer(source) then saveCraft(source, nil) return end
+            if not here() then
+                saveCraft(source, nil)
+                owe(who, { { item = recipe.item, count = recipe.count or 1, label = recipe.label } })
+                return
+            end
             local ok, err = GiveItem(source, recipe.item, recipe.count or 1)
             if not ok then
                 giveBack()

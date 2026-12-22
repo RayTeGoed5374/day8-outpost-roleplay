@@ -5,6 +5,7 @@
 <title>Crafting</title>
 <link rel="stylesheet" href="orp.css">
 <script src="orp-rig.js" defer></script>
+<script src="orp-icons.js"></script>
 <style>
   #overlay { display: none; position: fixed; inset: 0; background: rgba(3, 5, 6, 0.55); align-items: center; justify-content: center; padding: 2rem; }
   .panel { width: 46rem; max-height: 82vh; display: flex; flex-direction: column; }
@@ -65,24 +66,25 @@
     }).then(r => r.json()).catch(() => ({}));
   }
 
+  // A Lua list arrives as an array, but an empty one as an object.
+  const list = v => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.keys(v).sort((a, b) => a - b).map(k => v[k]) : []);
+
   function fetchIcons(st) {
     const names = [];
-    (st.recipes || []).forEach(r => names.push(r.icon || r.item));
+    list(st.recipes).forEach(r => names.push(r.icon || r.item));
     const missing = [...new Set(names.filter(n => n && !(n in iconCache)))];
     if (!missing.length) return;
+    if (!window.ORPIcons) return;
     missing.forEach(n => iconCache[n] = null);
-    const ask = list => post('__day8_icons', { icons: list }).then(res => {
-      if (res && res.icons) { Object.assign(iconCache, res.icons); if (current) render(current); }
-      if (res && Array.isArray(res.more) && res.more.length) ask(res.more);
-    });
-    ask(missing);
+    // in parts (orp-icons.js): an icon too big for one answer stays missing, the others still come
+    window.ORPIcons.request(post, missing, m => { Object.assign(iconCache, m); if (current) render(current); });
   }
 
   function render(st) {
     current = st;
     titleEl.textContent = (st.label || 'Workbench').toLowerCase();
     listEl.innerHTML = '';
-    const recs = st.recipes || [];
+    const recs = list(st.recipes);
     document.getElementById('count').textContent = recs.length + ' recipes · ' + recs.filter(r => r.canCraft).length + ' ready';
     recs.forEach(r => {
       const card = document.createElement('div'); card.className = 'recipe' + (r.canCraft ? '' : ' locked');
@@ -95,7 +97,7 @@
       const rn = document.createElement('div'); rn.className = 'rname'; rn.textContent = r.label;
       const cnt = document.createElement('small'); cnt.textContent = '×' + (r.count || 1); rn.appendChild(cnt); meta.appendChild(rn);
       const ings = document.createElement('div'); ings.className = 'ings';
-      (r.ingredients || []).forEach(ing => {
+      list(r.ingredients).forEach(ing => {
         const sp = document.createElement('span');
         sp.className = 'ing ' + (ing.have >= ing.need ? 'ok' : 'miss');
         sp.textContent = `${(ing.label || ing.item).toLowerCase()} ${ing.have}/${ing.need}`;
