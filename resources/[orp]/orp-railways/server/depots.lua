@@ -412,6 +412,7 @@ function Railways.refuelTrainPaid(source, trainId, units)
 
     local newFuel = math.min(maxFuel, curFuel + want)
     Railways.d8Call('SetTrainFuel', tid, newFuel)
+    Railways.saveConditions(tid)
 
     Railways.log('money', ('%s refuelled Train #%d (+%d units) at %s for %s'):format(Railways.nameOf(Railways.charId(source)), tid, want, pumpLabel, Railways.moneyStr(cost)))
     return true, ('Refuelled Train #%d (+%d units, now %d/%d) for %s.'):format(tid, want, math.floor(newFuel), math.floor(maxFuel), Railways.moneyStr(cost))

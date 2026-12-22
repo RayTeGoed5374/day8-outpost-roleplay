@@ -116,14 +116,26 @@ function Railways.syncFleet()
     return at
 end
 
--- The condition of each unit in a train goes to the fleet list, which outlives the train.
+-- The condition and the fuel of each unit in a train go to the fleet list, which outlives the train: a server restart
+-- takes depot trains off the track, and what was paid at the pump must not go with them. Coupled locomotives count
+-- their tanks together, so each unit gets its share.
 function Railways.saveConditions(trainId)
-    for _, c in ipairs(Railways.trainCars(trainId)) do
+    local cars, locos = Railways.trainCars(trainId), 0
+    for _, c in ipairs(cars) do if c.loco then locos = locos + 1 end end
+    local fuel = locos > 0 and Railways.d8Call('GetTrainFuel', trainId) or nil
+    for _, c in ipairs(cars) do
         local fid = c.loco and type(c.meta) == 'table' and tonumber(c.meta.orpFleetId) or nil
         local unit = fid and Railways.fleet[fid]
         if unit and Railways.carCondition[c.id] and unit.condition ~= Railways.carCondition[c.id] then
             unit.condition = Railways.carCondition[c.id]
             Railways.markDirty('fleet')
+        end
+        if unit and type(fuel) == 'number' then
+            local share = math.min(unit.maxFuel or 1000, fuel / locos)
+            if math.abs((unit.fuel or 0) - share) >= 1 or (share <= 0 and unit.fuel ~= 0) then
+                unit.fuel = share
+                Railways.markDirty('fleet')
+            end
         end
     end
 end

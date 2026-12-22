@@ -108,6 +108,7 @@ CreateThread(function()
         tick = tick + 1
         if tick % 3 == 0 then
             Railways.syncFleet()
+            for tid in pairs(Railways.activeTrains) do Railways.saveConditions(tid) end
             Railways.saveAll(false)
             Railways.registerStationMarkers()
         end
