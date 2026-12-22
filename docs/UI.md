@@ -50,8 +50,9 @@ Roleplay chat, on the server:
   only shows when its job and duty match and its command exists for you.
 - **E points** of the bank and ATMs, the job centre, shops, the vehicle dealer, garages, the impound lot, properties,
   job lockers and the EMS supplies open the same menu: click an option (or press 1-9, or arrows and Enter), fill in an
-  amount where asked, and confirm big steps with a second click. Esc goes back or closes. Shops show the game's own item
-  names and icons. The chat commands keep working.
+  amount where asked, and confirm big steps with a second click. Esc goes back or closes; Left Alt (`Key`) closes the
+  menu too. Shops show the game's own item names and icons (asked in parts, so one icon too big for an answer is left
+  out and the rest still show). The chat commands keep working.
 - A menu option runs the same chat command a player could type, so every check (money, job, distance) stays on the
   server.
 
