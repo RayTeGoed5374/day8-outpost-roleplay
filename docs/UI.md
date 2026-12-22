@@ -41,7 +41,10 @@ Roleplay chat, on the server:
 - **`/me <action>`** describes what your character does, and **`/do <description>`** describes the scene. Both are
   seen within `ActionRange`.
 - **`/ooc <message>`** is out of character, to everyone, under the player's own name (`Ooc`).
-- Colour codes that players type are removed. The colours of each kind of line are in `Colors`.
+- The chat's markup that players type is removed: colour codes (6 and 8 digits, also hidden inside each other) and
+  styles (`[b]`, `[i]`, `[u]`, `[s]`, `[sub]`, `[sup]`, `[url]`), so nobody can dress a line up as a server message.
+  Ordinary brackets stay. The colours of each kind of line are in `Colors`.
+  Tests: `luajit resources/[orp]/orp-chat/tests/stub_run.lua resources/[orp]/orp-chat`.
 
 ## orp-scoreboard
 **F9** (`Key`) or **I** (`PlayersKey`) shows who is in town: how many players, the police, EMS and mechanics on duty,

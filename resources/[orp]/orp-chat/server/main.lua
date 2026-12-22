@@ -1,7 +1,20 @@
 local core = exports['orp-core']
 
+-- The chat's own markup is not for players: colours ([rrggbb], [rrggbbaa], [-]) and styles ([b], [i], [u], [s], [c],
+-- [sub], [sup], [url=...] and their closing tags). Again until nothing changes, so [[ff0000]ff0000] leaves nothing.
+local function strip(text)
+    text = text:gsub('%[%x%x%x%x%x%x%x%x%]', ''):gsub('%[%x%x%x%x%x%x%]', ''):gsub('%[%-%]', '')
+    text = text:gsub('%[/?[bBiIuUsScC]%]', ''):gsub('%[/?[sS][uU][bBpP]%]', ''):gsub('%[/?[uU][rR][lL][^%]]*%]', '')
+    return text
+end
+
 local function clean(text)
-    text = tostring(text or ''):sub(1, tonumber(Config.MaxLength) or 250):gsub('%[%x%x%x%x%x%x%]', ''):gsub('%[%-%]', '')
+    text = tostring(text or ''):sub(1, tonumber(Config.MaxLength) or 250)
+    for _ = 1, 10 do
+        local before = text
+        text = strip(text)
+        if text == before then break end
+    end
     return (text:gsub('^%s+', ''):gsub('%s+$', ''))
 end
 
