@@ -49,8 +49,20 @@ end
 
 local function reply(source, text) SendChatMessage(source, text) end
 
+-- Day8's Notify refuses a text over 200 characters with an error, which stops whatever sent it. fit() keeps the
+-- fixed parts of a notice whole and shortens only what a player typed; notify() cuts whatever is still too long.
+local NOTICE_MAX = 200
+local function fit(head, typed, tail)
+    head, typed, tail = tostring(head or ''), tostring(typed or ''), tostring(tail or '')
+    local room = NOTICE_MAX - #head - #tail
+    if #typed > room then typed = room > 3 and (typed:sub(1, room - 3) .. '...') or '' end
+    return head .. typed .. tail
+end
+
 local function notify(source, text, kind)
     if type(source) ~= 'number' or source <= 0 then return end
+    text = tostring(text)
+    if #text > NOTICE_MAX then text = text:sub(1, NOTICE_MAX - 3) .. '...' end
     local ok = pcall(function() exports['orp-core']:Notify(source, text, kind or 'info') end)
     if not ok then
         local fn = rawget(_G, 'Notify')
@@ -224,7 +236,8 @@ end
 
 local function tellReporter(r, id, staffSource, note)
     if not reporterOnline(r) then return end
-    notify(r.source, ('Your report #%d was handled by %s.%s'):format(id, name(staffSource), note ~= '' and (' ' .. note) or ''), 'success')
+    -- the closing note is shortened to fit the notice; the report keeps it whole
+    notify(r.source, fit(('Your report #%d was handled by %s.'):format(id, name(staffSource)), note ~= '' and (' ' .. note) or ''), 'success')
 end
 
 local function playerListForUi()

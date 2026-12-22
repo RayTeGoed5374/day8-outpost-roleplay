@@ -52,7 +52,7 @@ local function newWorld(opts)
     S.GetPlayerSteamId = function(src) return W.players[src] and W.players[src].steamId end
     S.IsPlayerAceAllowed = function(src, ace) return W.aces[src] ~= nil and W.aces[src][ace] == true end
     S.SendChatMessage = function(src, text) W.chat[#W.chat + 1] = { src = src, text = text } end
-    S.Notify = function(src, text, o) W.notes[#W.notes + 1] = { src = src, text = text, type = o and o.type } end
+    S.Notify = function(src, text, o) if #tostring(text) > 200 then error('Notify: text longer than 200 characters') end W.notes[#W.notes + 1] = { src = src, text = text, type = o and o.type } end
     S.TriggerClientEvent = function(name, src, ...) W.sent[#W.sent + 1] = { name = name, src = src, args = deepcopy({ ... }) } end
     S.TriggerEvent = function() end
     S.RegisterNetEvent = function(name, a, b) W.handlers[name] = type(a) == 'function' and a or b end
@@ -309,6 +309,17 @@ do
     check(W.noted(2, 'Your report #1 was handled by Mod. fixed', 'success'), 'reports: the reporter is told by notification')
     W.exports.AddReport(2, 'from a resource')
     check(W.chatted(1, 'from a resource') and #(W.lastSent(1, 'orp-admin:reports') or {}) == 1, 'reports: a report from another resource reaches the staff too')
+end
+
+-- 7b. a long closing note still reaches the reporter (Day8's Notify refuses over 200 characters): shortened to fit
+do
+    local W = newWorld()
+    W.join(1, 'Mod', { 'orp.staff' }); W.join(2, 'Bob')
+    W.cmd(2, 'report', 'help')
+    W.action(1, 'resolveReport', { reportId = 1, note = string.rep('done and dusted ', 15) })
+    local got
+    for _, n in ipairs(W.notes) do if n.src == 2 and n.text:find('Your report #1 was handled by Mod.', 1, true) then got = n.text end end
+    check(got ~= nil and #got <= 200 and got:sub(-3) == '...', 'reports: a long closing note reaches the reporter, shortened to fit')
 end
 
 -- 8. the report cooldown is per Steam account: leaving and joining again does not reset it
