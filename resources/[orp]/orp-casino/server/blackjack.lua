@@ -64,8 +64,10 @@ local function isNatural(cards)
     return v == 21
 end
 
+-- A hand belongs to the character who paid for it: it waits for them when they leave or switch character
 local function getSession(source)
-    local s = sessions[source]
+    local key = Casino.charId(source) or source
+    local s = sessions[key]
     if not s then
         s = {
             shoe = buildShoe(cfg().Decks or 6),
@@ -77,7 +79,7 @@ local function getSession(source)
             lastPayout = 0,
             message = 'Place your bet to deal.',
         }
-        sessions[source] = s
+        sessions[key] = s
     end
     return s
 end
@@ -349,16 +351,22 @@ Casino.games.blackjack = {
         return false, 'Unknown blackjack action.', snapshot(sess, source)
     end,
 
-    cleanup = function(source)
-        sessions[source] = nil
+    -- the character left or switched: a finished table is let go, an open hand stays (all: the character is deleted)
+    cleanup = function(id, all)
+        local sess = sessions[id]
+        if sess and (all or sess.phase ~= 'player') then sessions[id] = nil end
     end,
 
-    -- Chips still on the table in an unfinished hand (bets are only settled when the dealer plays)
-    openStake = function(source)
-        local sess = sessions[source]
-        if not sess or sess.phase ~= 'player' then return 0 end
-        local sum = 0
-        for _, h in ipairs(sess.hands) do sum = sum + (tonumber(h.bet) or 0) end
-        return sum
+    -- Chips still on the table in unfinished hands, per character (bets are only settled when the dealer plays)
+    openStakes = function()
+        local out = {}
+        for id, sess in pairs(sessions) do
+            if sess.phase == 'player' then
+                local sum = 0
+                for _, h in ipairs(sess.hands) do sum = sum + (tonumber(h.bet) or 0) end
+                out[id] = sum
+            end
+        end
+        return out
     end,
 }

@@ -16,8 +16,10 @@ local function alarmChances()
     return { 0.22, 0.28, 0.34, 0.40, 0.48 }
 end
 
+-- A run belongs to the character who paid for it: it waits for them when they leave or switch character
 local function getSession(source)
-    local s = sessions[source]
+    local key = Casino.charId(source) or source
+    local s = sessions[key]
     if not s then
         s = {
             phase = 'idle',
@@ -32,7 +34,7 @@ local function getSession(source)
             tripped = false,
             message = 'Set your stake and start cracking the vault.',
         }
-        sessions[source] = s
+        sessions[key] = s
     end
     return s
 end
@@ -107,7 +109,7 @@ Casino.games.vault = {
             if sess.phase ~= 'cracking' then
                 return false, 'Start a vault run first.', snapshot(sess)
             end
-            local dial = math.floor(tonumber(data.dial) or 0)
+            local dial = Casino.whole(data.dial) or 0
             if dial < 1 or dial > dials then
                 return false, ('Pick a dial between 1 and %d.'):format(dials), snapshot(sess)
             end
@@ -174,15 +176,19 @@ Casino.games.vault = {
         return false, 'Unknown vault action.', snapshot(sess)
     end,
 
-    cleanup = function(source)
-        sessions[source] = nil
+    cleanup = function(id, all)
+        local sess = sessions[id]
+        if sess and (all or sess.phase ~= 'cracking') then sessions[id] = nil end
     end,
 
-    -- A run in progress: what a cash out would pay now, or the stake when no tumbler is open yet
-    openStake = function(source)
-        local sess = sessions[source]
-        if not sess or sess.phase ~= 'cracking' then return 0 end
-        if sess.stage >= 1 then return tonumber(sess.potentialPayout) or 0 end
-        return tonumber(sess.bet) or 0
+    -- Runs in progress, per character: what a cash out would pay now, or the stake when no tumbler is open yet
+    openStakes = function()
+        local out = {}
+        for id, sess in pairs(sessions) do
+            if sess.phase == 'cracking' then
+                out[id] = sess.stage >= 1 and (tonumber(sess.potentialPayout) or 0) or (tonumber(sess.bet) or 0)
+            end
+        end
+        return out
     end,
 }

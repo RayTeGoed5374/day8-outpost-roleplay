@@ -106,8 +106,10 @@ local function evaluateHand(cards)
     return 'none'
 end
 
+-- A hand belongs to the character who paid for it: it waits for them when they leave or switch character
 local function getSession(source)
-    local s = sessions[source]
+    local key = Casino.charId(source) or source
+    local s = sessions[key]
     if not s then
         s = {
             phase = 'idle',
@@ -120,7 +122,7 @@ local function getSession(source)
             lastPayout = 0,
             message = 'Place a bet and Deal 5 cards.',
         }
-        sessions[source] = s
+        sessions[key] = s
     end
     return s
 end
@@ -221,13 +223,16 @@ Casino.games.poker = {
         return false, 'Unknown poker action.', snapshot(sess)
     end,
 
-    cleanup = function(source)
-        sessions[source] = nil
+    cleanup = function(id, all)
+        local sess = sessions[id]
+        if sess and (all or sess.phase ~= 'draw') then sessions[id] = nil end
     end,
 
-    openStake = function(source)
-        local sess = sessions[source]
-        if not sess or sess.phase ~= 'draw' then return 0 end
-        return tonumber(sess.bet) or 0
+    openStakes = function()
+        local out = {}
+        for id, sess in pairs(sessions) do
+            if sess.phase == 'draw' then out[id] = tonumber(sess.bet) or 0 end
+        end
+        return out
     end,
 }
