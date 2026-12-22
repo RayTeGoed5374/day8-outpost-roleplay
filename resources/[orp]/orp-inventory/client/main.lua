@@ -333,6 +333,7 @@ local function decorate(stash)
                 entry.icon = info and info.icon or entry.name
                 entry.description = info and info.description or nil
                 entry.unit = itemWeight(entry.name)
+                entry.uses = entry.uses or entry.durability -- the wear bar, as in the bag
             end
         end
     end
