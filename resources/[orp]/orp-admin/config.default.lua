@@ -27,6 +27,7 @@ Config = {
     DeliveryFallbackMs = 3500,
     -- Number of items shown per page in the Creative Menu grid
     PageSize = 72,
-    -- Weather presets shown in Quick Tools when d8-weather is running
-    WeatherPresets = { 'clear', 'cloudy', 'rain', 'storm', 'fog', 'snow', 'bloodmoon' },
+    -- Weather presets shown in Quick Tools when d8-weather is running. d8-weather knows: clear, rain, storm, snow,
+    -- blizzard, fog, sandstorm, acid, hail, ashfall, aurora, rainbow
+    WeatherPresets = { 'clear', 'rain', 'storm', 'fog', 'snow', 'blizzard', 'sandstorm' },
 }

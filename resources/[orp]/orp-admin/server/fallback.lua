@@ -1,7 +1,7 @@
 AdminFallback = {}
 
 local BUILTIN = {
-    { name = 'woodFrameBlockVariantHelper', label = 'Building Block', group = 'Building', stack = 500, quality = false, isBlock = true },
+    { name = 'frameShapes:VariantHelper', label = 'Building Block', group = 'Building', stack = 500, quality = false, isBlock = true },
     { name = 'cobblestoneShapes:cube', label = 'Cobblestone Block', group = 'Building', stack = 500, quality = false, isBlock = true },
     { name = 'concreteShapes:cube', label = 'Concrete Block', group = 'Building', stack = 500, quality = false, isBlock = true },
     { name = 'steelShapes:cube', label = 'Steel Block', group = 'Building', stack = 500, quality = false, isBlock = true },
