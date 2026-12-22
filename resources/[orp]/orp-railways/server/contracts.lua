@@ -56,7 +56,7 @@ local function setFreight(c, loaded)
                 if type(it) == 'table' and not (it.orpFreight == c.id or it.orpFreight == true) then items[#items + 1] = it end
             end
             if loaded and c.cargoItem then
-                items[#items + 1] = { name = c.cargoItem, count = math.max(1, math.floor((c.units or 1) / #c.cars)), quality = 1, orpFreight = c.id }
+                items[#items + 1] = { name = c.cargoItem, count = math.max(1, math.floor((c.units or 1) / #c.cars)), quality = 1, orpFreight = c.id, save = false }
             end
             Railways.d8Call('SetCartStorage', car.train, car.index, items)
         end
