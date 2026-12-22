@@ -43,6 +43,12 @@ Roleplay chat, on the server:
 - **`/ooc <message>`** is out of character, to everyone, under the player's own name (`Ooc`).
 - Colour codes that players type are removed. The colours of each kind of line are in `Colors`.
 
+## orp-scoreboard
+**F9** (`Key`) or **I** (`PlayersKey`) shows who is in town: how many players, the police, EMS and mechanics on duty,
+and everyone with their character name and job (at most `MaxListRows`). The same keys or **Esc** close it again. The
+board takes the keyboard only once the server answered, so a board that does not come up never holds the keyboard.
+Tests: `luajit resources/[orp]/orp-scoreboard/tests/stub_run.lua resources/[orp]/orp-scoreboard`.
+
 ## orp-target: look at something, or press E, and pick from a menu
 - **Left Alt** (`Key`) while looking at a player, a vehicle or a block opens a menu of what you can do with it. On a
   player: give cash, and for your job send an invoice, revive, cuff, search, fine, jail, records. On a vehicle: lock,

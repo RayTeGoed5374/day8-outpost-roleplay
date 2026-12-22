@@ -173,9 +173,20 @@
     }
   });
 
+  // The game's key names (Config.Key, Config.PlayersKey) as the page sees them: the board closes on them too.
+  const KEYNAMES = { lmenu: 'alt', rmenu: 'alt', lcontrol: 'control', rcontrol: 'control', lshift: 'shift', rshift: 'shift', return: 'enter', back: 'backspace', space: ' ', capital: 'capslock' };
+  const keyName = k => { k = String(k || '').toLowerCase(); return KEYNAMES[k] || k; };
+  let closeKeys = ['f9', 'i'];
+  window.addEventListener('message', e => {
+    const d = e.data || {};
+    if (d.action === 'open' && Array.isArray(d.keys) && d.keys.length) closeKeys = d.keys.map(keyName);
+  });
   window.addEventListener('keydown', e => {
     if (wrap.style.display !== 'flex') return;
-    if (e.key === 'Escape' || e.key === 'F9' || (e.key.toLowerCase() === 'i' && document.activeElement !== searchEl)) {
+    const k = String(e.key || '').toLowerCase();
+    // a letter key types in the search field instead
+    const typing = document.activeElement === searchEl && k.length === 1;
+    if (k === 'escape' || (closeKeys.includes(k) && !typing)) {
       e.preventDefault();
       closeBoard();
     }
