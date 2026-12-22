@@ -22,6 +22,7 @@ Early development. The roadmap is in this repository's [milestones](https://gith
 | `orp-jobcenter` | job centre (public jobs) and hiring, firing and promotion by bosses | [docs/JOBCENTER.md](docs/JOBCENTER.md) |
 | `orp-dispatch` | calls to jobs (/911, /ems, /mechanic, /taxi), /calls, /respond, /panic | [docs/DISPATCH.md](docs/DISPATCH.md) |
 | `orp-police` | cuffs, search, fines, jail, police record | [docs/POLICE.md](docs/POLICE.md) |
+| `orp-gangs` | player-made gangs with a shared account, and turfs they capture by holding them that pay every hour | [docs/GANGS.md](docs/GANGS.md) |
 | `orp-ems` | death alerts, hospital bill, medical supplies, revives (later) | [docs/EMS.md](docs/EMS.md) |
 | `orp-health` | injuries and illnesses from the game's own (bleeding, sprain, broken leg, concussion, infection, dysentery, food poisoning), cured with the game's medical items or by a medic | [docs/HEALTH.md](docs/HEALTH.md) |
 | `orp-billing` | invoices from EMS, mechanics and taxi drivers, paid into the job account | [docs/BILLING.md](docs/BILLING.md) |
