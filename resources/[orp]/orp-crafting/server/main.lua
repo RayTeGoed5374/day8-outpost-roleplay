@@ -20,7 +20,7 @@ local function owe(who, list)
     UpdateResourceKvp('owed:' .. tostring(who), function(o)
         o = type(o) == 'table' and o or {}
         for _, it in ipairs(list) do
-            if type(it) == 'table' and type(it.item) == 'string' then 
+            if type(it) == 'table' and type(it.item) == 'string' then
                 o[#o + 1] = { item = it.item, count = tonumber(it.count) or 1, label = it.label,
                     quality = it.quality, durability = it.durability, maxDurability = it.maxDurability }
             end
