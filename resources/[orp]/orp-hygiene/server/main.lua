@@ -21,8 +21,13 @@ local function enabled() return Config.Enabled ~= false end
 
 local function log(message) TriggerEvent('orp:log', 'hygiene', message, {}) end
 
+-- Day8's Notify returns nothing, so its answer says nothing about whether it was shown: chat only without it.
 local function notify(src, text, kind)
-    if not call('Notify', src, text, { type = kind or 'info', seconds = 5 }) then SendChatMessage(src, text) end
+    if native('Notify') then
+        pcall(Notify, src, text, { type = kind or 'info', seconds = 5 })
+    else
+        SendChatMessage(src, text)
+    end
 end
 
 local function charId(src)
@@ -65,6 +70,9 @@ local function publish(src)
     TriggerClientEvent('orp-hygiene:status', src, entry, math.floor(p.value + 0.5))
 end
 
+-- p.penalty: 'buff' or 'modifier' while it is on, false while it is known to be off, nil when unknown: the game keeps
+-- buffs with the player (in its save, over a reconnect, a character switch or a restart of this resource), so a
+-- player may carry the buff of another character or from before; it is taken off once they stand in the world.
 local function setPenalty(src, p, on)
     if p.penalty == on then return end
     local pen = Config.Penalty or {}
@@ -83,9 +91,19 @@ local function setPenalty(src, p, on)
         if regen ~= 0 then call('SetPlayerStatModifier', src, PENALTY_MOD, 'StaminaChangeOT', math.max(0, 1 + regen)) end
         p.penalty = 'modifier'
     else
-        if p.penalty == 'buff' then call('RemovePlayerBuff', src, PENALTY_BUFF) end
-        if p.penalty == 'modifier' then call('ClearPlayerStatModifier', src, PENALTY_MOD) end
-        p.penalty = false
+        if p.penalty ~= 'buff' and p.penalty ~= 'modifier' then call('ClearPlayerStatModifier', src, PENALTY_MOD) end
+        if p.penalty == 'modifier' then
+            call('ClearPlayerStatModifier', src, PENALTY_MOD)
+            p.penalty = false
+        elseif penaltyBuffMissing then
+            p.penalty = false
+        else
+            -- before the player stands in the world the game cannot take it off: it stays unknown until the spawn (a buff
+            -- the game does not know is on nobody)
+            local ok, why = call('RemovePlayerBuff', src, PENALTY_BUFF)
+            local unknown = type(why) == 'string' and why:lower():find('unknown', 1, true) ~= nil
+            if ok or unknown then p.penalty = false else p.penalty = nil end
+        end
     end
 end
 
@@ -123,7 +141,7 @@ local function load(src)
         savedAt = os.time(),
         report = {},
         notified = {},
-        penalty = false,
+        penalty = nil,
     }
     changed(src)
 end
@@ -131,23 +149,28 @@ end
 -- =============================================================================
 -- Washing at a block
 -- =============================================================================
+-- The wash lasts until the soap question is answered too (TakeItem answers later): a press meanwhile starts no second
+-- wash and takes no second soap.
 local function finishWash(src, w)
     local p = players[src]
     if not p or p.washing ~= w then return end
-    p.washing = nil
     local wash = Config.Wash or {}
     local pos = position(src)
     if not pos or dist(pos, w.pos) > (tonumber(wash.Distance) or 3.5) + 1.5 then
+        p.washing = nil
         notify(src, 'You stopped washing.', 'error')
         return
     end
     local soap = Config.Soap or {}
     local items = type(soap.Items) == 'table' and soap.Items or {}
+    local restore, bonus = tonumber(wash.Restore) or 60, tonumber(soap.Bonus) or 0
+    local upTo = tonumber(wash.UpTo) or 100
     local function done(withSoap)
         local cur = players[src]
-        if cur ~= p then return end
-        local points = (tonumber(wash.Restore) or 60) + (withSoap and (tonumber(soap.Bonus) or 0) or 0)
-        p.value = OrpHygiene.WashTo(p.value, points, tonumber(wash.UpTo) or 100)
+        if cur ~= p or p.washing ~= w then return end
+        p.washing = nil
+        local points = restore + (withSoap and bonus or 0)
+        p.value = OrpHygiene.WashTo(p.value, points, upTo)
         p.lastWash = os.time()
         changed(src)
         save(src)
@@ -161,6 +184,10 @@ local function finishWash(src, w)
             if took then done(true) else trySoap(i + 1) end
         end)
         if not ok then trySoap(i + 1) end
+    end
+    -- soap only when it adds something: a wash that gets you as clean as it can on its own keeps the soap
+    if bonus <= 0 or OrpHygiene.WashTo(p.value, restore, upTo) >= OrpHygiene.WashTo(p.value, restore + bonus, upTo) then
+        return done(false)
     end
     trySoap(1)
 end
@@ -180,7 +207,10 @@ local function startWash(src, x, y, z, knownName)
         notify(src, 'Move closer to wash.', 'error')
         return true
     end
-    if p.washing then return true end
+    if p.washing then
+        notify(src, 'You are already washing.', 'info')
+        return true
+    end
     local now = os.time()
     if p.lastWash and now - p.lastWash < (tonumber(wash.Cooldown) or 10) then
         notify(src, 'You just washed.', 'info')
@@ -363,10 +393,15 @@ AddEventHandler('orp:playerLoaded', function(src) load(src) end)
 
 AddEventHandler('playerSpawned', function(player)
     local src = type(player) == 'table' and player.source or player
-    local p = src and players[src]
-    if not p then return end
-    -- The filthy buff goes on death; put it back when it still applies.
-    p.penalty = false
+    if not src then return end
+    local p = players[src]
+    if not p then
+        -- hygiene off (or no character): a filthy buff the game kept from before goes
+        if not enabled() then call('RemovePlayerBuff', src, PENALTY_BUFF) end
+        return
+    end
+    -- The filthy buff goes on death and the game may keep one from another character: set it as it applies now.
+    p.penalty = nil
     changed(src)
 end)
 
@@ -408,21 +443,21 @@ end)
 RegisterCommand('hygiene', function(source)
     if source <= 0 then return end
     local p = players[source]
-    if not p then return SendChatMessage(source, enabled() and 'Hygiene: not loaded yet' or 'Hygiene is off on this server') end
+    if not p then return notify(source, enabled() and 'Hygiene: not loaded yet' or 'Hygiene is off on this server', 'info') end
     local label = OrpHygiene.Label(p.value, Config.Levels) or 'Clean'
-    SendChatMessage(source, ('Hygiene: %d%% (%s)'):format(math.floor(p.value + 0.5), label))
+    notify(source, ('Hygiene: %d%% (%s)'):format(math.floor(p.value + 0.5), label), 'info')
 end, { help = 'How clean you are' })
 
 RegisterCommand('sethygiene', function(source, args)
     local target, value = tonumber(args[1] or ''), tonumber(args[2] or '')
     if not target or not value or not players[target] then
-        if source > 0 then SendChatMessage(source, 'Usage: /sethygiene <player id> <0-100>') end
+        if source > 0 then notify(source, 'Usage: /sethygiene <player id> <0-100>', 'error') end
         return
     end
     set(target, value)
     save(target, true)
     log(('%s set hygiene of %s to %d'):format(tostring(source), tostring(players[target].id), value))
-    if source > 0 then SendChatMessage(source, ('Hygiene of %d: %d%%'):format(target, math.floor(players[target].value + 0.5))) end
+    if source > 0 then notify(source, ('Hygiene of %d: %d%%'):format(target, math.floor(players[target].value + 0.5)), 'success') end
 end, true)
 
 -- =============================================================================
