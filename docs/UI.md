@@ -99,3 +99,19 @@ exports['orp-target']:AddGlobalBlockOption({
 `canInteract(hit)`; it runs in the resource that added the option, and an error hides the option. Options with functions
 are not kept over an ensure of orp-target: add them again on `onClientResourceStart` for `'orp-target'`. d8-sit adds
 Sit, Lie down and Stand up this way when orp-target runs.
+
+## orp-ui: item icons in parts (`orp-icons.js`)
+Pages show the game's own item icons through Day8's built-in `__day8_icons`. One answer has to stay under 128 KB, and
+some content packs ship item icons of 140 KB and more: one such icon made Day8 replace the whole answer with an error
+("a NUI callback answer is 182 KB ... send it in parts"), and every icon of that request stayed blank. Every ORP page
+that shows icons asks through `orp-icons.js` (a copy next to the page, the same as orp-ui's):
+
+```js
+// <script src="orp-icons.js"></script> before the page's own script
+ORPIcons.request(post, ['gunPistol', 'foodCanChili'], (icons) => { Object.assign(myIcons, icons); repaint(); });
+```
+
+It asks at most 100 names per question (Day8 reads 200), follows `more`, and asks a failed batch again one icon at a
+time, so only the icon that is too big stays missing (`null`). `post(name, data)` is the page's own helper; leave it
+out to post to the page's resource. Test: `node resources/[orp]/orp-ui/tests/icons_test.js resources/[orp]/orp-ui`
+(it also checks that no ORP page asks `__day8_icons` itself and that every copy is the same).
