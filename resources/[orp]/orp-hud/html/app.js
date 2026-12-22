@@ -136,6 +136,17 @@
   let currentHeading = null;
   let playerPos = null;
   let blips = [];
+  // Day8 gives blip colours as [r, g, b] from 0 to 1 (AddBlip's 0..255 are turned into that): drawn as they came, the
+  // compass dots were nearly black. 0..255 and { r, g, b } still work.
+  function blipColor(c) {
+    if (c && typeof c === 'object' && !Array.isArray(c)) c = [c.r, c.g, c.b];
+    if (!Array.isArray(c) || c.length < 3) return '';
+    const rgb = c.slice(0, 3).map(Number);
+    if (!rgb.every(Number.isFinite)) return '';
+    const k = rgb.some((v) => v > 1) ? 1 : 255;
+    return `rgb(${rgb.map((v) => Math.max(0, Math.min(255, Math.round(v * k)))).join(',')})`;
+  }
+
   const iconCache = {};
   const iconPending = new Set();
 
@@ -198,7 +209,7 @@
       const { b, d, dist } = visible[i];
       const offset = (d * DEG).toFixed(1);
       const src = b.icon ? iconCache[b.icon] : '';
-      const color = Array.isArray(b.color) && b.color.length === 3 ? `rgb(${b.color[0]},${b.color[1]},${b.color[2]})` : '';
+      const color = blipColor(b.color);
       const iconHtml = src
         ? `<img src="${src}" alt="">`
         : `<span class="dot"${color ? ` style="background:${color}"` : ''}></span>`;

@@ -24,7 +24,8 @@ with an older Day8 nothing changes and the vanilla UI stays.
   challenges and the intro tutorial are switched off (`DisableChallenges`, `DisableTutorial`).
 - **F5** (`ViewKey`) switches between first and third person, as far as the server's camera setting allows.
 - The icons of map points and cures come from the player's game in parts (orp-ui's `orp-icons.js`): an icon too big
-  for one answer is left out and the others still show.
+  for one answer is left out and the others still show. A map point without an icon is a dot in its own colour (Day8
+  gives colours from 0 to 1; they were drawn nearly black).
 - Settings: `ShowVitals`, `ShowCompass`, `ShowMoney`, `ShowTemperature`, `ClockFormat` (24 or 12),
   `TemperatureUnit` ('C' or 'F').
 
