@@ -2,8 +2,20 @@ local core = exports['orp-core']
 
 local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
 
+-- Day8's Notify refuses a text over 200 characters with an error, which stops whatever sent it. fit() keeps the
+-- fixed parts of a notice whole and shortens only what a player typed; notify() cuts whatever is still too long.
+local NOTICE_MAX = 200
+local function fit(head, typed, tail)
+    head, typed, tail = tostring(head or ''), tostring(typed or ''), tostring(tail or '')
+    local room = NOTICE_MAX - #head - #tail
+    if #typed > room then typed = room > 3 and (typed:sub(1, room - 3) .. '...') or '' end
+    return head .. typed .. tail
+end
+
 local function notify(s, t, kind)
     if type(s) ~= 'number' or s <= 0 then return end
+    t = tostring(t)
+    if #t > NOTICE_MAX then t = t:sub(1, NOTICE_MAX - 3) .. '...' end
     local n = rawget(_G, 'Notify')
     if n then n(s, t, { type = kind or 'info' }) else SendChatMessage(s, t) end
 end
@@ -155,8 +167,8 @@ RegisterCommand('bill', function(source, args)
     if not ok then return notify(source, 'Not sent: ' .. tostring(res), 'error') end
     local j = core:GetJob(source)
     notify(source, ('Invoice #%d of %s sent to %s.'):format(res, cur(tonumber(args[2])), nameOf(charId(target))), 'success')
-    notify(target, ('Invoice #%d from %s: %s (%s). /bills, /paybill %d'):format(res, j.label, cur(tonumber(args[2])),
-        table.concat(args, ' ', 3):sub(1, 120), res))
+    notify(target, fit(('Invoice #%d from %s: %s ('):format(res, j.label, cur(tonumber(args[2]))),
+        table.concat(args, ' ', 3):sub(1, 120), ('). /bills, /paybill %d'):format(res)))
 end, { help = 'Sends an invoice (EMS, mechanic, taxi on duty)', params = { { name = 'id' }, { name = 'amount' }, { name = 'reason' } } })
 
 RegisterCommand('bills', function(source)
