@@ -1,5 +1,5 @@
 name 'orp-ui'
-version '0.4.2'
+version '0.4.3'
 author 'Steel Hull Studio'
 description 'The shared look of every ORP screen: colours, type, panels, buttons, fields'
 game_version '3.5'

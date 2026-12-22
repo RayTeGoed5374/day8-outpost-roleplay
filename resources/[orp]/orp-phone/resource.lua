@@ -1,5 +1,5 @@
 name 'orp-phone'
-version '0.3.0'
+version '0.3.1'
 author 'Steel Hull Studio'
 description 'Smartphone: messages (also to characters not in town), contacts, bank transfers, 911 services, the city feed and a directory; every character keeps a phone number of its own.'
 game_version '3.5'
