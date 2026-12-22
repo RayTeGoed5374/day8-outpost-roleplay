@@ -35,6 +35,7 @@ Early development. The roadmap is in this repository's [milestones](https://gith
 | `orp-hud` | the HUD in place of the vanilla one: vitals, compass, place and time, money, job and duty | [docs/UI.md](docs/UI.md) |
 | `orp-notify` | notifications and Press-E prompts in the ORP style | [docs/UI.md](docs/UI.md) |
 | `orp-chat` | the chat window, roleplay chat (local range, /me, /do, /ooc) | [docs/UI.md](docs/UI.md) |
+| `orp-adverts` | paid adverts in the chat for players and job bosses, with cooldowns, a link filter and advert bans | [docs/ADVERTS.md](docs/ADVERTS.md) |
 
 Ensure them in this order: `orp-core`, `orp-logs`, `orp-admin`, `orp-identity`, `orp-bank`, `orp-jobcenter`, `orp-dispatch`, `orp-police`, `orp-ems`, `orp-health`, `orp-billing`, `orp-vehicles`, `orp-housing`, `orp-power`, `orp-loot`, `orp-jobs`, `orp-trader`, then `orp-ui`, `orp-hud`, `orp-notify`, `orp-chat`. Each resource's database tables are in its `sql/` folder.
 
