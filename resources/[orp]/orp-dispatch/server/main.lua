@@ -4,8 +4,20 @@ local lastCall = {}
 
 local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
 
+-- Day8's Notify refuses a text over 200 characters with an error, which stops whatever sent it. fit() keeps the
+-- fixed parts of a notice whole and shortens only what a player typed; notify() cuts whatever is still too long.
+local NOTICE_MAX = 200
+local function fit(head, typed, tail)
+    head, typed, tail = tostring(head or ''), tostring(typed or ''), tostring(tail or '')
+    local room = NOTICE_MAX - #head - #tail
+    if #typed > room then typed = room > 3 and (typed:sub(1, room - 3) .. '...') or '' end
+    return head .. typed .. tail
+end
+
 local function notify(s, t, kind)
     if type(s) ~= 'number' or s <= 0 then return end
+    t = tostring(t)
+    if #t > NOTICE_MAX then t = t:sub(1, NOTICE_MAX - 3) .. '...' end
     local n = rawget(_G, 'Notify')
     if n then n(s, t, { type = kind or 'info' }) else SendChatMessage(s, t) end
 end
@@ -141,7 +153,9 @@ local function addCall(job, caller, message, pos, kind)
     local receivers = core:GetPlayersOnDuty(job)
     for _, src in ipairs(receivers) do
         if src ~= caller then
-            notify(src, ('%s #%d %s:%s %s (/respond %d)'):format(c.kind, n, c.callerName, whereFrom(src, pos), c.message, n), 'error')
+            -- the notice shortens the message to fit; the call keeps it as it was typed
+            notify(src, fit(('%s #%d %s:%s '):format(c.kind, n, c.callerName, whereFrom(src, pos)), c.message,
+                (' (/respond %d)'):format(n)), 'error')
         end
     end
     TriggerEvent('orp:dispatchCall', job, c)

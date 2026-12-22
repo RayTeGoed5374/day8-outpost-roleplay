@@ -30,7 +30,7 @@ local function newWorld(store)
     S.SetResourceKvp = function(k, v) W.kvp[k] = deepcopy(v) end
     S.GetPlayerCharacterId = function(src) return W.chars[src] end
     S.GetPlayer = function(src) return W.players[src] and deepcopy(W.players[src]) or nil end
-    S.Notify = function(src, text, opts) W.notes[#W.notes + 1] = { src = src, text = text, type = opts and opts.type } end
+    S.Notify = function(src, text, opts) if #tostring(text) > 200 then error('Notify: text longer than 200 characters') end W.notes[#W.notes + 1] = { src = src, text = text, type = opts and opts.type } end
     S.SendChatMessage = function(src, text) W.chat[#W.chat + 1] = { src = src, text = text } end
     S.RegisterCommand = function(name, fn) W.cmds[name] = fn end
     S.AddEventHandler = function(name, fn) W.events[name] = W.events[name] or {}; table.insert(W.events[name], fn) end
@@ -92,6 +92,27 @@ do
     check(W.noted(2, 'Police Char 1001 is on the way', 'success') and W.noted(1, 'Call #1:', 'success'), 'respond: both told')
     W.cmd(2, '911', 'again')
     check(W.noted(2, 'before calling again', 'error'), 'call: the cooldown says how long')
+end
+
+-- 1b. a long call (Day8's Notify refuses over 200 characters): the officer still gets a notice that ends in
+-- /respond, the caller is answered, the call keeps the message as before and the cooldown applies
+do
+    local W = newWorld()
+    W.clock(1000)
+    -- a long character name, so the notice with the message as stored (160 characters) is over 200
+    W.join(1, '1001', 'police'); W.join(2, '2002000000000000000000000000000002')
+    W.duty['1001'] = true
+    local words = {}
+    for i = 1, 40 do words[i] = 'word' .. i end
+    W.cmd(2, '911', unpack(words))
+    local officer
+    for _, n in ipairs(W.notes) do if n.src == 1 and n.text:find('911 #1', 1, true) then officer = n.text end end
+    check(officer ~= nil and #officer <= 200 and officer:sub(-12) == '(/respond 1)', 'long call: the officer gets a notice of at most 200 characters ending in /respond')
+    check(W.noted(2, 'Your call #1 went to 1 Police', 'success'), 'long call: the caller is answered')
+    local calls = W.exports.GetCalls('police')
+    check(#calls == 1 and #calls[1].message == 160, 'long call: the call keeps the message as stored before')
+    W.cmd(2, '911', 'again')
+    check(W.noted(2, 'before calling again', 'error'), 'long call: the cooldown applies')
 end
 
 -- 2. the blip of an open call follows who is on duty
