@@ -74,7 +74,7 @@ local function newWorld(shared, opts)
     S.GetPlayers = function() local t = {} for s in pairs(W.players) do t[#t + 1] = s end return t end
     S.IsPlayerAceAllowed = function(src) return W.staff[src] == true end
     S.GetResourceState = function(name) return W.started[name] and 'started' or 'stopped' end
-    S.Notify = function(src, text, o) W.notes[#W.notes + 1] = { src = src, text = text, type = o and o.type } end
+    S.Notify = function(src, text, o) if #tostring(text) > 200 then error('Notify: text longer than 200 characters') end W.notes[#W.notes + 1] = { src = src, text = text, type = o and o.type } end
     S.SendChatMessage = function(src, text) W.notes[#W.notes + 1] = { src = src, text = text, type = 'chat' } end
     S.RegisterCommand = function(name, fn) W.cmds[name] = fn end
     S.RegisterNetEvent = function(name, o, fn) if type(o) == 'function' then fn = o end W.net[name] = fn end
@@ -372,6 +372,33 @@ test('refuel', function()
     W.flush()
     check(W.items[1].ammoGasCan == 0 and W.bank(ELI) == 1000 + 180 * 3 - 250 and W.S.Electrician.plant.storedWh == 1050000,
         'refuel: without gas cans the delivery is paid with money')
+    -- 1050 + 350 kWh still fits in 1500; then a full delivery does not fit, so nothing is taken or paid
+    W.give(1, 'ammoGasCan', 100)
+    W.cmd(1, 'elecref')
+    W.flush()
+    local bank = W.bank(ELI)
+    check(W.S.Electrician.plant.storedWh == 1400000 and W.items[1].ammoGasCan == 50, 'refuel: a delivery that fits is taken')
+    W.cmd(1, 'elecref')
+    W.flush()
+    check(W.S.Electrician.plant.storedWh == 1400000 and W.items[1].ammoGasCan == 50 and W.bank(ELI) == bank,
+        'refuel: a delivery that does not fit is refused before the cans are taken, and pays nothing')
+    check(W.noted(1, 'The power plant is 93% full (1400 of 1500 kWh): a delivery of 350 kWh fits from 76% down.', 'error'),
+        'refuel: the refusal says how full the plant is')
+end)
+
+-- 6b. grid notices name the tablet's key in use (F10 by default, F10 for an old F8, /elecpanel without a key)
+test('tablet hint', function()
+    local W = newWorld()
+    electrician(W, 1, ELI, AT_PLANT)
+    W.boot()
+    W.S.Electrician.createFault({ kind = 'substation_fuse', pos = { x = 1, y = 2, z = 3 }, label = 'Test fault', district = 'Test' })
+    check(W.noted(1, 'open the tablet (F10) for GPS', 'warning') and not W.noted(1, 'F8'), 'tablet: a grid alert names F10, not F8')
+    W.S.Config.PanelKey = 'F8'
+    check(W.S.Electrician.tabletHint() == 'the tablet (F10)', 'tablet: an old F8 in config.lua is named F10, as the client binds it')
+    W.S.Config.PanelKey = ' K '
+    check(W.S.Electrician.tabletHint() == 'the tablet (K)', 'tablet: another key is named as configured')
+    W.S.Config.PanelKey = ''
+    check(W.S.Electrician.tabletHint() == 'the tablet (/elecpanel)', 'tablet: without a key the notice names /elecpanel')
 end)
 
 -- 7. a work order bills the fee of the order, not what the client says; a citizen's fee is checked
