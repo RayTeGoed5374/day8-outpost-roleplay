@@ -4,7 +4,6 @@ Railways = {
     depots = {},
     fleet = {},
     activeTrains = {},
-    trainCondition = {},
     trainLastPos = {},
     contracts = {},
     driverRoutes = {},
@@ -18,6 +17,33 @@ Railways = {
     panelOpen = {},
     alertCooldown = {},
 }
+
+-- Wear belongs to a locomotive, not to a train number: trains join, split and get other numbers, a car's id stays.
+-- trainCondition[train] reads the worst locomotive of the train and writes to all of them.
+Railways.carCondition = {}
+
+local function locosOf(trainId)
+    local live = GetTrain(tonumber(trainId) or -1)
+    local out = {}
+    for _, c in ipairs(live and live.cars or {}) do
+        if c.loco and c.id then out[#out + 1] = c.id end
+    end
+    return out
+end
+
+Railways.trainCondition = setmetatable({}, {
+    __index = function(_, trainId)
+        local worst = nil
+        for _, id in ipairs(locosOf(trainId)) do
+            local v = Railways.carCondition[id]
+            if v and (not worst or v < worst) then worst = v end
+        end
+        return worst
+    end,
+    __newindex = function(_, trainId, value)
+        for _, id in ipairs(locosOf(trainId)) do Railways.carCondition[id] = value end
+    end,
+})
 
 function Railways.core()
     local ok, c = pcall(function() return exports['orp-core'] end)
@@ -38,6 +64,68 @@ function Railways.d8Call(fn, ...)
     end)
     if not ok then return nil, tostring(a) end
     return a, b, c
+end
+
+-- The cars of a train with what d8-rails knows of them (meta.orpFleetId: the fleet unit they belong to).
+function Railways.trainCars(trainId)
+    local cars = Railways.d8Call('GetTrainCars', trainId)
+    return type(cars) == 'table' and cars or {}
+end
+
+-- Where the cars of the fleet are now: unit id -> { train = the train with its locomotive, cars = { { id, train, ... } } }.
+function Railways.fleetOnTrack()
+    local out = {}
+    for _, tid in ipairs(GetTrains() or {}) do
+        for _, c in ipairs(Railways.trainCars(tid)) do
+            local fid = type(c.meta) == 'table' and tonumber(c.meta.orpFleetId) or nil
+            if fid then
+                local u = out[fid] or { cars = {} }
+                out[fid] = u
+                c.train = tid
+                u.cars[#u.cars + 1] = c
+                if c.loco then u.train = tid end
+            end
+        end
+    end
+    return out
+end
+
+-- Which train every unit is in, after trains joined, split, were stored or removed. A number left over from before a
+-- server restart, which may be someone else's train by now, is dropped here too.
+function Railways.syncFleet()
+    local at = Railways.fleetOnTrack()
+    Railways.activeTrains = {}
+    for fid, unit in pairs(Railways.fleet) do
+        if type(unit) == 'table' then
+            local here = at[tonumber(unit.id) or fid]
+            local tid = here and here.train or nil
+            if unit.spawnedTrainId ~= tid then
+                unit.spawnedTrainId = tid
+                Railways.markDirty('fleet')
+            end
+            if tid then
+                local rec = Railways.activeTrains[tid] or { trainId = tid, fleetId = unit.id, depotId = unit.depotId, owner = unit.owner, label = unit.label, units = {} }
+                rec.units[#rec.units + 1] = unit.id
+                Railways.activeTrains[tid] = rec
+                for _, c in ipairs(here.cars) do
+                    if c.loco and c.id and Railways.carCondition[c.id] == nil then Railways.carCondition[c.id] = unit.condition or 100.0 end
+                end
+            end
+        end
+    end
+    return at
+end
+
+-- The condition of each unit in a train goes to the fleet list, which outlives the train.
+function Railways.saveConditions(trainId)
+    for _, c in ipairs(Railways.trainCars(trainId)) do
+        local fid = c.loco and type(c.meta) == 'table' and tonumber(c.meta.orpFleetId) or nil
+        local unit = fid and Railways.fleet[fid]
+        if unit and Railways.carCondition[c.id] and unit.condition ~= Railways.carCondition[c.id] then
+            unit.condition = Railways.carCondition[c.id]
+            Railways.markDirty('fleet')
+        end
+    end
 end
 
 function Railways.charId(player)
@@ -306,19 +394,8 @@ function Railways.loadAll()
 
     -- Trains spawned from the fleet stay on the network (d8-rails) through an ensure of this resource: track them
     -- again, so their condition and fuel keep belonging to the fleet unit instead of starting fresh.
-    for _, unit in pairs(Railways.fleet) do
-        local tid = type(unit) == 'table' and tonumber(unit.spawnedTrainId) or nil
-        if tid and GetTrain(tid) then
-            Railways.activeTrains[tid] = {
-                trainId = tid,
-                fleetId = unit.id,
-                depotId = unit.depotId,
-                owner = unit.owner,
-                label = unit.label,
-            }
-            Railways.trainCondition[tid] = unit.condition or 100.0
-        end
-    end
+    Railways.syncFleet()
+    Railways.checkContracts()
 
     local r = GetResourceKvp('orp_railways:routes')
     DeleteResourceKvp('orp_railways:routes')
