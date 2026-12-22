@@ -140,22 +140,15 @@
     toastTimer = setTimeout(() => { t.hidden = true; }, 3200);
   }
 
+  // In parts (orp-icons.js): an icon too big for one answer stays missing, the others still come.
   function loadIcons(names) {
     const missing = [...new Set(names.filter((n) => n && !(n in icons)))];
-    if (!missing.length) return;
+    if (!missing.length || !window.ORPIcons) return;
     missing.forEach((n) => { icons[n] = null; });
-    const ask = (list) => {
-      post('__day8_icons', { icons: list }).then((r) => {
-        if (r && r.icons) {
-          Object.assign(icons, r.icons);
-          patchVisibleIcons();
-        }
-        if (r && Array.isArray(r.more) && r.more.length) {
-          ask(r.more);
-        }
-      });
-    };
-    ask(missing);
+    window.ORPIcons.request(post, missing, (map) => {
+      Object.assign(icons, map);
+      patchVisibleIcons();
+    });
   }
 
   function patchVisibleIcons() {

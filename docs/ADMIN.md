@@ -28,3 +28,6 @@ add_principal identifier.steam:7656119xxxxxxxxxx group.staff
 ## Not yet
 - Teleport (`/goto`, `/bring`) and spectate: they need Day8 natives that are still planned.
 - A staff panel in HTML (needs NUI, ORP 0.2); refunds and a staff tag come with it.
+
+Item icons in the panel come in parts through orp-ui's `orp-icons.js`: one icon too big for one answer is left out and the
+others still show.
