@@ -7,7 +7,9 @@ orders and customers still work.
 
 ## The tablet
 - `F10` (`PanelKey`; players change it in the game's Controls settings, Day8 tab) or `/elecpanel [grid|faults|workshop|customers]`.
-  Day8 cannot bind F1, F8 or Escape: a `config.lua` that still says F8 gets F10.
+  Day8 cannot bind F1, F8 or Escape: a `config.lua` that still says F8 gets F10. Any key Day8 refuses costs only the
+  key and one line in the log: the menu options (Grid Monitor, Inspect / Repair Grid, Electrical Workshop) and
+  `/elecpanel` keep working.
 - Press E at the plant, the workshop, the parts counter and the substations; Left Alt on the blocks in `TargetBlocks`.
 - Escape or the tablet's own key closes it. The grid tab updates every 5 seconds, the faults tab as soon as a fault or
   work order changes. What you typed in a form stays through an update, and an update that arrives just after closing

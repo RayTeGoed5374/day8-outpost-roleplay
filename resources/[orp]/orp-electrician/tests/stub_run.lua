@@ -564,16 +564,20 @@ test('consumers', function()
     check(W.consumers[#W.consumers].on == true, 'consumers: a restore switches the devices back on when orp-power has no cut-off')
 end)
 
--- 17. the client: a key that is not reserved by Day8, a refresh never opens a closed tablet, GPS through orp-map
-test('client', function()
-    local C = { nui = {}, server = {}, net = {}, cmds = {}, keys = {}, events = {}, callbacks = {} }
+-- 17. the client: a key that is not reserved by Day8, a refresh never opens a closed tablet, GPS through orp-map.
+-- RegisterKeyMapping throws on the keys Day8 reserves (F1, F8, Escape), or on every key with refuseAll; CreateThread
+-- runs at once so the orp-target options are there to look at.
+local function loadClient(panelKey, refuseAll)
+    local C = { nui = {}, server = {}, net = {}, cmds = {}, keys = {}, events = {}, callbacks = {}, targets = {}, prints = {} }
     local S = { pairs = pairs, ipairs = ipairs, type = type, tostring = tostring, tonumber = tonumber, string = string, table = table,
-        pcall = pcall, error = error, print = function() end, rawget = rawget, math = math }
+        pcall = pcall, error = error, rawget = rawget, math = math, next = next }
     S._G = S
+    S.print = function(line) C.prints[#C.prints + 1] = tostring(line) end
     local cfgEnv = {}
     local cf = assert(loadfile(dir .. '/config.default.lua'))
     setfenv(cf, cfgEnv); cf()
     S.Config = cfgEnv.Config
+    if panelKey ~= nil then S.Config.PanelKey = panelKey end
     S.SetNuiFocus = function(f) C.focus = f end
     S.SendNUIMessage = function(m) C.nui[#C.nui + 1] = deepcopy(m) end
     S.TriggerServerEvent = function(name, ...) C.server[#C.server + 1] = { name = name, args = { ... } } end
@@ -581,16 +585,37 @@ test('client', function()
     S.RegisterNUICallback = function(name, fn) C.callbacks[name] = fn end
     S.RegisterCommand = function(name, fn) C.cmds[name] = fn end
     S.RegisterKeyMapping = function(cmd, _, _, key)
-        if key == 'F1' or key == 'F8' or key == 'ESCAPE' then error('reserved key ' .. key) end
+        local k = tostring(key):upper()
+        if refuseAll or k == 'F1' or k == 'F8' or k == 'ESCAPE' or k == 'ESC' then
+            error('RegisterKeyMapping: ' .. tostring(key) .. ' is reserved for Day8')
+        end
         C.keys[cmd] = key
     end
     S.AddEventHandler = function(name, fn) C.events[name] = fn end
-    S.CreateThread = function() end
+    S.CreateThread = function(fn) fn() end
+    S.Wait = function() end
     S.GetCurrentResourceName = function() return 'orp-electrician' end
-    S.exports = setmetatable({}, { __index = function() error('no resource') end })
+    S.exports = setmetatable({}, { __index = function(_, name)
+        if name == 'orp-target' then
+            return { AddBlockTarget = function(_, _, opt) C.targets[opt.label] = true end }
+        end
+        error('no resource')
+    end })
     local f = assert(loadfile(dir .. '/client/main.lua'))
     setfenv(f, S)
-    local ok = pcall(f)
+    C.ok, C.err = pcall(f)
+    C.S = S
+    return C
+end
+
+local function menuOptions(C)
+    return C.targets['Grid Monitor'] and C.targets['Inspect / Repair Grid'] and C.targets['Electrical Workshop'] and true or false
+end
+
+test('client', function()
+    local C = loadClient()
+    local S = C.S
+    local ok = C.ok
     check(ok, 'client: the script loads with the default key')
     local cmd, key = next(C.keys)
     check(cmd ~= nil and key ~= 'F8' and C.cmds[cmd] ~= nil, 'client: the tablet key is bound to a client command')
@@ -606,6 +631,26 @@ test('client', function()
     C.net['orp-electrician:waypoint']({ x = 10, y = 60, z = 20 }, 'Plant', true)
     local last = C.server[#C.server]
     check(last and last.name == 'orp-map:setWaypoint' and last.args[1] == 10 and last.args[2] == 20, 'client: GPS through orp-map')
+end)
+
+-- 17b. the old default F8 in a server's own config.lua, Esc in any spelling, or any key Day8 refuses: the tablet loses
+-- at most its key (with one line in the log), never the menu options or the rest of the client
+test('client keys', function()
+    local C = loadClient()
+    check(C.ok and menuOptions(C) and #C.prints == 0, 'client keys: the default key, the menu options and nothing in the log')
+    local O = loadClient('F8')
+    check(O.ok and O.keys['+orp_elecpanel'] == 'F10', 'client keys: an old config.lua with F8 gets F10')
+    check(menuOptions(O), 'client keys: with F8 in config.lua Grid Monitor, Inspect / Repair Grid and Electrical Workshop appear')
+    check(#O.prints == 1 and O.prints[1]:find('F8', 1, true) ~= nil, 'client keys: F8 leaves one clear log line')
+    check(O.net['orp-electrician:waypoint'] ~= nil and O.events['orp-electrician:close'] ~= nil, 'client keys: the events after the key are there')
+    local E = loadClient(' esc ')
+    check(E.ok and E.keys['+orp_elecpanel'] == 'F10', 'client keys: Esc in any spelling is not bound')
+    local R = loadClient(nil, true)
+    check(R.ok and next(R.keys) == nil and menuOptions(R), 'client keys: a key Day8 refuses costs only the key')
+    check(#R.prints == 1 and R.prints[1]:find('refused', 1, true) ~= nil and R.prints[1]:find('/elecpanel', 1, true) ~= nil,
+        'client keys: a refused key leaves one log line naming /elecpanel')
+    R.net['orp-electrician:showPanel']({ tab = 'grid' })
+    check(R.nui[1] and R.nui[1].action == 'show' and R.nui[1].key == nil, 'client keys: without a key the page closes on Escape only')
 end)
 
 -- 18. the page: lists that arrive as {} work, it closes on its key and keeps its tab on a refresh

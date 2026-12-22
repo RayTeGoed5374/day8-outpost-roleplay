@@ -1,10 +1,11 @@
 local isOpen = false
 
 -- The tablet's key. Day8 cannot bind F1 (its console), F8 or Escape: a config.lua that still has the old F8 gets the
--- default key instead.
-local RESERVED = { F1 = true, F8 = true, ESCAPE = true }
+-- default key instead. A key Day8 refuses anyway costs only the key (see below), never the rest of this file.
+local RESERVED = { F1 = true, F8 = true, ESCAPE = true, ESC = true }
 local panelKey = Config and Config.PanelKey
-if type(panelKey) ~= 'string' or panelKey == '' then
+panelKey = type(panelKey) == 'string' and panelKey:match('^%s*(.-)%s*$') or ''
+if panelKey == '' then
     panelKey = nil
 elseif RESERVED[panelKey:upper()] then
     print(('PanelKey %s cannot be bound in Day8; using F10 (set another PanelKey in config.lua)'):format(panelKey))
@@ -77,7 +78,11 @@ if panelKey then
     RegisterCommand('+orp_elecpanel', function()
         if isOpen then closePanel() else TriggerServerEvent('orp-electrician:openPanel') end
     end)
-    RegisterKeyMapping('+orp_elecpanel', 'Open the electrician tablet', 'keyboard', panelKey)
+    local ok, err = pcall(RegisterKeyMapping, '+orp_elecpanel', 'Open the electrician tablet', 'keyboard', panelKey)
+    if not ok then
+        print(('PanelKey %s refused (%s): no key for the tablet, /elecpanel still opens it'):format(panelKey, tostring(err)))
+        panelKey = nil
+    end
 end
 
 CreateThread(function()
