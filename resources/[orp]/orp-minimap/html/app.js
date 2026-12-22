@@ -187,25 +187,22 @@
     ctx.restore();
   }
 
+  // In parts (orp-icons.js): an icon too big for one answer stays missing, the others still come.
   function fetchIcons(names) {
-    if (typeof GetParentResourceName !== 'function') return;
+    if (typeof GetParentResourceName !== 'function' || !window.ORPIcons) return;
     const missing = names.filter((n) => n && !(n in icons) && !pending.has(n));
     if (!missing.length) return;
     for (const n of missing) pending.add(n);
-    fetch(`https://${GetParentResourceName()}/__day8_icons`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ icons: missing }) })
-      .then((r) => r.json())
-      .then((d) => {
-        const map = (d && d.icons) || {};
-        for (const n of missing) {
-          pending.delete(n);
-          if (!map[n]) { icons[n] = null; continue; }
-          const img = new Image();
-          img.onload = draw;
-          img.src = map[n];
-          icons[n] = img;
-        }
-      })
-      .catch(() => { for (const n of missing) pending.delete(n); });
+    window.ORPIcons.request(null, missing, (map) => {
+      for (const n of Object.keys(map)) {
+        pending.delete(n);
+        if (!map[n]) { icons[n] = null; continue; }
+        const img = new Image();
+        img.onload = draw;
+        img.src = map[n];
+        icons[n] = img;
+      }
+    }).then(() => { for (const n of missing) pending.delete(n); });
   }
 
   function pollBlips() {

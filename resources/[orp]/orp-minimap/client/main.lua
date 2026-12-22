@@ -75,6 +75,11 @@ RegisterNetEvent('orp-map:waypoint', function(wp)
     SendNUIMessage({ action = 'waypoint', waypoint = type(wp) == 'table' and { x = wp.x, z = wp.z } or false })
 end)
 
+-- After an ensure of this resource the waypoint is only known to orp-map (it answers with orp-map:waypoint).
+AddEventHandler('onClientResourceStart', function(name, restarted)
+    if name == GetCurrentResourceName() and restarted then TriggerServerEvent('orp-map:resync') end
+end)
+
 local function toggle()
     visible = not visible
     applyShown()

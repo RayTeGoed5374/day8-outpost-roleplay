@@ -18,3 +18,16 @@ or **Esc** closes it again.
 | `ShowTiers` | 0 to 5 | POI tiers shown when the map opens |
 
 Tests: `luajit resources/[orp]/orp-map/tests/stub_run.lua resources/[orp]/orp-map`.
+
+# Minimap (orp-minimap)
+
+A small map above the vitals: the terrain around you, the server's blips, players near you (`ShowPlayers`), hostiles
+(`ShowHostiles`) and the orp-map waypoint, held at the edge when it is off the map. **N** (`ToggleKey`) or `/minimap`
+shows or hides it; `=` and `-` zoom. It follows the waypoint at once when it is set, reached or cleared, also after an
+`ensure` of either resource. Icons come in parts (orp-ui's `orp-icons.js`); one too big for one answer is left out.
+
+Settings: `VisibleByDefault`, `WaitForCharacter`, `Width`, `Height`, `OffsetX`, `OffsetY`, `FollowConditions`,
+`Rotate`, `Zooms`, `DefaultZoom`, `ShowBlips`, `ShowPlayers`, `ShowHostiles`, `ShowWaypoint`, `VoxelRadius`,
+`RefreshMs`, `ToggleKey`, `ZoomInKey`, `ZoomOutKey`.
+
+Tests: `luajit resources/[orp]/orp-minimap/tests/stub_run.lua resources/[orp]/orp-minimap`.
