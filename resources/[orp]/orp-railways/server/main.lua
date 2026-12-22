@@ -96,6 +96,12 @@ end
 
 CreateThread(function()
     Wait(250)
+    -- d8-rails puts a long railway back in more than one tick; stations and barriers need all of it (30 s at most)
+    for _ = 1, 120 do
+        local ok, ready = pcall(function() return exports['d8-rails']:IsReady() end)
+        if not ok or ready ~= false then break end -- not ok: a d8-rails from before this export
+        Wait(250)
+    end
     Railways.loadAll()
     Railways.registerStationMarkers()
     Railways.initConfiguredBarriers()
