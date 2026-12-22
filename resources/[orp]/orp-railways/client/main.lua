@@ -1,4 +1,6 @@
 local isOpen = false
+-- the keys that were bound (set further down), sent to the page so it closes on them too
+local panelKey, dispatchKey
 
 SetNuiFocus(false, false)
 
@@ -15,6 +17,11 @@ end
 RegisterNetEvent('orp-railways:showPanel', function(payload)
     if type(payload) ~= 'table' then return end
     payload.action = 'show'
+    -- the page has the keyboard while it is open, so the game never sees the panel's keys: the page closes on them
+    local keys = {}
+    if panelKey then keys[#keys + 1] = panelKey end
+    if dispatchKey then keys[#keys + 1] = dispatchKey end
+    payload.keys = keys
     SendNUIMessage(payload)
     if not isOpen then
         isOpen = true
@@ -22,12 +29,10 @@ RegisterNetEvent('orp-railways:showPanel', function(payload)
     end
 end)
 
+-- GPS: orp-map keeps the waypoint (the map, the compass and the minimap show it); Day8 has no SetWaypoint of its own.
 RegisterNetEvent('orp-railways:waypoint', function(pos, label)
-    if type(pos) ~= 'table' then return end
-    local setWp = rawget(_G, 'SetWaypoint')
-    if setWp then
-        pcall(setWp, pos.x, pos.z, label or 'Rail Destination')
-    end
+    if type(pos) ~= 'table' or type(pos.x) ~= 'number' or type(pos.z) ~= 'number' then return end
+    TriggerServerEvent('orp-map:setWaypoint', pos.x, pos.z, tostring(label or 'Rail Destination'))
 end)
 
 RegisterNetEvent('orp-railways:targetBoard', function()
@@ -50,13 +55,32 @@ RegisterNUICallback('close', function(_, cb)
     cb({ ok = true })
 end)
 
-if Config and Config.PanelKey then
-    RegisterKeyMapping('railpanel', 'Open Outpost Railways panel', 'keyboard', Config.PanelKey)
+-- A key runs a client command only, so each key has its own client command that asks the server; the server still
+-- checks who may (the dispatch console needs a dispatcher). Day8 cannot bind F1, F8 or Escape: a refused key costs
+-- only that key and a line in the log, never the rest of this file (/railpanel and /raildispatch still work).
+local RESERVED = { F1 = true, F8 = true, ESCAPE = true, ESC = true }
+local function bindKey(command, chat, label, key, onPress)
+    key = type(key) == 'string' and key:match('^%s*(.-)%s*$') or ''
+    if key == '' then return nil end
+    if RESERVED[key:upper()] then
+        print(('%s: Day8 cannot bind %s (set another key in config.lua); %s still works'):format(label, key, chat))
+        return nil
+    end
+    RegisterCommand(command, onPress)
+    local ok, err = pcall(RegisterKeyMapping, command, label, 'keyboard', key)
+    if not ok then
+        print(('%s: key %s refused (%s); %s still works'):format(label, key, tostring(err), chat))
+        return nil
+    end
+    return key
 end
 
-if Config and Config.DispatchKey then
-    RegisterKeyMapping('raildispatch', 'Open Rail Dispatch console', 'keyboard', Config.DispatchKey)
-end
+panelKey = bindKey('+orp_railpanel', '/railpanel', 'Open Outpost Railways panel', Config and Config.PanelKey, function()
+    if isOpen then closePanel() else TriggerServerEvent('orp-railways:openPanel') end
+end)
+dispatchKey = bindKey('+orp_raildispatch', '/raildispatch', 'Open Rail Dispatch console', Config and Config.DispatchKey, function()
+    if isOpen then closePanel() else TriggerServerEvent('orp-railways:openPanel', 'dispatch') end
+end)
 
 CreateThread(function()
     Wait(3000)

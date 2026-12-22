@@ -253,6 +253,11 @@ RegisterNetEvent('orp-railways:openPanel', {
     args = { 'string?' },
 }, function(tab)
     local source = source
+    -- the dispatch console (also from its key) needs a dispatcher, as /raildispatch does
+    if tab == 'dispatch' and not Railways.isDispatcher(source) then
+        Railways.notify(source, 'Dispatcher clearance required.', 'error')
+        return
+    end
     sendPanel(source, tab)
 end)
 
