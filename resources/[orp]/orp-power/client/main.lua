@@ -30,8 +30,12 @@ end
 
 RegisterNetEvent('orp-power:show', function(payload)
     if type(payload) ~= 'table' then return end
+    -- an update that crossed closing the panel must not open it again
+    if payload.refresh and not open then return end
     key = payload.key
     payload.action = 'show'
+    -- the page has the keyboard while it is open, so the game never sees the panel's key: the page closes on it
+    payload.closeKey = Config.Key
     SendNUIMessage(payload)
     if not open then
         open = true

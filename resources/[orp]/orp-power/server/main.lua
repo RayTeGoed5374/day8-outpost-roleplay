@@ -111,6 +111,25 @@ local function removeFrom(list, k)
     return false
 end
 
+-- A panel whose relay was picked up or moved can never be opened again, so it must not keep its lamps and switches.
+local function gone(panelKey)
+    local p = panels[panelKey]
+    return p == nil or GetPowerNode(p.pos) == nil
+end
+
+local function release(panelKey, k)
+    local p = panels[panelKey]
+    for _, c in ipairs(p and p.circuits or {}) do
+        if removeFrom(c.lamps, k) or removeFrom(c.switches, k) then
+            local rm = native('RemovePowerCircuit')
+            if rm then rm(circuitName(panelKey, c)) end
+            apply(panelKey, c, true)
+        end
+    end
+    if p then save(panelKey) end
+    used[k] = nil
+end
+
 local function canEdit(player, pos, panel)
     if isStaff(player) then return true end
     local id = charId(player)
@@ -150,6 +169,7 @@ local function payload(player, key)
         local name = blockName(n)
         if k ~= key and n.kind ~= 'source' and n.kind ~= 'battery' and not isPanelBlock(name) and not panels[k] then
             local u = used[k]
+            if u and u.panel ~= key and gone(u.panel) then u = nil end
             out.nearby[#out.nearby + 1] = {
                 key = k, x = n.x, y = n.y, z = n.z, kind = n.kind == 'switch' and 'switch' or 'lamp',
                 label = pretty(name) or (n.kind == 'switch' and 'Switch' or 'Device'), watts = n.demandWatts, powered = n.powered, on = n.on,
@@ -163,9 +183,16 @@ local function payload(player, key)
     return out
 end
 
+-- An update, not an open: the player may have closed the panel while it was on its way.
+local function update(source, key)
+    local out = payload(source, key)
+    out.refresh = true
+    TriggerClientEvent('orp-power:show', source, out)
+end
+
 local function refresh(key)
     for source, k in pairs(viewers) do
-        if k == key then TriggerClientEvent('orp-power:show', source, payload(source, key)) end
+        if k == key then update(source, key) end
     end
 end
 
@@ -212,14 +239,17 @@ local function act(player, key, action, data)
         apply(key, c, true)
     else
         local c, at = findCircuit(p, data.id)
+        -- the page's node key is read as a position, so "03_60_0" is the same block as "3_60_0"
+        local node = type(data.node) == 'string' and posOf(data.node) or nil
+        local nodeKey = node and keyOf(node)
         if action == 'unassign' then
-            local u = used[data.node]
+            local u = nodeKey and used[nodeKey]
             if not u or u.panel ~= key then return false, 'not on this panel' end
             c = findCircuit(p, u.circuit)
             if not c then return false, 'unknown circuit' end
-            removeFrom(c.lamps, data.node)
-            removeFrom(c.switches, data.node)
-            used[data.node] = nil
+            removeFrom(c.lamps, nodeKey)
+            removeFrom(c.switches, nodeKey)
+            used[nodeKey] = nil
             apply(key, c)
         elseif not c then
             return false, 'unknown circuit'
@@ -245,26 +275,32 @@ local function act(player, key, action, data)
             end
             apply(key, c)
         elseif action == 'assign' then
-            local node = type(data.node) == 'string' and posOf(data.node) or nil
             local n = node and GetPowerNode(node)
-            if not n or data.node == key then return false, 'no power block there' end
+            if not n or nodeKey == key then return false, 'no power block there' end
+            if n.kind == 'source' or n.kind == 'battery' then return false, 'only lamps, devices and switches go on a circuit' end
             if dist(node, pos) > Config.Radius + 0.5 then return false, ('too far from the panel (at most %d m)'):format(Config.Radius) end
-            if isPanelBlock(blockName(node)) or panels[data.node] then return false, 'a panel cannot be on a circuit' end
-            local u = used[data.node]
-            if u and u.panel ~= key then return false, 'already on another panel' end
+            if isPanelBlock(blockName(node)) or panels[nodeKey] then return false, 'a panel cannot be on a circuit' end
+            local pr = propertyAt(node)
+            if pr and not canEdit(player, node, nil) then return false, ('that is in %s, which is not yours'):format(pr.label or pr.id) end
+            local u = used[nodeKey]
+            if u and u.panel ~= key then
+                if not gone(u.panel) then return false, 'already on another panel' end
+                release(u.panel, nodeKey)
+                u = nil
+            end
             if #c.lamps + #c.switches >= Config.MaxPerCircuit then return false, ('at most %d on one circuit'):format(Config.MaxPerCircuit) end
             local role = n.kind == 'switch' and 'switch' or 'lamp'
             if u then
                 local old = findCircuit(p, u.circuit)
                 if old then
-                    removeFrom(old.lamps, data.node)
-                    removeFrom(old.switches, data.node)
+                    removeFrom(old.lamps, nodeKey)
+                    removeFrom(old.switches, nodeKey)
                     if old ~= c then apply(key, old) end
                 end
             end
             local list = role == 'switch' and c.switches or c.lamps
-            list[#list + 1] = data.node
-            used[data.node] = { panel = key, circuit = c.id, role = role }
+            list[#list + 1] = nodeKey
+            used[nodeKey] = { panel = key, circuit = c.id, role = role }
             apply(key, c)
         else
             return false, 'unknown action'
@@ -310,7 +346,7 @@ RegisterNetEvent('orp-power:action', function(key, action, data)
     local ok, err = act(source, key, action, data)
     if not ok then
         notify(source, err, 'error')
-        TriggerClientEvent('orp-power:show', source, payload(source, key))
+        update(source, key)
     end
 end)
 
@@ -319,7 +355,9 @@ RegisterNetEvent('orp-power:close', function()
     viewers[source] = nil
 end)
 
-AddEventHandler('playerDropped', function(player) viewers[player] = nil end)
+AddEventHandler('playerDropped', function(player)
+    if type(player) == 'table' and player.source then viewers[player.source] = nil end
+end)
 
 local meters = {}
 
@@ -368,7 +406,8 @@ local function read(pr)
     return meterState(pr.id)
 end
 
-local function bill(pr, now)
+-- manual: the player pays what is open (/powerbill); not having the money then is no missed bill
+local function bill(pr, now, manual)
     local s = read(pr)
     local who = payer(pr)
     local amount = cost(s.kwh)
@@ -376,7 +415,7 @@ local function bill(pr, now)
     if not who then
         s.kwh, s.arrears = 0, 0
     elseif amount <= 0 then
-        s.kwh = 0
+        s.kwh, s.arrears = 0, 0
     else
         local reason = 'Electricity ' .. pr.label
         local ok = core:RemoveMoney(who, 'bank', amount, reason)
@@ -385,6 +424,8 @@ local function bill(pr, now)
             s.kwh, s.arrears = 0, 0
             result = 'paid'
             notify(sourceOf(who), ('Electricity bill paid: %s for %s'):format(cur(amount), pr.label), 'info')
+        elseif manual then
+            return 'unpaid', amount
         else
             s.arrears = (s.arrears or 0) + 1
             result = 'unpaid'
@@ -412,7 +453,7 @@ local function payOpen(player)
         if payer(pr) == id then
             local s = read(pr)
             if (s.arrears or 0) > 0 or s.cut then
-                local result = bill(pr)
+                local result = bill(pr, nil, true)
                 if result == 'unpaid' then return false, 'not enough money in the bank' end
                 done = done + 1
             end
