@@ -30,7 +30,7 @@ local function newWorld()
     end
     S.GetPlayerCharacterId = function(src) return W.chars[src] end
     S.GetPlayer = function(src) return W.players[src] and deepcopy(W.players[src]) or nil end
-    S.Notify = function(src, text, opts) W.notes[#W.notes + 1] = { src = src, text = text, type = opts and opts.type } end
+    S.Notify = function(src, text, opts) if #tostring(text) > 200 then error('Notify: text longer than 200 characters') end W.notes[#W.notes + 1] = { src = src, text = text, type = opts and opts.type } end
     S.SendChatMessage = function(src, text) W.chat[#W.chat + 1] = { src = src, text = text } end
     S.RegisterCommand = function(name, fn) W.cmds[name] = fn end
     S.AddEventHandler = function(name, fn) W.events[name] = W.events[name] or {}; table.insert(W.events[name], fn) end
@@ -87,6 +87,19 @@ do
     check(W.noted(1, 'at most $5000', 'error'), 'bill: at most the job maximum')
     W.cmd(1, 'bill', '2', '12.5', 'x')
     check(W.noted(1, 'whole number', 'error'), 'bill: whole amounts only')
+end
+
+-- 1b. a long reason: the invoice notice fits Day8's 200 characters and still ends in /paybill
+do
+    local W = newWorld()
+    W.join(1, '1001', 'ambulance'); W.join(2, '2002', 'unemployed', 1000)
+    W.duty['1001'] = true
+    local words = {}
+    for i = 1, 40 do words[i] = 'reason' .. i end
+    W.cmd(1, 'bill', '2', '300', unpack(words))
+    local got
+    for _, n in ipairs(W.notes) do if n.src == 2 and n.text:find('Invoice #1 from', 1, true) then got = n.text end end
+    check(got ~= nil and #got <= 200 and got:sub(-10) == '/paybill 1', 'bill: a long reason fits the notice, which ends in /paybill')
 end
 
 -- 2. paying: from the bank, commission to the sender, the rest to the job, the sender told

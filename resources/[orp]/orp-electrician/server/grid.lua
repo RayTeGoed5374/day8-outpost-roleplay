@@ -326,10 +326,19 @@ function Electrician.refuelPowerPlant(source, done)
     end
     if unloading then return done(false, 'A fuel delivery is being unloaded already.') end
     syncPlantFuel()
-    if Electrician.plant.storedWh >= Electrician.plant.capacityWh then
+    local cfg = Config.PowerPlant or {}
+    local addWh = tonumber(cfg.refuelWh) or 350000
+    local stored, cap = Electrician.plant.storedWh, Electrician.plant.capacityWh
+    if stored >= cap then
         return done(false, 'Power plant fuel reserves are already at 100%.')
     end
-    local cfg = Config.PowerPlant or {}
+    -- A delivery pays its full reward, so it is only taken when all of it fits (an empty plant always takes one):
+    -- otherwise refuelling a nearly full plant over and over would make money out of nothing.
+    if stored > 0 and stored + addWh > cap then
+        return done(false, ('The power plant is %d%% full (%d of %d kWh): a delivery of %d kWh fits from %d%% down.'):format(
+            math.floor(stored / cap * 100), math.floor(stored / 1000), math.floor(cap / 1000), math.floor(addWh / 1000),
+            math.max(0, math.floor((cap - addWh) / cap * 100))))
+    end
     local cost = tonumber(cfg.refuelCost) or 250
     local gasNeed = tonumber(cfg.refuelGasCans) or 50
     local who = Electrician.charId(source)
@@ -347,7 +356,6 @@ function Electrician.refuelPowerPlant(source, done)
             end
         end
 
-        local addWh = tonumber(cfg.refuelWh) or 350000
         Electrician.plant.storedWh = math.min(Electrician.plant.capacityWh, Electrician.plant.storedWh + addWh)
         if Electrician.gridEnabled then
             local setNode = Electrician.native('SetPowerNode')

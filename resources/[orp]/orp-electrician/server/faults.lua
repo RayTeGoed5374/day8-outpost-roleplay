@@ -85,7 +85,7 @@ function Electrician.createFault(spec)
 
     addFaultWorldMarkers(fault)
 
-    Electrician.notifyElectricians(('GRID ALERT [%s]: %s — open F8 tablet for GPS.'):format(fault.district, fault.label), 'warning')
+    Electrician.notifyElectricians(('GRID ALERT [%s]: %s — open %s for GPS.'):format(fault.district, fault.label, Electrician.tabletHint()), 'warning')
     Electrician.log('job', ('Fault #%d created (%s at %s)'):format(id, fault.label, fault.district))
     TriggerEvent('orp-electrician:faultCreated', id, fault)
     Electrician.faultsChanged()
@@ -374,8 +374,8 @@ end
 function Electrician.handlePowerPartChanged(part)
     if type(part) ~= 'table' then return end
     if part.shedding == true then
-        Electrician.notifyElectricians(('GRID BROWNOUT: Serving %dW of %dW demand — check load in F8 tablet.'):format(
-            math.floor(part.served or 0), math.floor(part.demand or 0)
+        Electrician.notifyElectricians(('GRID BROWNOUT: Serving %dW of %dW demand — check load in %s.'):format(
+            math.floor(part.served or 0), math.floor(part.demand or 0), Electrician.tabletHint()
         ), 'warning')
     end
 end

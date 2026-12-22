@@ -20,7 +20,7 @@ orders and customers still work.
 | What | How |
 |---|---|
 | Faults | Claim one in the tablet: the claim holds while you play; leaving or switching character lets it go. Repair it at the site with its parts (a substation fuse takes 2 `resourceElectricParts`): the parts are taken once, the reward is paid once, and a second press while the game takes the parts is refused. |
-| The plant | `/elecref` at the plant: 50 gas cans, or `refuelCost` ($250) for a depot delivery without them. One delivery at a time; `refuelReward` ($180) for an electrician on duty. |
+| The plant | `/elecref` at the plant: 50 gas cans, or `refuelCost` ($250) for a depot delivery without them. One delivery at a time, and only when all of it fits (`refuelWh`, 350 kWh; an empty plant always takes one): a nearly full plant is refused with how full it is. `refuelReward` ($180) for an electrician on duty. |
 | Workshop | At the bench, on duty, by grade. The ingredients are taken from your inventory first; without them nothing is made. A tool finished after you left comes when you next spawn as that character; an `ensure` during a craft gives the ingredients back. |
 | Work orders | A citizen submits an order with a fee between 0 and `MaxFee` ($15000). Completing it sends an invoice of that fee through orp-billing (without orp-billing the customer pays it directly, shared between the electrician and the society). Your own order pays nothing; an order another resource made without a requester is paid by the city. |
 | Customers | Grade 2 and up: breaker tier, connection and shutoff of a property. A resident is billed only with an invoice through orp-billing. A property orp-power cut off for unpaid bills stays dark until `/powerbill`, also after a restore. |

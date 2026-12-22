@@ -128,6 +128,9 @@ end
 
 function Electrician.notify(source, text, kind)
     if type(source) ~= 'number' or source <= 0 then return end
+    -- Day8's Notify refuses a text over 200 characters with an error
+    text = tostring(text)
+    if #text > 200 then text = text:sub(1, 197) .. '...' end
     local n = Electrician.native('Notify')
     if n then
         n(source, tostring(text), { type = kind or 'info' })
@@ -362,3 +365,14 @@ AddEventHandler('onResourceStop', function(name)
     if name ~= RES then return end
     Electrician.saveAll(true)
 end)
+
+-- The tablet's key as players have it by default: the client binds Config.PanelKey, and F10 instead of a key Day8
+-- cannot bind (F1, F8, Escape). Notices name it, or /elecpanel when there is no key.
+function Electrician.tabletHint()
+    local k = Config and Config.PanelKey
+    k = type(k) == 'string' and k:match('^%s*(.-)%s*$') or ''
+    if k == '' then return 'the tablet (/elecpanel)' end
+    local u = k:upper()
+    if u == 'F1' or u == 'F8' or u == 'ESC' or u == 'ESCAPE' then k = 'F10' end
+    return ('the tablet (%s)'):format(k)
+end
