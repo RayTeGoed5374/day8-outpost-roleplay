@@ -18,8 +18,8 @@ the page only shows it.
   at a time cost 3 each and pay 5 back together). `CashoutFeePercent` goes off a cash-out.
 - Chips are kept per character. A deleted character's chips, rounds, free spins and Vault runs are gone; a new
   character in the same slot starts with nothing.
-- Amounts that are no whole number are refused everywhere (a bet, the cashier, the exports): `nan` or infinity from a
-  client changes nothing.
+- Amounts count in whole chips (a fraction as the whole chips below it); `nan` or infinity from a client is refused
+  everywhere (a bet, the cashier, the exports) and changes nothing.
 - The page sends one request per game, and one at the cashier, until the answer is back: a double click deals, spins
   or buys once.
 
@@ -38,6 +38,6 @@ the page only shows it.
 
 ## For other resources
 Server exports: `GetChips(source)`, `AddChips(source, amount, reason)`, `RemoveChips(source, amount, reason)`,
-`GetJackpot()`. Amounts are whole chips above 0.
+`GetJackpot()`. Amounts are chips above 0.
 
 Tests: `luajit resources/[orp]/orp-casino/tests/stub_run.lua resources/[orp]/orp-casino`.
