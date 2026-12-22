@@ -50,6 +50,10 @@ Config = {
         },
     },
 
+    -- Who may drive a train besides its owner and those they lend it to (/raillend): railway staff on duty, for every
+    -- train. Server staff (the ace command.railgrantlicence) always may. Trains without an owner are everybody's.
+    Driving = { RailwayStaffOnDuty = true },
+
     -- Ordered Navezgane railway stations. Stations automatically register a track marker
     -- when a track piece exists within StationTrackRadius metres of pos.
     StationTrackRadius = 18.0,
