@@ -196,6 +196,18 @@ function Railways.buyTrainConsist(source, depotId, cartCount, label)
     return true, ('Purchased %s for %s.'):format(cleanLabel, Railways.moneyStr(cost))
 end
 
+-- The name of the storage of each cart of a unit, by its place in the consist.
+function Railways.cartKeys(unit)
+    local keys = {}
+    for i, ty in ipairs(unit.consist or {}) do keys[i] = ty == 'minecart' and ('orp-railways:%d:%d'):format(unit.id, i) or false end
+    return keys
+end
+
+local function cargoIn(key)
+    local items = key and Railways.d8Call('GetStorageByKey', key)
+    return type(items) == 'table' and next(items) ~= nil
+end
+
 function Railways.modifyConsistCarts(source, fleetId, delta)
     local id = Railways.charId(source)
     local unit = Railways.fleet[tonumber(fleetId)]
@@ -215,6 +227,7 @@ function Railways.modifyConsistCarts(source, fleetId, delta)
         return true, ('Added mine cart for %s.'):format(Railways.moneyStr(price))
     elseif delta < 0 then
         if currentCarts <= 0 then return false, 'no mine carts to remove' end
+        if cargoIn(Railways.cartKeys(unit)[#unit.consist]) then return false, 'the last mine cart still holds cargo: take the train out and empty it first' end
         table.remove(unit.consist, #unit.consist)
         local refund = math.floor((rs.MineCartPrice or 2500) * ((rs.SellRefundPercent or 60) / 100))
         if refund > 0 then Railways.payPlayer(source, refund, 'sell mine cart', 0) end
@@ -266,6 +279,7 @@ function Railways.spawnFleetTrain(source, fleetId)
         maxFuel = unit.maxFuel or 1000,
         handbrake = true,
         persist = false,
+        storageKeys = Railways.cartKeys(unit), -- what is in the carts waits there while the train is away
         reuse = false, -- an identical train of someone else on this spot is not this one
         meta = {
             orpFleetId = unit.id,
@@ -286,7 +300,10 @@ function Railways.spawnFleetTrain(source, fleetId)
     end
     Railways.markDirty('fleet')
     Railways.log('job', ('%s spawned %s (train #%d) at %s'):format(Railways.nameOf(id), unit.label, tid, depot.label))
-    return true, ('Spawned %s as Train #%d.'):format(unit.label, tid), tid
+    local loaded = 0
+    for _, key in ipairs(Railways.cartKeys(unit)) do if cargoIn(key) then loaded = loaded + 1 end end
+    local note = loaded > 0 and (' %d mine cart(s) still hold their cargo.'):format(loaded) or ''
+    return true, ('Spawned %s as Train #%d.'):format(unit.label, tid) .. note, tid
 end
 
 function Railways.storeFleetTrain(source, fleetId)
