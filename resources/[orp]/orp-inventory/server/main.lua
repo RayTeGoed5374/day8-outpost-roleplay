@@ -1,4 +1,4 @@
-local stashes = {}      -- [stashId] = { id, label, slots, items = { [slotIdx] = { name, count, quality } } }
+local stashes = {}      -- [stashId] = { id, label, slots, items = { [slotIdx] = { name, count, quality, durability?, maxDurability? } } }
 local stashMeta = {}    -- [stashId] = { label, slots }
 local MAX_COUNT = 10000 -- GiveItem gives at most this many at once; never take more than can be given back
 
@@ -93,7 +93,31 @@ local function byQuality(list, name)
     return out
 end
 
--- TakeItem does not say which stacks it took: the inventory before and after does, so a weapon keeps its quality.
+-- How worn an item is, as TakeItem tells it and GiveItem takes it; nil when it is not known or does not wear.
+local function wearOf(it)
+    if not it.durability and not it.maxDurability then return nil end
+    return { durability = it.durability, maxDurability = it.maxDurability }
+end
+
+-- What Day8Core (0.7.218 or newer) says TakeItem took, as parts; nil when it does not say.
+local function takenParts(items)
+    if type(items) ~= 'table' or #items == 0 then return nil end
+    local parts, plain = {}, {}
+    for _, it in ipairs(items) do
+        local q, wear = math.max(0, math.floor(tonumber(it.quality) or 0)), wearOf(it)
+        if wear then
+            parts[#parts + 1] = { q = q, n = it.count, wear = wear }
+        elseif plain[q] then
+            plain[q].n = plain[q].n + it.count
+        else
+            plain[q] = { q = q, n = it.count }
+            parts[#parts + 1] = plain[q]
+        end
+    end
+    return parts
+end
+
+-- An older TakeItem does not say which stacks it took: the inventory before and after does, so a weapon keeps its quality.
 local function takenByQuality(before, after, taken)
     local parts, sum = {}, 0
     for q, n in pairs(before) do
@@ -109,15 +133,16 @@ local function takenByQuality(before, after, taken)
     return parts
 end
 
--- Items without quality stack onto the same item; an item with quality (weapons, tools) gets a slot of its own.
+-- Items without quality stack onto the same item; an item with quality or wear (weapons, tools) gets a slot of its own.
 local function place(st, name, parts)
     local left = {}
     for _, p in ipairs(parts) do
         local n = p.n
-        if p.q <= 0 then
+        local wear = p.wear or {}
+        if p.q <= 0 and not p.wear then
             for i = 1, st.slots do
                 local s = st.items[tostring(i)]
-                if s and s.name == name and (tonumber(s.quality) or 0) <= 0 then
+                if s and s.name == name and (tonumber(s.quality) or 0) <= 0 and not wearOf(s) then
                     s.count = (s.count or 0) + n
                     n = 0
                     break
@@ -130,20 +155,20 @@ local function place(st, name, parts)
                 if not st.items[tostring(i)] then free = tostring(i) break end
             end
             if not free then break end
-            local c = p.q > 0 and 1 or n
-            st.items[free] = { name = name, count = c, quality = p.q }
+            local c = (p.q > 0 or p.wear) and 1 or n
+            st.items[free] = { name = name, count = c, quality = p.q, durability = wear.durability, maxDurability = wear.maxDurability }
             n = n - c
         end
-        if n > 0 then left[#left + 1] = { q = p.q, n = n } end
+        if n > 0 then left[#left + 1] = { q = p.q, n = n, wear = p.wear } end
     end
     return left
 end
 
--- Takes count of an item from a player; cb(parts) with what was taken per quality, or cb(nil, why).
+-- Takes count of an item from a player; cb(parts) with what was taken per quality and wear, or cb(nil, why).
 local function takeItem(source, itemName, count, cb)
     GetInventory(source, function(before)
         local had = byQuality(before, itemName)
-        local called = pcall(TakeItem, source, itemName, count, function(ok, taken)
+        local called = pcall(TakeItem, source, itemName, count, function(ok, taken, items)
             if not ok then
                 -- the game never hands over an item with mods attached; say so instead of "not enough"
                 local have = 0
@@ -152,6 +177,8 @@ local function takeItem(source, itemName, count, cb)
                 return cb(nil, taken)
             end
             taken = tonumber(taken) or count
+            local told = takenParts(items)
+            if told then return cb(told) end
             GetInventory(source, function(after) cb(takenByQuality(had, byQuality(after, itemName), taken)) end)
         end)
         if not called then cb(nil, 'that item cannot be moved') end
@@ -162,7 +189,7 @@ end
 local function giveParts(source, itemName, parts)
     local failed, err = {}, nil
     for _, p in ipairs(parts) do
-        local ok, why = GiveItem(source, itemName, p.n, p.q)
+        local ok, why = GiveItem(source, itemName, p.n, p.q, p.wear)
         if not ok then failed[#failed + 1] = p; err = why end
     end
     return failed, err
@@ -210,7 +237,7 @@ RegisterNetEvent('orp-inventory:stashTake', function(stashId, slotKey, count)
         return
     end
     local take = math.min(count, entry.count)
-    local ok, err = GiveItem(source, entry.name, take, entry.quality or 0)
+    local ok, err = GiveItem(source, entry.name, take, entry.quality or 0, wearOf(entry))
     if not ok then
         Notify(source, 'Could not take item: ' .. tostring(err), { type = 'error' })
         return
@@ -291,7 +318,7 @@ RegisterNetEvent('orp-inventory:requestSearch', function(hit)
         local items, idx = {}, 1
         for _, it in ipairs(list or {}) do
             if it.name and (it.count or 0) > 0 then
-                items[tostring(idx)] = { name = it.name, count = it.count, quality = it.quality or 0 }
+                items[tostring(idx)] = { name = it.name, count = it.count, quality = it.quality or 0, durability = it.durability }
                 idx = idx + 1
             end
         end

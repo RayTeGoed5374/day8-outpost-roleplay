@@ -44,10 +44,12 @@ local function newWorld(store, before)
             local have = (W.bags[src] or {})[item] or 0
             if have < count then return cb(false, 'not enough ' .. item) end
             W.bags[src][item] = have - count
-            cb(true, count)
+            if W.tells then cb(true, count, W.tells(item, count)) else cb(true, count) end
         end
     end
-    S.GiveItem = function(src, item, count)
+    S.GiveItem = function(src, item, count, quality, wear)
+        W.gave = W.gave or {}
+        W.gave[#W.gave + 1] = ('%d Q%s %s %s'):format(count or 1, tostring(quality), tostring(wear and wear.durability), tostring(wear and wear.maxDurability))
         if not W.players[src] then return false, 'no such player' end
         W.bags[src] = W.bags[src] or {}
         W.bags[src][item] = (W.bags[src][item] or 0) + (count or 1)
@@ -144,6 +146,32 @@ do
     W.answerTakes()                                     -- paid; the timer has not run
     local W2 = newWorld(W.kvp)                          -- a server start: nobody online
     check(W2.kvp['owed:1001'] and W2.kvp['owed:1001'][1].item == recipe(W).item, 'restart: the paid result waits for the player')
+end
+
+-- 5. what is given back keeps its quality and wear (a Day8Core that tells what it took)
+do
+    local function told(item, count)
+        if item == recipe(newWorld()).ingredients[1].item then return { { name = item, count = 1, quality = 4, durability = 0.3, maxDurability = 0.8 }, { name = item, count = count - 1, quality = 0 } } end
+        return { { name = item, count = count, quality = 0 } }
+    end
+    local n = recipe(newWorld()).ingredients[1].count
+    local want = '1 Q4 0.3 0.8; ' .. (n - 1) .. ' Qnil nil nil'
+    local W = newWorld()
+    W.tells = told
+    W.join(1, '1001'); stock(W, 1)
+    W.bags[1][recipe(W).ingredients[2].item] = 0
+    W.net(1, 'orp-crafting:craft', W.station.id, recipe(W).id)
+    W.answerTakes()
+    check(table.concat(W.gave or {}, '; ') == want, 'refund: with its own quality and wear (' .. table.concat(W.gave or {}, '; ') .. ')')
+    W = newWorld()
+    W.tells = told
+    W.join(1, '1001'); stock(W, 1)
+    W.net(1, 'orp-crafting:craft', W.station.id, recipe(W).id)
+    local first = table.remove(W.takes, 1); first()
+    local W2 = newWorld(W.kvp) -- a server start halfway: it waits for the player
+    W2.join(3, '1001')
+    W2.fire('orp-spawn:spawned', 3, 'last')
+    check(table.concat(W2.gave or {}, '; ') == want, 'refund after a restart: the same (' .. table.concat(W2.gave or {}, '; ') .. ')')
 end
 
 print(('%d passed, %d failed'):format(passes, failures))
