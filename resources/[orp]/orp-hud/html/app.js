@@ -226,7 +226,7 @@
     layout();
   }
 
-  /* Injuries and illnesses (orp-health) */
+  /* Injuries and illnesses (orp-health, orp-hygiene) and the game's own buffs that take health (client GameBuffs) */
   let conditionList = [];
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`); }
   function duration(s) {
@@ -243,7 +243,8 @@
       const stage = c.stage ? ` ${c.stage}${c.maxStage ? '/' + c.maxStage : ''}` : '';
       const meta = c.treated ? 'treated' : duration(Number(c.left));
       const kind = c.kind === 'illness' ? 'illness' : 'injury';
-      return `<div class="condition ${kind}${c.treated ? ' treated' : ''}">${icon}<span class="name">${esc(c.label)}${esc(stage)}</span><span class="meta">${esc(meta)}</span></div>`;
+      const hurts = c.hurts && !c.treated ? ' hurts' : '';
+      return `<div class="condition ${kind}${c.treated ? ' treated' : ''}${hurts}">${icon}<span class="name">${esc(c.label)}${esc(stage)}</span><span class="meta">${esc(meta)}</span></div>`;
     }).join('');
   }
   function conditions(list) {

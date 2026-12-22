@@ -10,7 +10,13 @@ with an older Day8 nothing changes and the vanilla UI stays.
 - **Top right:** cash, bank, black money (only when you have some), job, grade and duty, with money changes as
   they happen.
 - **Above the vitals:** your injuries and illnesses from orp-health, with the game's icon of what cures them, the
-  stage of an infection and the time left; green when treated.
+  stage of an infection and the time left; green when treated. One that takes health right now has a red edge
+  that pulses.
+- **The game's own buffs that take health** (Starving, Dehydrated, on fire, freezing, radiation, drowning, storms
+  and biome hazards, and the game's own injuries and illnesses when orp-health does not replace them) were part of the
+  vanilla HUD that orp-hud hides. They are in the same list, and a notification says what helps when one starts
+  ("Starving: you lose health. Eat something."). `GameBuffs` sets which buffs, their item icon and the help text;
+  `false` turns it off. orp-minimap hears how many lines the list has (`orp-hud:conditionsShown`).
 - `/hud` hides or shows it.
 - It hides the vanilla HUD, except what `KeepVanilla` keeps (nothing by default). The toolbelt and the ammo display
   are orp-inventory's toolbelt bar ([INVENTORY.md](INVENTORY.md)); without it (orp-inventory not running, or its
