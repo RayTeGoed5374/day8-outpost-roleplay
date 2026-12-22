@@ -125,9 +125,18 @@ local function clearDowned(id, src)
     if ri then ri('ems_respawn_' .. tostring(d.src)) end
 end
 
+-- Is this still the same person lying down? The game has the last word: whoever is back on their feet by any other
+-- way than a medic here is let go, never killed by a timer or a command that is still about their last fall.
+local function stillDown(id, d)
+    if not d or downed[id] ~= d then return false end
+    local isDowned = native('IsPlayerDowned')
+    if isDowned and isDowned(d.src) ~= true then clearDowned(id) return false end
+    return true
+end
+
 local function giveUp(id)
     local d = downed[id]
-    if not d then return false, 'not downed' end
+    if not stillDown(id, d) then return false, 'not downed' end
     if os.time() < d.t + Config.BleedOutSeconds then return false, ('wait %d s for EMS'):format(d.t + Config.BleedOutSeconds - os.time()) end
     local kill = native('KillPlayer')
     if not kill then return false, 'Day8 cannot do this yet' end
@@ -282,7 +291,7 @@ end)
 local function armDowned(id, d)
     local src = d.src
     SetTimeout(math.max(100, (d.t + Config.BleedOutSeconds - os.time()) * 1000), function()
-        if downed[id] ~= d then return end
+        if not stillDown(id, d) then return end
         local addI = native('AddInteraction')
         if addI then
             local p = GetPlayer(src)
@@ -291,10 +300,14 @@ local function armDowned(id, d)
         downedScreen(src, d)
     end)
     SetTimeout(math.max(100, (d.t + Config.MaxDownedSeconds - os.time()) * 1000), function()
-        if downed[id] ~= d then return end
+        if not stillDown(id, d) then return end
         local kill = native('KillPlayer')
         clearDowned(id)
-        if kill then diedDown[id] = os.time() kill(src) end
+        if kill then
+            diedDown[id] = os.time()
+            notify(src, 'You bled out: nobody helped you in time.', 'error')
+            kill(src)
+        end
     end)
 end
 
@@ -302,6 +315,7 @@ AddEventHandler('playerDowned', function(player, killer)
     local id, src = charId(player.source), player.source
     if not id then return end
     local d = { t = os.time(), pos = player.position, src = src, token = {} }
+    closeDeathCall(id)   -- going down again before the last call was closed: the medics keep one call per person
     downed[id] = d
     local extend = native('SetDownedTimeout')
     if extend then extend(src, Config.MaxDownedSeconds + 30) end
@@ -309,6 +323,19 @@ AddEventHandler('playerDowned', function(player, killer)
     saveDowned(id)
     downedScreen(src, d)
     armDowned(id, d)
+end)
+
+-- Back on their feet, whoever did it: a medic here, staff (the heal of orp-admin) or another resource. Without this the
+-- bleed-out kept counting and killed a healthy player ten minutes after their fall.
+AddEventHandler('playerRevived', function(player)
+    local id = charId(player.source)
+    if not id or not downed[id] then return end
+    clearDowned(id, player.source)
+    local d = GetPlayerData(id, 'lastDeath')
+    if d and not d.billed and not d.revivedBy then
+        d.revivedBy = 'other'   -- a medic's own revive writes their name here
+        SetPlayerData(id, 'lastDeath', d)
+    end
 end)
 
 -- A death always ends at the hospital. During play that happens right at the respawn. A player who joins dead (their

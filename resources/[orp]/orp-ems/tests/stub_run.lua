@@ -92,6 +92,7 @@ local function newWorld()
         W.jobs[id] = job or 'unemployed'
         W.bank[id] = bank or 0
     end
+    W.env = S
     function W.fire(name, ...) for _, fn in ipairs(W.events[name] or {}) do fn(...) end end
     function W.cmd(src, name, ...) W.cmds[name](src, { ... }) end
     function W.openCalls() local n = 0 for _ in pairs(W.calls) do n = n + 1 end return n end
@@ -169,6 +170,70 @@ do
     W.fire('playerDowned', W.players[1], nil)
     W.fire('playerDropped', W.players[1])
     check(W.openCalls() == 0 and W.pdata['1001'].hospitalPending == true, 'leave while downed: the call closes, the hospital waits')
+end
+
+-- 6. revived by staff or another resource: the core only says playerRevived. The bleed-out must stop counting.
+do
+    local W = newWorld()
+    W.join(1, '1001', 'unemployed', 500)
+    W.fire('playerDowned', W.players[1], nil)
+    W.clock(10000 + 11)
+    W.fire('playerRevived', W.players[1])
+    check(W.openCalls() == 0 and W.exports.IsDowned(1) == false, 'revived by staff: no longer down here, the call closes')
+    check(W.kvp['downed:1001'] == nil, 'revived by staff: nothing left on disk')
+    W.clock(10000 + 700)
+    W.runTimers(1e9)
+    check(#W.killed == 0, 'revived by staff: alive ten minutes later')
+    W.cmd(1, 'giveup')
+    check(#W.killed == 0, 'revived by staff: /giveup does not kill a healthy player')
+    W.fire('playerDropped', W.players[1])
+    check(W.pdata['1001'].hospitalPending == nil, 'revived by staff, then left: no hospital at the next join')
+end
+
+-- 7. the event was missed (an ensure in between): the game's own answer decides, for the timers and for /giveup
+do
+    local W, up = newWorld(), false
+    W.env.IsPlayerDowned = function() return not up end
+    W.join(1, '1001', 'unemployed', 500)
+    W.fire('playerDowned', W.players[1], nil)
+    up = true
+    W.clock(10000 + 700)
+    W.runTimers(1e9)
+    check(#W.killed == 0 and W.openCalls() == 0, 'not down for the game: the timer lets them go')
+    W.fire('playerDowned', W.players[1], nil)
+    W.clock(10000 + 700 + 200)
+    W.cmd(1, 'giveup')
+    check(#W.killed == 0, 'not down for the game: /giveup does nothing')
+    up = false
+    W.fire('playerDowned', W.players[1], nil)
+    W.clock(10000 + 700 + 200 + 601)
+    W.runTimers(1e9)
+    check(#W.killed == 1 and W.noted(1, 'You bled out', 'error'), 'still down for the game: bleeds out, and is told why')
+end
+
+-- 8. down twice without a revive in between: one call, and the time counts from the last fall
+do
+    local W = newWorld()
+    W.join(1, '1001', 'unemployed', 500)
+    W.fire('playerDowned', W.players[1], nil)
+    local first = W.timers
+    W.timers = {}
+    W.clock(10000 + 5)
+    W.fire('playerDowned', W.players[1], nil)
+    check(W.openCalls() == 1, 'down twice: one open call')
+    for _, t in ipairs(first) do t.fn() end
+    check(#W.killed == 0, 'down twice: the timers of the first fall do nothing')
+end
+
+-- 9. a medic's revive with the core's confirmation after it: billed once, and the medic's name stays
+do
+    local W = newWorld()
+    W.join(1, '1001', 'unemployed', 500); W.join(2, '2002', 'ambulance')
+    W.duty['2002'] = true
+    W.fire('playerDowned', W.players[1], nil)
+    W.cmd(2, 'revive', '1')
+    W.fire('playerRevived', W.players[1])
+    check(W.bank['1001'] == 400 and W.pdata['1001'].lastDeath.revivedBy == '2002', 'medic, then the confirmation: one bill, the medic on record')
 end
 
 print(('%d passed, %d failed'):format(passes, failures))

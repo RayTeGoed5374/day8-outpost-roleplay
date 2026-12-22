@@ -17,6 +17,9 @@ you respawn, the hospital bills `RespawnFee` (250) from your bank, or what is le
 
 The medics' call for a person (orp-dispatch, with its map blip) closes by itself once there is nothing left to do:
 the person is revived, respawns, or leaves. A downed player who gives up or bleeds out stays one call, not two.
+Every revive counts, not only a medic's: after staff heal somebody (orp-admin) or another resource calls
+`RevivePlayer`, the call closes and the bleed-out stops. Before a bleed-out or `/giveup` ends a life, the game is asked
+whether that player is really still down, and a player who bleeds out is told so.
 Results (revived, the hospital bill, supplies) show as notifications.
 
 ## For medics
