@@ -7,7 +7,7 @@ The roleplay framework for [Day8](https://day8.steelhullstudio.nl), the platform
 It runs on a normal Day8 server: the base is the vanilla game with every system on, and each ORP resource switches off only the vanilla system it replaces (orp-trader the vanilla traders), and turns it back on when it stops.
 
 ## Status
-Early development. The roadmap is in this repository's [milestones](https://github.com/RuisSoftware/day8-outpost-roleplay/milestones):
+Early development. The roadmap is in this repository's [milestones](https://github.com/SteelHullStudio/day8-outpost-roleplay/milestones):
 - **ORP 0.1:** orp-core, plus bridges for the Feel mods.
 - **ORP 0.2:** the ORP UI.
 
