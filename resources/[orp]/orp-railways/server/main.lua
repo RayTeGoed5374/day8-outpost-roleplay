@@ -107,6 +107,8 @@ CreateThread(function()
         Wait(2000)
         tick = tick + 1
         if tick % 3 == 0 then
+            Railways.syncFleet()
+            for tid in pairs(Railways.activeTrains) do Railways.saveConditions(tid) end
             Railways.saveAll(false)
             Railways.registerStationMarkers()
         end
@@ -140,11 +142,13 @@ AddEventHandler('trainArrived', function(trainId, markerId, name)
     end
 end)
 
-AddEventHandler('trainCollided', function(trainId, _, kmh)
+AddEventHandler('trainCollided', function(trainId, other, kmh)
     local speed = math.abs(tonumber(kmh) or 0)
-    if speed < 3 then return end
+    -- cars pushed together at this speed couple: that is work, not damage
+    if speed <= ((Config.Maintenance and Config.Maintenance.CouplingSpeedKmh) or 8) then return end
     local perKmh = (Config.Maintenance and Config.Maintenance.CollisionWearPerKmh) or 1.2
     Railways.applyTrainWear(trainId, speed * perKmh, 'collision')
+    if tonumber(other) and other > 0 then Railways.applyTrainWear(other, speed * perKmh, 'collision') end
     if speed >= 12 then
         Railways.log('job', ('Train #%d collision at %d km/h (condition %.0f%%)'):format(trainId, math.floor(speed), Railways.trainCondition[trainId] or 100))
         Railways.broadcastDispatchAlert(('Train #%d reported collision at %d km/h.'):format(trainId, math.floor(speed)))
@@ -174,15 +178,21 @@ AddEventHandler('d8-rails:driverEntered', function(source, trainId)
 end)
 
 AddEventHandler('d8-rails:trainDeleted', function(trainId)
-    local rec = Railways.activeTrains[trainId]
-    if rec and rec.fleetId and Railways.fleet[rec.fleetId] then
-        Railways.fleet[rec.fleetId].spawnedTrainId = nil
-        Railways.markDirty('fleet')
-    end
-    Railways.activeTrains[trainId] = nil
-    Railways.trainCondition[trainId] = nil
     Railways.trainLastPos[trainId] = nil
+    Railways.syncFleet()
 end)
+
+-- Trains that join or split: every unit, contract and route follows its cars. Next tick, when d8-rails is done too.
+local function trainsChanged(a, b)
+    Railways.trainLastPos[a], Railways.trainLastPos[b] = nil, nil
+    CreateThread(function()
+        Wait(0)
+        Railways.syncFleet()
+        Railways.followTrains(a, b)
+    end)
+end
+AddEventHandler('trainCoupled', function(trainId, joinedId) trainsChanged(trainId, joinedId) end)
+AddEventHandler('trainUncoupled', function(trainId, newTrainId) trainsChanged(trainId, newTrainId) end)
 
 AddEventHandler('playerDropped', function(player)
     if player and player.source then
@@ -444,9 +454,7 @@ end)
 exports('CancelFreightContract', function(contractId)
     local c = Railways.contracts[tonumber(contractId)]
     if not c then return false end
-    if c.status == 'active' and c.trainId then
-        Railways.clearTrainFreight(c.trainId)
-    end
+    if c.status == 'active' then Railways.clearContractFreight(c) end
     Railways.contracts[c.id] = nil
     Railways.markDirty('contracts')
     return true
@@ -474,6 +482,14 @@ end)
 
 exports('GetTrainCondition', function(trainId)
     return Railways.trainCondition[tonumber(trainId)] or 100.0
+end)
+
+-- Asked by d8-rails (Config.DriveCheck) for the prompt at the train and at the cab door.
+exports('CanDriveTrain', function(player)
+    local lic = Config.Licenses and Config.Licenses.Driver
+    if not lic or not lic.requiredForDriving or Railways.hasLicense(player, lic.id) then return true end
+    local key = type(Config.PanelKey) == 'string' and (', ' .. Config.PanelKey) or ''
+    return false, (lic.label or 'Train driver licence') .. ' needed (buy at a rail depot' .. key .. ')'
 end)
 
 exports('HasDriverLicense', function(player)

@@ -223,6 +223,8 @@ Config = {
     Maintenance = {
         WearPerKm = 3.5,
         CollisionWearPerKmh = 1.2,
+        -- Up to this speed cars that touch couple, without damage (d8-rails: Physics.AutoCoupleKmh).
+        CouplingSpeedKmh = 8,
         DerailWear = 18.0,
         RepairCostPerPercent = 35,
         WarningThreshold = 35,
