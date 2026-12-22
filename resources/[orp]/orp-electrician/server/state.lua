@@ -200,18 +200,20 @@ function Electrician.notifyElectricians(text, kind)
     end
 end
 
-function Electrician.payElectrician(source, amount, reason)
+-- The city pays the society's share on top of a reward; money a customer paid is split, so none is made up.
+function Electrician.payElectrician(player, amount, reason, fromCustomer)
     amount = math.floor(tonumber(amount) or 0)
     if amount <= 0 then return false end
     local c = Electrician.core()
     if not c then return false end
-    pcall(function() c:AddMoney(source, 'bank', amount, reason or 'electrician') end)
     local pct = tonumber(Config.SocietyCutPercent) or 0
-    if pct > 0 then
-        local cut = math.floor(amount * pct / 100)
-        if cut > 0 then
-            pcall(function() c:AddSocietyMoney(Config.Job or 'electrician', cut, reason or 'electrician') end)
-        end
+    local cut = pct > 0 and math.floor(amount * math.min(pct, 100) / 100) or 0
+    local own = fromCustomer and amount - cut or amount
+    if own > 0 then
+        pcall(function() c:AddMoney(player, 'bank', own, reason or 'electrician') end)
+    end
+    if cut > 0 then
+        pcall(function() c:AddSocietyMoney(Config.Job or 'electrician', cut, reason or 'electrician') end)
     end
     return true
 end
@@ -228,6 +230,56 @@ function Electrician.chargePlayer(player, amount, reason)
     return false, 'not enough money'
 end
 
+function Electrician.resourceStarted(name)
+    local state = Electrician.native('GetResourceState')
+    if not state then return false end
+    local ok, st = pcall(state, name)
+    return ok and st == 'started'
+end
+
+-- A claim only holds while the character that made it is played: someone who left blocks nobody.
+function Electrician.claimedByOther(rec, cid)
+    return rec.claimedBy ~= nil and rec.claimedBy ~= cid and Electrician.sourceOf(rec.claimedBy) ~= nil
+end
+
+-- The faults and work orders a character claimed go back to open (they left or switched character).
+function Electrician.releaseClaims(cid)
+    if not cid then return end
+    local changed = false
+    for _, f in pairs(Electrician.faults) do
+        if f.status == 'claimed' and f.claimedBy == cid then
+            f.status, f.claimedBy, f.claimedName = 'open', nil, nil
+            changed = true
+        end
+    end
+    for _, o in pairs(Electrician.workOrders) do
+        if o.status == 'claimed' and o.claimedBy == cid then
+            o.status, o.claimedBy, o.claimedName = 'open', nil, nil
+            changed = true
+            Electrician.markDirty('workOrders')
+        end
+    end
+    if changed then Electrician.faultsChanged() end
+end
+
+-- Set by server/main.lua: sends the new faults and work orders to every open faults tab but the one of `except`.
+function Electrician.faultsChanged(except) end
+
+-- A whole number, or nil for what is none (nan and infinity pass every range check, and a client can send them).
+function Electrician.whole(v)
+    local n = tonumber(v)
+    if not n or n ~= n or n == math.huge or n == -math.huge then return nil end
+    return math.floor(n)
+end
+
+-- GPS: orp-map keeps the waypoint (map, compass and minimap); the client asks it, as the map page does.
+function Electrician.sendWaypoint(source, pos, label)
+    if type(pos) ~= 'table' or not Electrician.whole(pos.x) or not Electrician.whole(pos.z) then return false, 'invalid coordinates' end
+    if not Electrician.resourceStarted('orp-map') then return false, 'GPS needs orp-map.' end
+    TriggerClientEvent('orp-electrician:waypoint', source, { x = pos.x, y = pos.y, z = pos.z }, Electrician.cleanText(label, 60, 'Electrical Site'), true)
+    return true, 'GPS waypoint set.'
+end
+
 function Electrician.cleanText(s, maxLen, fallback)
     s = tostring(s or ''):gsub('[%c<>]', ''):gsub('^%s+', ''):gsub('%s+$', '')
     if #s == 0 then return fallback or '' end
@@ -239,6 +291,8 @@ function Electrician.markDirty(bucket)
 end
 
 function Electrician.saveAll(force)
+    -- a stop before the saved data was read must not overwrite it with nothing
+    if not Electrician.loaded then return end
     if force or Electrician.dirty.properties then
         SetResourceKvp('orp_elec:properties', Electrician.properties)
         Electrician.dirty.properties = nil
@@ -246,7 +300,7 @@ function Electrician.saveAll(force)
     if force or Electrician.dirty.workOrders then
         SetResourceKvp('orp_elec:workOrders', {
             nextId = Electrician.nextOrderId,
-            items = Electrician.workOrders,
+            items = Electrician.getOpenWorkOrders(),
         })
         Electrician.dirty.workOrders = nil
     end
@@ -277,12 +331,20 @@ function Electrician.loadAll()
     if type(props) == 'table' then
         Electrician.properties = props
     end
+    -- stored as JSON: keyed by id again here (a table with gaps comes back with string keys)
     local wo = GetResourceKvp('orp_elec:workOrders')
     if type(wo) == 'table' then
-        Electrician.nextOrderId = tonumber(wo.nextId) or 1
-        if type(wo.items) == 'table' then
-            Electrician.workOrders = wo.items
+        local nextId = tonumber(wo.nextId) or 1
+        Electrician.workOrders = {}
+        for _, o in pairs(type(wo.items) == 'table' and wo.items or {}) do
+            local id = type(o) == 'table' and tonumber(o.id) or nil
+            if id and (o.status == 'open' or o.status == 'claimed') then
+                o.id = id
+                Electrician.workOrders[id] = o
+                nextId = math.max(nextId, id + 1)
+            end
         end
+        Electrician.nextOrderId = nextId
     end
     local g = GetResourceKvp('orp_elec:grid')
     if type(g) == 'table' then
@@ -293,6 +355,7 @@ function Electrician.loadAll()
     if type(f) == 'table' then
         Electrician.savedFaults = f
     end
+    Electrician.loaded = true
 end
 
 AddEventHandler('onResourceStop', function(name)
