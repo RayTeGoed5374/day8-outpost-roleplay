@@ -277,6 +277,9 @@ function World.new(root, names, opts)
         root = root, res = {}, started = {}, players = {}, clients = {}, now = 0, t0 = opts.t0 or 1766480400, seq = 0,
         queue = {}, errors = {}, log = {}, cmds = {}, kvp = {}, pdata = {}, vehicles = {}, nextEntity = 1000,
         convars = opts.convars or {}, saved = {}, bags = {}, aces = {}, LATENCY = 40, joinHold = nil, chunks = opts.chunks or {},
+        -- Day8's voice (0.7.222 and newer): opts.voice true or false is a core with voice, switched on or off; without
+        -- opts.voice the core is older and has no voice natives at all
+        voice = opts.voice ~= nil and { on = opts.voice == true, channels = {}, range = {} } or nil,
     }
     math.randomseed(opts.seed or 8)
 
@@ -459,6 +462,14 @@ function World.new(root, names, opts)
     end
 
     function W.client(src) return W.clients[src] end
+
+    -- the voice channels a player is on, sorted ('orp:ambulance orp:dispatch'), '' for none
+    function W.channelsOf(src)
+        local t = {}
+        for ch, members in pairs(W.voice and W.voice.channels or {}) do if members[src] then t[#t + 1] = ch end end
+        table.sort(t)
+        return table.concat(t, ' ')
+    end
 
     -- -------------------------------------------------------------------------------------------------------------
     -- the natives of one resource
@@ -774,6 +785,51 @@ function World.new(root, names, opts)
         end
         env.GetPlayerBuffs = function(src) return W.players[src] and {} or nil end
         env.GetGameBuffs = function() return {} end
+
+        -- voice, as docs/VOICE.md of Day8Core says: channels of 1-32 letters, digits, spaces and . _ : -, at most 16 per
+        -- player, only while voice is on; what a resource set is undone when it stops (see W.stop)
+        if W.voice then
+            local V = W.voice
+            env.IsVoiceEnabled = function() return V.on end
+            env.AddPlayerToVoiceChannel = function(src, ch, o)
+                if not V.on then return false, 'voice is off' end
+                if not W.players[src] then return false, 'unknown player' end
+                if type(ch) ~= 'string' or #ch < 1 or #ch > 32 or ch:find('[^%w %._:%-]') then return false, 'bad channel name' end
+                local n = 0
+                for _, members in pairs(V.channels) do if members[src] and members ~= V.channels[ch] then n = n + 1 end end
+                if n >= 16 then return false, 'too many channels' end
+                V.channels[ch] = V.channels[ch] or {}
+                V.channels[ch][src] = { speak = not (type(o) == 'table' and o.speak == false), res = name }
+                return true
+            end
+            env.RemovePlayerFromVoiceChannel = function(src, ch)
+                local members = V.channels[ch]
+                if members then members[src] = nil if next(members) == nil then V.channels[ch] = nil end end
+                return true
+            end
+            env.GetVoiceChannelPlayers = function(ch)
+                local t = {}
+                for src in pairs(V.channels[ch] or {}) do t[#t + 1] = src end
+                table.sort(t)
+                return t
+            end
+            env.GetPlayerVoiceChannels = function(src)
+                local t = {}
+                for ch, members in pairs(V.channels) do if members[src] then t[#t + 1] = { name = ch, speak = members[src].speak } end end
+                table.sort(t, function(a, b) return a.name < b.name end)
+                return t
+            end
+            env.SetPlayerVoiceRange = function(src, m)
+                if not W.players[src] then return false, 'unknown player' end
+                if m ~= nil and (type(m) ~= 'number' or m < 1 or m > 60) then return false, 'range is 1 to 60 metres' end
+                V.range[src] = m and { m = m, res = name } or nil
+                return true
+            end
+            env.GetVoiceRange = function(src)
+                local r = src and V.range[src]
+                return r and r.m or tonumber(W.convars.day8_voiceRange) or 20
+            end
+        end
         for _, n in ipairs({ 'DamagePlayer', 'RagdollPlayer', 'PlayPlayerScreenEffect', 'StopPlayerScreenEffect', 'PlayPlayerSound',
             'StopPlayerSound', 'SetPlayerStatModifier', 'ClearPlayerStatModifier' }) do
             env[n] = function(src) if not W.players[src] then return false, 'player not in the world' end return true end
@@ -887,6 +943,13 @@ function World.new(root, names, opts)
         r.running = false
         for i, x in ipairs(W.started) do if x == r then table.remove(W.started, i) break end end
         for _, cname in ipairs(r.commands) do if W.cmds[cname] and W.cmds[cname].res == r then W.cmds[cname] = nil end end
+        if W.voice then
+            for ch, members in pairs(W.voice.channels) do
+                for src, m in pairs(members) do if m.res == rname then members[src] = nil end end
+                if next(members) == nil then W.voice.channels[ch] = nil end
+            end
+            for src, m in pairs(W.voice.range) do if m.res == rname then W.voice.range[src] = nil end end
+        end
         for _, p in pairs(W.players) do
             if p.held == rname then p.held = nil end
             if p.safe == rname then p.safe = nil end
@@ -967,6 +1030,10 @@ function World.new(root, names, opts)
         W.emit('playerDropped', W.playerTable(p), 'disconnect')
         W.players[src] = nil
         W.clients[src] = nil
+        if W.voice then
+            for ch, members in pairs(W.voice.channels) do members[src] = nil if next(members) == nil then W.voice.channels[ch] = nil end end
+            W.voice.range[src] = nil
+        end
     end
 
     -- walking or driving: zones see the new position at once
