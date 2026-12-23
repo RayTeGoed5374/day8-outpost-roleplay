@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exams</title>
+<link rel="stylesheet" href="orp.css">
+<style>
+  #overlay { display: none; position: fixed; inset: 0; background: rgba(6, 7, 9, 0.5); align-items: center; justify-content: center; }
+  .win { width: 40rem; max-width: 94vw; }
+  .orp-head { position: relative; }
+  .close { position: absolute; right: 0.6rem; top: 50%; transform: translateY(-50%); }
+  .body { padding: 1rem 1.2rem 1.2rem; display: flex; flex-direction: column; gap: 0.8rem; }
+  .exam { display: flex; align-items: center; gap: 1rem; background: var(--orp-panel-2); border: 1px solid var(--orp-line); padding: 0.7rem 0.9rem; }
+  .exam .info { flex: 1; }
+  .exam .name { font-weight: 700; font-size: 1.05rem; }
+  .exam .sub { color: var(--orp-muted); font-size: 0.85rem; }
+  .exam .orp-btn { min-width: 8rem; }
+  .tag { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; padding: 0.2rem 0.5rem; }
+  .tag.have { color: var(--orp-ok); } .tag.off { color: var(--orp-muted); }
+  .bar { height: 4px; background: var(--orp-line); }
+  .bar > div { height: 100%; background: var(--orp-accent); transition: width 0.2s; }
+  .q { font-size: 1.15rem; font-weight: 600; min-height: 3rem; }
+  .answers { display: flex; flex-direction: column; gap: 0.45rem; }
+  .answers .orp-btn { justify-content: flex-start; text-align: left; height: auto; padding: 0.7rem 0.9rem; text-transform: none; font-weight: 500; white-space: normal; overflow-wrap: anywhere; }
+  .answers .orp-btn[aria-pressed="true"] { border-color: var(--orp-accent); background: var(--orp-accent); color: #fff; }
+  .nav { display: flex; justify-content: space-between; align-items: center; }
+  .big { font-size: 2.4rem; font-weight: 700; text-align: center; }
+  .center { text-align: center; }
+  .msg { min-height: 1.3em; font-weight: 600; }
+  .msg.err { color: var(--orp-danger); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="overlay">
+  <div class="orp-panel win">
+    <div class="orp-head"><span id="title">Exams</span><button class="orp-btn orp-btn-ghost close" id="btnClose" aria-label="Close">&#10005;</button></div>
+    <div class="body">
+      <div id="list"></div>
+
+      <div id="quiz" class="hidden">
+        <div class="nav"><div class="orp-eyebrow" id="qNum"></div><div class="orp-hint" id="clock"></div></div>
+        <div class="bar"><div id="progress" style="width:0"></div></div>
+        <div class="q" id="question" style="margin-top:0.8rem"></div>
+        <div class="answers" id="answers"></div>
+        <div class="nav" style="margin-top:0.6rem">
+          <button class="orp-btn" id="btnPrev">Back</button>
+          <button class="orp-btn orp-btn-solid" id="btnNext">Next</button>
+        </div>
+      </div>
+
+      <div id="done" class="hidden center">
+        <div class="orp-eyebrow" id="doneTitle"></div>
+        <div class="big" id="doneScore"></div>
+        <p id="doneText"></p>
+        <button class="orp-btn orp-btn-solid" id="btnDone">Close</button>
+      </div>
+
+      <div class="msg" id="msg"></div>
+    </div>
+  </div>
+</div>
+<script>
+  const RES = 'orp-licences';
+  const $ = id => document.getElementById(id);
+  const arr = x => Array.isArray(x) ? x : (x && typeof x === 'object' ? Object.values(x) : []);
+  const money = n => '$' + Math.floor(n || 0).toLocaleString('en-US');
+  let st = null, quiz = null, at = 0, picks = [], deadline = 0, timer = null, busy = false;
+
+  function post(name, data) {
+    return fetch(`https://${RES}/${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data || {}) })
+      .then(r => r.json()).catch(() => ({}));
+  }
+  function msg(text, cls) { $('msg').textContent = text || ''; $('msg').className = 'msg ' + (cls || ''); }
+  function show(view) { ['list', 'quiz', 'done'].forEach(v => $(v).classList.toggle('hidden', v !== view)); }
+
+  function renderList() {
+    $('title').textContent = st.label || 'Exams';
+    const list = $('list'); list.innerHTML = '';
+    arr(st.exams).forEach(e => {
+      const row = document.createElement('div'); row.className = 'exam';
+      const parts = [`${e.questions} questions, ${e.pass} right to pass`];
+      if (e.practical) parts.push('then a driving test');
+      row.innerHTML = `<div class="info"><div class="name"></div><div class="sub"></div></div>`;
+      row.querySelector('.name').textContent = e.label;
+      row.querySelector('.sub').textContent = parts.join(', ');
+      let right;
+      if (e.status === 'have') right = '<span class="tag have">You have it</span>';
+      else if (e.status === 'wait') right = `<span class="tag off">Again in ${e.waitMinutes} min</span>`;
+      else if (e.status === 'noroute') right = '<span class="tag off">No route here</span>';
+      else if (e.status === 'noquestions') right = '<span class="tag off">Not offered</span>';
+      else right = `<button class="orp-btn orp-btn-solid" data-k="${e.kind}">Start &middot; ${money(e.fee)}</button>`;
+      row.insertAdjacentHTML('beforeend', right);
+      list.appendChild(row);
+    });
+    if (!arr(st.exams).length) list.textContent = 'No exams here.';
+    show('list');
+  }
+
+  function renderQuestion() {
+    const qs = arr(quiz.questions), q = qs[at];
+    $('qNum').textContent = `${quiz.label} · question ${at + 1} of ${qs.length}`;
+    $('progress').style.width = `${(at / qs.length) * 100}%`;
+    $('question').textContent = q.q;
+    const box = $('answers'); box.innerHTML = '';
+    arr(q.a).forEach((text, i) => {
+      const b = document.createElement('button'); b.className = 'orp-btn'; b.textContent = text;
+      b.setAttribute('aria-pressed', String(picks[at] === i + 1));
+      b.onclick = () => { picks[at] = i + 1; renderQuestion(); };
+      box.appendChild(b);
+    });
+    $('btnPrev').disabled = at === 0;
+    $('btnNext').textContent = at === qs.length - 1 ? 'Hand in' : 'Next';
+    $('btnNext').disabled = !picks[at];
+  }
+
+  function tick() {
+    const left = Math.max(0, Math.round((deadline - Date.now()) / 1000));
+    $('clock').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} left`;
+    if (left === 0) handIn();
+  }
+
+  function handIn() {
+    if (busy || !quiz) return;
+    busy = true; clearInterval(timer);
+    const answers = arr(quiz.questions).map((_, i) => picks[i] || 0);
+    post('answer', { answers });
+  }
+
+  function result(r) {
+    busy = false; clearInterval(timer); quiz = null;
+    $('doneScore').textContent = `${r.score} / ${r.total}`;
+    if (!r.passed) { $('doneTitle').textContent = 'Not passed'; $('doneText').textContent = r.reason ? `Reason: ${r.reason}.` : ''; }
+    else if (r.practical) { $('doneTitle').textContent = 'Theory passed'; $('doneText').textContent = `Now the driving test: get in a vehicle and drive through all ${r.checkpoints} checkpoints within ${Math.floor(r.seconds / 60)} minutes. Follow the blue markers.`; }
+    else { $('doneTitle').textContent = 'Passed'; $('doneText').textContent = `You now have the ${r.licence}.`; }
+    $('doneScore').style.color = r.passed ? 'var(--orp-ok)' : 'var(--orp-danger)';
+    show('done');
+  }
+
+  $('list').addEventListener('click', e => {
+    const b = e.target.closest('button[data-k]'); if (!b || busy) return;
+    busy = true; msg(''); post('start', { kind: b.dataset.k });
+  });
+  $('btnPrev').onclick = () => { if (at > 0) { at--; renderQuestion(); } };
+  $('btnNext').onclick = () => { if (!picks[at]) return; if (at < arr(quiz.questions).length - 1) { at++; renderQuestion(); } else handIn(); };
+  $('btnDone').onclick = () => post('close');
+  $('btnClose').onclick = () => post('close');
+
+  window.addEventListener('message', e => {
+    const d = e.data || {};
+    if (d.action === 'open') { st = d.data; quiz = null; busy = false; msg(''); $('overlay').style.display = 'flex'; renderList(); }
+    else if (d.action === 'questions') {
+      busy = false; quiz = d.data; at = 0; picks = []; msg('');
+      deadline = Date.now() + (quiz.minutes || 10) * 60000; clearInterval(timer); timer = setInterval(tick, 1000); tick();
+      show('quiz'); renderQuestion();
+    }
+    else if (d.action === 'result') result(d.data);
+    else if (d.action === 'error') { busy = false; msg(d.message, 'err'); }
+    else if (d.action === 'close') { $('overlay').style.display = 'none'; clearInterval(timer); quiz = null; busy = false; }
+  });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') post('close'); });
+</script>
+</body>
+</html>
