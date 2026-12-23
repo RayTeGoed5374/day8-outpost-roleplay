@@ -1,10 +1,12 @@
+local TABS = { grid = true, faults = true, workshop = true, customers = true }
+
 local function buildPayload(source, tab, invCounts)
     local job = Electrician.getJob(source)
     local isElec = Electrician.hasJob(source)
     local onDuty = Electrician.isOnDuty(source)
     local staff = Electrician.isStaff(source)
     local activeTab = tab
-    if not activeTab or (activeTab ~= 'grid' and activeTab ~= 'faults' and activeTab ~= 'workshop' and activeTab ~= 'customers') then
+    if not TABS[activeTab] then
         activeTab = (isElec or staff) and 'grid' or 'faults'
     end
 
@@ -32,7 +34,7 @@ local function buildPayload(source, tab, invCounts)
             canControlGrid = Electrician.canControlGrid(source),
             canControlProperty = Electrician.canControlProperty(source),
             nearWorkshop = Electrician.nearWorkshop(source),
-            crafting = Electrician.craftingBusy[source] == true,
+            crafting = Electrician.craftingBusy[source] ~= nil,
         },
         grid = Electrician.getGridStatus(),
         faults = Electrician.getActiveFaults(),
@@ -44,15 +46,35 @@ local function buildPayload(source, tab, invCounts)
     }
 end
 
-local function sendPanel(source, tab)
+-- An open shows the tablet on a tab. A refresh (opts.refresh) only updates a tablet that is still open, also when it
+-- was closed while the update was on its way (the inventory is asked first), and keeps the tab the page shows;
+-- opts.live marks one pushed by somebody else's change (a new fault, a claim).
+local function sendPanel(source, tab, opts)
     if type(source) ~= 'number' or source <= 0 or not GetPlayer(source) then return end
-    local targetTab = tab or Electrician.panelOpen[source]
+    local refresh = type(opts) == 'table' and opts.refresh == true
+    if refresh and not Electrician.panelOpen[source] then return end
     Electrician.withInventoryCounts(source, function(counts)
         if not GetPlayer(source) then return end
-        local payload = buildPayload(source, targetTab, counts)
+        local shown = Electrician.panelOpen[source]
+        if refresh and not shown then return end
+        local payload = buildPayload(source, refresh and shown or tab or shown, counts)
+        payload.refresh = refresh or nil
+        payload.live = (refresh and opts.live == true) or nil
         Electrician.panelOpen[source] = payload.tab
         TriggerClientEvent('orp-electrician:showPanel', source, payload)
     end)
+end
+
+local function refreshPanel(source) sendPanel(source, nil, { refresh = true }) end
+
+function Electrician.faultsChanged(except)
+    for src, tab in pairs(Electrician.panelOpen) do
+        if tab == 'faults' and src ~= except then sendPanel(src, nil, { refresh = true, live = true }) end
+    end
+end
+
+local function tell(source)
+    return function(ok, msg) Electrician.notify(source, msg, ok and 'success' or 'error') end
 end
 
 local function toggleDuty(source)
@@ -95,7 +117,7 @@ local function registerInteractionsAndBlips()
             pcall(addBlip, 'orpe:plant', {
                 pos = p,
                 label = Electrician.plant.label,
-                sprite = Config.PlantBlipSprite or 'ui_game_symbol_electric_generator',
+                icon = Config.PlantBlipSprite or 'ui_game_symbol_electric_generator',
             })
         end
     end
@@ -112,7 +134,7 @@ local function registerInteractionsAndBlips()
             pcall(addBlip, 'orpe:workshop', {
                 pos = w.pos,
                 label = w.label,
-                sprite = Config.WorkshopBlipSprite or 'ui_game_symbol_wrench',
+                icon = Config.WorkshopBlipSprite or 'ui_game_symbol_wrench',
             })
         end
     end
@@ -129,7 +151,7 @@ local function registerInteractionsAndBlips()
             pcall(addBlip, 'orpe:counter', {
                 pos = c.pos,
                 label = c.label,
-                sprite = Config.CounterBlipSprite or 'ui_game_symbol_lightbulb',
+                icon = Config.CounterBlipSprite or 'ui_game_symbol_lightbulb',
             })
         end
     end
@@ -145,7 +167,7 @@ local function registerInteractionsAndBlips()
             pcall(addBlip, 'orpe:sub:' .. sub.id, {
                 pos = sub.pos,
                 label = sub.label,
-                sprite = Config.SubstationBlipSprite or 'ui_game_symbol_electric_generator',
+                icon = Config.SubstationBlipSprite or 'ui_game_symbol_electric_generator',
             })
         end
     end
@@ -187,7 +209,7 @@ CreateThread(function()
         for src, tab in pairs(Electrician.panelOpen) do
             if GetPlayer(src) then
                 if tab == 'grid' then
-                    sendPanel(src, tab)
+                    sendPanel(src, nil, { refresh = true })
                 end
             else
                 Electrician.panelOpen[src] = nil
@@ -208,11 +230,18 @@ AddEventHandler('powerPartChanged', function(part)
     pcall(Electrician.handlePowerPartChanged, part)
 end)
 
+-- A claim holds while its electrician plays: leaving or a character switch lets the faults and orders go.
 AddEventHandler('playerDropped', function(player)
     if player and player.source then
         Electrician.panelOpen[player.source] = nil
         Electrician.craftingBusy[player.source] = nil
+        Electrician.releaseClaims(Electrician.charId(player.source))
     end
+end)
+
+AddEventHandler('playerCharacterChanged', function(player, _, oldId)
+    if player and player.source then Electrician.panelOpen[player.source] = nil end
+    Electrician.releaseClaims(oldId)
 end)
 
 AddEventHandler('interactionPressed', function(player, id)
@@ -265,8 +294,7 @@ AddEventHandler('interactionPressed', function(player, id)
 
     local faultId = id:match('^orpe:fault:(%d+)$')
     if faultId then
-        local ok, msg = Electrician.repairFault(src, tonumber(faultId))
-        Electrician.notify(src, msg, ok and 'success' or 'error')
+        Electrician.repairFault(src, tonumber(faultId), tell(src))
         return
     end
 end)
@@ -304,8 +332,7 @@ RegisterNetEvent('orp-electrician:targetAction', {
     elseif kind == 'faults' then
         sendPanel(source, 'faults')
     elseif kind == 'repair' then
-        local ok, msg = Electrician.repairNearestFault(source)
-        Electrician.notify(source, msg, ok and 'success' or 'error')
+        Electrician.repairNearestFault(source, tell(source))
     end
 end)
 
@@ -318,35 +345,38 @@ RegisterNetEvent('orp-electrician:action', {
     local source = source
     data = type(data) == 'table' and data or {}
     local ok, msg = false, 'unknown action'
-    local nextTab = Electrician.panelOpen[source]
 
-    if action == 'refresh' then
-        sendPanel(source, data.tab or nextTab)
+    -- the answer to an action is a refresh: the page stays on its tab, and a tablet closed meanwhile stays closed
+    local function answer(aOk, aMsg)
+        if aMsg then Electrician.notify(source, aMsg, aOk and 'success' or 'error') end
+        refreshPanel(source)
+    end
+
+    if action == 'tab' then
+        -- the page tells which tab it shows (grid refreshes and live faults go by it); a closed tablet stays closed
+        if Electrician.panelOpen[source] and TABS[data.tab] then
+            Electrician.panelOpen[source] = data.tab
+            if data.tab == 'workshop' then refreshPanel(source) end -- the inventory counts of now
+        end
+        return
+    elseif action == 'refresh' then
+        if Electrician.panelOpen[source] and TABS[data.tab] then Electrician.panelOpen[source] = data.tab end
+        refreshPanel(source)
         return
     elseif action == 'toggleDuty' then
         ok, msg = toggleDuty(source)
     elseif action == 'refuelPlant' then
-        ok, msg = Electrician.refuelPowerPlant(source)
-        nextTab = 'grid'
+        return Electrician.refuelPowerPlant(source, answer)
     elseif action == 'togglePlant' then
         ok, msg = Electrician.togglePlant(source, data.on == true)
-        nextTab = 'grid'
     elseif action == 'toggleSubstation' then
         ok, msg = Electrician.toggleSubstation(source, data.substationId, data.on == true)
-        nextTab = 'grid'
     elseif action == 'waypoint' then
-        if type(data.pos) == 'table' and type(data.pos.x) == 'number' and type(data.pos.z) == 'number' then
-            TriggerClientEvent('orp-electrician:waypoint', source, data.pos, tostring(data.label or 'Electrical Site'))
-            ok, msg = true, 'GPS waypoint set.'
-        else
-            ok, msg = false, 'invalid coordinates'
-        end
+        ok, msg = Electrician.sendWaypoint(source, data.pos, data.label)
     elseif action == 'claimFault' then
         ok, msg = Electrician.claimFault(source, data.faultId)
-        nextTab = 'faults'
     elseif action == 'repairFault' then
-        ok, msg = Electrician.repairFault(source, data.faultId)
-        nextTab = 'faults'
+        return Electrician.repairFault(source, data.faultId, answer)
     elseif action == 'createOrder' then
         local p = GetPlayer(source)
         local order, err = Electrician.createWorkOrder({
@@ -355,49 +385,34 @@ RegisterNetEvent('orp-electrician:action', {
             fee = data.fee,
             requesterId = Electrician.charId(source),
             pos = p and p.position or nil,
+            source = source,
         })
         if order then
             ok, msg = true, ('Work order #%d submitted to City Power.'):format(order.id)
         else
             ok, msg = false, tostring(err)
         end
-        nextTab = 'faults'
     elseif action == 'claimOrder' then
         ok, msg = Electrician.claimWorkOrder(source, data.orderId)
-        nextTab = 'faults'
     elseif action == 'completeOrder' then
-        ok, msg = Electrician.completeWorkOrder(source, data.orderId, data.amount)
-        nextTab = 'faults'
+        ok, msg = Electrician.completeWorkOrder(source, data.orderId)
     elseif action == 'cancelOrder' then
         ok, msg = Electrician.cancelWorkOrder(source, data.orderId)
-        nextTab = 'faults'
     elseif action == 'craft' then
-        Electrician.craftRecipe(source, data.recipeId, function(craftOk, craftMsg)
-            Electrician.notify(source, craftMsg, craftOk and 'success' or 'error')
-            if Electrician.panelOpen[source] then
-                sendPanel(source, 'workshop')
-            end
-        end)
-        sendPanel(source, 'workshop')
+        Electrician.craftRecipe(source, data.recipeId, answer)
+        refreshPanel(source) -- shows the craft as busy
         return
     elseif action == 'setBreakerTier' then
         ok, msg = Electrician.setPropertyBreakerTier(data.propId, data.tier, source)
-        nextTab = 'customers'
     elseif action == 'setConnection' then
         ok, msg = Electrician.setPropertyConnection(source, data.propId, data.connected == true)
-        nextTab = 'customers'
     elseif action == 'setShutoff' then
         ok, msg = Electrician.setPropertyShutoff(source, data.propId, data.cut == true)
-        nextTab = 'customers'
     elseif action == 'billCustomer' then
         ok, msg = Electrician.billPropertyCustomer(source, data.propId, data.amount, data.reason)
-        nextTab = 'customers'
     end
 
-    if msg then
-        Electrician.notify(source, msg, ok and 'success' or 'error')
-    end
-    sendPanel(source, nextTab)
+    answer(ok, msg)
 end)
 
 RegisterCommand('elecpanel', function(source, args)
@@ -414,14 +429,12 @@ end, false)
 
 RegisterCommand('elecfix', function(source)
     if source <= 0 then return end
-    local ok, msg = Electrician.repairNearestFault(source)
-    Electrician.notify(source, msg, ok and 'success' or 'error')
+    Electrician.repairNearestFault(source, tell(source))
 end, false)
 
 RegisterCommand('elecref', function(source)
     if source <= 0 then return end
-    local ok, msg = Electrician.refuelPowerPlant(source)
-    Electrician.notify(source, msg, ok and 'success' or 'error')
+    Electrician.refuelPowerPlant(source, tell(source))
 end, false)
 
 RegisterCommand('elecorder', function(source, args)
@@ -434,6 +447,7 @@ RegisterCommand('elecorder', function(source, args)
         notes = notes,
         requesterId = Electrician.charId(source),
         pos = p and p.position or nil,
+        source = source,
     })
     if order then
         Electrician.notify(source, ('Submitted electrical work order #%d (%s).'):format(order.id, order.typeLabel), 'success')
@@ -464,6 +478,13 @@ end)
 
 exports('SetPropertyBreakerTier', function(propId, tier)
     return Electrician.setPropertyBreakerTier(propId, tier, nil)
+end)
+
+-- true while City Power holds a property's devices off (disconnected from the grid, or its service shut off). orp-power
+-- asks this when an electricity bill is paid: it then switches nothing back on, and reconnecting does it here.
+exports('IsPropertyOff', function(propId)
+    local rec = Electrician.properties[propId]
+    return Electrician.gridEnabled == true and rec ~= nil and (rec.connected == false or rec.cut == true)
 end)
 
 exports('RegisterWindFeed', function(nodeId, substationId)

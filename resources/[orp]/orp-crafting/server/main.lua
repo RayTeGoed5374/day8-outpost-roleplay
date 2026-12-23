@@ -13,6 +13,76 @@ local function saveCraft(source, rec)
     if rec then rec.who = tostring(crafter(source)); SetResourceKvp(key, rec) else DeleteResourceKvp(key) end
 end
 
+-- What a player is still owed: the result of a paid craft, or the ingredients of one that could not finish, when they
+-- left (or switched character) during the craft or were not in town over a restart. Given once they stand in the world.
+local function owe(who, list)
+    if not who or type(list) ~= 'table' or #list == 0 then return end
+    UpdateResourceKvp('owed:' .. tostring(who), function(o)
+        o = type(o) == 'table' and o or {}
+        for _, it in ipairs(list) do
+            if type(it) == 'table' and type(it.item) == 'string' then
+                o[#o + 1] = { item = it.item, count = tonumber(it.count) or 1, label = it.label,
+                    quality = it.quality, durability = it.durability, maxDurability = it.maxDurability }
+            end
+        end
+        return o
+    end)
+end
+
+-- Gives back what was taken, with its own quality and wear.
+local function giveAgain(source, it)
+    local wear = nil
+    if it.durability or it.maxDurability then wear = { durability = it.durability, maxDurability = it.maxDurability } end
+    return GiveItem(source, it.item, it.count or 1, it.quality, wear)
+end
+
+-- Remembers what TakeItem took. items (Day8Core 0.7.218 or newer) tells quality and wear per stack; without it only the
+-- item and the count are known.
+local function remember(taken, ing, items)
+    if type(items) ~= 'table' or #items == 0 then
+        taken[#taken + 1] = { item = ing.item, count = ing.count }
+        return
+    end
+    local plain
+    for _, it in ipairs(items) do
+        local quality = (tonumber(it.quality) or 0) > 0 and it.quality or nil
+        if quality or it.durability or it.maxDurability then
+            taken[#taken + 1] = { item = ing.item, count = it.count, quality = quality, durability = it.durability, maxDurability = it.maxDurability }
+        elseif plain then
+            plain.count = plain.count + it.count
+        else
+            plain = { item = ing.item, count = it.count }
+            taken[#taken + 1] = plain
+        end
+    end
+end
+
+local function spawnWaiting(source)
+    local ok, yes = pcall(function() return exports['orp-spawn']:IsWaiting(source) end)
+    return ok and yes == true
+end
+
+local function deliverOwed(source)
+    if not GetPlayer(source) or spawnWaiting(source) then return end
+    local who = crafter(source)
+    local key = who and ('owed:' .. tostring(who))
+    local list = key and GetResourceKvp(key)
+    if type(list) ~= 'table' or #list == 0 then return end
+    DeleteResourceKvp(key)
+    local left = {}
+    for _, it in ipairs(list) do
+        if giveAgain(source, it) then
+            Notify(source, string.format('From the workbench: %dx %s', it.count or 1, it.label or it.item), { type = 'success' })
+        else
+            left[#left + 1] = it
+        end
+    end
+    owe(who, left)
+end
+
+AddEventHandler('orp-spawn:spawned', function(src) deliverOwed(src) end)
+AddEventHandler('orp:playerLoaded', function(src) SetTimeout(10000, function() deliverOwed(src) end) end)
+
 local function canUseStation(source, st)
     if not st.job then return true end
     local job = core:GetJob(source)
@@ -89,8 +159,11 @@ local function settleCrafts(restarted)
             if ok then
                 Notify(source, string.format('Crafted %dx %s', rec.count or 1, rec.label or rec.item), { type = 'success' })
             else
-                for _, prev in ipairs(rec.taken or {}) do GiveItem(source, prev.item, prev.count) end
+                for _, prev in ipairs(rec.taken or {}) do giveAgain(source, prev) end
             end
+        elseif type(rec) == 'table' and rec.who then
+            -- not in town any more (or a server start): the result, or the ingredients, wait for them
+            owe(rec.who, rec.item and { { item = rec.item, count = rec.count or 1, label = rec.label } } or rec.taken)
         end
     end
 end
@@ -143,10 +216,13 @@ RegisterNetEvent('orp-crafting:craft', function(stationId, recipeId)
     craftingBusy[source] = true
     local ingredients = recipe.ingredients or {}
     local taken = {}
+    local who = crafter(source)
+    local function here() return GetPlayer(source) ~= nil and crafter(source) == who end
 
     local function giveBack()
         saveCraft(source, nil)
-        for _, prev in ipairs(taken) do GiveItem(source, prev.item, prev.count) end
+        if not here() then return owe(who, taken) end
+        for _, prev in ipairs(taken) do giveAgain(source, prev) end
     end
 
     local function finish()
@@ -155,7 +231,11 @@ RegisterNetEvent('orp-crafting:craft', function(stationId, recipeId)
         saveCraft(source, { taken = taken, item = recipe.item, count = recipe.count or 1, label = recipe.label })
         SetTimeout(ms, function()
             craftingBusy[source] = nil
-            if not GetPlayer(source) then saveCraft(source, nil) return end
+            if not here() then
+                saveCraft(source, nil)
+                owe(who, { { item = recipe.item, count = recipe.count or 1, label = recipe.label } })
+                return
+            end
             local ok, err = GiveItem(source, recipe.item, recipe.count or 1)
             if not ok then
                 giveBack()
@@ -171,7 +251,7 @@ RegisterNetEvent('orp-crafting:craft', function(stationId, recipeId)
     local function take(i)
         local ing = ingredients[i]
         if not ing then return finish() end
-        TakeItem(source, ing.item, ing.count, function(ok)
+        TakeItem(source, ing.item, ing.count, function(ok, _, items)
             if not ok then
                 giveBack()
                 craftingBusy[source] = nil
@@ -179,7 +259,7 @@ RegisterNetEvent('orp-crafting:craft', function(stationId, recipeId)
                 sendStation(source, st, 'orp-crafting:refresh')
                 return
             end
-            taken[#taken + 1] = { item = ing.item, count = ing.count }
+            remember(taken, ing, items)
             saveCraft(source, { taken = taken })
             take(i + 1)
         end)

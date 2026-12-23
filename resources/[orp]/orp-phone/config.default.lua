@@ -20,4 +20,6 @@ Config = {
     SmsCooldownSec = 2,
     TransferCooldownSec = 5,
     CallCooldownSec = 30,
+    -- Calls between phones (with orp-voice and Day8's voice on): how long a call rings before it is a missed call
+    RingSeconds = 25,
 }

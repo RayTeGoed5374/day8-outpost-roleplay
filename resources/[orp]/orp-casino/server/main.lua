@@ -51,6 +51,23 @@ local function openCasino(source, tab)
     TriggerClientEvent('orp-casino:open', source, buildPayload(source, cleanTab))
 end
 
+local function awayFromCasino(source)
+    if Config.CommandRequireLocation == true and not Casino.isAtCasino(source) then
+        Casino.notify(source, 'You must be at ' .. (Config.CasinoName or 'the casino') .. ' to play.', 'error')
+        return true
+    end
+    return false
+end
+
+-- Games and the cashier only for a player the server opened the casino for (where the location is checked):
+-- a modified client can send these events from anywhere
+local function notPlaying(source)
+    if not Casino.openPlayers[source] then return 'Open the casino first.' end
+    if Config.CommandRequireLocation == true and not Casino.isAtCasino(source) then
+        return 'You must be at ' .. (Config.CasinoName or 'the casino') .. ' to play.'
+    end
+end
+
 local function openCashierTargetMenu(source)
     local b = Casino.getBalances(source)
     local items = {
@@ -128,10 +145,7 @@ end)
 if Config.AllowCommand ~= false then
     RegisterCommand('casino', function(source, args)
         if type(source) ~= 'number' or source <= 0 then return end
-        if Config.CommandRequireLocation == true and not Casino.isAtCasino(source) then
-            Casino.notify(source, 'You must be at ' .. (Config.CasinoName or 'the casino') .. ' to play.', 'error')
-            return
-        end
+        if awayFromCasino(source) then return end
         local tab = args and args[1] or 'lobby'
         openCasino(source, tab)
     end, {
@@ -147,10 +161,7 @@ RegisterNetEvent('orp-casino:open', {
     args = { 'string?' },
 }, function(tab)
     local source = source
-    if Config.CommandRequireLocation == true and not Casino.isAtCasino(source) then
-        Casino.notify(source, 'You must be at ' .. (Config.CasinoName or 'the casino') .. ' to play.', 'error')
-        return
-    end
+    if awayFromCasino(source) then return end
     openCasino(source, tab)
 end)
 
@@ -170,6 +181,7 @@ RegisterNetEvent('orp-casino:targetOpen', {
     args = { 'string?' },
 }, function(tab)
     local source = source
+    if awayFromCasino(source) then return end
     openCasino(source, tab)
 end)
 
@@ -180,12 +192,13 @@ RegisterNetEvent('orp-casino:cashier', {
     args = { 'string', 'number', 'string?' },
 }, function(mode, amount, account)
     local source = source
-    local ok, msg = false, 'Invalid cashier request.'
-    if mode == 'buy' then
+    local ok, msg = false, notPlaying(source)
+    if not msg and mode == 'buy' then
         ok, msg = Casino.buyChips(source, amount, account)
-    elseif mode == 'cashout' then
+    elseif not msg and mode == 'cashout' then
         ok, msg = Casino.cashoutChips(source, amount, account)
     end
+    msg = msg or 'Invalid cashier request.'
     TriggerClientEvent('orp-casino:result', source, {
         kind = 'cashier',
         ok = ok,
@@ -204,12 +217,15 @@ RegisterNetEvent('orp-casino:gameAction', {
 }, function(gameName, subAction, data)
     local source = source
     local g = Casino.games[gameName]
-    if not g then
+    local refused = not g and 'Unknown game.' or notPlaying(source)
+    if refused then
         TriggerClientEvent('orp-casino:result', source, {
             kind = 'game',
             game = gameName,
+            subAction = subAction,
             ok = false,
-            message = 'Unknown game.',
+            message = refused,
+            state = g and g.getState(source) or nil,
             balances = Casino.getBalances(source),
         })
         return
@@ -229,31 +245,44 @@ RegisterNetEvent('orp-casino:gameAction', {
     })
 end)
 
+-- Rounds are kept per character: one left open waits for its character (leaving or a character switch must neither
+-- lose the stake nor hand the round to another character); only finished tables are let go
+local function letGo(id)
+    for _, g in pairs(Casino.games) do
+        if g.cleanup then g.cleanup(id) end
+    end
+end
+
 AddEventHandler('playerDropped', function(player)
     local src = player and player.source
     if not src then return end
     Casino.openPlayers[src] = nil
-    for _, g in pairs(Casino.games) do
-        if g.cleanup then g.cleanup(src) end
-    end
+    letGo(Casino.charId(src) or src)
 end)
 
--- Rounds live in memory only. On an ensure the unfinished ones are called off and their chips go back, so nobody
--- loses a bet that was already taken; free spins are kept for the new instance.
+AddEventHandler('playerCharacterChanged', function(_, _, oldId)
+    if oldId then letGo(oldId) end
+end)
+
+-- Rounds live in memory only. On an ensure the unfinished ones are called off and their chips go back to the
+-- character, also to one who left mid-round, so nobody loses a bet that was already taken. Free spins are on disk.
 AddEventHandler('onResourceStop', function(name)
     if name ~= GetCurrentResourceName() then return end
-    for _, src in ipairs(GetPlayers() or {}) do
-        src = tonumber(src) or src
-        local back = 0
-        for _, g in pairs(Casino.games) do
-            if g.openStake then back = back + math.floor(tonumber(g.openStake(src)) or 0) end
-        end
-        if back > 0 and Casino.addChips(src, back, 'round void (casino restart)') then
-            Casino.notify(src, ('The casino restarted: %d chips from your open round are back on your balance.'):format(back), 'info')
+    local back = {}
+    for _, g in pairs(Casino.games) do
+        for id, n in pairs(g.openStakes and g.openStakes() or {}) do
+            back[id] = (back[id] or 0) + (Casino.whole(n) or 0)
         end
     end
-    for _, g in pairs(Casino.games) do
-        if g.saveForRestart then g.saveForRestart() end
+    local online = {}
+    for _, src in ipairs(GetPlayers() or {}) do
+        src = tonumber(src) or src
+        online[Casino.charId(src) or src] = src
+    end
+    for id, n in pairs(back) do
+        if n > 0 and Casino.addChips(id, n, 'round void (casino restart)') and online[id] then
+            Casino.notify(online[id], ('The casino restarted: %d chips from your open round are back on your balance.'):format(n), 'info')
+        end
     end
 end)
 
@@ -262,13 +291,6 @@ AddEventHandler('onResourceStart', function(name)
     Casino.seedRng()
     Casino.loadState()
     registerWorldPoints()
-    for _, src in ipairs(GetPlayers() or {}) do
-        for _, g in pairs(Casino.games) do
-            if g.loadAfterRestart then g.loadAfterRestart(tonumber(src) or src) end
-        end
-    end
-    -- whatever is left belongs to players who left during the restart; they would have lost it by leaving anyway
-    for _, key in ipairs(GetResourceKvpKeys('orp_casino:freespins:') or {}) do DeleteResourceKvp(key) end
     print(('started %s (jackpot: %d chips)'):format(Config.CasinoName or 'Outpost Grand Casino', Casino.getJackpot()))
 end)
 

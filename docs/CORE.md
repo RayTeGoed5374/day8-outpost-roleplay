@@ -35,7 +35,7 @@ The heart of ORP, on Day8's Lua API. Server side only (no client part yet).
 |---|---|---|
 | `/money` | everyone | your cash, bank and black money |
 | `/job` | everyone | your job, grade and salary |
-| `/pay <id> <amount>` | everyone | hand cash to a player within `PayDistance` metres |
+| `/pay <id> <amount>` | everyone | hand cash to a player within `PayDistance` metres (both are told, by character name) |
 | `/duty` | jobs with a duty place | on or off duty, at the job's duty place |
 | `/licenses` | everyone | your licences |
 | `/coords` | admins (`CoordsAdminOnly`), or everyone | shows or hides your position and heading on screen (Day8Core 0.7.28+; older: one chat line) |
@@ -97,6 +97,10 @@ core:AddSocietyMoney('mechanic', 500, 'repair invoice')
 - **Money is never an item.** Items live on the player's machine and a cheating client could fake
   them; money stays on the server.
 
+
+Paychecks and cash handed over (also "Give cash" in the player menu) show as notifications.
+
+Tests: `luajit resources/[orp]/orp-core/tests/stub_run.lua resources/[orp]/orp-core`.
 
 ## Not yet (ORP 0.1 continues)
 - Several characters per player and a creator screen: `orp-identity` (needs NUI for the screen).

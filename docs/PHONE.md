@@ -16,6 +16,19 @@ Esc first goes back one screen.
 
 The home screen shows the in-game day and time, up to two conversations with new messages and the latest feed post.
 
+## Calls
+
+With orp-voice and Day8's voice on (Day8Core 0.7.222 or newer, `day8_voice true`), a conversation, a contact and a
+name in the Directory have a **Call** button. The other phone rings for `RingSeconds` (a notification says who calls,
+also with the phone put away); **Answer** or `/answer` takes it, **Decline**, **Hang up** or `/hangup` ends it. While
+the call lasts the two hear each other wherever they are: hold the radio key (`.` unless you changed it) to talk into
+the phone. Who stands next to you hears you too, as normal speech. A call ends when one hangs up, goes down, dies, is
+cuffed, plays another character or leaves; a call nobody answers is a missed call. One call at a time: a phone that
+rings or is on a call is busy.
+
+Without voice (switched off, or an older Day8Core) the phone has no Call buttons and works as before. Nothing about a
+call is stored or logged, and nothing that is said: orp-voice only puts the two callers on a channel of their own.
+
 ## Phone numbers
 
 Every character gets a number of its own (555-1000 to 555-9999), kept for good and never given to two characters.
@@ -33,7 +46,8 @@ A character from version 0.2 keeps the number it showed then, unless another cha
 | `ContactsMax` | `100` | Contacts per character |
 | `MaxTransfer` | `100000` | Dollars in one bank transfer |
 | `FeedMaxPosts` | `25` | Posts on the feed |
-| `PostCooldownSec`, `SmsCooldownSec`, `TransferCooldownSec`, `CallCooldownSec` | 15, 2, 5, 30 | Seconds between two of each from one player |
+| `PostCooldownSec`, `SmsCooldownSec`, `TransferCooldownSec`, `CallCooldownSec` | 15, 2, 5, 30 | Seconds between two of each from one player (`CallCooldownSec`: 911) |
+| `RingSeconds` | `25` | How long a call rings before it is a missed call |
 
 ## For other resources (server exports)
 
@@ -44,6 +58,11 @@ exports['orp-phone']:SendText(source or '555-1234', 'Bank', 'Your loan is due to
 ```
 
 `SendText` leaves a message from a service (it cannot be answered); it reaches characters who are not in town too.
+
+Calls: `GetCall(source)` (`{ state = 'ringing'|'active', incoming, number }` or nil) and `GetActiveCalls()`
+(`{ { id, a, b }, ... }`, the answered ones). Events `orp-phone:callStarted` (id, caller, receiver) when a call is
+answered and `orp-phone:callEnded` (id, caller, receiver, reason: `hangup`, `down`, `cuffed`, `left`, `novoice`)
+when it ends; orp-voice listens to them.
 
 ## Storage
 

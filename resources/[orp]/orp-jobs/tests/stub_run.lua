@@ -13,9 +13,11 @@ local function deepcopy(v)
     return o
 end
 
-local function newWorld(store, before)
+-- opts.truck: keep the config's work truck (the vehicles live in W.vehicles by entity id)
+local function newWorld(store, before, opts)
+    opts = opts or {}
     local W = { kvp = store or {}, pdata = {}, players = {}, chars = {}, jobs = {}, onDuty = {}, bank = {}, society = {}, items = {},
-        inZone = {}, notes = {}, chat = {}, cmds = {}, events = {}, exports = {}, pendingTakes = {}, menus = {} }
+        inZone = {}, notes = {}, chat = {}, cmds = {}, events = {}, exports = {}, pendingTakes = {}, menus = {}, vehicles = {}, nextEntity = 500 }
     local S = { pairs = pairs, ipairs = ipairs, next = next, type = type, tostring = tostring, tonumber = tonumber, string = string,
         table = table, os = os, pcall = pcall, error = error, print = function() end, select = select, rawget = rawget }
     S.math = setmetatable({ random = function(n) return 1 end }, { __index = math })
@@ -76,14 +78,33 @@ local function newWorld(store, before)
         end,
         __call = function(_, name, fn) W.exports[name] = fn end,
     })
+    S.SpawnVehicle = function(item, pos, rot, o)
+        W.nextEntity = W.nextEntity + 1
+        W.vehicles[W.nextEntity] = { item = item, pos = deepcopy(pos), owner = o and o.owner, plate = o and o.plate, passengers = {} }
+        return W.nextEntity
+    end
+    S.GetVehicle = function(eid) local v = W.vehicles[eid] return v and deepcopy(v) or nil end
+    S.DeleteVehicle = function(eid) local had = W.vehicles[eid] ~= nil W.vehicles[eid] = nil return had end
     local cfgEnv = {}
     local cf = assert(loadfile(dir .. '/config.default.lua'))
     setfenv(cf, cfgEnv); cf()
-    cfgEnv.Config.Deliveries.Truck = nil
+    if not opts.truck then cfgEnv.Config.Deliveries.Truck = nil end
+    if opts.truckItem then cfgEnv.Config.Deliveries.Truck.item = opts.truckItem end
+    W.printed = {}
+    S.print = function(line) W.printed[#W.printed + 1] = tostring(line) end
     S.Config = cfgEnv.Config
     local f = assert(loadfile(dir .. '/server/main.lua'))
     setfenv(f, S); f()
     function W.join(src, id, job) W.players[src] = { source = src, position = { x = -1501, y = 81, z = 1876 } } W.chars[src] = id W.jobs[id] = job end
+    -- orp-core on a character switch: the old character is unloaded, the player plays the new one
+    function W.switch(src, id, job)
+        local old = W.chars[src]
+        for _, fn in ipairs(W.events['orp:playerUnloaded'] or {}) do fn(src, old) end
+        W.chars[src] = id
+        W.jobs[id] = job
+        for _, fn in ipairs(W.events['orp:playerLoaded'] or {}) do fn(src, { id = id }, false) end
+    end
+    function W.trucks() local n = 0 for _ in pairs(W.vehicles) do n = n + 1 end return n end
     if before then before(W) end
     for _, fn in ipairs(W.events.onResourceStart or {}) do fn('orp-jobs', store ~= nil) end
 
@@ -206,6 +227,58 @@ do
     else
         print('SKIP truck: orp-items not next to this resource')
     end
+end
+
+-- 7. the work truck and the route end with the shift: a character switch takes them away as leaving does; a truck
+--    with someone in it goes once they step out
+do
+    local W = newWorld(nil, nil, { truck = true })
+    W.join(1, '1001', 'trucker')
+    W.inZone[1] = 'jobs_depot'
+    W.cmd(1, 'startdelivery')
+    local eid = next(W.vehicles)
+    check(eid ~= nil and W.noted(1, 'Your work truck is next to you', 'info'), 'truck: given with the first route')
+    W.switch(1, '1001#2', 'unemployed')
+    check(W.trucks() == 0, 'switch: the old character\'s work truck is gone')
+    check(W.exports.GetActiveRoute('1001') == nil, 'switch: the old character\'s route has ended')
+    W.switch(1, '1001', 'trucker')
+    W.clock(100000 + 3600)
+    W.cmd(1, 'startdelivery')
+    local eid2 = next(W.vehicles)
+    check(eid2 ~= nil and eid2 ~= eid, 'truck: a new one with the next route')
+    W.vehicles[eid2].driver = 7                                   -- someone sits in it
+    W.switch(1, '1001#2', 'unemployed')
+    check(W.vehicles[eid2] ~= nil, 'switch: a truck with someone in it waits')
+    W.vehicles[eid2].driver = nil
+    for _, fn in ipairs(W.events.vehicleExited or {}) do fn({ source = 7 }, { entityId = eid2 }) end
+    check(W.trucks() == 0, 'switch: it goes once they step out')
+    W.switch(1, '1001', 'trucker')
+    W.clock(100000 + 7200)
+    W.cmd(1, 'startdelivery')
+    for _, fn in ipairs(W.events.playerDropped or {}) do fn({ source = 1 }) end
+    check(W.trucks() == 0 and W.exports.GetActiveRoute('1001') == nil, 'leave: the truck and the route go as before')
+end
+
+-- 8. a config.lua with the old truck name (no item of this game version) gets the right one, with one line in the log;
+--    another name stays
+do
+    local W = newWorld(nil, nil, { truck = true, truckItem = 'vehicle4x4TruckPlaceable' })
+    W.join(1, '1001', 'trucker')
+    W.inZone[1] = 'jobs_depot'
+    W.cmd(1, 'startdelivery')
+    local eid = next(W.vehicles)
+    check(eid ~= nil and W.vehicles[eid].item == 'vehicleTruck4x4Placeable', 'old truck name: the right truck appears')
+    local told = 0
+    for _, line in ipairs(W.printed) do if line:find('vehicle4x4TruckPlaceable', 1, true) then told = told + 1 end end
+    check(told == 1, 'old truck name: the server log says so once')
+    local W2 = newWorld(nil, nil, { truck = true, truckItem = 'vehicleMinibikePlaceable' })
+    W2.join(1, '1001', 'trucker')
+    W2.inZone[1] = 'jobs_depot'
+    W2.cmd(1, 'startdelivery')
+    local eid2 = next(W2.vehicles)
+    local logged = false
+    for _, line in ipairs(W2.printed) do if line:find('Truck.item', 1, true) then logged = true end end
+    check(eid2 ~= nil and W2.vehicles[eid2].item == 'vehicleMinibikePlaceable' and not logged, 'old truck name: another truck stays, nothing in the log')
 end
 
 print(('%d passed, %d failed'):format(passes, failures))

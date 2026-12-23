@@ -24,6 +24,15 @@ function OrpHygiene.IsWashBlock(name, wash)
     return false
 end
 
+-- The key for washing at the block you look at ('' for none). An older config.default.lua had K, which is the phone's
+-- key: a config.lua that still has exactly that gets no key (/wash and the use key still work). The second value says
+-- that the old key was put aside.
+function OrpHygiene.WashKey(wash)
+    local key = type(wash) == 'table' and wash.Key or ''
+    if key == 'K' then return '', true end
+    return type(key) == 'string' and key or '', false
+end
+
 function OrpHygiene.Clamp(v, lo, hi)
     v = tonumber(v) or lo
     if v ~= v then return lo end

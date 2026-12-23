@@ -20,6 +20,10 @@ Config = {
     -- A death clears every condition (the character respawns healthy).
     ClearOnDeath = true,
 
+    -- While a condition takes health, a notification says so (with what helps) at most once per this many seconds.
+    -- 0 = only when it starts. A downed player loses no health to conditions: orp-ems counts their time.
+    RemindSeconds = 45,
+
     -- Medics: the orp-core job, and how close they must be for /treat (metres).
     MedicJob = 'ambulance',
     TreatDistance = 4,
@@ -51,9 +55,11 @@ Config = {
 
     -- The conditions. label: what the HUD and chat say. icon: a game item icon for the HUD.
     -- seconds: how long it lasts on its own (0 = until cured). cures: items that end it (or treat it).
+    -- harm: what the notifications say it does to your health; help: what helps (without it: the cure items by name).
     Conditions = {
         bleeding = {
             label = 'Bleeding', kind = 'injury', icon = 'medicalBandage', seconds = 90,
+            harm = 'You lose health.', help = 'A bandage, first aid bandage or first aid kit stops it.',
             damage = 1, damageEvery = 4,
             stats = { run = 0.9 },
             loopSound = 'buff_bleeding',
@@ -61,6 +67,7 @@ Config = {
         },
         sprain = {
             label = 'Sprained leg', kind = 'injury', icon = 'medicalSplint', seconds = 300,
+            help = 'A splint halves the time and eases the limp.',
             stats = { run = 0.6, jump = 0.6 },
             painSound = 'player1painsm', painChance = 0.04,
             -- A splint halves the time left and eases the limp.
@@ -68,6 +75,7 @@ Config = {
         },
         fracture = {
             label = 'Broken leg', kind = 'injury', icon = 'medicalPlasterCast', seconds = 0,
+            help = 'It does not heal by itself: a splint or a plaster cast sets it.',
             stats = { run = 0.2, jump = 0, walk = 0.75 },
             painSound = 'player1painlg', painChance = 0.06,
             -- Running on it: chance per round to fall over (seconds on the ground).
@@ -78,6 +86,7 @@ Config = {
         },
         concussion = {
             label = 'Concussion', kind = 'injury', icon = 'drugPainkillers', seconds = 180,
+            help = 'Painkillers take the blur away.',
             screen = 'Blur', strength = 0.45,
             dizzyChance = 0.03, dizzySeconds = 2,
             -- Painkillers take the blur away (the concussion itself runs its time).
@@ -85,6 +94,7 @@ Config = {
         },
         infection = {
             label = 'Infection', kind = 'illness', icon = 'drugAntibiotics', seconds = 0,
+            harm = 'From stage 3 it takes health.', help = 'Antibiotics cure it, herbal antibiotics take a stage off.',
             -- Four stages, as the game has: each stage lasts stageSeconds untreated, then gets worse.
             stageSeconds = 600, maxStage = 4,
             screen = 'Infected', strengthPerStage = 0.15,
@@ -98,12 +108,14 @@ Config = {
         },
         dysentery = {
             label = 'Dysentery', kind = 'illness', icon = 'drinkJarGoldenRodTea', seconds = 600,
+            harm = 'Throwing up takes health.', help = 'Goldenrod tea or antibiotics cure it.',
             stats = { stamina = 0.7 },
             vomitSound = 'player1vomit', vomitChance = 0.03, vomitDamage = 3,
             cures = { 'drinkJarGoldenRodTea', 'drugAntibiotics' },
         },
         foodPoisoning = {
             label = 'Food poisoning', kind = 'illness', icon = 'drinkJarGoldenRodTea', seconds = 240,
+            harm = 'Throwing up takes health.', help = 'Goldenrod tea or antibiotics cure it.',
             screen = 'Drunk', strength = 0.25,
             stats = { run = 0.8, stamina = 0.8 },
             vomitSound = 'player1vomit', vomitChance = 0.06, vomitDamage = 2, vomitFallSeconds = 0,

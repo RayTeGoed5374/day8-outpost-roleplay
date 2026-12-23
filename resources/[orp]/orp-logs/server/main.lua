@@ -7,26 +7,53 @@ local function webhook(category)
     return GetConvar('orp_logs_webhook', '')
 end
 
+-- A category listed in the config is sent, unless it is false or has enabled = false; listed as true it goes under
+-- its own name. One that is not listed is sent only when the owner sets OtherCategories = true: a new category never
+-- starts posting by itself.
+local function categoryOf(name)
+    local cat = Config.Categories[name]
+    if cat == false or (type(cat) == 'table' and cat.enabled == false) then return nil end
+    if type(cat) == 'table' then return cat end
+    if cat ~= true and Config.OtherCategories ~= true then return nil end
+    return { enabled = true, title = (name:gsub('^%l', string.upper)), color = 9807270 }
+end
+
 local function enqueue(category, message)
-    local cat = Config.Categories[category]
-    if not cat or not cat.enabled then return end
+    category = tostring(category or ''):lower():gsub('[^%w_]', '')
+    if category == '' then return end
+    if not categoryOf(category) then return end
     queue[category] = queue[category] or {}
     local q = queue[category]
     if #q >= 200 then table.remove(q, 1) end
     q[#q + 1] = { text = tostring(message):sub(1, 900), time = os.date('!%H:%M:%S') }
 end
 
-local function post(url, payload, category)
+-- A batch Discord did not take because of its rate limit or because it could not be reached goes back to the front of
+-- the queue (the newest 200 kept); one it refused outright (a wrong or deleted webhook) is dropped.
+local function requeue(category, sent)
+    local q = queue[category] or {}
+    for i = #sent, 1, -1 do table.insert(q, 1, sent[i]) end
+    while #q > 200 do table.remove(q, 1) end
+    queue[category] = q
+end
+
+local function post(url, payload, category, sent)
     local body = json.serialize(payload)
     if Config.DryRun then
         print(('dry run %s -> %s'):format(category, body))
         return
     end
     PerformHttpRequest(url, function(status, resp)
+        status = tonumber(status) or 0
         if status == 429 then
             backoffUntil = os.time() + 15
+            requeue(category, sent)
             print(('Discord rate limit for %s; waiting 15 s'):format(category))
-        elseif status == 0 or status >= 400 then
+        elseif status == 0 or status >= 500 then
+            backoffUntil = os.time() + 30
+            requeue(category, sent)
+            print(('sending %s failed: HTTP %s %s; trying again in 30 s'):format(category, tostring(status), tostring(resp):sub(1, 200)))
+        elseif status >= 400 then
             print(('sending %s failed: HTTP %s %s'):format(category, tostring(status), tostring(resp):sub(1, 200)))
         end
     end, 'POST', body, { ['Content-Type'] = 'application/json' })
@@ -46,13 +73,14 @@ local function flush()
                         if size + #line + 1 > 3800 then break end
                         lines[#lines + 1] = line; size = size + #line + 1; n = n + 1
                     end
-                    for _ = 1, n do table.remove(q, 1) end
-                    local cat = Config.Categories[category]
+                    local sent = {}
+                    for _ = 1, n do sent[#sent + 1] = table.remove(q, 1) end
+                    local cat = categoryOf(category) or { title = category, color = 9807270 }
                     post(url, {
                         username = Config.Username,
                         embeds = { { title = cat.title, color = cat.color, description = table.concat(lines, '\n'),
                                      footer = { text = GetConvar('sv_hostname', 'Day8 server') } } },
-                    }, category)
+                    }, category, sent)
                 end
             end
         end
@@ -88,7 +116,7 @@ AddEventHandler('onResourceStart', function(name)
     if name ~= GetCurrentResourceName() then return end
     for _, key in ipairs(GetResourceKvpKeys('pending:') or {}) do
         local category, q = key:sub(9), GetResourceKvp(key)
-        if type(q) == 'table' and Config.Categories[category] then
+        if type(q) == 'table' and categoryOf(category) then
             queue[category] = queue[category] or {}
             for _, m in ipairs(q) do table.insert(queue[category], m) end
         end

@@ -15,6 +15,10 @@ The same key or **Esc** closes it again.
 
 **Give** (drag onto Give, or the menu) hands the item to the nearest player within `GiveDistance` metres.
 
+Icons come from the player's own game in parts (orp-ui's `orp-icons.js`). One that is too big for one answer (some
+content packs ship very large icons) is left out and shows by name; before, it took every other icon of that request
+with it.
+
 ## Stashes
 
 - Everyone who has the same stash open sees every change at once.
@@ -23,7 +27,8 @@ The same key or **Esc** closes it again.
 - What does not fit goes back to the player, who is told the stash is full.
 - A stash is used within `StashReach` metres of the place it was opened.
 - Kept over a restart.
-- Wear is not kept yet: Day8's `GiveItem` hands out an item without its wear.
+- From Day8Core 0.7.218 a weapon or tool also keeps its wear, in a stash (also over a restart) and when given to a
+  player; the stash window shows its condition. On an older Day8Core it comes out as new.
 
 ## Settings (`config.lua`)
 

@@ -102,9 +102,100 @@ RegisterCommand('hud', function()
     applyShown()
 end)
 
-AddEventHandler('orp-hud:conditions', function(list)
+-- The conditions list: what other resources send (orp-health's injuries, orp-hygiene's line) and the game's own buffs
+-- that take health (see GameBuffs). orp-minimap places itself above the list by its length (conditionsShown).
+local baseConditions, gameConditions = {}, {}
+
+local function sendConditions()
+    local list = {}
+    for _, c in ipairs(baseConditions) do list[#list + 1] = c end
+    for _, c in ipairs(gameConditions) do list[#list + 1] = c end
     SendNUIMessage({ action = 'conditions', list = list })
+    TriggerEvent('orp-hud:conditionsShown', #list)
+end
+
+-- The voice sign of orp-voice: how far you are heard, talking, the radio. orp-voice sends it at most four times a
+-- second and only when it changed; { shown = false } hides it.
+AddEventHandler('orp-hud:voice', function(v)
+    SendNUIMessage({ action = 'voice', voice = type(v) == 'table' and v or { shown = false } })
 end)
+
+AddEventHandler('orp-hud:conditions', function(list)
+    local copy = {}
+    if type(list) == 'table' then
+        if list[1] ~= nil then
+            for _, c in ipairs(list) do if type(c) == 'table' then copy[#copy + 1] = c end end
+        else
+            for _, c in pairs(list) do if type(c) == 'table' then copy[#copy + 1] = c end end
+        end
+    end
+    baseConditions = copy
+    sendConditions()
+end)
+
+local function gameRule(b)
+    if type(b) ~= 'table' or b.hidden == true or b.game == false or type(b.name) ~= 'string' then return nil end
+    for _, rule in ipairs(type(Config.GameBuffs) == 'table' and Config.GameBuffs or {}) do
+        if type(rule) == 'table' and type(rule.match) == 'string' and b.name:find(rule.match) then return rule end
+    end
+    if b.kind == 'injury' or b.kind == 'illness' then return {} end
+    return nil
+end
+
+local function itemLabel(item)
+    local info = rawget(_G, 'GetItemInfo')
+    local ok, i = pcall(function() return info and info(item) end)
+    return ok and type(i) == 'table' and i.label or item
+end
+
+local function helpOf(rule, b)
+    if type(rule.help) == 'string' and rule.help ~= '' then return rule.help end
+    local names = {}
+    for _, item in ipairs(type(b.cures) == 'table' and b.cures or {}) do names[#names + 1] = itemLabel(item) end
+    if #names > 0 then return 'Helps: ' .. table.concat(names, ', ') .. '.' end
+    return ''
+end
+
+-- What the HUD shows of a time left (whole minutes, then seconds): the list goes to the page again only when that
+-- or the buffs themselves change, not on every tick of a buff's timer.
+local function shownLeft(left)
+    if not left or left <= 0 then return '' end
+    if left >= 60 then return math.floor(left / 60) .. 'm' end
+    return tostring(math.ceil(left))
+end
+
+local announced, gameSig = {}, ''
+local function onBuffs(buffs)
+    local list, seen, sig = {}, {}, {}
+    for _, b in ipairs(type(buffs) == 'table' and buffs or {}) do
+        local rule = gameRule(b)
+        if rule and not seen[b.name] then
+            seen[b.name] = true
+            local left = tonumber(b.secondsLeft)
+            local hurts = rule.hurts == true or ((b.kind == 'injury' or b.kind == 'illness') and rule.hurts ~= false) or nil
+            list[#list + 1] = {
+                name = b.name, label = b.label or b.name, kind = b.kind == 'illness' and 'illness' or 'injury',
+                icon = rule.icon, left = left and left > 0 and math.floor(left) or nil, hurts = hurts, game = true,
+            }
+            sig[#sig + 1] = b.name .. ':' .. shownLeft(left)
+            if not announced[b.name] then
+                announced[b.name] = true
+                local help = helpOf(rule, b)
+                local note = rawget(_G, 'Notify')
+                if note then
+                    pcall(note, ('%s%s%s'):format(b.label or b.name, hurts and ': you lose health.' or '.', help ~= '' and (' ' .. help) or ''),
+                        { type = hurts and 'error' or 'info', seconds = 8 })
+                end
+            end
+        end
+    end
+    for name in pairs(announced) do if not seen[name] then announced[name] = nil end end
+    local s = table.concat(sig, '|')
+    if s == gameSig then return end
+    gameSig = s
+    gameConditions = list
+    sendConditions()
+end
 
 RegisterNUICallback('ready', function(_, cb)
     cb({ ok = true })
@@ -114,6 +205,16 @@ RegisterNUICallback('ready', function(_, cb)
 end)
 
 applyVanilla()
+
+-- Only while the game's HUD is hidden: otherwise it shows these buffs itself (Day8 checks buffs only while somebody listens).
+if vanillaHidden and Config.GameBuffs ~= false then
+    AddEventHandler('buffsChanged', onBuffs)
+    local get = rawget(_G, 'GetPlayerBuffs')
+    if get then
+        local ok, list = pcall(get)
+        if ok and type(list) == 'table' then onBuffs(list) end
+    end
+end
 
 -- The game's toolbelt and ammo display stay hidden only while orp-inventory draws its own toolbelt bar.
 local beltReplaced = nil

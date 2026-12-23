@@ -111,6 +111,25 @@ local function removeFrom(list, k)
     return false
 end
 
+-- A panel whose relay was picked up or moved can never be opened again, so it must not keep its lamps and switches.
+local function gone(panelKey)
+    local p = panels[panelKey]
+    return p == nil or GetPowerNode(p.pos) == nil
+end
+
+local function release(panelKey, k)
+    local p = panels[panelKey]
+    for _, c in ipairs(p and p.circuits or {}) do
+        if removeFrom(c.lamps, k) or removeFrom(c.switches, k) then
+            local rm = native('RemovePowerCircuit')
+            if rm then rm(circuitName(panelKey, c)) end
+            apply(panelKey, c, true)
+        end
+    end
+    if p then save(panelKey) end
+    used[k] = nil
+end
+
 local function canEdit(player, pos, panel)
     if isStaff(player) then return true end
     local id = charId(player)
@@ -150,6 +169,7 @@ local function payload(player, key)
         local name = blockName(n)
         if k ~= key and n.kind ~= 'source' and n.kind ~= 'battery' and not isPanelBlock(name) and not panels[k] then
             local u = used[k]
+            if u and u.panel ~= key and gone(u.panel) then u = nil end
             out.nearby[#out.nearby + 1] = {
                 key = k, x = n.x, y = n.y, z = n.z, kind = n.kind == 'switch' and 'switch' or 'lamp',
                 label = pretty(name) or (n.kind == 'switch' and 'Switch' or 'Device'), watts = n.demandWatts, powered = n.powered, on = n.on,
@@ -163,9 +183,16 @@ local function payload(player, key)
     return out
 end
 
+-- An update, not an open: the player may have closed the panel while it was on its way.
+local function update(source, key)
+    local out = payload(source, key)
+    out.refresh = true
+    TriggerClientEvent('orp-power:show', source, out)
+end
+
 local function refresh(key)
     for source, k in pairs(viewers) do
-        if k == key then TriggerClientEvent('orp-power:show', source, payload(source, key)) end
+        if k == key then update(source, key) end
     end
 end
 
@@ -212,14 +239,17 @@ local function act(player, key, action, data)
         apply(key, c, true)
     else
         local c, at = findCircuit(p, data.id)
+        -- the page's node key is read as a position, so "03_60_0" is the same block as "3_60_0"
+        local node = type(data.node) == 'string' and posOf(data.node) or nil
+        local nodeKey = node and keyOf(node)
         if action == 'unassign' then
-            local u = used[data.node]
+            local u = nodeKey and used[nodeKey]
             if not u or u.panel ~= key then return false, 'not on this panel' end
             c = findCircuit(p, u.circuit)
             if not c then return false, 'unknown circuit' end
-            removeFrom(c.lamps, data.node)
-            removeFrom(c.switches, data.node)
-            used[data.node] = nil
+            removeFrom(c.lamps, nodeKey)
+            removeFrom(c.switches, nodeKey)
+            used[nodeKey] = nil
             apply(key, c)
         elseif not c then
             return false, 'unknown circuit'
@@ -245,26 +275,32 @@ local function act(player, key, action, data)
             end
             apply(key, c)
         elseif action == 'assign' then
-            local node = type(data.node) == 'string' and posOf(data.node) or nil
             local n = node and GetPowerNode(node)
-            if not n or data.node == key then return false, 'no power block there' end
+            if not n or nodeKey == key then return false, 'no power block there' end
+            if n.kind == 'source' or n.kind == 'battery' then return false, 'only lamps, devices and switches go on a circuit' end
             if dist(node, pos) > Config.Radius + 0.5 then return false, ('too far from the panel (at most %d m)'):format(Config.Radius) end
-            if isPanelBlock(blockName(node)) or panels[data.node] then return false, 'a panel cannot be on a circuit' end
-            local u = used[data.node]
-            if u and u.panel ~= key then return false, 'already on another panel' end
+            if isPanelBlock(blockName(node)) or panels[nodeKey] then return false, 'a panel cannot be on a circuit' end
+            local pr = propertyAt(node)
+            if pr and not canEdit(player, node, nil) then return false, ('that is in %s, which is not yours'):format(pr.label or pr.id) end
+            local u = used[nodeKey]
+            if u and u.panel ~= key then
+                if not gone(u.panel) then return false, 'already on another panel' end
+                release(u.panel, nodeKey)
+                u = nil
+            end
             if #c.lamps + #c.switches >= Config.MaxPerCircuit then return false, ('at most %d on one circuit'):format(Config.MaxPerCircuit) end
             local role = n.kind == 'switch' and 'switch' or 'lamp'
             if u then
                 local old = findCircuit(p, u.circuit)
                 if old then
-                    removeFrom(old.lamps, data.node)
-                    removeFrom(old.switches, data.node)
+                    removeFrom(old.lamps, nodeKey)
+                    removeFrom(old.switches, nodeKey)
                     if old ~= c then apply(key, old) end
                 end
             end
             local list = role == 'switch' and c.switches or c.lamps
-            list[#list + 1] = data.node
-            used[data.node] = { panel = key, circuit = c.id, role = role }
+            list[#list + 1] = nodeKey
+            used[nodeKey] = { panel = key, circuit = c.id, role = role }
             apply(key, c)
         else
             return false, 'unknown action'
@@ -310,7 +346,7 @@ RegisterNetEvent('orp-power:action', function(key, action, data)
     local ok, err = act(source, key, action, data)
     if not ok then
         notify(source, err, 'error')
-        TriggerClientEvent('orp-power:show', source, payload(source, key))
+        update(source, key)
     end
 end)
 
@@ -319,7 +355,9 @@ RegisterNetEvent('orp-power:close', function()
     viewers[source] = nil
 end)
 
-AddEventHandler('playerDropped', function(player) viewers[player] = nil end)
+AddEventHandler('playerDropped', function(player)
+    if type(player) == 'table' and player.source then viewers[player.source] = nil end
+end)
 
 local meters = {}
 
@@ -335,10 +373,59 @@ local function nodesIn(pr)
     return list
 end
 
-local function setCut(pr, cut)
-    for _, n in ipairs(nodesIn(pr)) do
-        if n.kind == 'consumer' then SetConsumerEnabled({ x = n.x, y = n.y, z = n.z }, not cut) end
+-- Whether a consumer is switched on now (GetPowerNode's enabled); without that native every consumer counts as on.
+local function consumerOn(n)
+    local get = native('GetPowerNode')
+    if not get then return true end
+    local ok, node = pcall(get, { x = n.x, y = n.y, z = n.z })
+    if not ok or type(node) ~= 'table' then return true end
+    return node.enabled ~= false
+end
+
+-- orp-electrician holds a property off (City Power disconnected it or shut its service off): what the bill switched
+-- off stays off then, and City Power switches it on again when it reconnects the property.
+local function heldByCityPower(pr)
+    local ok, off = pcall(function() return exports['orp-electrician']:IsPropertyOff(pr.id) end)
+    return ok and off == true
+end
+
+-- An unpaid bill switches off the consumers of the property that are on, and remembers which (s.cutNodes). Paying
+-- switches on only those: a device an electrician or another resource switched off stays off. A cut is applied again
+-- every round (devices placed since, a restart), which adds what is on by then. A cut saved by an older orp-power has
+-- no list: there every consumer is the bill's, as it was then. s is the meter state: the caller saves it. Returns
+-- whether the list changed, and for a reconnect whether City Power keeps the power off.
+local function setCut(pr, cut, s)
+    local list = s.cutNodes
+    if cut then
+        local known, changed = {}, false
+        for _, k in ipairs(list or {}) do known[k] = true end
+        for _, n in ipairs(nodesIn(pr)) do
+            if n.kind == 'consumer' and (not list or consumerOn(n)) then
+                SetConsumerEnabled({ x = n.x, y = n.y, z = n.z }, false)
+                local k = keyOf(n)
+                if list and not known[k] then known[k] = true list[#list + 1] = k changed = true end
+            end
+        end
+        return changed, false
     end
+    s.cutNodes = nil
+    local held = heldByCityPower(pr)
+    if not held and list then
+        for _, k in ipairs(list) do
+            local p = posOf(k)
+            if p then SetConsumerEnabled(p, true) end
+        end
+    elseif not held then
+        for _, n in ipairs(nodesIn(pr)) do
+            if n.kind == 'consumer' then SetConsumerEnabled({ x = n.x, y = n.y, z = n.z }, true) end
+        end
+    end
+    return list ~= nil, held
+end
+
+-- The cut again (a restart, devices placed since): saved when it switched off something new.
+local function holdCut(pr, s)
+    if s.cut and setCut(pr, true, s) then SetResourceKvp('meter:' .. pr.id, s) end
 end
 
 local function cost(kwh) return math.ceil(math.max(0, kwh - Config.FreeKwh) * Config.PricePerKwh) end
@@ -368,7 +455,8 @@ local function read(pr)
     return meterState(pr.id)
 end
 
-local function bill(pr, now)
+-- manual: the player pays what is open (/powerbill); not having the money then is no missed bill
+local function bill(pr, now, manual)
     local s = read(pr)
     local who = payer(pr)
     local amount = cost(s.kwh)
@@ -376,7 +464,7 @@ local function bill(pr, now)
     if not who then
         s.kwh, s.arrears = 0, 0
     elseif amount <= 0 then
-        s.kwh = 0
+        s.kwh, s.arrears = 0, 0
     else
         local reason = 'Electricity ' .. pr.label
         local ok = core:RemoveMoney(who, 'bank', amount, reason)
@@ -385,6 +473,8 @@ local function bill(pr, now)
             s.kwh, s.arrears = 0, 0
             result = 'paid'
             notify(sourceOf(who), ('Electricity bill paid: %s for %s'):format(cur(amount), pr.label), 'info')
+        elseif manual then
+            return 'unpaid', amount
         else
             s.arrears = (s.arrears or 0) + 1
             result = 'unpaid'
@@ -393,33 +483,43 @@ local function bill(pr, now)
         log(('bill %s %s %s %s'):format(pr.id, who, cur(amount), result))
     end
     local cut = who ~= nil and (s.arrears or 0) >= Config.MaxArrears
+    local held, reconnected = false, false
     if cut ~= (s.cut == true) then
         s.cut = cut
-        setCut(pr, cut)
-        log(('%s %s'):format(cut and 'cut off' or 'reconnected', pr.id))
-        notify(sourceOf(who), cut and ('The power of %s is cut off. /powerbill pays what is open.'):format(pr.label) or ('The power of %s is back on.'):format(pr.label), cut and 'error' or 'success')
+        reconnected = not cut
+        if cut then s.cutNodes = {} end        -- a new cut: only what is on now is the bill's to switch on again
+        local _, keptOff = setCut(pr, cut, s)
+        held = keptOff == true
+        log(('%s %s%s'):format(cut and 'cut off' or 'reconnected', pr.id, held and ' (City Power keeps it off)' or ''))
+        notify(sourceOf(who), cut and ('The power of %s is cut off. /powerbill pays what is open.'):format(pr.label)
+            or held and ('The bills of %s are paid; City Power still has its power off.'):format(pr.label)
+            or ('The power of %s is back on.'):format(pr.label), cut and 'error' or 'success')
     end
     s.nextBill = (now or os.time()) + Config.BillPeriodHours * 3600
     SetResourceKvp('meter:' .. pr.id, s)
-    return result, amount
+    -- after the save, so ReadMeter no longer says cut: orp-electrician switches on now what City Power connected
+    -- during the cut (it held that back while the bill was open)
+    if reconnected then TriggerEvent('orp-power:reconnected', pr.id) end
+    return result, amount, held
 end
 
 local function payOpen(player)
     local id = charId(player)
     if not id then return false, 'unknown player' end
-    local done = 0
+    local done, held = 0, 0
     for _, pr in ipairs(props) do
         if payer(pr) == id then
             local s = read(pr)
             if (s.arrears or 0) > 0 or s.cut then
-                local result = bill(pr)
+                local result, _, keptOff = bill(pr, nil, true)
                 if result == 'unpaid' then return false, 'not enough money in the bank' end
                 done = done + 1
+                if keptOff then held = held + 1 end
             end
         end
     end
     if done == 0 then return false, 'nothing open' end
-    return true, done
+    return true, done, held
 end
 
 meterOf = function(pos)
@@ -454,7 +554,7 @@ local function loop()
         for _, pr in ipairs(props) do
             if meters[pr.id] then
                 local s = read(pr)
-                if s.cut then setCut(pr, true) end
+                holdCut(pr, s)
                 if now >= (s.nextBill or 0) then bill(pr, now) end
             end
         end
@@ -488,7 +588,7 @@ local function start()
             if pr.shape and pr.shape.min and pr.shape.max then
                 props[#props + 1] = pr
                 meters[pr.id] = CreatePowerMeter('prop_' .. pr.id, { min = pr.shape.min, max = pr.shape.max }) == true
-                if meterState(pr.id).cut then setCut(pr, true) end
+                holdCut(pr, meterState(pr.id))
             end
         end
     end
@@ -510,8 +610,11 @@ AddEventHandler('onResourceStop', function(name)
 end)
 
 RegisterCommand('powerbill', function(source)
-    local ok, r = payOpen(source)
-    notify(source, ok and 'Electricity paid, the power is back on.' or ('Electricity: ' .. tostring(r)), ok and 'success' or 'error')
+    local ok, r, held = payOpen(source)
+    local text = not ok and ('Electricity: ' .. tostring(r))
+        or (held or 0) > 0 and 'Electricity paid. City Power still has the power off; ask an electrician.'
+        or 'Electricity paid, the power is back on.'
+    notify(source, text, ok and 'success' or 'error')
 end, false)
 
 exports('Open', open)

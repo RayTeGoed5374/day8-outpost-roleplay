@@ -58,6 +58,14 @@ local function ensurePropRecord(propId, pr)
     return rec
 end
 
+-- orp-power cuts a property off for unpaid electricity bills: its devices stay off then, whatever the electrician sets.
+local function powerCompanyCut(propId)
+    if not Electrician.resourceStarted('orp-power') then return false end
+    local p = Electrician.power()
+    local ok, m = pcall(function() return p:ReadMeter(propId) end)
+    return ok and type(m) == 'table' and m.cut == true
+end
+
 local function applyPropertyGridState(pr, rec)
     if not Electrician.gridEnabled or not pr then return end
     local center = propertyCenter(pr)
@@ -86,7 +94,7 @@ local function applyPropertyGridState(pr, rec)
     local getNear = Electrician.native('GetPowerNodesNear')
     if setEnabled and getNear and pr.shape and pr.shape.min and pr.shape.max then
         local radius = math.min(256, Electrician.dist3(pr.shape.min, pr.shape.max) / 2 + 2)
-        local enabled = rec.connected and not rec.cut
+        local enabled = rec.connected and not rec.cut and not powerCompanyCut(pr.id)
         for _, n in ipairs(getNear(center, radius) or {}) do
             if n.kind == 'consumer' and inBox(pr.shape, n) then
                 pcall(setEnabled, { x = n.x, y = n.y, z = n.z }, enabled)
@@ -102,6 +110,19 @@ function Electrician.initPropertyConnections()
         applyPropertyGridState(pr, rec)
     end
 end
+
+-- orp-power reconnected a property after its bills were paid. orp-power switches on only what its cut switched off;
+-- what City Power connected or restored during the cut (held back by powerCompanyCut) comes on here. A property City
+-- Power keeps off stays off.
+AddEventHandler('orp-power:reconnected', function(propId)
+    if not Electrician.gridEnabled then return end
+    for _, pr in ipairs(getHousingProperties()) do
+        if pr.id == propId then
+            applyPropertyGridState(pr, ensurePropRecord(pr.id, pr))
+            return
+        end
+    end
+end)
 
 function Electrician.getPropertyBreakerTier(propId)
     local rec = Electrician.properties[propId]
@@ -194,9 +215,13 @@ function Electrician.setPropertyShutoff(source, propId, cut)
         rec.cut and 'shut off' or 'restored',
         pr.label
     ))
+    if not rec.cut and powerCompanyCut(propId) then
+        return true, ('%s power restored by City Power; the power company keeps it cut off until its bills are paid (/powerbill).'):format(pr.label)
+    end
     return true, ('%s power %s.'):format(pr.label, rec.cut and 'shut off' or 'restored')
 end
 
+-- An invoice through orp-billing, which the resident pays (or not); money is never taken from a resident directly.
 function Electrician.billPropertyCustomer(source, propId, amount, reason)
     if not Electrician.isOnDuty(source) and not Electrician.isStaff(source) then
         return false, 'Clock on duty as an electrician to bill customers.'
@@ -205,33 +230,23 @@ function Electrician.billPropertyCustomer(source, propId, amount, reason)
     if not pr then return false, 'unknown property' end
     local resId, resName = primaryResident(propId)
     if not resId then return false, 'no resident registered at this property' end
-    local n = math.floor(tonumber(amount) or 0)
-    if n <= 0 then return false, 'amount must be greater than 0' end
-    local text = Electrician.cleanText(reason, 110, 'Electrical service — ' .. pr.label)
-
-    local b = Electrician.billing()
-    if b then
-        local ok, sent, res = pcall(function()
-            return b:SendBill(source, resId, n, text)
-        end)
-        if ok and sent == true then
-            local targetSrc = Electrician.sourceOf(resId)
-            if targetSrc then
-                Electrician.notify(targetSrc, ('Electrical invoice #%s (%s): %s. Use /bills to pay.'):format(
-                    tostring(res), Electrician.moneyStr(n), text
-                ), 'info')
-            end
-            return true, ('Sent %s invoice to %s.'):format(Electrician.moneyStr(n), resName)
-        end
-        if ok and sent == false and res then
-            return false, tostring(res)
-        end
+    local n = Electrician.whole(amount)
+    if not n or n <= 0 then return false, 'amount must be greater than 0' end
+    if not Electrician.resourceStarted('orp-billing') then
+        return false, 'Billing a customer needs orp-billing: an invoice the customer pays.'
     end
-
-    local okCharge, err = Electrician.chargePlayer(resId, n, text)
-    if not okCharge then return false, 'could not charge customer: ' .. tostring(err) end
-    Electrician.payElectrician(source, n, text)
-    return true, ('Charged %s to %s.'):format(Electrician.moneyStr(n), resName)
+    local text = Electrician.cleanText(reason, 110, 'Electrical service — ' .. pr.label)
+    local b = Electrician.billing()
+    local ok, sent, res = pcall(function() return b:SendBill(source, resId, n, text) end)
+    if not ok then return false, 'Invoice not sent: ' .. tostring(sent) end
+    if sent ~= true then return false, 'Invoice not sent: ' .. tostring(res or 'refused') end
+    local targetSrc = Electrician.sourceOf(resId)
+    if targetSrc then
+        Electrician.notify(targetSrc, ('Electrical invoice #%s (%s): %s. Use /bills to pay.'):format(
+            tostring(res), Electrician.moneyStr(n), text
+        ), 'info')
+    end
+    return true, ('Sent %s invoice to %s.'):format(Electrician.moneyStr(n), resName)
 end
 
 function Electrician.getCustomerList()

@@ -38,6 +38,11 @@ RegisterNetEvent('orp-casino:jackpot', function(jackpot, recentWins)
     })
 end)
 
+RegisterNetEvent('orp-casino:roulette', function(history)
+    if not isOpen then return end
+    SendNUIMessage({ action = 'roulette', history = history })
+end)
+
 RegisterNetEvent('orp-casino:targetCashier', function()
     TriggerServerEvent('orp-casino:targetOpen', 'lobby')
 end)

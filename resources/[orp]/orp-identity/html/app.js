@@ -37,18 +37,15 @@
 
   // Item icons come from the player's own game, the same way the inventory gets them.
   const icons = {};
+  // In parts (orp-icons.js): an icon too big for one answer stays missing, the others still come.
   function loadIcons(names) {
     const missing = [...new Set(names.filter((n) => n && !(n in icons)))];
-    if (!missing.length) return;
+    if (!missing.length || !window.ORPIcons) return;
     missing.forEach((n) => { icons[n] = null; });
-    const ask = (list) => post('__day8_icons', { icons: list }).then((r) => {
-      if (r && r.icons) {
-        Object.assign(icons, r.icons);
-        if (state.view === 'create' && STEPS[state.step] && STEPS[state.step].id === 'kit') renderStep();
-      }
-      if (r && Array.isArray(r.more) && r.more.length) ask(r.more);
+    window.ORPIcons.request(post, missing, (map) => {
+      Object.assign(icons, map);
+      if (state.view === 'create' && STEPS[state.step] && STEPS[state.step].id === 'kit') renderStep();
     });
-    ask(missing);
   }
 
   async function post(name, data = {}) {

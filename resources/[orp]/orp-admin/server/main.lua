@@ -2,6 +2,7 @@ local lastReport = {}
 local pendingDeliveries = {}
 local deliverySeq = 0
 local safePlayers = {}
+local pushReports
 
 -- Day8 drops a safe mode when the resource that set it stops, so staff who were in god mode are kept on disk and put
 -- back after an ensure. A key only counts while the same account is still on that source.
@@ -32,8 +33,6 @@ local COMMON_NEGATIVE_BUFFS = {
     'buffDysenteryCatchFood',
     'buffDysenteryCatchDrink',
     'buffDysenteryMain',
-    'buffIllFoodPoisoning01',
-    'buffIllFoodPoisoning02',
     'buffIsOnFire',
     'buffRadiationPool',
     'buffNearDeathTrauma',
@@ -50,8 +49,20 @@ end
 
 local function reply(source, text) SendChatMessage(source, text) end
 
+-- Day8's Notify refuses a text over 200 characters with an error, which stops whatever sent it. fit() keeps the
+-- fixed parts of a notice whole and shortens only what a player typed; notify() cuts whatever is still too long.
+local NOTICE_MAX = 200
+local function fit(head, typed, tail)
+    head, typed, tail = tostring(head or ''), tostring(typed or ''), tostring(tail or '')
+    local room = NOTICE_MAX - #head - #tail
+    if #typed > room then typed = room > 3 and (typed:sub(1, room - 3) .. '...') or '' end
+    return head .. typed .. tail
+end
+
 local function notify(source, text, kind)
     if type(source) ~= 'number' or source <= 0 then return end
+    text = tostring(text)
+    if #text > NOTICE_MAX then text = text:sub(1, NOTICE_MAX - 3) .. '...' end
     local ok = pcall(function() exports['orp-core']:Notify(source, text, kind or 'info') end)
     if not ok then
         local fn = rawget(_G, 'Notify')
@@ -113,7 +124,10 @@ local function healthExport()
     return nil
 end
 
+-- exports['x'] is there for any name, running or not: only the resource state says whether d8-weather runs
 local function weatherExport()
+    local state = rawget(_G, 'GetResourceState')
+    if type(state) == 'function' and state('d8-weather') ~= 'started' then return nil end
     local ok, w = pcall(function() return exports['d8-weather'] end)
     if ok and w then return w end
     return nil
@@ -150,6 +164,7 @@ local function addReport(source, text)
         while #ids > Config.MaxOpenReports do r.open[tostring(table.remove(ids, 1))] = nil end
         return r
     end)
+    pushReports()
     return id
 end
 
@@ -167,6 +182,7 @@ local function claimReport(id, staffSource)
         end
         return r
     end)
+    if claimed then pushReports() end
     return claimed
 end
 
@@ -178,6 +194,7 @@ local function closeReport(id)
         r.open[tostring(id)] = nil
         return r
     end)
+    if closed then pushReports() end
     return closed
 end
 
@@ -189,25 +206,38 @@ local function openReports()
     return list
 end
 
+-- Reports outlive the reporter's connection (and a restart): their number may belong to another player by now.
+local function reporterOnline(r)
+    if type(r.source) ~= 'number' or r.source <= 0 or GetPlayer(r.source) == nil then return false end
+    return r.steamId == nil or GetPlayerSteamId(r.source) == r.steamId
+end
+
 local function reportListForUi()
     local list = openReports()
     local out = {}
     for _, r in ipairs(list) do
-        local online = type(r.source) == 'number' and r.source > 0 and GetPlayer(r.source) ~= nil
-        if online and r.steamId and GetPlayerSteamId(r.source) ~= r.steamId then
-            online = false
-        end
         out[#out + 1] = {
             id = r.id,
             source = r.source,
             name = r.name,
             text = r.text,
             time = r.time,
-            online = online,
+            online = reporterOnline(r),
             claimedName = r.claimedName,
         }
     end
     return out
+end
+
+pushReports = function()
+    local list = reportListForUi()
+    for _, s in ipairs(staffOnline()) do TriggerClientEvent('orp-admin:reports', s, list) end
+end
+
+local function tellReporter(r, id, staffSource, note)
+    if not reporterOnline(r) then return end
+    -- the closing note is shortened to fit the notice; the report keeps it whole
+    notify(r.source, fit(('Your report #%d was handled by %s.'):format(id, name(staffSource)), note ~= '' and (' ' .. note) or ''), 'success')
 end
 
 local function playerListForUi()
@@ -281,27 +311,28 @@ local function jobListForUi()
     return out
 end
 
+-- The weather buttons. An older config.default.lua offered cloudy and bloodmoon, which d8-weather does not have: a
+-- config.lua that still has exactly that list gets the current one.
+local PRESETS = { 'clear', 'rain', 'storm', 'fog', 'snow', 'blizzard', 'sandstorm' }
+local OLD_PRESETS = { 'clear', 'cloudy', 'rain', 'storm', 'fog', 'snow', 'bloodmoon' }
+local function sameList(a, b)
+    if type(a) ~= 'table' or #a ~= #b then return false end
+    for i = 1, #b do if a[i] ~= b[i] then return false end end
+    return true
+end
+if sameList(Config.WeatherPresets, OLD_PRESETS) then
+    Config.WeatherPresets = PRESETS
+    print('WeatherPresets is the old list with cloudy and bloodmoon, which d8-weather does not have; using '
+        .. table.concat(PRESETS, ', ') .. '. Set it in config.lua.')
+end
+
 local function weatherInfoForUi()
-    local w = weatherExport()
     local presets = {}
-    if w then
-        local okP, list = pcall(function()
-            if type(w.GetPresets) == 'function' then return w:GetPresets() end
-            return nil
-        end)
-        if okP and type(list) == 'table' and #list > 0 then
-            for _, p in ipairs(list) do
-                presets[#presets + 1] = type(p) == 'table' and tostring(p.id or p.name or '') or tostring(p)
-            end
-        end
-    end
-    if #presets == 0 then
-        for _, p in ipairs(Config.WeatherPresets or { 'clear', 'cloudy', 'rain', 'storm', 'fog', 'snow', 'bloodmoon' }) do
-            presets[#presets + 1] = tostring(p)
-        end
+    for _, p in ipairs(Config.WeatherPresets or PRESETS) do
+        presets[#presets + 1] = tostring(p)
     end
     return {
-        available = w ~= nil,
+        available = weatherExport() ~= nil,
         presets = presets,
     }
 end
@@ -356,6 +387,30 @@ local function sendActionResult(source, ok, message)
     TriggerClientEvent('orp-admin:actionResult', source, { ok = ok == true, message = tostring(message or '') })
 end
 
+-- The game did not put the items in the bag: they go to the player's feet, and a refusal reaches whoever spawned them.
+local function giveFallback(entry)
+    local ok, err = GiveItem(entry.target, entry.item, entry.count, entry.quality > 0 and entry.quality or nil)
+    if ok then return end
+    print(('orp-admin fallback GiveItem failed (%s x%d -> #%d): %s'):format(entry.item, entry.count, entry.target, tostring(err)))
+    notify(entry.admin, ('Could not give %dx %s to %s: %s'):format(entry.count, entry.item, name(entry.target), tostring(err)), 'error')
+end
+
+local function teleport(who, pos)
+    local setPos = rawget(_G, 'SetPlayerPosition')
+    if type(setPos) ~= 'function' then return false, 'Teleport native unavailable.' end
+    local fine, ok, err = pcall(setPos, who, { x = pos.x, y = pos.y + 0.5, z = pos.z })
+    if not fine then return false, tostring(ok) end
+    if ok ~= true then return false, tostring(err or 'Teleport failed.') end
+    return true
+end
+
+local function ban(target, reason, duration)
+    local fine, ok = pcall(BanPlayer, target, reason, duration)
+    if not fine then return false, tostring(ok) end
+    if ok == false then return false, 'Target player is not online.' end
+    return true
+end
+
 local function spawnItemForPlayer(adminSource, targetId, itemName, count, quality)
     if not canSpawn(adminSource) then
         return false, 'You do not have permission to spawn items.'
@@ -370,11 +425,11 @@ local function spawnItemForPlayer(adminSource, targetId, itemName, count, qualit
     end
     local maxCount = math.max(1, tonumber(Config.MaxSpawnCount) or 10000)
     local qty = math.floor(tonumber(count) or 1)
-    if qty < 1 or qty > maxCount then
+    if qty ~= qty or qty < 1 or qty > maxCount then
         return false, ('Count must be between 1 and %d.'):format(maxCount)
     end
     local qual = math.floor(tonumber(quality) or 0)
-    if qual < 0 then qual = 0 end
+    if qual ~= qual or qual < 0 then qual = 0 end
     if qual > 6 then qual = 6 end
 
     deliverySeq = deliverySeq + 1
@@ -398,12 +453,7 @@ local function spawnItemForPlayer(adminSource, targetId, itemName, count, qualit
         if not cur or cur.done then return end
         cur.done = true
         pendingDeliveries[token] = nil
-        if GetPlayer(cur.target) then
-            local ok, err = GiveItem(cur.target, cur.item, cur.count, cur.quality > 0 and cur.quality or nil)
-            if not ok then
-                print(('orp-admin fallback GiveItem failed (%s x%d -> #%d): %s'):format(cur.item, cur.count, cur.target, tostring(err)))
-            end
-        end
+        if GetPlayer(cur.target) then giveFallback(cur) end
     end)
 
     local targetName = name(target)
@@ -444,11 +494,11 @@ local function healTarget(adminSource, targetId)
 
     local h = healthExport()
     if h then
+        -- orp-health gives { [name] = state }
         local okList, conds = pcall(function() return h:GetConditions(target) end)
         if okList and type(conds) == 'table' then
-            for _, cond in ipairs(conds) do
-                local cname = type(cond) == 'table' and (cond.name or cond.id) or tostring(cond)
-                if cname and cname ~= '' then
+            for cname in pairs(conds) do
+                if type(cname) == 'string' and cname ~= '' then
                     pcall(function() h:CureCondition(target, cname) end)
                 end
             end
@@ -465,20 +515,29 @@ end
 local DURATION = { ['permanent'] = true }
 local function isDuration(s) return type(s) == 'string' and (DURATION[s] or s:match('^%d+[mhdw]$') ~= nil) end
 
+local function announceReport(id, source, text)
+    local player = type(source) == 'number' and source > 0 and GetPlayer(source) ~= nil
+    local online = #staffOnline()
+    notifyStaff(('[ff8800][Report #%d][-] %s: %s'):format(id, player and ('%s (id %d)'):format(name(source), source) or 'console', text))
+    log('report', ('#%d by %s (%s): %s%s'):format(id, player and name(source) or 'console', player and GetPlayerSteamId(source) or '?', text,
+        online == 0 and ' (no staff online)' or ''))
+end
+
 RegisterCommand('report', function(source, args)
     local text = joinArgs(args, 1):sub(1, Config.MaxReportLength)
     if text == '' then return reply(source, 'Usage: /report <what happened>') end
-    local now = os.time()
-    if lastReport[source] and now - lastReport[source] < Config.ReportCooldown then
-        return reply(source, ('Wait %d s before the next report.'):format(Config.ReportCooldown - (now - lastReport[source])))
+    -- per Steam account: leaving and joining again does not start a new wait
+    local now, who = os.time(), tostring(account(source))
+    for k, t in pairs(lastReport) do
+        if now - t >= Config.ReportCooldown then lastReport[k] = nil end
     end
-    lastReport[source] = now
+    if lastReport[who] then
+        return reply(source, ('Wait %d s before the next report.'):format(Config.ReportCooldown - (now - lastReport[who])))
+    end
+    lastReport[who] = now
     local id = addReport(source, text)
     reply(source, ('Report #%d sent to the staff. Thanks.'):format(id))
-    local online = #staffOnline()
-    notifyStaff(('[ff8800][Report #%d][-] %s (id %d): %s'):format(id, name(source), source, text))
-    log('report', ('#%d by %s (%s): %s%s'):format(id, name(source), GetPlayerSteamId(source) or '?', text,
-        online == 0 and ' (no staff online)' or ''))
+    announceReport(id, source, text)
 end, { help = 'Sends a message to the staff', params = { { name = 'text', help = 'what happened' } } })
 
 RegisterCommand('reports', function(source)
@@ -486,10 +545,10 @@ RegisterCommand('reports', function(source)
     if #list == 0 then return reply(source, 'No open reports.') end
     for i = 1, math.min(10, #list) do
         local r = list[i]
-        reply(source, ('#%d %s (id %s): %s'):format(r.id, r.name, tostring(r.source), r.text))
+        reply(source, ('#%d %s (%s): %s'):format(r.id, r.name, reporterOnline(r) and ('id ' .. tostring(r.source)) or 'offline', r.text))
     end
     if #list > 10 then reply(source, ('... and %d more'):format(#list - 10)) end
-end, { ace = 'orp.staff', help = 'Lists open reports' })
+end, { ace = staffAce(), help = 'Lists open reports' })
 
 RegisterCommand('closereport', function(source, args)
     local id = tonumber(args[1])
@@ -498,11 +557,9 @@ RegisterCommand('closereport', function(source, args)
     if not r then return reply(source, ('No open report #%d.'):format(id)) end
     local note = joinArgs(args, 2)
     reply(source, ('Report #%d closed.'):format(id))
-    if type(r.source) == 'number' and r.source > 0 and GetPlayer(r.source) and GetPlayerSteamId(r.source) == r.steamId then
-        reply(r.source, ('Your report #%d was handled by %s.%s'):format(id, name(source), note ~= '' and (' ' .. note) or ''))
-    end
+    tellReporter(r, id, source, note)
     log('admin', ('%s closed report #%d%s'):format(name(source), id, note ~= '' and (': ' .. note) or ''))
-end, { ace = 'orp.staff', help = 'Closes a report', params = { { name = 'number' }, { name = 'note', help = 'optional' } } })
+end, { ace = staffAce(), help = 'Closes a report', params = { { name = 'number' }, { name = 'note', help = 'optional' } } })
 
 RegisterCommand('staff', function(source)
     local list = staffOnline()
@@ -517,7 +574,7 @@ RegisterCommand('announce', function(source, args)
     if text == '' then return reply(source, 'Usage: /announce <text>') end
     SendChatMessage(-1, Config.AnnouncePrefix .. text)
     log('admin', ('%s announced: %s'):format(name(source), text))
-end, { ace = 'orp.staff', help = 'Sends an announcement to everyone', params = { { name = 'text' } } })
+end, { ace = staffAce(), help = 'Sends an announcement to everyone', params = { { name = 'text' } } })
 
 RegisterCommand('kick', function(source, args)
     local target = tonumber(args[1])
@@ -528,7 +585,7 @@ RegisterCommand('kick', function(source, args)
     DropPlayer(target, reason)
     reply(source, ('%s kicked.'):format(who))
     log('admin', ('%s kicked %s: %s'):format(name(source), who, reason))
-end, { ace = 'orp.staff', help = 'Kicks a player', params = { { name = 'id' }, { name = 'reason' } } })
+end, { ace = staffAce(), help = 'Kicks a player', params = { { name = 'id' }, { name = 'reason' } } })
 
 RegisterCommand('ban', function(source, args)
     local target = tonumber(args[1])
@@ -538,10 +595,11 @@ RegisterCommand('ban', function(source, args)
     local reason = joinArgs(args, from)
     if reason == '' then return reply(source, 'Give a reason: /ban <id> [duration] <reason>') end
     local who, sid = name(target), GetPlayerSteamId(target)
-    BanPlayer(target, reason, duration)
+    local ok, err = ban(target, reason, duration)
+    if not ok then return reply(source, ('Could not ban %s: %s'):format(who, err)) end
     reply(source, ('%s banned (%s).'):format(who, duration))
     log('admin', ('%s banned %s (%s) for %s: %s'):format(name(source), who, sid or '?', duration, reason))
-end, { ace = 'orp.admin', help = 'Bans a player', params = { { name = 'id' }, { name = 'duration', help = '30m, 12h, 7d, 2w or permanent' }, { name = 'reason' } } })
+end, { ace = adminAce(), help = 'Bans a player', params = { { name = 'id' }, { name = 'duration', help = '30m, 12h, 7d, 2w or permanent' }, { name = 'reason' } } })
 
 RegisterCommand('unban', function(source, args)
     local sid = args[1]
@@ -549,17 +607,18 @@ RegisterCommand('unban', function(source, args)
     local ok = UnbanIdentifier(sid)
     reply(source, ok and 'Unbanned.' or 'No ban found for that Steam id.')
     if ok then log('admin', ('%s unbanned %s'):format(name(source), sid)) end
-end, { ace = 'orp.admin', help = 'Lifts a ban', params = { { name = 'steamid' } } })
+end, { ace = adminAce(), help = 'Lifts a ban', params = { { name = 'steamid' } } })
 
 RegisterCommand('bans', function(source)
     local bans = GetBans() or {}
     if #bans == 0 then return reply(source, 'No bans.') end
     for i = math.max(1, #bans - 4), #bans do
         local b = bans[i]
-        reply(source, ('%s (%s): %s, %s'):format(b.name or '?', b.steamId or '?', b.reason or '', b.permanent and 'permanent' or ('until ' .. tostring(b.expires))))
+        reply(source, ('%s (%s): %s, %s'):format(b.name or '?', b.steamId or '?', b.reason or '',
+            b.permanent and 'permanent' or ('until ' .. os.date('%Y-%m-%d %H:%M', tonumber(b.expires) or 0))))
     end
     reply(source, ('%d bans in total.'):format(#bans))
-end, { ace = 'orp.admin', help = 'Shows the last bans' })
+end, { ace = adminAce(), help = 'Shows the last bans' })
 
 local function openCreativeCmd(source)
     if source == 0 then return reply(source, 'This command is in-game only.') end
@@ -641,12 +700,7 @@ RegisterNetEvent('orp-admin:deliverAck', {
     if not entry or entry.done or entry.target ~= source then return end
     entry.done = true
     pendingDeliveries[token] = nil
-    if not delivered then
-        local ok, err = GiveItem(source, entry.item, entry.count, entry.quality > 0 and entry.quality or nil)
-        if not ok then
-            print(('orp-admin GiveItem fallback failed (%s x%d -> #%d): %s'):format(entry.item, entry.count, source, tostring(err)))
-        end
-    end
+    if not delivered then giveFallback(entry) end
 end)
 
 RegisterNetEvent('orp-admin:staffAction', {
@@ -669,15 +723,10 @@ RegisterNetEvent('orp-admin:staffAction', {
         if not tp or type(tp.position) ~= 'table' then
             ok, msg = false, 'Target player is not online.'
         else
-            local setPos = rawget(_G, 'SetPlayerPosition')
-            if type(setPos) ~= 'function' then
-                ok, msg = false, 'Teleport native unavailable.'
-            else
-                local fine, err = pcall(setPos, source, tp.position.x, tp.position.y + 0.5, tp.position.z)
-                ok = fine
-                msg = fine and ('Teleported to %s.'):format(name(target)) or tostring(err)
-                if ok then log('admin', ('%s teleported to %s (#%d)'):format(name(source), name(target), target)) end
-            end
+            local err
+            ok, err = teleport(source, tp.position)
+            msg = ok and ('Teleported to %s.'):format(name(target)) or err
+            if ok then log('admin', ('%s teleported to %s (#%d)'):format(name(source), name(target), target)) end
         end
     elseif action == 'bring' then
         local target = tonumber(data.target)
@@ -685,17 +734,12 @@ RegisterNetEvent('orp-admin:staffAction', {
         if not target or not GetPlayer(target) or not me or type(me.position) ~= 'table' then
             ok, msg = false, 'Target player is not online.'
         else
-            local setPos = rawget(_G, 'SetPlayerPosition')
-            if type(setPos) ~= 'function' then
-                ok, msg = false, 'Teleport native unavailable.'
-            else
-                local fine, err = pcall(setPos, target, me.position.x, me.position.y + 0.5, me.position.z)
-                ok = fine
-                msg = fine and ('Brought %s to your position.'):format(name(target)) or tostring(err)
-                if ok then
-                    log('admin', ('%s brought %s (#%d)'):format(name(source), name(target), target))
-                    notify(target, ('You were teleported by %s.'):format(name(source)), 'info')
-                end
+            local err
+            ok, err = teleport(target, me.position)
+            msg = ok and ('Brought %s to your position.'):format(name(target)) or err
+            if ok then
+                log('admin', ('%s brought %s (#%d)'):format(name(source), name(target), target))
+                notify(target, ('You were teleported by %s.'):format(name(source)), 'info')
             end
         end
     elseif action == 'heal' then
@@ -784,10 +828,10 @@ RegisterNetEvent('orp-admin:staffAction', {
                 ok, msg = false, 'Ban reason is required.'
             else
                 local who, sid = name(target), GetPlayerSteamId(target)
-                BanPlayer(target, reason, duration)
-                ok = true
-                msg = ('%s banned (%s).'):format(who, duration)
-                log('admin', ('%s banned %s (%s) for %s: %s'):format(name(source), who, sid or '?', duration, reason))
+                local err
+                ok, err = ban(target, reason, duration)
+                msg = ok and ('%s banned (%s).'):format(who, duration) or ('Could not ban %s: %s'):format(who, err)
+                if ok then log('admin', ('%s banned %s (%s) for %s: %s'):format(name(source), who, sid or '?', duration, reason)) end
             end
         end
     elseif action == 'claimReport' then
@@ -810,9 +854,7 @@ RegisterNetEvent('orp-admin:staffAction', {
         else
             ok = true
             msg = ('Report #%d resolved.'):format(id)
-            if type(r.source) == 'number' and r.source > 0 and GetPlayer(r.source) and GetPlayerSteamId(r.source) == r.steamId then
-                reply(r.source, ('Your report #%d was handled by %s.%s'):format(id, name(source), note ~= '' and (' ' .. note) or ''))
-            end
+            tellReporter(r, id, source, note)
             log('admin', ('%s closed report #%d%s'):format(name(source), id, note ~= '' and (': ' .. note) or ''))
         end
     elseif action == 'tpReport' then
@@ -822,21 +864,16 @@ RegisterNetEvent('orp-admin:staffAction', {
         for _, r in ipairs(list) do
             if r.id == id then found = r; break end
         end
+        local tp = found and reporterOnline(found) and GetPlayer(found.source)
         if not found then
             ok, msg = false, 'Report not found.'
-        elseif type(found.source) ~= 'number' or found.source <= 0 or not GetPlayer(found.source) then
+        elseif not tp or type(tp.position) ~= 'table' then
             ok, msg = false, 'Reporter is not online.'
         else
-            local tp = GetPlayer(found.source)
-            local setPos = rawget(_G, 'SetPlayerPosition')
-            if tp and type(tp.position) == 'table' and type(setPos) == 'function' then
-                local fine, err = pcall(setPos, source, tp.position.x, tp.position.y + 0.5, tp.position.z)
-                ok = fine
-                msg = fine and ('Teleported to %s (report #%d).'):format(found.name, id) or tostring(err)
-                if ok then log('admin', ('%s teleported to report #%d (%s)'):format(name(source), id, found.name)) end
-            else
-                ok, msg = false, 'Teleport native unavailable.'
-            end
+            local err
+            ok, err = teleport(source, tp.position)
+            msg = ok and ('Teleported to %s (report #%d).'):format(found.name, id) or err
+            if ok then log('admin', ('%s teleported to report #%d (%s)'):format(name(source), id, found.name)) end
         end
     elseif action == 'announce' then
         local text = tostring(data.text or ''):sub(1, 300)
@@ -853,9 +890,10 @@ RegisterNetEvent('orp-admin:staffAction', {
         if type(setSafe) ~= 'function' then
             ok, msg = false, 'SetPlayerSafe is not available on this core.'
         else
-            local nextOn = data.on ~= nil and (data.on == true) or (not isPlayerSafe(source))
-            local fine, err = pcall(setSafe, source, nextOn)
-            if fine then
+            local nextOn
+            if data.on ~= nil then nextOn = data.on == true else nextOn = not isPlayerSafe(source) end
+            local fine, res, err = pcall(setSafe, source, nextOn)
+            if fine and res ~= false then
                 safePlayers[source] = nextOn
                 rememberSafe(source, nextOn)
                 ok = true
@@ -863,33 +901,26 @@ RegisterNetEvent('orp-admin:staffAction', {
                 log('admin', ('%s %s safe mode'):format(name(source), nextOn and 'enabled' or 'disabled'))
             else
                 ok = false
-                msg = tostring(err)
+                msg = tostring(fine and (err or 'Safe mode could not be changed.') or res)
             end
         end
     elseif action == 'setWeather' then
         if not isAdmin(source) then
             ok, msg = false, 'Admin permission required.'
         else
-            local preset = tostring(data.preset or '')
+            local preset = tostring(data.preset or ''):sub(1, 32)
             local w = weatherExport()
             if not w then
                 ok, msg = false, 'd8-weather is not running.'
             elseif preset == '' or preset == 'auto' or preset == 'reset' then
-                local fine = pcall(function()
-                    if type(w.ClearOverride) == 'function' then w:ClearOverride()
-                    elseif type(w.Reset) == 'function' then w:Reset()
-                    elseif type(w.SetPreset) == 'function' then w:SetPreset('auto') end
-                end)
-                ok = fine
-                msg = fine and 'Weather reset to automatic.' or 'Failed to reset weather.'
+                local fine, res, err = pcall(function() return w:ResetWeather('all') end)
+                ok = fine and res ~= false
+                msg = ok and 'Weather reset to automatic.' or ('Failed to reset weather: %s'):format(tostring(fine and err or res))
                 if ok then log('admin', ('%s reset weather to automatic'):format(name(source))) end
             else
-                local fine = pcall(function()
-                    if type(w.SetPreset) == 'function' then w:SetPreset(preset)
-                    elseif type(w.SetWeather) == 'function' then w:SetWeather(preset) end
-                end)
-                ok = fine
-                msg = fine and ('Weather set to %s.'):format(preset) or 'Failed to set weather.'
+                local fine, res, err = pcall(function() return w:ApplyPreset('all', preset) end)
+                ok = fine and res ~= false
+                msg = ok and ('Weather set to %s.'):format(preset) or ('Failed to set weather: %s'):format(tostring(fine and err or res))
                 if ok then log('admin', ('%s set weather preset to %s'):format(name(source), preset)) end
             end
         end
@@ -899,14 +930,21 @@ RegisterNetEvent('orp-admin:staffAction', {
     sendPanelState(source)
 end)
 
+-- Staff hear the number of open reports at their first spawn after a join, and at a later spawn (a teleport, a
+-- respawn) only when there are more than they were told last; a new report reaches them live (announceReport).
+local reportsTold = {}
+
 AddEventHandler('playerSpawned', function(player)
-    if not isStaff(player.source) then return end
+    local src = player.source
+    if not isStaff(src) then return end
     local n = #openReports()
-    if n > 0 then reply(player.source, ('[ff8800]%d open report(s).[-] /reports to see them.'):format(n)) end
+    local last = reportsTold[src]
+    reportsTold[src] = n
+    if n > 0 and (last == nil or n > last) then reply(src, ('[ff8800]%d open report(s).[-] /reports to see them.'):format(n)) end
 end)
 
 AddEventHandler('playerDropped', function(player)
-    lastReport[player.source] = nil
+    reportsTold[player.source] = nil
     safePlayers[player.source] = nil
     rememberSafe(player.source, false)
     for tok, entry in pairs(pendingDeliveries) do
@@ -935,7 +973,12 @@ AddEventHandler('onResourceStart', function(res)
 end)
 
 exports('GetOpenReports', openReports)
-exports('AddReport', function(source, text) return addReport(source, tostring(text):sub(1, Config.MaxReportLength)) end)
+exports('AddReport', function(source, text)
+    text = tostring(text):sub(1, Config.MaxReportLength)
+    local id = addReport(source, text)
+    announceReport(id, source, text)
+    return id
+end)
 exports('CloseReport', closeReport)
 exports('ClaimReport', claimReport)
 exports('IsStaff', isStaff)

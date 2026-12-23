@@ -36,17 +36,31 @@ function S.register()
     S.categoryOf, S.listOwner, S.caches = {}, {}, {}
     S.stats = { containers = 0, caches = 0, groups = 0, blocks = 0, failed = 0 }
     S.problems = {}
+
+    -- The Lua roller knows ORP's containers, groups and caches, and the categories hold for the game's lists, also when
+    -- they are not registered in the game (System = false, a Day8Core without the direct layer).
+    LootData.groups = LootData.groups or {}
+    LootData.containers = LootData.containers or {}
+    local data = LootSystem or {}
+    for name, def in pairs(data.groups or {}) do LootData.groups[name] = def end
+    for name, def in pairs(data.containers or {}) do
+        LootData.containers[name] = plain(def)
+        S.categoryOf[name] = def.category
+        for _, list in ipairs(def.lists or {}) do S.categoryOf[list] = def.category end
+    end
+    for name, def in pairs(data.caches or {}) do
+        LootData.containers[name] = plain(def)
+        S.categoryOf[name] = 'jobs'
+    end
+
     if Config.System == false then return false, 'switched off (Config.System = false)' end
     if rawget(_G, 'RegisterLootContainer') == nil then return false, 'this Day8Core has no direct layer (RegisterLootContainer): update Day8Core' end
     if LootSystem == nil or LootSystem.containers == nil then return false, 'no data/system.lua' end
 
-    LootData.groups = LootData.groups or {}
-    LootData.containers = LootData.containers or {}
     for _, name in ipairs(sorted(LootSystem.groups)) do
         local ok, err = RegisterLootGroup(name, LootSystem.groups[name])
         if ok then
             S.stats.groups = S.stats.groups + 1
-            LootData.groups[name] = LootSystem.groups[name]
         elseif err == 'not in a game' then
             return false, err
         else
@@ -63,15 +77,11 @@ function S.register()
 
     for _, name in ipairs(sorted(LootSystem.containers)) do
         local def = LootSystem.containers[name]
-        local game = plain(def)
-        local ok, err = RegisterLootContainer(name, game)
+        local ok, err = RegisterLootContainer(name, LootData.containers[name])
         if ok then
             S.stats.containers = S.stats.containers + 1
-            LootData.containers[name] = game
-            S.categoryOf[name] = def.category
             for _, list in ipairs(def.lists or {}) do
                 S.listOwner[list] = name
-                S.categoryOf[list] = def.category
                 local blocks = blocksByList[list]
                 if blocks and #blocks > 0 then
                     table.sort(blocks)
@@ -89,12 +99,9 @@ function S.register()
 
     for _, name in ipairs(sorted(LootSystem.caches)) do
         local def = LootSystem.caches[name]
-        local game = plain(def)
-        local ok, err = RegisterLootContainer(name, game)
+        local ok, err = RegisterLootContainer(name, LootData.containers[name])
         if ok then
             S.stats.caches = S.stats.caches + 1
-            LootData.containers[name] = game
-            S.categoryOf[name] = 'jobs'
             S.caches[name] = def.job or true
         else
             problem(('cache %s: %s'):format(name, tostring(err)))

@@ -1,3 +1,11 @@
+do
+    local _, old = RailTargets.Blocks(Config.TargetBlocks)
+    if #old > 0 then
+        print(('TargetBlocks.%s had block names the game does not have; using the current ones. Set them in config.lua.')
+            :format(table.concat(old, ' and TargetBlocks.')))
+    end
+end
+
 local function sendPanel(source, tab)
     if type(source) ~= 'number' or source <= 0 or not GetPlayer(source) then return end
     local payload = Railways.buildPanelPayload(source, tab)
@@ -96,6 +104,12 @@ end
 
 CreateThread(function()
     Wait(250)
+    -- d8-rails puts a long railway back in more than one tick; stations and barriers need all of it (30 s at most)
+    for _ = 1, 120 do
+        local ok, ready = pcall(function() return exports['d8-rails']:IsReady() end)
+        if not ok or ready ~= false then break end -- not ok: a d8-rails from before this export
+        Wait(250)
+    end
     Railways.loadAll()
     Railways.registerStationMarkers()
     Railways.initConfiguredBarriers()
@@ -107,6 +121,8 @@ CreateThread(function()
         Wait(2000)
         tick = tick + 1
         if tick % 3 == 0 then
+            Railways.syncFleet()
+            for tid in pairs(Railways.activeTrains) do Railways.saveConditions(tid) end
             Railways.saveAll(false)
             Railways.registerStationMarkers()
         end
@@ -140,11 +156,13 @@ AddEventHandler('trainArrived', function(trainId, markerId, name)
     end
 end)
 
-AddEventHandler('trainCollided', function(trainId, _, kmh)
+AddEventHandler('trainCollided', function(trainId, other, kmh)
     local speed = math.abs(tonumber(kmh) or 0)
-    if speed < 3 then return end
+    -- cars pushed together at this speed couple: that is work, not damage
+    if speed <= ((Config.Maintenance and Config.Maintenance.CouplingSpeedKmh) or 8) then return end
     local perKmh = (Config.Maintenance and Config.Maintenance.CollisionWearPerKmh) or 1.2
     Railways.applyTrainWear(trainId, speed * perKmh, 'collision')
+    if tonumber(other) and other > 0 then Railways.applyTrainWear(other, speed * perKmh, 'collision') end
     if speed >= 12 then
         Railways.log('job', ('Train #%d collision at %d km/h (condition %.0f%%)'):format(trainId, math.floor(speed), Railways.trainCondition[trainId] or 100))
         Railways.broadcastDispatchAlert(('Train #%d reported collision at %d km/h.'):format(trainId, math.floor(speed)))
@@ -174,15 +192,21 @@ AddEventHandler('d8-rails:driverEntered', function(source, trainId)
 end)
 
 AddEventHandler('d8-rails:trainDeleted', function(trainId)
-    local rec = Railways.activeTrains[trainId]
-    if rec and rec.fleetId and Railways.fleet[rec.fleetId] then
-        Railways.fleet[rec.fleetId].spawnedTrainId = nil
-        Railways.markDirty('fleet')
-    end
-    Railways.activeTrains[trainId] = nil
-    Railways.trainCondition[trainId] = nil
     Railways.trainLastPos[trainId] = nil
+    Railways.syncFleet()
 end)
+
+-- Trains that join or split: every unit, contract and route follows its cars. Next tick, when d8-rails is done too.
+local function trainsChanged(a, b)
+    Railways.trainLastPos[a], Railways.trainLastPos[b] = nil, nil
+    CreateThread(function()
+        Wait(0)
+        Railways.syncFleet()
+        Railways.followTrains(a, b)
+    end)
+end
+AddEventHandler('trainCoupled', function(trainId, joinedId) trainsChanged(trainId, joinedId) end)
+AddEventHandler('trainUncoupled', function(trainId, newTrainId) trainsChanged(trainId, newTrainId) end)
 
 AddEventHandler('playerDropped', function(player)
     if player and player.source then
@@ -243,6 +267,11 @@ RegisterNetEvent('orp-railways:openPanel', {
     args = { 'string?' },
 }, function(tab)
     local source = source
+    -- the dispatch console (also from its key) needs a dispatcher, as /raildispatch does
+    if tab == 'dispatch' and not Railways.isDispatcher(source) then
+        Railways.notify(source, 'Dispatcher clearance required.', 'error')
+        return
+    end
     sendPanel(source, tab)
 end)
 
@@ -444,9 +473,7 @@ end)
 exports('CancelFreightContract', function(contractId)
     local c = Railways.contracts[tonumber(contractId)]
     if not c then return false end
-    if c.status == 'active' and c.trainId then
-        Railways.clearTrainFreight(c.trainId)
-    end
+    if c.status == 'active' then Railways.clearContractFreight(c) end
     Railways.contracts[c.id] = nil
     Railways.markDirty('contracts')
     return true
@@ -475,6 +502,41 @@ end)
 exports('GetTrainCondition', function(trainId)
     return Railways.trainCondition[tonumber(trainId)] or 100.0
 end)
+
+-- Asked by d8-rails (Config.DriveCheck) for the prompt at the train and at the cab door.
+exports('CanDriveTrain', function(player)
+    local lic = Config.Licenses and Config.Licenses.Driver
+    if not lic or not lic.requiredForDriving or Railways.hasLicense(player, lic.id) then return true end
+    local key = type(Config.PanelKey) == 'string' and (', ' .. Config.PanelKey) or ''
+    return false, (lic.label or 'Train driver licence') .. ' needed (buy at a rail depot' .. key .. ')'
+end)
+
+-- Asked by d8-rails (Config.OwnerCheck): may this player use a car that is not theirs? And whose it is, by the
+-- character's name. nil: d8-rails decides (the owner, the friends they share with, staff).
+exports('CanUseRailCar', function(player, car, action)
+    car = type(car) == 'table' and car or {}
+    local unit = type(car.meta) == 'table' and Railways.fleet[tonumber(car.meta.orpFleetId)] or nil
+    local name = unit and (Railways.nameOf(unit.owner) or unit.ownerName) or nil
+    local ace = rawget(_G, 'IsPlayerAceAllowed')
+    if ace and ace(player, 'command.railgrantlicence') then return true, name end
+    if action ~= 'drive' then return nil, name end
+    local id = Railways.charId(player)
+    if unit and id and (unit.owner == id or (type(unit.lent) == 'table' and unit.lent[id])) then return true, name end
+    if (Config.Driving or {}).RailwayStaffOnDuty ~= false and Railways.isOnDuty(player) then return true, name end
+    return nil, name
+end)
+
+RegisterCommand('raillend', function(source, args)
+    if source <= 0 then return end
+    local ok, msg = Railways.lendTrain(source, table.concat(type(args) == 'table' and args or {}, ' '))
+    Railways.notify(source, msg, ok and 'success' or 'error')
+end, false)
+
+RegisterCommand('railunlend', function(source, args)
+    if source <= 0 then return end
+    local ok, msg = Railways.unlendTrain(source, table.concat(type(args) == 'table' and args or {}, ' '))
+    Railways.notify(source, msg, ok and 'success' or 'error')
+end, false)
 
 exports('HasDriverLicense', function(player)
     local lic = Config.Licenses and Config.Licenses.Driver

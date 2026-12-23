@@ -153,6 +153,11 @@
   let info = null, img = null, pois = [], blips = [];
   let player = { x: 0, z: 0, heading: 0 }, waypoint = null;
   let tiers = new Set([0, 1, 2, 3, 4, 5]);
+  // The game's key name (Config.Key) as the page sees it: while the map has the keyboard the game does not see the key,
+  // so the page closes on it too.
+  const KEYNAMES = { lmenu: 'alt', rmenu: 'alt', lcontrol: 'control', rcontrol: 'control', lshift: 'shift', rshift: 'shift', return: 'enter', back: 'backspace', space: ' ', capital: 'capslock' };
+  const keyName = k => { k = String(k || '').toLowerCase(); return KEYNAMES[k] || k; };
+  let closeKey = 'm';
   let showBlips = true, showPois = true, showNames = true;
   let hdMap = false;
   try { hdMap = localStorage.getItem('orp_map_hd') === '1'; } catch {}
@@ -479,13 +484,14 @@
   window.addEventListener('keydown', e => {
     if (!wrap.classList.contains('open')) return;
     const typing = document.activeElement === $('search');
-    if (e.key === 'Escape' || (!typing && e.key.toLowerCase() === 'm')) { e.preventDefault(); post('close'); }
+    if (e.key === 'Escape' || (!typing && String(e.key || '').toLowerCase() === closeKey)) { e.preventDefault(); post('close'); }
     else if (!typing && e.key.toLowerCase() === 'c') { focusOn(player); }
   });
 
   window.addEventListener('message', e => {
     const d = e.data || {};
     if (d.action === 'open') {
+      if (d.key) closeKey = keyName(d.key);
       if (d.loc && d.loc.pos) player = { x: d.loc.pos.x || 0, z: d.loc.pos.z || 0, heading: d.loc.heading || 0 };
       if (Array.isArray(d.tiers) && !wrap.classList.contains('open') && !loaded) tiers = new Set(d.tiers.map(Number));
       waypoint = d.waypoint || null;

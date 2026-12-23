@@ -50,8 +50,8 @@ Config = {
 
     -- Washing at a block.
     Wash = {
-        -- Key for washing at the block you look at ('' = no key, only /wash and the use key).
-        Key = 'K',
+        -- Key for washing at the block you look at ('' = no key, only /wash and the use key). Not K: that is the phone.
+        Key = '',
         Command = 'wash',
         -- Also wash when using (activating) a matching block with the game's use key.
         OnActivate = true,
@@ -102,7 +102,7 @@ Config = {
         Radius = 5,
         NotifySeconds = 300,
         NotifyText = 'Someone close by really needs a wash.',
-        -- Remind the smelly player himself every RemindSeconds.
+        -- Remind the smelly player every RemindSeconds.
         RemindSeconds = 600,
         RemindText = 'You smell. Find a shower, a sink or some water.',
         -- A particle effect others see on a smelly player. Particle: an exact name from the game's

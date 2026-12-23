@@ -15,7 +15,7 @@ end
 
 local function newWorld()
     local W = { kvp = {}, pdata = {}, players = {}, chars = {}, jobs = {}, duty = {}, bank = {}, society = {}, notes = {}, chat = {},
-        cmds = {}, events = {}, exports = {}, timers = {}, calls = {}, nextCall = 1, killed = {}, revived = {} }
+        cmds = {}, events = {}, exports = {}, timers = {}, calls = {}, nextCall = 1, killed = {}, revived = {}, screens = {}, buffs = {} }
     local S = { pairs = pairs, ipairs = ipairs, next = next, type = type, tostring = tostring, tonumber = tonumber, math = math, string = string,
         table = table, os = os, pcall = pcall, error = error, print = function() end, select = select, rawget = rawget }
     S._G = S
@@ -45,7 +45,9 @@ local function newWorld()
     S.KillPlayer = function(src) W.killed[#W.killed + 1] = src return true end
     S.AddInteraction = function() end
     S.RemoveInteraction = function() end
-    S.SetDownedScreen = function() end
+    S.SetDownedScreen = function(src, screen) W.screens[src] = screen return true end
+    S.GetPlayerBuffs = function(src) return W.buffs[src] end
+    S.GetGameBuffs = function() return { { name = 'buffStatusHungry03', label = 'Starving' } } end
     S.ClearDownedScreen = function() end
     S.GiveItem = function() return true end
     local core = {
@@ -75,6 +77,7 @@ local function newWorld()
             if res == 'orp-core' then return core end
             if res == 'orp-dispatch' then return dispatch end
             if res == 'orp-identity' then return { HasChosen = function() return true end } end
+            if res == 'orp-health' and W.health then return W.health end
             error('no running resource ' .. tostring(res))
         end,
         __call = function(_, name, fn) W.exports[name] = fn end,
@@ -92,6 +95,7 @@ local function newWorld()
         W.jobs[id] = job or 'unemployed'
         W.bank[id] = bank or 0
     end
+    W.env = S
     function W.fire(name, ...) for _, fn in ipairs(W.events[name] or {}) do fn(...) end end
     function W.cmd(src, name, ...) W.cmds[name](src, { ... }) end
     function W.openCalls() local n = 0 for _ in pairs(W.calls) do n = n + 1 end return n end
@@ -169,6 +173,115 @@ do
     W.fire('playerDowned', W.players[1], nil)
     W.fire('playerDropped', W.players[1])
     check(W.openCalls() == 0 and W.pdata['1001'].hospitalPending == true, 'leave while downed: the call closes, the hospital waits')
+end
+
+-- 6. revived by staff or another resource: the core only says playerRevived. The bleed-out must stop counting.
+do
+    local W = newWorld()
+    W.join(1, '1001', 'unemployed', 500)
+    W.fire('playerDowned', W.players[1], nil)
+    W.clock(10000 + 11)
+    W.fire('playerRevived', W.players[1])
+    check(W.openCalls() == 0 and W.exports.IsDowned(1) == false, 'revived by staff: no longer down here, the call closes')
+    check(W.kvp['downed:1001'] == nil, 'revived by staff: nothing left on disk')
+    W.clock(10000 + 700)
+    W.runTimers(1e9)
+    check(#W.killed == 0, 'revived by staff: alive ten minutes later')
+    W.cmd(1, 'giveup')
+    check(#W.killed == 0, 'revived by staff: /giveup does not kill a healthy player')
+    W.fire('playerDropped', W.players[1])
+    check(W.pdata['1001'].hospitalPending == nil, 'revived by staff, then left: no hospital at the next join')
+end
+
+-- 7. the event was missed (an ensure in between): the game's own answer decides, for the timers and for /giveup
+do
+    local W, up = newWorld(), false
+    W.env.IsPlayerDowned = function() return not up end
+    W.join(1, '1001', 'unemployed', 500)
+    W.fire('playerDowned', W.players[1], nil)
+    up = true
+    W.clock(10000 + 700)
+    W.runTimers(1e9)
+    check(#W.killed == 0 and W.openCalls() == 0, 'not down for the game: the timer lets them go')
+    W.fire('playerDowned', W.players[1], nil)
+    W.clock(10000 + 700 + 200)
+    W.cmd(1, 'giveup')
+    check(#W.killed == 0, 'not down for the game: /giveup does nothing')
+    up = false
+    W.fire('playerDowned', W.players[1], nil)
+    W.clock(10000 + 700 + 200 + 601)
+    W.runTimers(1e9)
+    check(#W.killed == 1 and W.noted(1, 'You bled out', 'error'), 'still down for the game: bleeds out, and is told why')
+end
+
+-- 8. down twice without a revive in between: one call, and the time counts from the last fall
+do
+    local W = newWorld()
+    W.join(1, '1001', 'unemployed', 500)
+    W.fire('playerDowned', W.players[1], nil)
+    local first = W.timers
+    W.timers = {}
+    W.clock(10000 + 5)
+    W.fire('playerDowned', W.players[1], nil)
+    check(W.openCalls() == 1, 'down twice: one open call')
+    for _, t in ipairs(first) do t.fn() end
+    check(#W.killed == 0, 'down twice: the timers of the first fall do nothing')
+end
+
+-- 9. a medic's revive with the core's confirmation after it: billed once, and the medic's name stays
+do
+    local W = newWorld()
+    W.join(1, '1001', 'unemployed', 500); W.join(2, '2002', 'ambulance')
+    W.duty['2002'] = true
+    W.fire('playerDowned', W.players[1], nil)
+    W.cmd(2, 'revive', '1')
+    W.fire('playerRevived', W.players[1])
+    check(W.bank['1001'] == 400 and W.pdata['1001'].lastDeath.revivedBy == '2002', 'medic, then the confirmation: one bill, the medic on record')
+end
+
+-- 10. the cause: on the downed screen, in the medics' call, and told at the death itself
+do
+    local function screenHas(W, src, text)
+        for _, l in ipairs((W.screens[src] or {}).lines or {}) do if l == text then return true end end
+        return false
+    end
+    local W = newWorld()
+    W.join(1, '1001')
+    W.fire('playerDamaged', W.players[1], { type = 'slashing', amount = 30, attackerClass = 'zombieBoe' })
+    W.fire('playerDowned', W.players[1], { class = 'zombieBoe', isPlayer = false })
+    check(screenHas(W, 1, 'Cause: a zombie'), 'cause: the downed screen names what took them down')
+    check(W.calls[1] and W.calls[1].message == 'Person down (a zombie)', 'cause: the medics\' call names it too')
+    W.fire('playerDied', W.players[1], { class = 'zombieBoe', isPlayer = false })
+    check(W.noted(1, 'You died: a zombie.', 'error'), 'cause: finished off while down, the death names it')
+
+    local W2 = newWorld()
+    W2.join(1, '1001')
+    W2.health = { GetLastHarm = function(_, src) return src == 1 and 'Bleeding' or nil end }
+    W2.fire('playerDamaged', W2.players[1], { type = 'bloodLoss', amount = 1, source = 'internal' })
+    W2.fire('playerDied', W2.players[1], nil)
+    local chat = false
+    for _, c in ipairs(W2.chat) do if c.src == 1 and c.text == 'You died: Bleeding.' then chat = true end end
+    check(W2.noted(1, 'You died: Bleeding.', 'error') and chat, 'cause: a death by an orp-health condition names it, as a notification and a chat line')
+
+    local W3 = newWorld()
+    W3.join(1, '1001')
+    W3.fire('playerDamaged', W3.players[1], { type = 'falling', amount = 80 })
+    W3.fire('playerDowned', W3.players[1], nil)
+    check(screenHas(W3, 1, 'Cause: a fall'), 'cause: a fall without a killer')
+
+    local W4 = newWorld()
+    W4.join(1, '1001')
+    W4.buffs[1] = { { name = 'buffElementWet', game = true, hidden = false }, { name = 'buffStatusHungry03', game = true, hidden = false } }
+    W4.fire('playerDied', W4.players[1], nil)
+    check(W4.noted(1, 'You died: Starving.', 'error'), 'cause: no hit at all, a buff that takes health (by its game label)')
+
+    local W5 = newWorld()
+    W5.join(1, '1001')
+    W5.fire('playerDowned', W5.players[1], nil)
+    W5.runTimers(600000)
+    W5.runTimers(600000)
+    W5.fire('playerDied', W5.players[1], nil)
+    check(#W5.killed == 1 and W5.noted(1, 'You bled out', 'error') and not W5.noted(1, 'You died:'), 'bleed out: told once, the death after it adds nothing')
 end
 
 print(('%d passed, %d failed'):format(passes, failures))

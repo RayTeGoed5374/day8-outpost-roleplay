@@ -74,7 +74,8 @@ local function openMenu(title, subtitle, list, hit)
     end
     isOpen = true
     SetNuiFocus(true, true)
-    SendNUIMessage({ action = 'open', title = title or 'Menu', subtitle = subtitle, options = payload })
+    -- the page closes on the same key as the game (while it has the keyboard, the game does not see the key)
+    SendNUIMessage({ action = 'open', title = title or 'Menu', subtitle = subtitle, options = payload, key = Config.Key or 'LMENU' })
     return true
 end
 

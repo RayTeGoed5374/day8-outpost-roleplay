@@ -124,8 +124,9 @@ end
 
 local washCommand = (Config.Wash and Config.Wash.Command) or 'wash'
 RegisterCommand(washCommand, washHere, false)
-if Config.Wash and type(Config.Wash.Key) == 'string' and Config.Wash.Key ~= '' then
-    RegisterKeyMapping(washCommand, 'Wash at the shower, sink or water you look at', 'keyboard', Config.Wash.Key)
+local washKey = OrpHygiene.WashKey(Config.Wash)
+if washKey ~= '' then
+    RegisterKeyMapping(washCommand, 'Wash at the shower, sink or water you look at', 'keyboard', washKey)
 end
 
 RegisterCommand('washblock', function()

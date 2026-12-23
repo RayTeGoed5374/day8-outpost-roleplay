@@ -25,48 +25,93 @@ local function pruneExpiredContracts()
     if changed then Railways.markDirty('contracts') end
 end
 
-local function applyCargoWeightToTrain(trainId, weightKg, cargoItem, units)
-    local live = GetTrain(trainId)
-    if not live or type(live.cars) ~= 'table' then return end
-    local cartIndices = {}
-    for i, car in ipairs(live.cars) do
-        if not car.loco then
-            cartIndices[#cartIndices + 1] = i
+-- The cars a contract's cargo is in, wherever they are now: { { id, train, index, type } }, and how many are gone.
+local function contractCars(c)
+    local want, out = {}, {}
+    for _, id in ipairs(type(c.cars) == 'table' and c.cars or {}) do want[id] = true end
+    for _, tid in ipairs(GetTrains() or {}) do
+        local live = GetTrain(tid)
+        for i, car in ipairs(live and live.cars or {}) do
+            if car.id and want[car.id] then out[#out + 1] = { id = car.id, train = tid, index = i, type = car.type } end
         end
     end
-    if #cartIndices > 0 then
-        local perCartKg = (weightKg or 0) / #cartIndices
-        local perCartUnits = math.max(1, math.floor((units or 1) / #cartIndices))
-        for _, idx in ipairs(cartIndices) do
-            if weightKg > 0 and cargoItem then
-                local existing = Railways.d8Call('GetCartStorage', trainId, idx) or {}
-                local merged = {}
-                for _, it in ipairs(existing) do
-                    if type(it) == 'table' and not it.orpFreight then
-                        merged[#merged + 1] = it
-                    end
-                end
-                merged[#merged + 1] = { name = cargoItem, count = perCartUnits, quality = 1, orpFreight = true }
-                Railways.d8Call('SetCartStorage', trainId, idx, merged)
-            elseif weightKg <= 0 then
-                local existing = Railways.d8Call('GetCartStorage', trainId, idx) or {}
-                local cleaned = {}
-                for _, it in ipairs(existing) do
-                    if type(it) == 'table' and not it.orpFreight then
-                        cleaned[#cleaned + 1] = it
-                    end
-                end
-                Railways.d8Call('SetCartStorage', trainId, idx, cleaned)
+    return out, #(c.cars or {}) - #out
+end
+
+local function freightOf(car, contractId)
+    for _, it in ipairs(Railways.d8Call('GetCartStorage', car.train, car.index) or {}) do
+        if type(it) == 'table' and it.orpFreight and (it.orpFreight == contractId or it.orpFreight == true) then return it end
+    end
+    return nil
+end
+
+-- Puts the cargo of a contract in its cars, or takes it out. What others keep in the same carts stays.
+local function setFreight(c, loaded)
+    local cars = contractCars(c)
+    local kg = loaded and (c.weightKg or 0) / math.max(1, #(c.cars or {})) or 0
+    for _, car in ipairs(cars) do
+        if car.type == 'minecart' then
+            local items = {}
+            for _, it in ipairs(Railways.d8Call('GetCartStorage', car.train, car.index) or {}) do
+                if type(it) == 'table' and not (it.orpFreight == c.id or it.orpFreight == true) then items[#items + 1] = it end
             end
-            SetTrainCargo(trainId, idx, math.max(0, perCartKg))
+            if loaded and c.cargoItem then
+                items[#items + 1] = { name = c.cargoItem, count = math.max(1, math.floor((c.units or 1) / #c.cars)), quality = 1, orpFreight = c.id, save = false }
+            end
+            Railways.d8Call('SetCartStorage', car.train, car.index, items)
         end
-    else
-        SetTrainCargo(trainId, 1, math.max(0, weightKg or 0))
+        if loaded or car.type ~= 'minecart' then SetTrainCargo(car.train, car.index, kg) end
     end
 end
 
-function Railways.clearTrainFreight(trainId)
-    applyCargoWeightToTrain(trainId, 0, nil, 0)
+-- The train a contract is on: the one with all its cargo, or nil and how many cars are missing from `trainId`.
+local function carriesContract(c, trainId)
+    if type(c.cars) ~= 'table' then return c.trainId == trainId, 0 end -- taken before cars were remembered
+    local here = 0
+    for _, car in ipairs((contractCars(c))) do if car.train == trainId then here = here + 1 end end
+    return here == #c.cars, #c.cars - here
+end
+
+-- After trains joined or split: contracts and routes get the number their train has now, the cargo its weight.
+function Railways.followTrains(a, b)
+    for _, c in pairs(Railways.contracts) do
+        if c.status == 'active' and type(c.cars) == 'table' then
+            local cars = contractCars(c)
+            if cars[1] and (cars[1].train == a or cars[1].train == b) then
+                if c.trainId ~= cars[1].train then c.trainId = cars[1].train Railways.markDirty('contracts') end
+                for _, car in ipairs(cars) do SetTrainCargo(car.train, car.index, (c.weightKg or 0) / #c.cars) end
+            end
+        end
+    end
+    for charId, rt in pairs(Railways.driverRoutes) do
+        if rt.trainId == a or rt.trainId == b then
+            local src = Railways.sourceOf(charId)
+            for _, tid in ipairs({ a, b }) do
+                if GetTrain(tid) and (src and Railways.d8Call('GetTrainDriver', tid) == src or not GetTrain(rt.trainId)) then rt.trainId = tid end
+            end
+        end
+    end
+end
+
+-- A contract whose cargo is no longer on any train (the server was restarted) goes back to the board.
+function Railways.checkContracts()
+    for _, c in pairs(Railways.contracts) do
+        if type(c) == 'table' and c.status == 'active' and type(c.cars) == 'table' then
+            local cars = contractCars(c)
+            local lost = #cars < #c.cars
+            for _, car in ipairs(cars) do
+                if car.type == 'minecart' and c.cargoItem and not freightOf(car, c.id) then lost = true end
+            end
+            if lost then
+                c.status, c.driver, c.driverName, c.trainId, c.cars, c.acceptedAt, c.dueAt = 'open', nil, nil, nil, nil, nil, nil
+                Railways.markDirty('contracts')
+            end
+        end
+    end
+end
+
+function Railways.clearContractFreight(c)
+    setFreight(c, false)
 end
 
 function Railways.registerStationMarkers()
@@ -233,7 +278,11 @@ function Railways.acceptContract(source, contractId, trainId)
     c.acceptedAt = os.time()
     c.dueAt = c.acceptedAt + (c.targetSec or 300)
 
-    applyCargoWeightToTrain(tid, c.weightKg, c.cargoItem, c.units)
+    -- the cargo goes in the carts; a locomotive alone carries it itself
+    c.cars = {}
+    for _, car in ipairs(live.cars or {}) do if car.id and not car.loco then c.cars[#c.cars + 1] = car.id end end
+    if #c.cars == 0 and live.cars and live.cars[1] and live.cars[1].id then c.cars[1] = live.cars[1].id end
+    setFreight(c, true)
     Railways.markDirty('contracts')
 
     local dest = Railways.getStation(c.destination)
@@ -257,9 +306,8 @@ function Railways.cancelContract(source, contractId)
         if c.driver ~= id and not Railways.isDispatcher(source) then
             return false, 'only the assigned driver or a dispatcher can cancel this contract'
         end
-        if c.trainId then
-            applyCargoWeightToTrain(c.trainId, 0, nil, 0)
-        end
+        setFreight(c, false)
+        c.cars = nil
         c.status = 'open'
         c.driver = nil
         c.driverName = nil
@@ -353,7 +401,12 @@ function Railways.settleArrival(trainId, stationId, explicitSource)
 
     local now = os.time()
     local c = Railways.getActiveContractForDriver(charId)
-    if c and c.trainId == trainId and c.destination == stationId then
+    local carries, missing = false, 0
+    if c and c.destination == stationId then carries, missing = carriesContract(c, trainId) end
+    if c and c.destination == stationId and not carries and missing > 0 and missing < #c.cars then
+        return false, ('%d of %d carts with the cargo are not in this train'):format(missing, #c.cars)
+    end
+    if c and carries then
         local took = math.max(1, now - (c.acceptedAt or now))
         if took < (c.minSec or 0) then
             Railways.log('admin', ('Refused impossible rail delivery #%d by %s (%ds < %ds)'):format(c.id, Railways.nameOf(charId), took, c.minSec or 0))
@@ -366,7 +419,7 @@ function Railways.settleArrival(trainId, stationId, explicitSource)
         local totalPay = c.pay + bonus
         local socPct = (Config.Freight and Config.Freight.SocietyCutPercent) or 12
 
-        applyCargoWeightToTrain(trainId, 0, nil, 0)
+        setFreight(c, false)
         Railways.payPlayer(charId, totalPay, 'rail freight #' .. tostring(c.id), socPct)
 
         c.status = 'delivered'

@@ -196,6 +196,18 @@ function Railways.buyTrainConsist(source, depotId, cartCount, label)
     return true, ('Purchased %s for %s.'):format(cleanLabel, Railways.moneyStr(cost))
 end
 
+-- The name of the storage of each cart of a unit, by its place in the consist.
+function Railways.cartKeys(unit)
+    local keys = {}
+    for i, ty in ipairs(unit.consist or {}) do keys[i] = ty == 'minecart' and ('orp-railways:%d:%d'):format(unit.id, i) or false end
+    return keys
+end
+
+local function cargoIn(key)
+    local items = key and Railways.d8Call('GetStorageByKey', key)
+    return type(items) == 'table' and next(items) ~= nil
+end
+
 function Railways.modifyConsistCarts(source, fleetId, delta)
     local id = Railways.charId(source)
     local unit = Railways.fleet[tonumber(fleetId)]
@@ -215,6 +227,7 @@ function Railways.modifyConsistCarts(source, fleetId, delta)
         return true, ('Added mine cart for %s.'):format(Railways.moneyStr(price))
     elseif delta < 0 then
         if currentCarts <= 0 then return false, 'no mine carts to remove' end
+        if cargoIn(Railways.cartKeys(unit)[#unit.consist]) then return false, 'the last mine cart still holds cargo: take the train out and empty it first' end
         table.remove(unit.consist, #unit.consist)
         local refund = math.floor((rs.MineCartPrice or 2500) * ((rs.SellRefundPercent or 60) / 100))
         if refund > 0 then Railways.payPlayer(source, refund, 'sell mine cart', 0) end
@@ -228,10 +241,9 @@ function Railways.spawnFleetTrain(source, fleetId)
     local id = Railways.charId(source)
     local unit = Railways.fleet[tonumber(fleetId)]
     if not id or not unit or unit.owner ~= id then return false, 'you do not own this train' end
+    local out = Railways.syncFleet()[unit.id]
     if unit.spawnedTrainId then
-        local live = GetTrain(unit.spawnedTrainId)
-        if live then return false, 'train is already out on the network (#' .. tostring(unit.spawnedTrainId) .. ')' end
-        unit.spawnedTrainId = nil
+        return false, 'train is already out on the network (#' .. tostring(unit.spawnedTrainId) .. ')'
     end
 
     local drvLic = Config.Licenses and Config.Licenses.Driver
@@ -248,12 +260,27 @@ function Railways.spawnFleetTrain(source, fleetId)
         return false, 'no railway track found near ' .. depot.label .. ' spawn point'
     end
 
+    -- Carts of this unit that were left behind come back with it: each cart exists once.
+    if out and #out.cars > 0 then
+        local ids = {}
+        for _, c in ipairs(out.cars) do
+            if Railways.carHoldsItems(c) then
+                return false, ('a mine cart of this train still stands on the track with cargo (train #%d); empty it first'):format(c.train)
+            end
+            ids[#ids + 1] = c.id
+        end
+        local ok, why = Railways.d8Call('RemoveManagedCars', ids)
+        if not ok then return false, tostring(why or 'could not bring back a cart that was left behind') end
+    end
+
     local tid, err = Railways.d8Call('SpawnManagedTrain', unit.consist, tp, {
         owner = GetPlayerSteamId(source),
         fuel = unit.fuel or 500,
         maxFuel = unit.maxFuel or 1000,
         handbrake = true,
         persist = false,
+        storageKeys = Railways.cartKeys(unit), -- what is in the carts waits there while the train is away
+        reuse = false, -- an identical train of someone else on this spot is not this one
         meta = {
             orpFleetId = unit.id,
             depotId = unit.depotId,
@@ -265,55 +292,137 @@ function Railways.spawnFleetTrain(source, fleetId)
         return false, tostring(err or 'failed to spawn train')
     end
 
-    unit.spawnedTrainId = tid
-    Railways.activeTrains[tid] = {
-        trainId = tid,
-        fleetId = unit.id,
-        depotId = unit.depotId,
-        owner = id,
-        label = unit.label,
-    }
     Railways.trainCondition[tid] = unit.condition or 100.0
+    Railways.syncFleet()
     local live = GetTrain(tid)
     if live and live.front then
         Railways.trainLastPos[tid] = { x = live.front.x, y = live.front.y, z = live.front.z }
     end
     Railways.markDirty('fleet')
     Railways.log('job', ('%s spawned %s (train #%d) at %s'):format(Railways.nameOf(id), unit.label, tid, depot.label))
-    return true, ('Spawned %s as Train #%d.'):format(unit.label, tid), tid
+    local loaded = 0
+    for _, key in ipairs(Railways.cartKeys(unit)) do if cargoIn(key) then loaded = loaded + 1 end end
+    local note = loaded > 0 and (' %d mine cart(s) still hold their cargo.'):format(loaded) or ''
+    return true, ('Spawned %s as Train #%d.'):format(unit.label, tid) .. note, tid
 end
 
 function Railways.storeFleetTrain(source, fleetId)
     local id = Railways.charId(source)
     local unit = Railways.fleet[tonumber(fleetId)]
     if not id or not unit or unit.owner ~= id then return false, 'you do not own this train' end
+    local here = Railways.syncFleet()[unit.id]
     local tid = unit.spawnedTrainId
-    if not tid then return false, 'train is already stored' end
+    if not tid or not here then return false, 'train is already stored' end
+    local driver = Railways.d8Call('GetTrainDriver', tid)
+    if driver and driver ~= source then return false, 'someone else is driving it' end
 
     local depot = Railways.getDepot(unit.depotId)
     local live = GetTrain(tid)
-    if live and live.front and depot then
+    if live and math.abs(tonumber(live.speedKmh) or 0) > 2 then return false, 'bring the train to a stop first' end
+    local ids, left, locos = {}, 0, 0
+    local at = live and live.front
+    for i, c in ipairs(live and live.cars or {}) do if c.loco then locos = locos + 1 end end
+    for _, c in ipairs(here.cars) do
+        if c.train == tid then
+            if Railways.carHoldsItems(c) then return false, 'unload the mine carts before you store the train' end
+            ids[#ids + 1] = c.id
+            if c.loco then at = GetTrainCarPosition(tid, c.index) or at end
+        else
+            left = left + 1
+        end
+    end
+    if at and depot then
         local sp = depot.spawnPos or depot.pos
         local maxRange = (Config.RollingStock and Config.RollingStock.StoreRange) or 35.0
-        if Railways.dist3(live.front, sp) > maxRange then
+        if Railways.dist3(at, sp) > maxRange then
             return false, ('bring Train #%d within %d m of %s to store it'):format(tid, math.floor(maxRange), depot.label)
         end
     end
 
-    local fuel, maxFuel = Railways.d8Call('GetTrainFuel', tid)
-    if type(fuel) == 'number' then unit.fuel = fuel end
-    if type(maxFuel) == 'number' then unit.maxFuel = maxFuel end
-    if Railways.trainCondition[tid] ~= nil then
-        unit.condition = Railways.trainCondition[tid]
-    end
+    -- Coupled to other locomotives the tanks count together: this one takes its share.
+    local fuel = Railways.d8Call('GetTrainFuel', tid)
+    if type(fuel) == 'number' then unit.fuel = math.min(unit.maxFuel or 1000, fuel / math.max(1, locos)) end
+    Railways.saveConditions(tid)
 
-    Railways.d8Call('DeleteManagedTrain', tid)
-    unit.spawnedTrainId = nil
-    Railways.activeTrains[tid] = nil
-    Railways.trainCondition[tid] = nil
-    Railways.trainLastPos[tid] = nil
+    -- Only its own cars go in; what else was coupled stays on the track.
+    local ok, why = Railways.d8Call('RemoveManagedCars', ids)
+    Railways.syncFleet()
+    if not ok or unit.spawnedTrainId then return false, tostring(why or 'could not store the train') end
     Railways.markDirty('fleet')
-    return true, ('Stored %s in %s.'):format(unit.label, depot and depot.label or unit.depotId)
+    local note = left > 0 and (' %d mine cart(s) stayed behind on the track and come back when you take it out again.'):format(left) or ''
+    return true, ('Stored %s in %s.'):format(unit.label, depot and depot.label or unit.depotId) .. note
+end
+
+-- The own unit whose cars stand nearest to the player (the one they sit in counts as nearest).
+local function ownUnitHere(source)
+    local id, p = Railways.charId(source), GetPlayer(source)
+    if not id or not p or not p.position then return nil end
+    local best, bestD = nil, 20.0
+    for fid, here in pairs(Railways.fleetOnTrack()) do
+        local unit = Railways.fleet[fid]
+        if unit and unit.owner == id then
+            for _, c in ipairs(here.cars) do
+                local at = GetTrainCarPosition(c.train, c.index)
+                local d = at and Railways.dist3(p.position, at)
+                if d and d < bestD then best, bestD = unit, d end
+            end
+        end
+    end
+    return best
+end
+
+local function lentNames(unit)
+    local names = {}
+    for id, name in pairs(type(unit.lent) == 'table' and unit.lent or {}) do names[#names + 1] = type(name) == 'string' and name or id end
+    table.sort(names)
+    return names
+end
+
+-- Lets another character drive the own train the player stands at, until it is taken back. Kept while it is stored.
+function Railways.lendTrain(source, who)
+    local unit = ownUnitHere(source)
+    if not unit then return false, 'stand next to your own train' end
+    if who == '' then
+        local names = lentNames(unit)
+        return true, #names > 0 and ('%s is lent to: %s. /railunlend <player> ends it.'):format(unit.label, table.concat(names, ', '))
+            or ('%s is lent to nobody. /raillend <player> lets someone drive it.'):format(unit.label)
+    end
+    local want, hit, many = who:lower(), nil, false
+    for _, src in ipairs(GetPlayers() or {}) do
+        local id, p = Railways.charId(src), GetPlayer(src)
+        local names = { id and Railways.nameOf(id):lower() or '', p and p.name and p.name:lower() or '' }
+        if src == tonumber(who) or names[1] == want or names[2] == want then hit, many = src, false break end
+        if names[1]:find(want, 1, true) or names[2]:find(want, 1, true) then many = hit ~= nil hit = src end
+    end
+    if many then return false, 'more than one player has that in their name' end
+    local id = hit and Railways.charId(hit)
+    if not id then return false, 'no such player here now' end
+    if id == unit.owner then return false, 'it is yours already' end
+    unit.lent = type(unit.lent) == 'table' and unit.lent or {}
+    unit.lent[id] = Railways.nameOf(id)
+    Railways.markDirty('fleet')
+    Railways.notify(hit, ('%s lends you %s: you may drive it.'):format(Railways.nameOf(unit.owner), unit.label), 'success')
+    return true, ('%s may now drive %s.'):format(unit.lent[id], unit.label)
+end
+
+function Railways.unlendTrain(source, who)
+    local unit = ownUnitHere(source)
+    if not unit then return false, 'stand next to your own train' end
+    local want, ended = who:lower(), {}
+    for id, name in pairs(type(unit.lent) == 'table' and unit.lent or {}) do
+        if want == '' or tostring(name):lower():find(want, 1, true) then ended[#ended + 1] = id end
+    end
+    if #ended == 0 then return false, ('%s is not lent to them'):format(unit.label) end
+    for _, id in ipairs(ended) do unit.lent[id] = nil end
+    if next(unit.lent) == nil then unit.lent = nil end
+    Railways.markDirty('fleet')
+    return true, ('%s is no longer lent to %d player(s).'):format(unit.label, #ended)
+end
+
+function Railways.carHoldsItems(car)
+    if car.type ~= 'minecart' then return false end
+    local items = Railways.d8Call('GetCartStorage', car.train, car.index)
+    return type(items) == 'table' and next(items) ~= nil
 end
 
 function Railways.findNearestTrainForPlayer(source, maxRange)
@@ -323,10 +432,12 @@ function Railways.findNearestTrainForPlayer(source, maxRange)
     for _, tid in ipairs(GetTrains() or {}) do
         local drv = Railways.d8Call('GetTrainDriver', tid)
         if drv == source then return tid, 0 end
+        -- the nearest locomotive: carts have no tank or engine, and the front of a long train can be far off
         local live = GetTrain(tid)
-        if live and live.front then
-            local d = Railways.dist3(p.position, live.front)
-            if d < bestD then bestTid, bestD = tid, d end
+        for i, c in ipairs(live and live.cars or {}) do
+            local cp = c.loco and GetTrainCarPosition(tid, i)
+            local d = cp and Railways.dist3(p.position, cp)
+            if d and d < bestD then bestTid, bestD = tid, d end
         end
     end
     return bestTid, bestD
@@ -384,11 +495,7 @@ function Railways.refuelTrainPaid(source, trainId, units)
 
     local newFuel = math.min(maxFuel, curFuel + want)
     Railways.d8Call('SetTrainFuel', tid, newFuel)
-    local rec = Railways.activeTrains[tid]
-    if rec and rec.fleetId and Railways.fleet[rec.fleetId] then
-        Railways.fleet[rec.fleetId].fuel = newFuel
-        Railways.markDirty('fleet')
-    end
+    Railways.saveConditions(tid)
 
     Railways.log('money', ('%s refuelled Train #%d (+%d units) at %s for %s'):format(Railways.nameOf(Railways.charId(source)), tid, want, pumpLabel, Railways.moneyStr(cost)))
     return true, ('Refuelled Train #%d (+%d units, now %d/%d) for %s.'):format(tid, want, math.floor(newFuel), math.floor(maxFuel), Railways.moneyStr(cost))
@@ -410,16 +517,17 @@ function Railways.repairTrainPaid(source, trainId)
     if damage < 1.0 then return false, 'locomotive is already in top condition' end
 
     local costPer = (Config.Maintenance and Config.Maintenance.RepairCostPerPercent) or 35
+    -- every locomotive of the train is serviced, and paid for
+    damage = 0
+    for _, c in ipairs(live.cars or {}) do
+        if c.loco and c.id then damage = damage + math.max(0, 100.0 - (Railways.carCondition[c.id] or 100.0)) end
+    end
     local cost = math.max(10, math.floor(damage * costPer))
     local ok, err = Railways.chargePlayer(source, cost, 'rail maintenance', true)
     if not ok then return false, err end
 
     Railways.trainCondition[tid] = 100.0
-    local rec = Railways.activeTrains[tid]
-    if rec and rec.fleetId and Railways.fleet[rec.fleetId] then
-        Railways.fleet[rec.fleetId].condition = 100.0
-        Railways.markDirty('fleet')
-    end
+    Railways.saveConditions(tid)
 
     if live.derailed then
         RerailTrain(tid)
@@ -433,14 +541,16 @@ function Railways.applyTrainWear(trainId, amount, reason)
     if not trainId or (amount or 0) <= 0 then return end
     local cur = Railways.trainCondition[trainId]
     if cur == nil then cur = 100.0 end
-    local nextCond = math.max(0.0, cur - amount)
-    Railways.trainCondition[trainId] = nextCond
-
-    local rec = Railways.activeTrains[trainId]
-    if rec and rec.fleetId and Railways.fleet[rec.fleetId] then
-        Railways.fleet[rec.fleetId].condition = nextCond
-        Railways.markDirty('fleet')
+    local live, nextCond = GetTrain(trainId), nil
+    for _, c in ipairs(live and live.cars or {}) do
+        if c.loco and c.id then
+            local v = math.max(0.0, (Railways.carCondition[c.id] or 100.0) - amount)
+            Railways.carCondition[c.id] = v
+            nextCond = math.min(nextCond or v, v)
+        end
     end
+    if not nextCond then return end -- only carts: nothing to wear out
+    Railways.saveConditions(trainId)
 
     local warnAt = (Config.Maintenance and Config.Maintenance.WarningThreshold) or 35
     local breakAt = (Config.Maintenance and Config.Maintenance.BreakdownThreshold) or 5

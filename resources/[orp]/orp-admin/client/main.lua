@@ -376,9 +376,18 @@ end)
 -- other resources (and the showcase) can close the admin panel
 RegisterNetEvent('orp-admin:closeUi', function() closePanel() end)
 
+-- While the page has the keyboard the game does not see these keys, so the page closes on them itself.
+local function openKeys()
+    local keys = {}
+    if Config and type(Config.CreativeKey) == 'string' and Config.CreativeKey ~= '' then keys[#keys + 1] = Config.CreativeKey end
+    if Config and type(Config.StaffKey) == 'string' and Config.StaffKey ~= '' then keys[#keys + 1] = Config.StaffKey end
+    return keys
+end
+
 RegisterNetEvent('orp-admin:open', function(payload)
     if type(payload) ~= 'table' then return end
     payload.action = 'open'
+    payload.keys = openKeys()
     payload.hasNativeCatalog = type(rawget(_G, 'GetGameItems')) == 'function'
     if not payload.hasNativeCatalog and not fallbackRequested then
         fallbackRequested = true
@@ -395,6 +404,10 @@ RegisterNetEvent('orp-admin:state', function(payload)
     if type(payload) ~= 'table' then return end
     payload.action = 'state'
     SendNUIMessage(payload)
+end)
+
+RegisterNetEvent('orp-admin:reports', function(list)
+    if isOpen and type(list) == 'table' then SendNUIMessage({ action = 'reports', reports = list }) end
 end)
 
 RegisterNetEvent('orp-admin:actionResult', function(res)

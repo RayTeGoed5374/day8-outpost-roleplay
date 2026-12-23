@@ -1,5 +1,17 @@
 local isOpen = false
 
+-- The tablet's key. Day8 cannot bind F1 (its console), F8 or Escape: a config.lua that still has the old F8 gets the
+-- default key instead. A key Day8 refuses anyway costs only the key (see below), never the rest of this file.
+local RESERVED = { F1 = true, F8 = true, ESCAPE = true, ESC = true }
+local panelKey = Config and Config.PanelKey
+panelKey = type(panelKey) == 'string' and panelKey:match('^%s*(.-)%s*$') or ''
+if panelKey == '' then
+    panelKey = nil
+elseif RESERVED[panelKey:upper()] then
+    print(('PanelKey %s cannot be bound in Day8; using F10 (set another PanelKey in config.lua)'):format(panelKey))
+    panelKey = 'F10'
+end
+
 SetNuiFocus(false, false)
 
 -- Closes whatever opened the page (also a page another resource showed directly): it must always be possible to get
@@ -14,7 +26,11 @@ end
 
 RegisterNetEvent('orp-electrician:showPanel', function(payload)
     if type(payload) ~= 'table' then return end
+    -- an update that crossed closing the tablet must not open it again
+    if payload.refresh and not isOpen then return end
     payload.action = 'show'
+    -- the page has the keyboard while it is open, so the game never sees the tablet's key: the page closes on it
+    payload.key = panelKey
     SendNUIMessage(payload)
     if not isOpen then
         isOpen = true
@@ -22,12 +38,11 @@ RegisterNetEvent('orp-electrician:showPanel', function(payload)
     end
 end)
 
-RegisterNetEvent('orp-electrician:waypoint', function(pos, label)
-    if type(pos) ~= 'table' then return end
-    local setWp = rawget(_G, 'SetWaypoint')
-    if setWp then
-        pcall(setWp, pos.x, pos.z, label or 'Electrical Site')
-    end
+-- GPS: orp-map keeps the waypoint (the map, the compass and the minimap show it); the server only sends one while
+-- orp-map runs.
+RegisterNetEvent('orp-electrician:waypoint', function(pos, label, viaMap)
+    if not viaMap or type(pos) ~= 'table' or type(pos.x) ~= 'number' or type(pos.z) ~= 'number' then return end
+    TriggerServerEvent('orp-map:setWaypoint', pos.x, pos.z, tostring(label or 'Electrical Site'))
 end)
 
 RegisterNetEvent('orp-electrician:craftProgress', function(label, ms)
@@ -58,8 +73,16 @@ RegisterNUICallback('close', function(_, cb)
     cb({ ok = true })
 end)
 
-if Config and Config.PanelKey then
-    RegisterKeyMapping('elecpanel', 'Open Electrician Tablet / Grid Monitor', 'keyboard', Config.PanelKey)
+-- The key opens the tablet (the server decides what it shows) and closes it again.
+if panelKey then
+    RegisterCommand('+orp_elecpanel', function()
+        if isOpen then closePanel() else TriggerServerEvent('orp-electrician:openPanel') end
+    end)
+    local ok, err = pcall(RegisterKeyMapping, '+orp_elecpanel', 'Open the electrician tablet', 'keyboard', panelKey)
+    if not ok then
+        print(('PanelKey %s refused (%s): no key for the tablet, /elecpanel still opens it'):format(panelKey, tostring(err)))
+        panelKey = nil
+    end
 end
 
 CreateThread(function()

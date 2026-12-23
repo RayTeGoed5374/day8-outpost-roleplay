@@ -25,10 +25,11 @@ Config = {
     DepotBlipSprite = 'ui_game_symbol_wrench',
     StationBlipSprite = 'ui_game_symbol_map_bed',
 
-    -- Targetable blocks registered with orp-target (Left Alt) if present.
+    -- Targetable blocks registered with orp-target (Left Alt) if present: the game's block names (blocks.xml) and
+    -- d8-rails' station post.
     TargetBlocks = {
-        StationBoard = { 'd8railStationPost', 'signShopOpen', 'bulletinBoard' },
-        FuelPump = { 'cntGasPump', 'cntGasPumpEmpty', 'gasPump' },
+        StationBoard = { 'd8railStationPost', 'signShopOpen', 'signBulletinBoard01', 'signBulletinBoard02' },
+        FuelPump = { 'cntGasPumpFull', 'cntGasPumpEmpty' },
     },
 
     -- Licences required for driving, freight contracts, and dispatching.
@@ -49,6 +50,10 @@ Config = {
             minGrade = 2,
         },
     },
+
+    -- Who may drive a train besides its owner and those they lend it to (/raillend): railway staff on duty, for every
+    -- train. Server staff (the ace command.railgrantlicence) always may. Trains without an owner are everybody's.
+    Driving = { RailwayStaffOnDuty = true },
 
     -- Ordered Navezgane railway stations. Stations automatically register a track marker
     -- when a track piece exists within StationTrackRadius metres of pos.
@@ -223,6 +228,8 @@ Config = {
     Maintenance = {
         WearPerKm = 3.5,
         CollisionWearPerKmh = 1.2,
+        -- Up to this speed cars that touch couple, without damage (d8-rails: Physics.AutoCoupleKmh).
+        CouplingSpeedKmh = 8,
         DerailWear = 18.0,
         RepairCostPerPercent = 35,
         WarningThreshold = 35,

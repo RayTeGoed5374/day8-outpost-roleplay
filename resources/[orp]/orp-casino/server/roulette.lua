@@ -89,9 +89,17 @@ local function evaluateBet(bet, winning)
     return 0
 end
 
+local function spotKey(b)
+    if not b.numbers then return b.type .. ':' .. tostring(b.value or '') end
+    local nums = {}
+    for i, n in ipairs(b.numbers) do nums[i] = n end
+    table.sort(nums)
+    return b.type .. ':' .. table.concat(nums, ',')
+end
+
 local function normalizeBet(raw, minBet, maxBet)
     if type(raw) ~= 'table' or type(raw.type) ~= 'string' then return nil, 'invalid bet format' end
-    local amt = math.floor(tonumber(raw.amount) or 0)
+    local amt = Casino.whole(raw.amount) or 0
     if amt < minBet or amt > maxBet then
         return nil, ('Each bet must be between %d and %d chips.'):format(minBet, maxBet)
     end
@@ -162,10 +170,17 @@ Casino.games.roulette = {
         local maxTotal = c.MaxTotalBet or 10000
         local clean = {}
         local totalBet = 0
+        local perSpot = {}
 
         for _, rb in ipairs(rawBets) do
             local nb, err = normalizeBet(rb, minBet, maxBet)
             if not nb then return false, err end
+            -- the limit is per spot: two bets on one number are one bet
+            local spot = spotKey(nb)
+            perSpot[spot] = (perSpot[spot] or 0) + nb.amount
+            if perSpot[spot] > maxBet then
+                return false, ('At most %d chips on one spot.'):format(maxBet)
+            end
             clean[#clean + 1] = nb
             totalBet = totalBet + nb.amount
         end
@@ -195,6 +210,10 @@ Casino.games.roulette = {
         local hLimit = tonumber(c.HistoryLimit) or 16
         while #history > hLimit do
             table.remove(history)
+        end
+        -- the history belongs to the table: the others at the casino see the new number now, the spinner with the result
+        for src in pairs(Casino.openPlayers) do
+            if src ~= source then TriggerClientEvent('orp-casino:roulette', src, history) end
         end
 
         local net = totalPayout - totalBet

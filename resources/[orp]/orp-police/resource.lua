@@ -1,5 +1,5 @@
 name 'orp-police'
-version '0.4.1'
+version '0.4.2'
 author 'Steel Hull Studio'
 description 'Police: duty at the station, cuffs, search and confiscate, fines to the police account, jail with time served'
 game_version '3.5'

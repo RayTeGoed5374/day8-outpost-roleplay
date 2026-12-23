@@ -20,6 +20,7 @@ local json = {
     decode = function(s) return deepcopy(blobs[s]) end,
 }
 
+local telling = false -- a Day8Core whose TakeItem tells what it took, with wear
 local function newWorld(store)
     local W = { kvp = store or {}, players = {}, bags = {}, notes = {}, sent = {}, handlers = {}, events = {}, exports = {}, given = {} }
     local S = { pairs = pairs, ipairs = ipairs, next = next, type = type, tostring = tostring, tonumber = tonumber, math = math,
@@ -44,25 +45,26 @@ local function newWorld(store)
         local bag, have = W.bags[src] or {}, 0
         for _, it in ipairs(bag) do if it.name:lower() == name:lower() and not it.mods then have = have + it.count end end
         if have < count then return cb(false, 'not enough ' .. name) end
-        local left = count
+        local left, items = count, {}
         for i = 1, #bag do
             local it = bag[i]
             if left > 0 and it.name:lower() == name:lower() and not it.mods then
                 local t = math.min(left, it.count)
                 it.count = it.count - t
                 left = left - t
+                if t > 0 then items[#items + 1] = { name = it.name, count = t, quality = it.quality, durability = it.durability, maxDurability = it.maxDurability } end
             end
         end
         for i = #bag, 1, -1 do if bag[i].count <= 0 then table.remove(bag, i) end end
-        cb(true, count)
+        if telling then cb(true, count, items) else cb(true, count) end
     end
-    S.GiveItem = function(src, name, count, quality)
+    S.GiveItem = function(src, name, count, quality, wear)
         count = count or 1
         if count < 1 or count > 10000 then return false, 'count must be 1..10000' end
         if not W.players[src] then return false, 'no such player' end
         quality = math.max(1, math.min(6, quality or 1))
         W.bags[src] = W.bags[src] or {}
-        table.insert(W.bags[src], { name = name, count = count, quality = quality })
+        table.insert(W.bags[src], { name = name, count = count, quality = quality, durability = wear and wear.durability, maxDurability = wear and wear.maxDurability })
         W.given[#W.given + 1] = { src = src, name = name, count = count, quality = quality }
         return true
     end
@@ -223,6 +225,33 @@ do
     W.bags[1] = { { name = 'gunRifleT1HuntingRifle', count = 1, quality = 5 } }
     W.fire(1, 'orp-inventory:give', 'gunRifleT1HuntingRifle', 1)
     check(W.count(2, 'gunRifleT1HuntingRifle', 5) == 1 and W.noted(2, 'Received 1x'), 'give: the rifle arrives with its quality')
+end
+
+-- 8. with a Day8Core that tells what it took: wear is kept in a stash, over a restart, and when giving
+do
+    telling = true
+    local gun = 'gunHandgunT1Pistol'
+    local function bag(W, src) local o = {} for _, it in ipairs(W.bags[src] or {}) do o[#o + 1] = ('%s %d Q%s %s %s'):format(it.name:sub(1, 3), it.count, tostring(it.quality), tostring(it.durability), tostring(it.maxDurability)) end return table.concat(o, '; ') end
+    local W = newWorld()
+    W.join(1, 'Alice'); W.join(2, 'Bob', { x = 1, y = 0, z = 0 })
+    W.bags[1] = { { name = gun, count = 1, quality = 3, durability = 0.4 }, { name = gun, count = 1, quality = 3, durability = 0.9, maxDurability = 0.7 },
+        { name = 'foodCanChili', count = 2, quality = 0 }, { name = 'foodCanChili', count = 3, quality = 0 } }
+    W.exports.OpenStash(1, 'w', 'W', 3)
+    W.fire(1, 'orp-inventory:stashPut', 'w', gun, 2)
+    W.fire(1, 'orp-inventory:stashPut', 'w', 'foodCanChili', 5)
+    local st = W.exports.GetStash('w').items
+    check(st['1'].durability == 0.4 and st['2'].durability == 0.9 and st['2'].maxDurability == 0.7 and st['3'].count == 5 and st['3'].durability == nil, 'wear: each pistol keeps its own, food stacks')
+    local W2 = newWorld(W.kvp)
+    W2.join(1, 'Alice')
+    W2.exports.OpenStash(1, 'w', 'W', 3)
+    W2.fire(1, 'orp-inventory:stashTake', 'w', '2', 1); W2.fire(1, 'orp-inventory:stashTake', 'w', '1', 1)
+    check(bag(W2, 1) == 'gun 1 Q3 0.9 0.7; gun 1 Q3 0.4 nil', 'wear: taken out after a restart as it went in (' .. bag(W2, 1) .. ')')
+    W.bags[1] = { { name = gun, count = 1, quality = 5, durability = 0.2 } }
+    W.fire(1, 'orp-inventory:stashPut', 'w', gun, 1)
+    check(bag(W, 1) == 'gun 1 Q5 0.2 nil' and W.noted(1, 'stash is full'), 'wear: from a full stash it comes back as worn as it was')
+    W.fire(1, 'orp-inventory:give', gun, 1)
+    check(bag(W, 2) == 'gun 1 Q5 0.2 nil', 'wear: giving to a player does not repair (' .. bag(W, 2) .. ')')
+    telling = false
 end
 
 print(('%d passed, %d failed'):format(passes, failures))

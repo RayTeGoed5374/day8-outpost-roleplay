@@ -5,6 +5,12 @@ local lockerUsed = {}
 local handingIn = {}    -- [character id] = the route whose crates the game is taking now
 
 local D = Config.Deliveries
+-- An older config.default.lua named the work truck vehicle4x4TruckPlaceable, which is no item of this game version, so
+-- no truck appeared: a config.lua that still has exactly that name gets the right one.
+if type(D.Truck) == 'table' and D.Truck.item == 'vehicle4x4TruckPlaceable' then
+    D.Truck.item = 'vehicleTruck4x4Placeable'
+    print("Deliveries.Truck.item 'vehicle4x4TruckPlaceable' is no item of this game; using 'vehicleTruck4x4Placeable'. Set it in config.lua.")
+end
 local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
 local function cur(n) return '$' .. tostring(math.floor(n)) end
 local function waitText(sec)
@@ -296,11 +302,18 @@ AddEventHandler('zoneEnter', function(player, zone)
     end
 end)
 
-AddEventHandler('playerDropped', function(player)
-    local id = charId(player.source)
-    if id and routes[id] then routes[id] = nil SetTimeout(100, refreshPoints) end
-    if id then removeTruck(id) end
-end)
+-- The end of a shift: a trucker who leaves the server or switches to another character loses the route, and the
+-- work truck goes (once whoever sits in it has stepped out).
+local function endShift(id)
+    if not id then return end
+    if routes[id] then routes[id] = nil SetTimeout(100, refreshPoints) end
+    removeTruck(id)
+end
+
+AddEventHandler('playerDropped', function(player) endShift(charId(player.source)) end)
+
+-- orp-core: a character leaves the world, also when the player switches to another of their characters
+AddEventHandler('orp:playerUnloaded', function(_, id) endShift(id) end)
 
 AddEventHandler('orp:jobChanged', function(player)
     local id = charId(player)

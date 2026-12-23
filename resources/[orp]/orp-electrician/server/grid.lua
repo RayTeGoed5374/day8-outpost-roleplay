@@ -310,63 +310,87 @@ function Electrician.togglePlant(source, targetOn)
     return true, ('%s %s.'):format(Electrician.plant.label, on and 'brought online' or 'shut down')
 end
 
-function Electrician.refuelPowerPlant(source)
+-- The plant takes one delivery at a time: the gas cans are taken by the game (TakeItem answers later), so a second
+-- press meanwhile is refused. Without the cans the depot delivers for money. done(ok, message) is called once.
+local unloading = nil
+
+function Electrician.refuelPowerPlant(source, done)
+    done = done or function() end
     if not Electrician.isOnDuty(source) and not Electrician.isStaff(source) then
-        return false, 'You must be an on-duty electrician to refuel the power plant.'
+        return done(false, 'You must be an on-duty electrician to refuel the power plant.')
     end
-    if not Electrician.plant then return false, 'no power plant configured' end
+    if not Electrician.plant then return done(false, 'no power plant configured') end
     local p = GetPlayer(source)
     if not Electrician.isStaff(source) and (not p or not p.position or Electrician.dist3(p.position, Electrician.plant.pos) > 12.0) then
-        return false, 'Move closer to the Municipal Power Plant fuel intake.'
+        return done(false, 'Move closer to the Municipal Power Plant fuel intake.')
     end
+    if unloading then return done(false, 'A fuel delivery is being unloaded already.') end
     syncPlantFuel()
-    if Electrician.plant.storedWh >= Electrician.plant.capacityWh then
-        return false, 'Power plant fuel reserves are already at 100%.'
-    end
     local cfg = Config.PowerPlant or {}
+    local addWh = tonumber(cfg.refuelWh) or 350000
+    local stored, cap = Electrician.plant.storedWh, Electrician.plant.capacityWh
+    if stored >= cap then
+        return done(false, 'Power plant fuel reserves are already at 100%.')
+    end
+    -- A delivery pays its full reward, so it is only taken when all of it fits (an empty plant always takes one):
+    -- otherwise refuelling a nearly full plant over and over would make money out of nothing.
+    if stored > 0 and stored + addWh > cap then
+        return done(false, ('The power plant is %d%% full (%d of %d kWh): a delivery of %d kWh fits from %d%% down.'):format(
+            math.floor(stored / cap * 100), math.floor(stored / 1000), math.floor(cap / 1000), math.floor(addWh / 1000),
+            math.max(0, math.floor((cap - addWh) / cap * 100))))
+    end
     local cost = tonumber(cfg.refuelCost) or 250
     local gasNeed = tonumber(cfg.refuelGasCans) or 50
-    local usedGas = false
-    local takeItem = Electrician.native('RemoveItem')
-    if gasNeed > 0 and takeItem then
-        local okTake, res = pcall(takeItem, source, 'ammoGasCan', gasNeed)
-        if okTake and res == true then
-            usedGas = true
+    local who = Electrician.charId(source)
+    local token = {}
+    unloading = token
+
+    local function deliver(usedGas)
+        if unloading ~= token then return end
+        unloading = nil
+        if not GetPlayer(source) then return done(false, 'the delivery was called off') end
+        if not usedGas and cost > 0 then
+            local okPay, err = Electrician.chargePlayer(who, cost, 'Power plant fuel delivery')
+            if not okPay then
+                return done(false, ('Need %d ammoGasCan or %s for fuel delivery (%s).'):format(gasNeed, Electrician.moneyStr(cost), tostring(err)))
+            end
         end
-    end
-    if not usedGas and cost > 0 then
-        local okPay, err = Electrician.chargePlayer(source, cost, 'Power plant fuel delivery')
-        if not okPay then
-            return false, ('Need %d ammoGasCan or %s for fuel delivery (%s).'):format(gasNeed, Electrician.moneyStr(cost), tostring(err))
+
+        Electrician.plant.storedWh = math.min(Electrician.plant.capacityWh, Electrician.plant.storedWh + addWh)
+        if Electrician.gridEnabled then
+            local setNode = Electrician.native('SetPowerNode')
+            local setSw = Electrician.native('SetPowerSwitch')
+            if setNode then
+                pcall(setNode, Electrician.plant.pos, { storedWh = Electrician.plant.storedWh })
+            end
+            if setSw and Electrician.plant.on then
+                pcall(setSw, Electrician.plant.pos, true)
+            end
         end
+        Electrician.markDirty('grid')
+        local reward = tonumber(cfg.refuelReward) or 180
+        if Electrician.isOnDuty(source) and reward > 0 then
+            Electrician.payElectrician(who, reward, 'Power plant refueling')
+        end
+        if Electrician.resolveFaultsByKind then
+            Electrician.resolveFaultsByKind('low_plant_fuel', source)
+        end
+        Electrician.log('job', ('%s refueled %s (%d%% reserves)'):format(
+            Electrician.nameOf(who),
+            Electrician.plant.label,
+            math.floor((Electrician.plant.storedWh / math.max(1, Electrician.plant.capacityWh)) * 100 + 0.5)
+        ))
+        if usedGas or cost <= 0 then
+            return done(true, ('Power plant refueled (+%d kWh).'):format(math.floor(addWh / 1000)))
+        end
+        done(true, ('Power plant refueled (+%d kWh); without %d gas cans the depot delivered for %s.'):format(
+            math.floor(addWh / 1000), gasNeed, Electrician.moneyStr(cost)))
     end
 
-    local addWh = tonumber(cfg.refuelWh) or 350000
-    Electrician.plant.storedWh = math.min(Electrician.plant.capacityWh, Electrician.plant.storedWh + addWh)
-    if Electrician.gridEnabled then
-        local setNode = Electrician.native('SetPowerNode')
-        local setSw = Electrician.native('SetPowerSwitch')
-        if setNode then
-            pcall(setNode, Electrician.plant.pos, { storedWh = Electrician.plant.storedWh })
-        end
-        if setSw and Electrician.plant.on then
-            pcall(setSw, Electrician.plant.pos, true)
-        end
-    end
-    Electrician.markDirty('grid')
-    local reward = tonumber(cfg.refuelReward) or 180
-    if Electrician.isOnDuty(source) and reward > 0 then
-        Electrician.payElectrician(source, reward, 'Power plant refueling')
-    end
-    if Electrician.resolveFaultsByKind then
-        Electrician.resolveFaultsByKind('low_plant_fuel', source)
-    end
-    Electrician.log('job', ('%s refueled %s (%d%% reserves)'):format(
-        Electrician.nameOf(Electrician.charId(source)),
-        Electrician.plant.label,
-        math.floor((Electrician.plant.storedWh / math.max(1, Electrician.plant.capacityWh)) * 100 + 0.5)
-    ))
-    return true, ('Power plant refueled (+%d kWh).'):format(math.floor(addWh / 1000))
+    if gasNeed <= 0 then return deliver(false) end
+    -- TakeItem raises an error for an item the game does not know
+    local asked = pcall(TakeItem, source, 'ammoGasCan', gasNeed, function(ok) deliver(ok == true) end)
+    if not asked then deliver(false) end
 end
 
 function Electrician.registerWindFeed(nodeId, substationId)

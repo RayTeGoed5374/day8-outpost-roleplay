@@ -4,13 +4,25 @@ local System = OrpLoot.System
 
 local runtime = { items = {}, groups = {}, containers = {} }
 local noHooks = {}
-local extraRules, hooksBefore, hooksAfter = {}, {}, {}
-local nextId = 0
+local extraRules, ruleOwner, hooksBefore, hooksAfter = {}, {}, {}, {}
+local respawnRules = {}
+local lootMode
 local stats = { rolls = 0, stacks = 0, empty = 0, safe = 0, unknown = 0, hookErrors = 0, byGame = 0, byKind = {} }
 local globalNeutral = false
 
 local function native(name)
     return rawget(_G, name)
+end
+
+-- Ids go on over an ensure of orp-loot, so an id from before it never names a hook or rule added after it.
+local function newId()
+    return UpdateResourceKvp('nextId', function(n) return (tonumber(n) or 0) + 1 end)
+end
+
+local function stageOf(v, default)
+    local n = tonumber(v)
+    if not n or n ~= n or n == math.huge or n == -math.huge then return default end
+    return math.floor(n)
 end
 
 local function merged(base, extra)
@@ -58,14 +70,27 @@ local function configure()
     })
 end
 
+-- A position as { x = 1, y = 2, z = 3 } or { 1, 2, 3 }
+local function xyz(v)
+    if type(v) ~= 'table' then return nil end
+    return tonumber(v.x or v[1]), tonumber(v.y or v[2]), tonumber(v.z or v[3])
+end
+
 local function zoneHas(zone, p)
-    if type(zone) ~= 'table' or not p then return false end
+    local px, py, pz = xyz(p)
+    if type(zone) ~= 'table' or not (px and py and pz) then return false end
     if zone.center and zone.radius then
-        local dx, dy, dz = p.x - zone.center.x, p.y - zone.center.y, p.z - zone.center.z
-        return dx * dx + dy * dy + dz * dz <= zone.radius * zone.radius
+        local cx, cy, cz = xyz(zone.center)
+        local r = tonumber(zone.radius)
+        if not (cx and cy and cz and r) then return false end
+        local dx, dy, dz = px - cx, py - cy, pz - cz
+        return dx * dx + dy * dy + dz * dz <= r * r
     end
     if zone.min and zone.max then
-        return p.x >= zone.min.x and p.x <= zone.max.x and p.y >= zone.min.y and p.y <= zone.max.y and p.z >= zone.min.z and p.z <= zone.max.z
+        local ax, ay, az = xyz(zone.min)
+        local bx, by, bz = xyz(zone.max)
+        if not (ax and ay and az and bx and by and bz) then return false end
+        return px >= ax and px <= bx and py >= ay and py <= by and pz >= az and pz <= bz
     end
     return false
 end
@@ -224,17 +249,12 @@ local function lootStage(base, p)
     return math.max(tonumber(cfg.Min) or 1, math.min(tonumber(cfg.Max) or 10000, ls))
 end
 
-local function runHooks(list, ...)
-    for _, h in ipairs(list) do
-        local ok, r = pcall(h.fn, ...)
-        if not ok then
-            stats.hookErrors = stats.hookErrors + 1
-            print(('a loot hook of %s failed: %s'):format(tostring(h.owner), tostring(r)))
-            if tostring(r):find('no longer valid', 1, true) then hooksBefore[h.id], hooksAfter[h.id] = nil, nil end
-        elseif r ~= nil then
-            return r
-        end
-    end
+local function callHook(h, ...)
+    local ok, r = pcall(h.fn, ...)
+    if ok then return r end
+    stats.hookErrors = stats.hookErrors + 1
+    print(('a loot hook of %s failed: %s'):format(tostring(h.owner), tostring(r)))
+    if tostring(r):find('no longer valid', 1, true) then hooksBefore[h.id], hooksAfter[h.id] = nil, nil end
     return nil
 end
 
@@ -244,6 +264,23 @@ local function sortedHooks(t)
     for id, h in pairs(t) do list[#list + 1] = { id = id, fn = h.fn, owner = h.owner } end
     table.sort(list, function(a, b) return a.id < b.id end)
     return list
+end
+
+local function runBefore(ctx)
+    for _, h in ipairs(sortedHooks(hooksBefore)) do
+        local r = callHook(h, ctx)
+        if r ~= nil then return r end
+    end
+    return nil
+end
+
+-- Every after-roll hook gets the list the one before it returned.
+local function runAfter(ctx, items)
+    for _, h in ipairs(sortedHooks(hooksAfter)) do
+        local r = callHook(h, ctx, items)
+        if type(r) == 'table' then items = r elseif r == false then items = {} end
+    end
+    return items
 end
 
 local function gameCanRoll(list, p)
@@ -256,7 +293,7 @@ end
 
 local function roll(container, player)
     local list = container.lootList
-    if not Roller.container(list) then
+    if type(list) ~= 'string' or not Roller.container(list) then
         stats.unknown = stats.unknown + 1
         if Config.Unknown == 'empty' then return false end
         return nil
@@ -282,7 +319,7 @@ local function roll(container, player)
         return nil
     end
     ctx.lootStage = lootStage(container.lootStage, p)
-    local replaced = runHooks(sortedHooks(hooksBefore), ctx)
+    local replaced = runBefore(ctx)
     if replaced == false then
         stats.empty = stats.empty + 1
         return false
@@ -296,8 +333,7 @@ local function roll(container, player)
             for _, it in ipairs(Roller.rollEntries(p.extra, ctx.lootStage, { abundance = p.abundance, ctx = ctx })) do items[#items + 1] = it end
         end
     end
-    local after = runHooks(sortedHooks(hooksAfter), ctx, items)
-    if type(after) == 'table' then items = after elseif after == false then items = {} end
+    items = runAfter(ctx, items)
     stats.rolls = stats.rolls + 1
     stats.stacks = stats.stacks + #items
     stats.byKind[ctx.kind or '?'] = (stats.byKind[ctx.kind or '?'] or 0) + 1
@@ -305,15 +341,47 @@ local function roll(container, player)
     return items
 end
 
+local function gameRespawnHours()
+    local f = native('GetGameLootSettings')
+    local ok, gs = false, nil
+    if f then ok, gs = pcall(f) end
+    local days = ok and type(gs) == 'table' and tonumber(gs.respawnDays)
+    return days and days > 0 and days * 24 or nil
+end
+
+-- Sets the refill rules again and removes the ones it set before that no longer apply (an override taken back).
 local function applyRespawn()
     local set = native('SetLootRespawn')
     if not set then return end
     local opts = { emptyOnly = Config.RespawnOnlyWhenEmpty ~= false, playersBlock = Config.RespawnBlockedByPlayers ~= false }
-    if tonumber(Config.RespawnHours) then pcall(set, '*', tonumber(Config.RespawnHours), opts) end
-    for name, rule in pairs(merged(Config.Containers, runtime.containers)) do
-        if type(rule) == 'table' and tonumber(rule.respawnHours) then
-            pcall(set, name, tonumber(rule.respawnHours), opts)
-            if System.listOwner[name] then pcall(set, System.listOwner[name], tonumber(rule.respawnHours), opts) end
+    local want = {}
+    want['*'] = tonumber(Config.RespawnHours)
+    if not want['*'] and not (opts.emptyOnly and opts.playersBlock) then want['*'] = gameRespawnHours() end
+    local rules = merged(Config.Containers, runtime.containers)
+    for name, rule in pairs(rules) do
+        local hours = type(rule) == 'table' and tonumber(rule.respawnHours)
+        if hours then
+            want[name] = hours
+            local orp = System.listOwner[name]
+            if orp and not (type(rules[orp]) == 'table' and tonumber(rules[orp].respawnHours)) then want[orp] = hours end
+        end
+    end
+    for name in pairs(respawnRules) do
+        if want[name] == nil then pcall(set, name, nil) end
+    end
+    for name, hours in pairs(want) do pcall(set, name, hours, opts) end
+    respawnRules = want
+end
+
+local function checkNames()
+    for name in pairs(Config.Groups or {}) do
+        if not (LootData.groups or {})[name] then
+            print(('Groups: %s is no loot group (see data/groups.lua and data/caches.lua)'):format(tostring(name)))
+        end
+    end
+    for name in pairs(Config.Containers or {}) do
+        if not (LootData.containers or {})[name] then
+            print(('Containers: %s is no loot container (see data/containers.lua and data/system.lua)'):format(tostring(name)))
         end
     end
 end
@@ -321,6 +389,7 @@ end
 local function start()
     local ok, why = System.register()
     configure()
+    checkNames()
     if ok then
         print('own container system: ' .. System.describe())
         for _, p in ipairs(System.problems) do print('  ' .. p) end
@@ -339,6 +408,7 @@ local function start()
         mode = 'day8'
         setMode(mode)
     end
+    lootMode = mode
     if mode == 'day8' then RegisterLootHandler(roll) end
     applyRespawn()
     local nc, ng = 0, 0
@@ -354,14 +424,14 @@ end)
 
 exports('Roll', function(name, stage, opts)
     opts = type(opts) == 'table' and opts or {}
-    local items = Roller.rollContainer(tostring(name), tonumber(stage) or 1, { slots = tonumber(opts.slots), abundance = tonumber(opts.abundance) })
+    local items = Roller.rollContainer(tostring(name), stageOf(stage, 1), { slots = tonumber(opts.slots), abundance = tonumber(opts.abundance) })
     if items == nil then return nil, 'no loot container ' .. tostring(name) end
     return items
 end)
 
 exports('RollGroup', function(name, stage, opts)
     opts = type(opts) == 'table' and opts or {}
-    local items = Roller.rollGroup(tostring(name), tonumber(stage) or 1, { slots = tonumber(opts.slots), abundance = tonumber(opts.abundance) })
+    local items = Roller.rollGroup(tostring(name), stageOf(stage, 1), { slots = tonumber(opts.slots), abundance = tonumber(opts.abundance) })
     if items == nil then return nil, 'no loot group ' .. tostring(name) end
     return items
 end)
@@ -369,18 +439,21 @@ end)
 exports('RollFor', function(container, player)
     container = container or {}
     local items = roll(container, player)
-    if items == nil and System.active and rawget(_G, 'RollGameLoot') and container.lootList then
-        items = RollGameLoot(container.lootList, tonumber(container.lootStage) or 1, { player = player and player.source or nil })
+    if items == nil and System.active and rawget(_G, 'RollGameLoot') and type(container.lootList) == 'string' then
+        items = RollGameLoot(container.lootList, stageOf(container.lootStage, 1), { player = player and player.source or nil })
     end
     return items
 end)
 
+-- The settings hold for the job caches too: the game rolls a cache only when nothing would change its roll.
 exports('RollCache', function(name, stage, source)
     if not System.caches[name] and not (LootSystem.caches or {})[name] then return nil, 'no job cache ' .. tostring(name) end
-    if System.active and rawget(_G, 'RollGameLoot') then
-        return RollGameLoot(name, tonumber(stage) or 1, { player = source })
+    stage = stageOf(stage, 1)
+    local byGame = lootMode ~= 'day8' or (globalNeutral and Roller.overrides.containers[name] == nil)
+    if System.caches[name] and rawget(_G, 'RollGameLoot') and byGame then
+        return RollGameLoot(name, stage, { player = source })
     end
-    return Roller.rollContainer(name, tonumber(stage) or 1, {})
+    return Roller.rollContainer(name, stage, {})
 end)
 
 exports('GetSystem', function()
@@ -402,31 +475,31 @@ exports('SetOverride', function(kind, name, value)
     return true
 end)
 
-exports('AddRule', function(rule)
+exports('AddRule', function(rule, resource)
     if type(rule) ~= 'table' then return nil end
-    nextId = nextId + 1
-    extraRules[nextId] = rule
-    return nextId
+    local id = newId()
+    extraRules[id], ruleOwner[id] = rule, resource
+    return id
 end)
 
 exports('RemoveRule', function(id)
     local had = extraRules[id] ~= nil
-    extraRules[id] = nil
+    extraRules[id], ruleOwner[id] = nil, nil
     return had
 end)
 
 exports('OnBeforeRoll', function(fn, resource)
     if type(fn) ~= 'function' then return nil end
-    nextId = nextId + 1
-    hooksBefore[nextId] = { fn = fn, owner = resource or 'export' }
-    return nextId
+    local id = newId()
+    hooksBefore[id] = { fn = fn, owner = resource or 'export' }
+    return id
 end)
 
 exports('OnAfterRoll', function(fn, resource)
     if type(fn) ~= 'function' then return nil end
-    nextId = nextId + 1
-    hooksAfter[nextId] = { fn = fn, owner = resource or 'export' }
-    return nextId
+    local id = newId()
+    hooksAfter[id] = { fn = fn, owner = resource or 'export' }
+    return id
 end)
 
 exports('RemoveHook', function(id)
@@ -444,6 +517,7 @@ end)
 AddEventHandler('onResourceStop', function(name)
     for id, h in pairs(hooksBefore) do if h.owner == name then hooksBefore[id] = nil end end
     for id, h in pairs(hooksAfter) do if h.owner == name then hooksAfter[id] = nil end end
+    for id, owner in pairs(ruleOwner) do if owner == name then extraRules[id], ruleOwner[id] = nil, nil end end
 end)
 
 local function say(source, text)
@@ -453,12 +527,24 @@ end
 RegisterCommand('loot', function(source, args)
     local verb = args[1] or 'stats'
     if verb == 'roll' and args[2] then
-        local stage = tonumber(args[3]) or 10
+        local stage = stageOf(args[3], 10)
         local items = Roller.rollContainer(args[2], stage, {}) or Roller.rollGroup(args[2], stage, {})
         if not items then return say(source, 'No loot container or group ' .. args[2]) end
         local parts = {}
         for _, it in ipairs(items) do parts[#parts + 1] = ('%dx %s%s'):format(it.count, it.name, it.quality and (' q' .. it.quality) or '') end
-        say(source, ('%s at loot stage %d: %s'):format(args[2], stage, #parts > 0 and table.concat(parts, ', ') or 'nothing'))
+        if #parts == 0 then parts[1] = 'nothing' end
+        -- a chat line takes 500 characters
+        local line = ('%s at loot stage %d:'):format(args[2], stage)
+        for i, part in ipairs(parts) do
+            local piece = (i > 1 and ', ' or ' ') .. part
+            if #line + #piece > 500 then
+                say(source, line)
+                line = part
+            else
+                line = line .. piece
+            end
+        end
+        say(source, line)
     else
         local mode, by = 'unknown', ''
         if native('GetLootMode') then mode, by = GetLootMode() end

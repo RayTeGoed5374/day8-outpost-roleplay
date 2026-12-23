@@ -44,19 +44,38 @@ Use the item yourself (eat, drink, apply), or a medic on duty uses it on you wit
 | Infection | herbal antibiotics: one stage less and no worse for 10 minutes; antibiotics: cured in 2 minutes |
 | Dysentery, food poisoning | goldenrod tea, antibiotics |
 
+## On screen
+- Every condition is on the ORP HUD; one that takes health (bleeding, an infection from stage 3, dysentery and food
+  poisoning) is marked there.
+- When a condition starts, a notification says what it does to your health and what helps (`harm` and `help` per
+  condition; without `help` the cure items by name).
+- While a condition takes health, a notification says so again with what helps, at most once per `RemindSeconds`.
+- An infection says at stage 3 that it takes health from now on.
+- A downed player loses no health to a condition: orp-ems shows how long they have, and more damage would end that
+  time early without a word. Back on their feet, it goes on.
+- orp-ems asks `GetLastHarm` what took the health last, to name the cause when someone goes down or dies.
+
 ## Commands
 - `/health`: your own conditions.
 - `/diagnose <id>` and `/treat <id>` (EMS on duty, within `TreatDistance`): what the patient has, and treatment
   with the cure items the medic carries (one per condition). A treatment costs the patient `TreatFee` from the
-  bank, paid to the EMS account.
+  bank (whole dollars), paid to the EMS account.
+- `/treat` only takes items that still change something: no second cast on a leg in a cast, no antibiotics while
+  they already work. One treatment per patient at a time: a second `/treat` while the game still answers the first
+  is refused, so nothing is used or paid twice. "Everything is treated already" when nothing would help.
+- Every answer is a notification (a chat line only without Day8's `Notify`).
 
 ## Saving
-Conditions are kept per character (`GetPlayerData`), with their time left, and come back after a reconnect.
-A death clears them (`ClearOnDeath`).
+Conditions are kept per character (`GetPlayerData`), with every clock as time left (the infection's next stage
+too): time offline does not count, and a relog or an ensure goes on where it was. Choosing another character saves
+the one played until then first. The lasting symptoms (limp, screen, the bleeding sound) come back once the player
+stands in the world again (joining, respawning), the looping sound once. A death clears every condition
+(`ClearOnDeath`).
 
 ## For other resources
-Server exports: `GetConditions(source)`, `HasCondition(source, name)`, `AddCondition(source, name)`,
-`CureCondition(source, name)`, `TreatWithItem(source, item)`, `Treat(medic, patient)`, `Describe(source)`.
+Server exports: `GetConditions(source)` (by name), `HasCondition(source, name)`, `AddCondition(source, name)`,
+`CureCondition(source, name)`, `TreatWithItem(source, item)`, `Treat(medic, patient)`, `Describe(source)`,
+`GetLastHarm(source, seconds)` (the label of what took health last, within `seconds`, default 15).
 Server event `orp-health:changed (source, name, active)`.
 
 ## Settings
