@@ -28,7 +28,7 @@ local function newWorld(store, opts)
     opts = opts or {}
     local W = { kvp = store or {}, online = {}, chars = {}, names = {}, money = {}, onDuty = {}, notes = {}, sent = {},
         handlers = {}, events = {}, exports = {}, time = { 12, 17, 30 }, timers = {}, cmds = {}, fired = {}, downed = {},
-        cuffed = {}, voice = opts.voice }
+        cuffed = {}, voice = opts.voice, gone = {}, items = {}, pendingItems = nil }
     local S = { pairs = pairs, ipairs = ipairs, next = next, type = type, tostring = tostring, tonumber = tonumber, math = math,
         string = string, table = table, os = os, pcall = pcall, error = error, print = function() end, select = select, rawget = rawget }
     S._G = S
@@ -40,13 +40,19 @@ local function newWorld(store, opts)
     S.GetPlayerCharacterId = function(src) return W.chars[src] end
     S.GetPlayerSteamId = function(src) return 'steam' .. src end
     S.GetPlayerName = function(src) return W.names[src] end
-    S.GetPlayer = function(src) return { source = src, name = W.names[src], position = { x = 1, y = 2, z = 3 } } end
+    S.GetPlayer = function(src)
+        if W.gone[src] then return nil end
+        return { source = src, name = W.names[src], position = { x = 1, y = 2, z = 3 } }
+    end
     S.GetWorldTime = function() return W.time[1], W.time[2], W.time[3] end
     S.Notify = function(src, text, opts) W.notes[#W.notes + 1] = { src = src, text = text, type = opts and opts.type } end
     S.TriggerClientEvent = function(name, src, ...) W.sent[#W.sent + 1] = { name = name, src = src, args = { ... } } end
     S.RegisterNetEvent = function(name, fn) W.handlers[name] = fn end
     S.AddEventHandler = function(name, fn) W.events[name] = fn end
-    S.GetItemCount = function(src, item, cb) cb(0) end
+    -- items: W.items[src]; with W.pendingItems a list, the answer waits until the test runs it (as the game answers later)
+    S.GetItemCount = function(src, item, cb)
+        if W.pendingItems then W.pendingItems[#W.pendingItems + 1] = function() cb(W.items[src] or 0) end else cb(W.items[src] or 0) end
+    end
     S.SetTimeout = function(ms, fn) W.timers[#W.timers + 1] = { ms = ms, fn = fn } end
     S.RegisterCommand = function(name, fn) W.cmds[name] = fn end
     S.TriggerEvent = function(name, ...) W.fired[#W.fired + 1] = { name = name, args = { ... } } end
@@ -84,6 +90,7 @@ local function newWorld(store, opts)
     local cf = assert(loadfile(dir .. '/config.default.lua'))
     setfenv(cf, cfgEnv); cf()
     S.Config = cfgEnv.Config
+    W.cfg = S.Config
     local f = assert(loadfile(dir .. '/server/main.lua'))
     setfenv(f, S); f()
 
@@ -95,6 +102,10 @@ local function newWorld(store, opts)
     function W.leave(src)
         for i, s in ipairs(W.online) do if s == src then table.remove(W.online, i) break end end
         W.events.playerDropped({ source = src })
+        W.gone[src] = true
+    end
+    function W.answerItems()
+        while W.pendingItems and #W.pendingItems > 0 do table.remove(W.pendingItems, 1)() end
     end
     function W.fire(src, name, ...)
         S.source = src
@@ -336,6 +347,35 @@ do
     for _, n in ipairs(W.fired) do if n.name == 'orp:log' then log = log + 1 end end
     check(not kept and log == 0, 'calls: nothing about a call is stored or logged')
     check(W.cmds.answer ~= nil and W.cmds.hangup ~= nil, 'calls: /answer and /hangup for a phone that is put away')
+end
+
+-- 8. with a phone item: the game answers later; a caller who leaves meanwhile leaves no call behind
+do
+    local W = newWorld(nil, { voice = true })
+    W.cfg.RequirePhoneItem = true
+    W.items = { [1] = 1, [2] = 1 }
+    W.join(1, 'charA', 'Ann Lee')
+    W.join(2, 'charB', 'Bob Ray')
+    local numB = W.exports.GetPhoneNumber(2)
+    W.pendingItems = {}
+    W.fire(1, 'orp-phone:dial', numB)
+    W.answerItems()
+    check(W.exports.GetCall(2) ~= nil and W.exports.GetCall(2).state == 'ringing', 'phone item: both have one, the call rings')
+    W.fire(1, 'orp-phone:hangup')
+    W.clock(1100)
+    W.notes = {}
+    W.fire(1, 'orp-phone:dial', numB)
+    table.remove(W.pendingItems, 1)()   -- the caller's phone is found ...
+    W.leave(1)                          -- ... the caller leaves before the other phone is
+    W.answerItems()
+    check(W.exports.GetCall(2) == nil and not W.noted(2, 'is calling'), 'phone item: a caller who left meanwhile leaves no call ringing')
+    W.items[2] = 0
+    W.join(3, 'charC', 'Cy Doe')
+    W.items[3] = 1
+    W.clock(1200)
+    W.fire(3, 'orp-phone:dial', numB)
+    W.answerItems()
+    check(W.exports.GetCall(2) == nil and W.noted(3, 'No answer.'), 'phone item: a phone without its item does not ring')
 end
 
 print(('%d passed, %d failed'):format(passes, failures))
