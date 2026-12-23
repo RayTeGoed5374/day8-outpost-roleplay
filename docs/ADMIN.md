@@ -20,7 +20,7 @@ add_principal identifier.steam:7656119xxxxxxxxxx group.staff
 | `/unban <SteamID64>` | admin | lifts a ban |
 | `/bans` | admin | the last bans |
 
-- Staff who join get a line with the number of open reports.
+- Staff who join get a line with the number of open reports, once; a later spawn (a teleport, a respawn) repeats it only when there are more than before.
 - Reports survive restarts (resource value `reports`, at most `MaxOpenReports`, oldest dropped first).
 - Every staff action and report goes to `orp:log` (Discord through orp-logs).
 - Exports: `GetOpenReports()`, `AddReport(source, text)`, `CloseReport(id)`.

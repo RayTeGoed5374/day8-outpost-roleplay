@@ -322,6 +322,34 @@ do
     check(got ~= nil and #got <= 200 and got:sub(-3) == '...', 'reports: a long closing note reaches the reporter, shortened to fit')
 end
 
+-- 7c. staff hear the open reports once per join, not after every teleport; again when there are more, or after a rejoin
+do
+    local W = newWorld()
+    W.join(1, 'Mod', { 'orp.staff' }); W.join(2, 'Bob'); W.join(3, 'Ann')
+    W.cmd(2, 'report', 'help')
+    local function spawn(src) for _, fn in ipairs(W.events.playerSpawned or {}) do fn(W.players[src]) end end
+    local function told(src)
+        local n = 0
+        for _, c in ipairs(W.chat) do if c.src == src and c.text:find('open report(s)', 1, true) then n = n + 1 end end
+        return n
+    end
+    spawn(1)
+    check(told(1) == 1 and W.chatted(1, '1 open report(s)'), 'reports at spawn: told at the first spawn after a join')
+    spawn(1); spawn(1)
+    check(told(1) == 1, 'reports at spawn: not again after a teleport')
+    W.cmd(3, 'report', 'stuck')
+    spawn(1)
+    check(told(1) == 2 and W.chatted(1, '2 open report(s)'), 'reports at spawn: again when there are more')
+    W.action(1, 'resolveReport', { reportId = 2, note = 'done' })
+    spawn(1)
+    check(told(1) == 2, 'reports at spawn: not when there are fewer')
+    W.leave(1); W.join(1, 'Mod', { 'orp.staff' })
+    spawn(1)
+    check(told(1) == 3, 'reports at spawn: told again after a rejoin')
+    spawn(2)
+    check(told(2) == 0, 'reports at spawn: never to a player who is not staff')
+end
+
 -- 8. the report cooldown is per Steam account: leaving and joining again does not reset it
 do
     local W = newWorld()

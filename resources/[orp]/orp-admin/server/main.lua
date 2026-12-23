@@ -915,13 +915,21 @@ RegisterNetEvent('orp-admin:staffAction', {
     sendPanelState(source)
 end)
 
+-- Staff hear the number of open reports at their first spawn after a join, and at a later spawn (a teleport, a
+-- respawn) only when there are more than they were told last; a new report reaches them live (announceReport).
+local reportsTold = {}
+
 AddEventHandler('playerSpawned', function(player)
-    if not isStaff(player.source) then return end
+    local src = player.source
+    if not isStaff(src) then return end
     local n = #openReports()
-    if n > 0 then reply(player.source, ('[ff8800]%d open report(s).[-] /reports to see them.'):format(n)) end
+    local last = reportsTold[src]
+    reportsTold[src] = n
+    if n > 0 and (last == nil or n > last) then reply(src, ('[ff8800]%d open report(s).[-] /reports to see them.'):format(n)) end
 end)
 
 AddEventHandler('playerDropped', function(player)
+    reportsTold[player.source] = nil
     safePlayers[player.source] = nil
     rememberSafe(player.source, false)
     for tok, entry in pairs(pendingDeliveries) do
