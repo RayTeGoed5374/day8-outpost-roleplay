@@ -150,7 +150,7 @@ local function place(st, name, parts)
             end
         end
         while n > 0 do
-            local free
+            local free = nil
             for i = 1, st.slots do
                 if not st.items[tostring(i)] then free = tostring(i) break end
             end
