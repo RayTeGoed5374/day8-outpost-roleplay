@@ -30,6 +30,7 @@ local function newWorld(store, before)
     local W = { kvp = store or {}, players = {}, chars = {}, staff = {}, bank = {}, society = {}, nodes = {}, circuits = {},
         wires = {}, meters = {}, disabled = {}, props = {}, access = {}, residents = {}, notes = {}, sent = {}, cmds = {},
         events = {}, net = {}, exports = {}, timers = {}, now = 1767787200 }
+    W.triggered = {}
     local S = { pairs = pairs, ipairs = ipairs, next = next, type = type, tostring = tostring, tonumber = tonumber, string = string,
         table = table, math = math, pcall = pcall, error = error, print = function() end, select = select, rawget = rawget }
     S.os = setmetatable({ time = function() return W.now end }, { __index = os })
@@ -50,13 +51,24 @@ local function newWorld(store, before)
     S.RegisterCommand = function(name, fn) W.cmds[name] = fn end
     S.RegisterNetEvent = function(name, fn) W.net[name] = fn end
     S.AddEventHandler = function(name, fn) W.events[name] = W.events[name] or {}; table.insert(W.events[name], fn) end
-    S.TriggerEvent = function() end
+    -- server events other resources hear; cutThen: whether the saved meter said cut at that moment
+    S.TriggerEvent = function(name, a1)
+        if name == 'orp:log' then return end
+        local m = W.kvp['meter:' .. tostring(a1)]
+        W.triggered[#W.triggered + 1] = { name = name, arg = a1, cutThen = m and m.cut }
+    end
     S.TriggerClientEvent = function(name, src, payload) W.sent[#W.sent + 1] = { name = name, src = src, payload = deepcopy(payload) } end
     S.SetTimeout = function(_, fn) W.timers[#W.timers + 1] = fn return #W.timers end
     S.GetCurrentResourceName = function() return 'orp-power' end
     -- the power grid: W.nodes by 'x_y_z'
     S.GetBlock = function(x, y, z) local n = W.nodes[k3({ x = x, y = y, z = z })] return n and { x = x, y = y, z = z, name = n.name } or nil end
-    S.GetPowerNode = function(p) local n = W.nodes[k3(p)] return n and deepcopy(n) or nil end
+    S.GetPowerNode = function(p)
+        local n = W.nodes[k3(p)]
+        if not n then return nil end
+        local c = deepcopy(n)
+        c.enabled = not W.disabled[k3(p)]
+        return c
+    end
     S.GetPowerNodesNear = function(p, r)
         local list = {}
         for _, n in pairs(W.nodes) do
@@ -103,6 +115,10 @@ local function newWorld(store, before)
         __index = function(_, res)
             if res == 'orp-core' then return core end
             if res == 'orp-housing' then return housing end
+            -- W.cityPower = { [propId] = true }: orp-electrician runs and holds those properties off
+            if res == 'orp-electrician' and W.cityPower then
+                return { IsPropertyOff = function(_, propId) return W.cityPower[propId] == true end }
+            end
             error('no running resource ' .. tostring(res))
         end,
         __call = function(_, name, fn) W.exports[name] = fn end,
@@ -408,6 +424,65 @@ do
     W.act(1, '0_60_4', 'assign', { id = 'c1', node = '3_60_0' })
     check(W.has('0_60_4:c1', LAMP1) and not W.has('0_60_0:c1', LAMP1), 'moved relay: the new panel takes them')
     check(#W.exports.GetPanel('0_60_0').circuits[1].lamps == 0 and #W.kvp['panel:0_60_0'].circuits[1].lamps == 0, 'moved relay: the old panel lets go of them, also on disk')
+end
+
+-- 12. /powerbill switches on only what the unpaid bill switched off: a device an electrician switched off stays off,
+--     and while City Power (orp-electrician) holds the property off, paying switches nothing on
+do
+    local A, B, C = { x = 22, y = 60, z = 5 }, { x = 24, y = 60, z = 5 }, { x = 26, y = 60, z = 5 }
+    local function house(W)
+        W.props = { { id = 'house', label = 'Bungalow', shape = { min = { x = 20, y = 50, z = 0 }, max = { x = 40, y = 80, z = 20 } } } }
+        W.residents.house = { '111' }
+        for _, p in ipairs({ A, B, C }) do W.node(p, 'consumer', 'ceilingLight01_player') end
+    end
+    local function unpaid(W)
+        W.meters.prop_house.kwh = 4
+        W.loop()                                              -- the meter is booked; the first bill waits for its period
+        for _ = 1, 3 do W.meters.prop_house.kwh = 4 W.now = W.now + 25 * HOUR W.loop() end
+    end
+    local W = newWorld(nil, house)
+    W.join(1, '111', nil, 0)
+    W.S.SetConsumerEnabled(C, false)                          -- an electrician switched this one off on purpose
+    unpaid(W)
+    check(W.kvp['meter:house'].cut and W.disabled[k3(A)] and W.disabled[k3(B)] and W.disabled[k3(C)], 'bill cut: the property is off')
+    W.node({ x = 28, y = 60, z = 5 }, 'consumer', 'ceilingLight01_player')   -- a lamp placed during the cut
+    W.loop()
+    check(W.disabled['28_60_5'] == true, 'bill cut: a lamp placed during the cut goes off too')
+    W.bank['111'] = 1000
+    W.cmd(1, 'powerbill')
+    check(not W.kvp['meter:house'].cut and not W.disabled[k3(A)] and not W.disabled[k3(B)] and not W.disabled['28_60_5'], 'powerbill: what the bill switched off is back on')
+    check(W.disabled[k3(C)] == true, 'powerbill: a device switched off before the cut stays off')
+    check(W.kvp['meter:house'].cutNodes == nil, 'powerbill: the list of the cut is gone with it')
+    local heard
+    for _, e in ipairs(W.triggered) do if e.name == 'orp-power:reconnected' then heard = e end end
+    check(heard ~= nil and heard.arg == 'house' and heard.cutThen == false, 'powerbill: orp-power:reconnected is raised after the meter is saved')
+
+    local W2 = newWorld(nil, function(W2) house(W2) W2.cityPower = { house = true } end)
+    W2.join(1, '111', nil, 0)
+    unpaid(W2)
+    W2.bank['111'] = 1000
+    W2.cmd(1, 'powerbill')
+    check(not W2.kvp['meter:house'].cut and W2.disabled[k3(A)] and W2.disabled[k3(B)] and W2.disabled[k3(C)], 'powerbill: nothing comes on while City Power holds the property off')
+    check(W2.noted(1, 'City Power still has the power off', 'success') and not W2.noted(1, 'the power is back on'), 'powerbill: told that City Power keeps it off')
+
+    -- a cut saved by an older orp-power (no list): after an ensure every device of the property is the bill's
+    local W3 = newWorld({ ['meter:house'] = { kwh = 0, arrears = 3, cut = true, nextBill = 1767787200 + 24 * HOUR } }, function(W3)
+        house(W3)
+        for _, p in ipairs({ A, B, C }) do W3.disabled[k3(p)] = true end
+    end)
+    W3.join(1, '111', nil, 1000)
+    W3.cmd(1, 'powerbill')
+    check(not W3.disabled[k3(A)] and not W3.disabled[k3(B)] and not W3.disabled[k3(C)], 'powerbill: a cut from an older version gives every device back')
+
+    -- the same when the start finds none of those devices yet (they come in later)
+    local W4 = newWorld({ ['meter:house'] = { kwh = 0, arrears = 3, cut = true, nextBill = 1767787200 + 24 * HOUR } }, function(W4)
+        W4.props = { { id = 'house', label = 'Bungalow', shape = { min = { x = 20, y = 50, z = 0 }, max = { x = 40, y = 80, z = 20 } } } }
+        W4.residents.house = { '111' }
+    end)
+    for _, p in ipairs({ A, B }) do W4.node(p, 'consumer', 'ceilingLight01_player') W4.disabled[k3(p)] = true end
+    W4.join(1, '111', nil, 1000)
+    W4.cmd(1, 'powerbill')
+    check(not W4.disabled[k3(A)] and not W4.disabled[k3(B)], 'powerbill: an older cut gives every device back, also when the start found none')
 end
 
 print(('%d passed, %d failed'):format(passes, failures))

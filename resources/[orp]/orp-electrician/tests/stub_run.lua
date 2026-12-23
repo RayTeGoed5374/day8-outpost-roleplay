@@ -591,6 +591,50 @@ test('consumers', function()
     check(W.consumers[#W.consumers].on == true, 'consumers: a restore switches the devices back on when orp-power has no cut-off')
 end)
 
+-- 16b. orp-power asks whether City Power holds a property off; a paid electricity bill then switches nothing back on
+test('property off', function()
+    local W = newWorld(nil, { powerMode = 'day8' })
+    electrician(W, 1, ELI, AT_WORKSHOP, 2)
+    W.props = {
+        { id = 'house1', label = 'House 1', shape = { min = { x = 0, y = 50, z = 0 }, max = { x = 10, y = 70, z = 10 } } },
+    }
+    W.nodes = { { kind = 'consumer', x = 5, y = 60, z = 5 } }
+    W.boot()
+    check(W.exports.IsPropertyOff('house1') == false, 'property off: not while connected')
+    W.act(1, 'setShutoff', { propId = 'house1', cut = true })
+    check(W.exports.IsPropertyOff('house1') == true, 'property off: a service shutoff holds it off')
+    W.act(1, 'setShutoff', { propId = 'house1', cut = false })
+    check(W.exports.IsPropertyOff('house1') == false, 'property off: a restore lets go')
+    W.act(1, 'setConnection', { propId = 'house1', connected = false })
+    check(W.exports.IsPropertyOff('house1') == true, 'property off: a disconnected property is held off')
+    check(W.exports.IsPropertyOff('nowhere') == false, 'property off: an unknown property is not')
+    local W2 = newWorld(nil, { powerMode = 'off' })
+    W2.boot()
+    check(W2.exports.IsPropertyOff('house1') == false, 'property off: never without the grid (City Power switches nothing then)')
+end)
+
+-- 16c. a restore while orp-power has the property cut off waits for the bills; orp-power's reconnect lets it come on
+test('reconnect', function()
+    local W = newWorld(nil, { powerMode = 'day8' })
+    electrician(W, 1, ELI, AT_WORKSHOP, 2)
+    W.props = {
+        { id = 'house1', label = 'House 1', shape = { min = { x = 0, y = 50, z = 0 }, max = { x = 10, y = 70, z = 10 } } },
+    }
+    W.nodes = { { kind = 'consumer', x = 5, y = 60, z = 5 } }
+    W.boot()
+    W.act(1, 'setShutoff', { propId = 'house1', cut = true })
+    W.powerCut.house1 = true                                     -- then the bills are not paid
+    W.act(1, 'setShutoff', { propId = 'house1', cut = false })
+    check(W.consumers[#W.consumers].on == false, 'reconnect: a restore during the bill cut waits')
+    W.powerCut.house1 = nil
+    W.fire('orp-power:reconnected', 'house1')
+    check(W.consumers[#W.consumers].on == true, 'reconnect: it comes on once orp-power reconnects the property')
+    W.act(1, 'setShutoff', { propId = 'house1', cut = true })
+    local calls = #W.consumers
+    W.fire('orp-power:reconnected', 'house1')
+    check(#W.consumers > calls and W.consumers[#W.consumers].on == false, 'reconnect: a property City Power shut off stays off')
+end)
+
 -- 17. the client: a key that is not reserved by Day8, a refresh never opens a closed tablet, GPS through orp-map.
 -- RegisterKeyMapping throws on the keys Day8 reserves (F1, F8, Escape), or on every key with refuseAll; CreateThread
 -- runs at once so the orp-target options are there to look at.

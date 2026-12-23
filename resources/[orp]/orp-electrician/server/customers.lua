@@ -111,6 +111,19 @@ function Electrician.initPropertyConnections()
     end
 end
 
+-- orp-power reconnected a property after its bills were paid. orp-power switches on only what its cut switched off;
+-- what City Power connected or restored during the cut (held back by powerCompanyCut) comes on here. A property City
+-- Power keeps off stays off.
+AddEventHandler('orp-power:reconnected', function(propId)
+    if not Electrician.gridEnabled then return end
+    for _, pr in ipairs(getHousingProperties()) do
+        if pr.id == propId then
+            applyPropertyGridState(pr, ensurePropRecord(pr.id, pr))
+            return
+        end
+    end
+end)
+
 function Electrician.getPropertyBreakerTier(propId)
     local rec = Electrician.properties[propId]
     local tierId = (rec and rec.tier) or (Config.DefaultBreakerTier or 'standard')

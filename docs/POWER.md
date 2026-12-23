@@ -44,6 +44,12 @@ resident, to the `Society` account when one is set. A bill that cannot be paid c
 what is open. `/powerbill` without the money changes nothing: it is not counted as another unpaid
 bill. The panel shows the usage now, since the last bill and over the last 24 hours.
 
+Paying switches on only what the cut switched off: a device that was off before stays off, and a device placed
+during the cut goes dark with it. While City Power (orp-electrician) keeps the property disconnected or shut off,
+paying switches nothing on; reconnecting the property does that. What City Power connected or restored during the
+cut comes on with the payment. A cut from orp-power 0.2.4 or older has no list of its devices: paying switches on
+every device of that property, as it did then.
+
 The grid's clock stands still while the server is empty, so nobody is billed for hours nobody played.
 
 ## Settings
@@ -59,3 +65,6 @@ Tests: `luajit resources/[orp]/orp-power/tests/stub_run.lua resources/[orp]/orp-
 | `GetPanel(key)`, `GetPayload(player, key)` | a panel as stored, and as the page gets it |
 | `ReadMeter(property)`, `AddUsage(property, kWh)` | a property's meter; add or take off usage |
 | `Bill(property)`, `PayOpen(player)` | bill a property now; pay a player's open bills |
+
+Event: `orp-power:reconnected` (property), on the server, once a paid property's meter is saved without its cut.
+orp-electrician then switches on what City Power has connected.

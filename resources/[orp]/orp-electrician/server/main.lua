@@ -480,6 +480,13 @@ exports('SetPropertyBreakerTier', function(propId, tier)
     return Electrician.setPropertyBreakerTier(propId, tier, nil)
 end)
 
+-- true while City Power holds a property's devices off (disconnected from the grid, or its service shut off). orp-power
+-- asks this when an electricity bill is paid: it then switches nothing back on, and reconnecting does it here.
+exports('IsPropertyOff', function(propId)
+    local rec = Electrician.properties[propId]
+    return Electrician.gridEnabled == true and rec ~= nil and (rec.connected == false or rec.cut == true)
+end)
+
 exports('RegisterWindFeed', function(nodeId, substationId)
     return Electrician.registerWindFeed(nodeId, substationId)
 end)
