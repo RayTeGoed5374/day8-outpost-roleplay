@@ -57,7 +57,9 @@ A player is a source or a SteamID64; officer actions need the officer on duty; n
 `PayFine(player, number|'all')`, `CancelFine(officer, target, number)`, `Jail(officer, target, minutes,
 reason)`, `Release(player, reason)`, `GetJail`, `GetRecord`. Calls for robberies, alarms or zombie
 incidents: `exports['orp-dispatch']:AddCall('police', ...)`. Everything goes to `orp:log` category `police`, so
-orp-logs can send it to a Discord channel (`orp_logs_webhook_police`).
+orp-logs can send it to a Discord channel (`orp_logs_webhook_police`). When cuffs go on or off (jail takes them
+off too), `orp-police:cuffChanged` fires with the player's source (nil when not in town), true or false, and the
+character id; orp-voice and orp-phone use it to take the radio and end a phone call.
 
 ## How it stores data
 Player data `fines`, `jail`, `cuffed`, `record` (the last `RecordLines`); resource values `nextFine`

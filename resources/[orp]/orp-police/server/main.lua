@@ -123,6 +123,9 @@ local function isCuffed(player)
     return id ~= nil and GetPlayerData(id, 'cuffed') ~= nil
 end
 
+-- orp-police:cuffChanged (source or nil when not in town, cuffed, character id): for radios, phone calls and the like
+local function cuffChanged(id, cuffed) TriggerEvent('orp-police:cuffChanged', sourceOf(id), cuffed, id) end
+
 local function cuff(officer, target)
     local o, t, err = officerCheck(officer, target)
     if not o then return false, err end
@@ -130,6 +133,7 @@ local function cuff(officer, target)
     SetPlayerData(t, 'cuffed', { by = o, t = os.time() })
     setCuffBuff(t, true)
     record(t, 'cuffed', '', o)
+    cuffChanged(t, true)
     return true
 end
 
@@ -140,6 +144,7 @@ local function uncuff(officer, target)
     DeletePlayerData(t, 'cuffed')
     setCuffBuff(t, false)
     record(t, 'uncuffed', '', o)
+    cuffChanged(t, false)
     return true
 end
 
@@ -235,7 +240,7 @@ local function jail(officer, target, minutes, reason)
     reason = tostring(reason or ''):sub(1, 120)
     if reason == '' then return false, 'give a reason' end
     SetPlayerData(t, 'jail', { remaining = m * 60, total = m * 60, reason = reason, by = o, t = os.time() })
-    if isCuffed(t) then DeletePlayerData(t, 'cuffed'); setCuffBuff(t, false) end
+    if isCuffed(t) then DeletePlayerData(t, 'cuffed'); setCuffBuff(t, false); cuffChanged(t, false) end
     escaped[t] = nil
     teleport(t, Config.JailCell)
     record(t, 'jail', ('%d min: %s'):format(m, reason), o)
