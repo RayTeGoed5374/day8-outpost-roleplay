@@ -17,6 +17,18 @@
   .status .sig i:nth-child(1) { height: 30%; } .status .sig i:nth-child(2) { height: 55%; }
   .status .sig i:nth-child(3) { height: 80%; } .status .sig i:nth-child(4) { height: 100%; opacity: .35; }
 
+  /* a call between phones: above every app while it rings or lasts */
+  .callbar { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 1rem; flex: none;
+    border-bottom: 1px solid var(--orp-line); background: rgba(63, 185, 127, 0.12); }
+  .callbar[hidden] { display: none; }
+  .callbar.ringing { background: rgba(240, 163, 90, 0.16); }
+  .callbar .cw { flex: 1; min-width: 0; }
+  .callbar .cn { font: 700 1rem var(--orp-font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .callbar .cs { margin-top: 0.15rem; font: 600 0.66rem var(--orp-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--orp-muted); }
+  .callbar .cacts { display: flex; gap: 0.4rem; flex: none; }
+  .callbar .btn { height: 2rem; padding: 0 0.7rem; }
+  .btn.end { background: var(--orp-danger); border-color: var(--orp-danger); }
+
   .screen { flex: 1; position: relative; overflow: hidden; }
   .page { position: absolute; inset: 0; display: none; flex-direction: column; }
   .page.active { display: flex; }
@@ -104,6 +116,7 @@
 <div id="wrap">
   <div class="phone orp-panel orp-rig">
     <div class="status"><span id="sClock">Day 1 · 00:00</span><span><span id="sNum">555-0000</span><span class="sig"><i></i><i></i><i></i><i></i></span></span></div>
+    <div class="callbar" id="callBar" hidden><div class="cw"><div class="cn" id="callName"></div><div class="cs" id="callState"></div></div><div class="cacts" id="callActs"></div></div>
     <div class="screen">
       <section class="page active" id="home">
         <div class="who"><div class="n" id="hName">Citizen</div><div class="j" id="hJob">Unemployed</div></div>

@@ -1,4 +1,5 @@
--- orp-phone server: phone numbers, messages, contacts, bank transfers, service calls and the city feed.
+-- orp-phone server: phone numbers, messages, contacts, bank transfers, calls between phones, service calls and the
+-- city feed.
 --
 -- Every character gets a phone number of its own, kept for good. Messages go to a number, so they also reach a
 -- character that is not in town (they read them the next time they open the phone), and both sides keep the
@@ -171,6 +172,21 @@ end
 -- State for the phone
 -- ---------------------------------------------------------------------------------------------------------------
 local openBy = {}   -- source -> true while that player's phone is open
+local calls, callOf, lastCallId = {}, {}, 0   -- calls between phones: id -> call, source -> id (see Calls below)
+
+-- Calls need Day8's voice through orp-voice; without it the phone offers none.
+local function voiceCalls()
+    local ok, r = pcall(function() local e = exports['orp-voice'] return e:CallsAvailable() end)
+    return ok and r == true
+end
+
+local function peerOf(c, src) if c.from == src then return c.to end return c.from end
+
+local function callView(src)
+    local c = calls[callOf[src] or -1]
+    if not c then return nil end
+    return { state = c.state, incoming = c.to == src, number = c.numbers[peerOf(c, src)] }
+end
 
 local function services()
     local out, jobs = {}, core:GetJobs() or {}
@@ -204,6 +220,8 @@ local function buildState(source)
         directoryOn = cfg('PublicDirectory', true) == true,
         feed = feedPosts,
         services = services(),
+        calls = voiceCalls(),
+        call = callView(source),
         clock = clock(),
         limits = { text = 200, post = 180, contacts = tonumber(cfg('ContactsMax', 100)) or 100 },
     }
@@ -358,6 +376,142 @@ RegisterNetEvent('orp-phone:transfer', function(to, amount)
 end)
 
 -- ---------------------------------------------------------------------------------------------------------------
+-- Calls between phones. A call rings for RingSeconds; once answered, orp-voice puts the two callers on a channel of
+-- their own until one hangs up, goes down, dies, is cuffed, switches character or leaves. Only who calls whom is
+-- kept, while the call lasts: nothing about it is stored, and nothing that is said.
+-- ---------------------------------------------------------------------------------------------------------------
+local function restrained(src)
+    local downed = rawget(_G, 'IsPlayerDowned')
+    if downed then
+        local ok, d = pcall(downed, src)
+        if ok and d == true then return 'down' end
+    end
+    local ok, c = pcall(function() local e = exports['orp-police'] return e:IsCuffed(src) end)
+    if ok and c == true then return 'cuffed' end
+    return nil
+end
+
+local function nameFor(src, number)
+    local cid = charId(src)
+    return (cid and contactBook(cid)[number]) or number or 'Unknown'
+end
+
+-- What the other side hears when a call ends; nil: nothing to say.
+local function endText(reason, c, p, by)
+    local other = nameFor(p, c.numbers[peerOf(c, p)])
+    if reason == 'noanswer' then
+        return p == c.from and 'No answer.' or ('Missed call from %s.'):format(other)
+    elseif p == by then
+        return nil
+    elseif reason == 'declined' then
+        return 'Call declined.'
+    elseif reason == 'cancelled' then
+        return ('Missed call from %s.'):format(other)
+    elseif reason == 'hangup' then
+        return 'Call ended.'
+    elseif reason == 'novoice' then
+        return 'The call dropped: no voice on this server right now.'
+    end
+    return 'The call dropped.'
+end
+
+local function endCall(id, reason, by)
+    local c = calls[id]
+    if not c then return end
+    calls[id] = nil
+    for _, p in ipairs({ c.from, c.to }) do if callOf[p] == id then callOf[p] = nil end end
+    if c.state == 'active' then TriggerEvent('orp-phone:callEnded', id, c.from, c.to, reason) end
+    for _, p in ipairs({ c.from, c.to }) do
+        if GetPlayer(p) then
+            local text = endText(reason, c, p, by)
+            if text then Notify(p, text, { type = 'info' }) end
+            refresh(p)
+        end
+    end
+end
+
+local function endCallOf(src, reason)
+    if callOf[src] then endCall(callOf[src], reason, src) end
+end
+
+RegisterNetEvent('orp-phone:dial', function(number)
+    local source = source
+    if not voiceCalls() then return Notify(source, 'Calls need voice on this server.', { type = 'error' }) end
+    if tooSoon(source, 'dial', 3) then return Notify(source, 'Wait a moment before you call again.', { type = 'info' }) end
+    local cid = charId(source)
+    if not cid then return end
+    number = normalize(number)
+    if not number then return Notify(source, 'That is not a phone number (555-1234).', { type = 'error' }) end
+    if callOf[source] then return Notify(source, 'You are already on the phone.', { type = 'error' }) end
+    local why = restrained(source)
+    if why then return Notify(source, why == 'down' and 'Not while you are down.' or 'Not while you are cuffed.', { type = 'error' }) end
+    local toCid = ownerOf(number)
+    if not toCid then return Notify(source, 'No phone has the number ' .. number .. '.', { type = 'error' }) end
+    if toCid == cid then return Notify(source, 'That is your own number.', { type = 'error' }) end
+    local target = sourceOfChar(toCid)
+    if not target or restrained(target) then return Notify(source, 'No answer.', { type = 'info' }) end
+    if callOf[target] then return Notify(source, nameFor(source, number) .. ' is busy.', { type = 'info' }) end
+    withPhone(source, function(has)
+        if not has then return Notify(source, 'You need a phone first.', { type = 'error' }) end
+        withPhone(target, function(theirs)
+            if not theirs or not GetPlayer(target) then return Notify(source, 'No answer.', { type = 'info' }) end
+            if callOf[source] or callOf[target] then return Notify(source, nameFor(source, number) .. ' is busy.', { type = 'info' }) end
+            lastCallId = lastCallId + 1
+            local id, mine = lastCallId, numberOf(cid)
+            calls[id] = { id = id, from = source, to = target, state = 'ringing', numbers = { [source] = mine, [target] = number } }
+            callOf[source], callOf[target] = id, id
+            Notify(target, ('%s is calling: open your phone to answer, or /answer and /hangup.'):format(nameFor(target, mine)), { type = 'info' })
+            refresh(source)
+            refresh(target)
+            SetTimeout(math.max(5, tonumber(cfg('RingSeconds', 25)) or 25) * 1000, function()
+                local c = calls[id]
+                if c and c.state == 'ringing' then endCall(id, 'noanswer') end
+            end)
+        end)
+    end)
+end)
+
+local function answer(source)
+    local id = callOf[source]
+    local c = id and calls[id]
+    if not c or c.state ~= 'ringing' or c.to ~= source then return Notify(source, 'Nobody is calling you.', { type = 'info' }) end
+    if not voiceCalls() then return endCall(id, 'novoice') end
+    c.state = 'active'
+    TriggerEvent('orp-phone:callStarted', id, c.from, c.to)
+    for _, p in ipairs({ c.from, c.to }) do
+        Notify(p, 'On the phone: hold the radio key to talk. Hang up on the phone or with /hangup.', { type = 'success' })
+        refresh(p)
+    end
+end
+
+local function hangup(source)
+    local id = callOf[source]
+    local c = id and calls[id]
+    if not c then return Notify(source, 'You are not on the phone.', { type = 'info' }) end
+    endCall(id, c.state == 'active' and 'hangup' or (c.to == source and 'declined' or 'cancelled'), source)
+end
+
+RegisterNetEvent('orp-phone:answer', function() answer(source) end)
+RegisterNetEvent('orp-phone:hangup', function() hangup(source) end)
+RegisterCommand('answer', function(source) if source and source > 0 then answer(source) end end, { help = 'Answers the phone when it rings' })
+RegisterCommand('hangup', function(source) if source and source > 0 then hangup(source) end end, { help = 'Ends or declines a phone call' })
+
+-- A call ends when one of the two goes down, dies, is cuffed, plays another character or leaves.
+AddEventHandler('playerDowned', function(player) if player and player.source then endCallOf(player.source, 'down') end end)
+AddEventHandler('playerDied', function(player) if player and player.source then endCallOf(player.source, 'down') end end)
+AddEventHandler('orp-police:cuffChanged', function(src, cuffed) if cuffed and type(src) == 'number' then endCallOf(src, 'cuffed') end end)
+AddEventHandler('orp:playerUnloaded', function(src) endCallOf(src, 'left') end)
+AddEventHandler('orp-voice:changed', function(on)
+    if not on then for id in pairs(calls) do endCall(id, 'novoice') end end
+    refreshAll()
+end)
+AddEventHandler('onResourceStop', function(name)
+    if name ~= 'orp-voice' then return end
+    for id in pairs(calls) do endCall(id, 'novoice') end
+    refreshAll()
+end)
+
+-- ---------------------------------------------------------------------------------------------------------------
 -- Service calls and the feed
 -- ---------------------------------------------------------------------------------------------------------------
 RegisterNetEvent('orp-phone:callService', function(service, message)
@@ -405,12 +559,21 @@ AddEventHandler('playerDropped', function(player)
     local src = type(player) == 'table' and player.source or player
     if not src then return end
     openBy[src] = nil
-    for _, what in ipairs({ 'sms', 'call', 'transfer', 'post' }) do lastAt[what .. ':' .. tostring(src)] = nil end
+    endCallOf(src, 'left')
+    for _, what in ipairs({ 'sms', 'call', 'dial', 'transfer', 'post' }) do lastAt[what .. ':' .. tostring(src)] = nil end
 end)
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- For other resources
 -- ---------------------------------------------------------------------------------------------------------------
+-- Calls that are answered and still going: { { id, a = source, b = source }, ... } (orp-voice after a restart).
+exports('GetActiveCalls', function()
+    local out = {}
+    for id, c in pairs(calls) do if c.state == 'active' then out[#out + 1] = { id = id, a = c.from, b = c.to } end end
+    return out
+end)
+-- A player's call: { state = 'ringing'|'active', incoming, number } or nil.
+exports('GetCall', function(source) return callView(tonumber(source) or -1) end)
 -- The phone number of a player's current character (nil without a character).
 exports('GetPhoneNumber', function(source) return numberOf(charId(source)) end)
 -- The online player who has a number, or nil.

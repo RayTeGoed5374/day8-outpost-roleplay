@@ -1,4 +1,5 @@
-// orp-phone page: a home screen with apps (Messages, Contacts, Bank, 911, City Feed, Directory).
+// orp-phone page: a home screen with apps (Messages, Contacts, Bank, 911, City Feed, Directory), and calls between
+// phones when the server has voice (a bar above every app while a call rings or lasts).
 // Everything a player typed reaches the page through textContent only, never as HTML.
 (function () {
   'use strict';
@@ -142,6 +143,7 @@
     job.textContent = me.job || 'Unemployed';
     if (me.onDuty) job.appendChild(el('b', null, '  · on duty'));
     $('homeFoot').textContent = `Your number ${me.number || '—'}  ·  ${closeKey.toUpperCase()} or Esc puts the phone away`;
+    renderCall();
     renderApps();
     renderPeek();
     datalist();
@@ -238,6 +240,32 @@
     return r;
   }
 
+  // ------------------------------------------------------------------------------------------------ calls
+  // The server offers calls only with voice (S.calls); a call that rings or lasts shows above every app.
+  const canCall = () => !!(S && S.calls) && !(S && S.call);
+  function callButton(number) { return actButton('Call', 'Call ' + number, () => post('dial', { number })); }
+
+  function renderCall() {
+    const bar = $('callBar');
+    const c = S && S.call;
+    bar.hidden = !c;
+    if (!c) return;
+    const ringing = c.state === 'ringing';
+    bar.classList.toggle('ringing', ringing);
+    $('callName').textContent = nameOf(c.number);
+    $('callState').textContent = ringing ? (c.incoming ? 'Incoming call' : 'Calling…') : 'On the phone · talk with the radio key';
+    const acts = $('callActs');
+    acts.innerHTML = '';
+    if (ringing && c.incoming) {
+      const a = el('button', 'btn', 'Answer');
+      a.onclick = () => post('answer');
+      acts.appendChild(a);
+    }
+    const h = el('button', 'btn end', ringing ? (c.incoming ? 'Decline' : 'Cancel') : 'Hang up');
+    h.onclick = () => post('hangup');
+    acts.appendChild(h);
+  }
+
   function actButton(text, title, fn) {
     const b = el('button', 'iconbtn', text);
     if (title) b.title = title;
@@ -263,6 +291,7 @@
     const peer = view.peer;
     $('appTitle').textContent = nameOf(peer);
     if (isNumber(peer)) {
+      if (canCall()) side.appendChild(callButton(peer));
       if (!books().contacts[peer]) side.appendChild(actButton('Save', 'Save as contact', () => open('contacts', { prefill: peer })));
       side.appendChild(actButton('$', 'Send money', () => open('bank', { prefill: peer })));
     }
@@ -339,6 +368,7 @@
     cs.forEach((c) => {
       const r = row(c.name, c.number, null, () => openThread(c.number));
       const acts = el('div', 'acts');
+      if (canCall()) acts.appendChild(callButton(c.number));
       acts.append(
         actButton('Text', 'Send a message', () => openThread(c.number)),
         actButton('$', 'Send money', () => open('bank', { prefill: c.number })),
@@ -430,6 +460,7 @@
     ds.forEach((d) => {
       const r = row(d.name, d.number, null, () => openThread(d.number));
       const acts = el('div', 'acts');
+      if (canCall()) acts.appendChild(callButton(d.number));
       acts.appendChild(actButton('Text', 'Send a message', () => openThread(d.number)));
       if (!known[d.number]) acts.appendChild(actButton('Save', 'Save as contact', () => open('contacts', { prefill: d.number, prefillName: d.name })));
       r.appendChild(acts);

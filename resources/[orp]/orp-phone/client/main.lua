@@ -40,6 +40,9 @@ local forward = {
     contact = function(d) TriggerServerEvent('orp-phone:contact', d.action, d.number, d.name) end,
     transfer = function(d) TriggerServerEvent('orp-phone:transfer', d.to, d.amount) end,
     service = function(d) TriggerServerEvent('orp-phone:callService', d.service, d.message) end,
+    dial = function(d) TriggerServerEvent('orp-phone:dial', d.number) end,
+    answer = function() TriggerServerEvent('orp-phone:answer') end,
+    hangup = function() TriggerServerEvent('orp-phone:hangup') end,
     post = function(d) TriggerServerEvent('orp-phone:postFeed', d.text) end,
 }
 

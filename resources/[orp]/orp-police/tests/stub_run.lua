@@ -15,7 +15,7 @@ end
 
 local function newWorld()
     local W = { kvp = {}, pdata = {}, players = {}, chars = {}, jobs = {}, duty = {}, bank = {}, society = {}, buffs = {}, inZone = {},
-        notes = {}, chat = {}, cmds = {}, events = {}, exports = {}, timers = {}, teleports = {} }
+        notes = {}, chat = {}, cmds = {}, events = {}, exports = {}, timers = {}, teleports = {}, fired = {} }
     local S = { pairs = pairs, ipairs = ipairs, next = next, type = type, tostring = tostring, tonumber = tonumber, math = math, string = string,
         table = table, os = os, pcall = pcall, error = error, print = function() end, select = select, rawget = rawget }
     S._G = S
@@ -41,7 +41,7 @@ local function newWorld()
     S.SendChatMessage = function(src, text) W.chat[#W.chat + 1] = { src = src, text = text } end
     S.RegisterCommand = function(name, fn) W.cmds[name] = fn end
     S.AddEventHandler = function(name, fn) W.events[name] = W.events[name] or {}; table.insert(W.events[name], fn) end
-    S.TriggerEvent = function() end
+    S.TriggerEvent = function(name, ...) W.fired[#W.fired + 1] = { name = name, args = { ... } } end
     S.SetTimeout = function(_, fn) W.timers[#W.timers + 1] = fn end
     S.GetCurrentResourceName = function() return 'orp-police' end
     S.SetPlayerPosition = function(src, pos) W.teleports[#W.teleports + 1] = { src = src, pos = pos } return true end
@@ -143,6 +143,29 @@ do
     check(W.pdata['2002'].jail and W.noted(2, 'You are jailed for 2 minutes', 'error'), 'jail: jailed, told as a notification')
     W.tick(); W.tick()
     check(W.pdata['2002'].jail == nil and W.noted(2, 'You are free to go', 'success'), 'jail: released after the time served')
+end
+
+-- 4. other resources hear when cuffs go on or off (orp-voice takes the radio, orp-phone ends a call)
+do
+    local W = newWorld()
+    W.join(1, '1001', 'police', 2); W.join(2, '2002', 'unemployed', 0, 1)
+    W.duty['1001'] = true
+    local function last()
+        for i = #W.fired, 1, -1 do if W.fired[i].name == 'orp-police:cuffChanged' then return W.fired[i].args end end
+    end
+    W.cmd(1, 'cuff', '2')
+    local e = last()
+    check(e and e[1] == 2 and e[2] == true and e[3] == '2002', 'cuffChanged: cuffed, with the player and the character')
+    W.fired = {}
+    W.cmd(1, 'uncuff', '2')
+    e = last()
+    check(e and e[1] == 2 and e[2] == false, 'cuffChanged: uncuffed')
+    W.cmd(1, 'cuff', '2')
+    W.inZone[2] = 'police_jail'
+    W.fired = {}
+    W.cmd(1, 'jail', '2', '2', 'robbery')
+    e = last()
+    check(e and e[1] == 2 and e[2] == false, 'cuffChanged: jail takes the cuffs off, and says so')
 end
 
 print(('%d passed, %d failed'):format(passes, failures))
