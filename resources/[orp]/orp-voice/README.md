@@ -10,9 +10,10 @@ keys in Options, Controls, Day8).
 - **Job radios.** On duty, police, EMS and mechanics are on the channel of their job, and police and EMS also on
   Dispatch, wherever they are. The radio key talks on the job's channel; `/radiochannel` switches it to Dispatch and
   back. Off duty, downed, dead or cuffed: no radio until that is over.
-- **Phone calls** (orp-phone): once a call is answered, the two callers are on a channel of their own until one hangs
-  up, goes down, is cuffed or leaves. The radio key talks into the phone while the call lasts; the job radio is still
-  heard. Who stands next to a caller hears them as normal speech, as Day8 does with every radio.
+- **Phone calls** (orp-phone 0.4 or newer): Call on a contact, a conversation or the Directory; once the call is
+  answered, the two callers are on a channel of their own until one hangs up, goes down or dies, is cuffed, plays
+  another character or leaves. The radio key talks into the phone while the call lasts; the job radio is still heard.
+  Who stands next to a caller hears them as normal speech, as Day8 does with every radio.
 - **Whisper, normal, shout** on one key, `;` unless you change it: 3 metres, the server's own range (`day8_voiceRange`,
   20) and 40 metres. Every character starts on normal.
 - **A sign in the HUD** (orp-hud), left of the job panel: how far you are heard, the radio channel or the phone call,
@@ -47,5 +48,5 @@ Exports: `IsActive()` (voice is there and on), `CallsAvailable()`, `GetRadioChan
 `orp:call:<number>`; a resource of your own can use Day8's voice natives next to them.
 
 orp-voice reacts to `orp:dutyChanged`, `orp:jobChanged`, `orp:playerLoaded` and `orp:playerUnloaded` (orp-core),
-`orp-police:cuffChanged` (orp-police 0.4.2), `orp-phone:callStarted` and `orp-phone:callEnded` (orp-phone), and
+`orp-police:cuffChanged` (orp-police 0.4.2), `orp-phone:callStarted` and `orp-phone:callEnded` (orp-phone 0.4), and
 Day8's `playerDowned`, `playerRevived`, `playerDied` and `playerSpawned`.

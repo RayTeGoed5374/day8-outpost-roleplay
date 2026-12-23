@@ -52,7 +52,7 @@ All 37 are in `resources/[orp]/`.
 | `orp-scoreboard` | who is in town: players, and the police, EMS and mechanics on duty | [docs/UI.md](docs/UI.md) |
 | `orp-map` | the world map on M: roads, water and relief, every POI by tier, the server's blips, a waypoint | [docs/MAP.md](docs/MAP.md) |
 | `orp-minimap` | a small map above the vitals: the terrain around you, blips, players near you, the waypoint | [docs/MAP.md](docs/MAP.md) |
-| `orp-phone` | a smartphone on K: messages, contacts, bank, 911, city feed, directory | [docs/PHONE.md](docs/PHONE.md) |
+| `orp-phone` | a smartphone on K: messages, calls (with orp-voice), contacts, bank, 911, city feed, directory | [docs/PHONE.md](docs/PHONE.md) |
 | `orp-weather` | the weather line of the HUD: condition, temperature, wind and shelter | |
 | `orp-voice` | Day8 voice in town: job radios on duty, phone calls, whisper, normal or shout | [orp-voice/README.md](resources/%5Borp%5D/orp-voice/README.md) |
 
