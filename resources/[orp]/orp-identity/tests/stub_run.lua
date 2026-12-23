@@ -14,7 +14,8 @@ local function deepcopy(v)
 end
 
 local function newWorld()
-    local W = { kvp = {}, pdata = {}, players = {}, chars = {}, char = {}, slot = {}, sent = {}, handlers = {}, events = {}, exports = {}, chat = {} }
+    local W = { kvp = {}, pdata = {}, players = {}, chars = {}, char = {}, slot = {}, sent = {}, handlers = {}, events = {}, exports = {}, chat = {},
+        notes = {}, others = {} }
     local S = { pairs = pairs, ipairs = ipairs, next = next, type = type, tostring = tostring, tonumber = tonumber, math = math, string = string,
         table = table, os = os, pcall = pcall, error = error, print = function() end, select = select, rawget = rawget }
     S._G = S
@@ -36,7 +37,7 @@ local function newWorld()
     S.GetPlayerCharacterId = function(src) return W.chars[src] end
     S.GetConvar = function(_, d) return d end
     S.SendChatMessage = function(src, t) W.chat[#W.chat + 1] = { src = src, text = t } end
-    S.Notify = function() end
+    S.Notify = function(src, text) W.notes[#W.notes + 1] = { src = src, text = text } end
     S.TriggerClientEvent = function(name, src, ...) W.sent[#W.sent + 1] = { name = name, src = src, args = { ... } } end
     S.TriggerEvent = function(name, ...) for _, fn in ipairs(W.events[name] or {}) do fn(...) end end
     S.RegisterNetEvent = function(name, fn) W.handlers[name] = fn end
@@ -86,8 +87,21 @@ local function newWorld()
         AddMoney = function() return true end,
     }
     W.core = core
+    -- other resources as Day8 calls them: exports['res'] is a new proxy each time, and only that proxy is dropped as
+    -- the first argument (a second exports['res'] arrives as an argument); a resource that does not run fails the call
+    local function day8Proxy(res)
+        local proxy = {}
+        return setmetatable(proxy, { __index = function(_, fn)
+            return function(...)
+                local n, args = select('#', ...), { ... }
+                local t = W.others[res]
+                if not t or not t[fn] then error(("no running resource '%s' (for export %s)"):format(res, fn)) end
+                return t[fn](unpack(args, (n > 0 and args[1] == proxy) and 2 or 1, n))
+            end
+        end })
+    end
     S.exports = setmetatable({}, {
-        __index = function(_, res) if res == 'orp-core' then return core end error('no running resource ' .. tostring(res)) end,
+        __index = function(_, res) if res == 'orp-core' then return core end return day8Proxy(res) end,
         __call = function(_, name, fn) W.exports[name] = fn end,
     })
     local cfgEnv = {}
@@ -151,6 +165,35 @@ do
     W.openScreen(2)
     W.net(2, 'orp-identity:create', { firstname = 'Cleo', lastname = 'Hart', dob = '1993-03-03' })
     check(W.reply(2, 'create').ok, 'admin delete: the name is free again')
+end
+
+-- 4. down, cuffed or in jail: the character screen stays shut (orp-ems and orp-police are asked as Day8 calls them)
+do
+    local W = newWorld()
+    local downed, cuffed, jailed = {}, {}, {}
+    W.others['orp-ems'] = { IsDowned = function(src) return downed[src] == true end }
+    W.others['orp-police'] = { IsCuffed = function(src) return cuffed[src] == true end, GetJail = function(src) return jailed[src] end }
+    W.join(1)
+    W.openScreen(1)
+    W.net(1, 'orp-identity:create', { firstname = 'Ann', lastname = 'Lee', dob = '1990-04-12' })
+    local function opens(src)
+        W.sent, W.notes = {}, {}
+        W.net(src, 'orp-identity:menu')
+        for _, e in ipairs(W.sent) do if e.name == 'orp-identity:open' then return true end end
+        return false, W.notes[1] and W.notes[1].text or ''
+    end
+    downed[1] = true
+    local open, why = opens(1)
+    check(not open and why:find('not while you are down', 1, true), 'restrained: a downed player cannot open the character screen')
+    downed[1], cuffed[1] = nil, true
+    open, why = opens(1)
+    check(not open and why:find('not while you are cuffed', 1, true), 'restrained: nor a cuffed one')
+    cuffed[1], jailed[1] = nil, { minutes = 5 }
+    open, why = opens(1)
+    check(not open and why:find('not while you are in jail', 1, true), 'restrained: nor one in jail')
+    jailed[1] = nil
+    open, why = opens(1)
+    check(not open and why:find('wait', 1, true), 'restrained: free again, only the switch wait counts')
 end
 
 print(('%d passed, %d failed'):format(passes, failures))

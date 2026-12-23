@@ -114,8 +114,9 @@ end
 local lastSwitch = {}
 
 local function restrained(src)
+    -- one proxy for the call: Day8 drops only the proxy the function came from, any other is passed on as the player
     local function ask(res, fn)
-        local ok, r = pcall(function() return exports[res][fn](exports[res], src) end)
+        local ok, r = pcall(function() local e = exports[res] return e[fn](e, src) end)
         return ok and r
     end
     if ask('orp-police', 'IsCuffed') then return 'not while you are cuffed' end
