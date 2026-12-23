@@ -264,6 +264,28 @@
     renderConditions();
   }
 
+  /* Voice (orp-voice): how far you are heard, the radio, talking. Set only when it changed, never animated: every
+     frame the page paints costs the engine CPU. */
+  let voiceKey = 'hidden';
+  function voice(v) {
+    const shown = !!(v && v.shown);
+    const key = shown ? [v.on, v.silenced, v.range, v.metres, v.talking, v.onRadio, v.radio].join('|') : 'hidden';
+    if (key === voiceKey) return;
+    voiceKey = key;
+    const box = $('voice');
+    box.hidden = !shown;
+    if (!shown) return;
+    const metres = Number(v.metres);
+    $('voice-range').textContent = `${v.range || 'Normal'}${Number.isFinite(metres) && metres > 0 ? ` ${Math.round(metres)} m` : ''}`;
+    $('voice-radio').textContent = v.radio || '';
+    $('voice-radio').hidden = !v.radio;
+    box.classList.toggle('off', v.on === false);
+    box.classList.toggle('silenced', v.silenced === true);
+    box.classList.toggle('on-radio', v.talking === true && v.onRadio === true);
+    box.classList.toggle('talking', v.talking === true && v.onRadio !== true);
+    box.title = v.silenced ? 'Silenced' : (v.on === false ? 'Microphone off: pause menu, Voice' : '');
+  }
+
   function config(m) {
     for (const k of Object.keys(cfg)) if (m[k] !== undefined) cfg[k] = m[k];
     document.body.classList.toggle('vanilla', m.hideVanilla === false);
@@ -279,6 +301,7 @@
       case 'stats': stats(m.stats); break;
       case 'location': location(m.location); break;
       case 'conditions': conditions(m.list); break;
+      case 'voice': voice(m.voice); break;
       case 'show': show.hud = true; layout(); break;
       case 'hide': show.hud = false; layout(); break;
     }

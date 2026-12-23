@@ -9,6 +9,10 @@ with an older Day8 nothing changes and the vanilla UI stays.
   temperature below it.
 - **Top right:** cash, bank, black money (only when you have some), job, grade and duty, with money changes as
   they happen.
+- **Voice** (with orp-voice), left of the job panel: whisper, normal or shout and how many metres, the radio channel or
+  the phone call; green while you talk, orange on the radio, red while silenced, dimmed while your microphone is off.
+  It changes at most four times a second, only when something changed, and has no animation
+  ([orp-voice/README.md](../resources/%5Borp%5D/orp-voice/README.md)).
 - **Above the vitals:** your injuries and illnesses from orp-health, with the game's icon of what cures them, the
   stage of an infection and the time left; green when treated. One that takes health right now has a red edge
   that pulses.

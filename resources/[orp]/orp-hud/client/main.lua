@@ -114,6 +114,12 @@ local function sendConditions()
     TriggerEvent('orp-hud:conditionsShown', #list)
 end
 
+-- The voice sign of orp-voice: how far you are heard, talking, the radio. orp-voice sends it at most four times a
+-- second and only when it changed; { shown = false } hides it.
+AddEventHandler('orp-hud:voice', function(v)
+    SendNUIMessage({ action = 'voice', voice = type(v) == 'table' and v or { shown = false } })
+end)
+
 AddEventHandler('orp-hud:conditions', function(list)
     local copy = {}
     if type(list) == 'table' then
