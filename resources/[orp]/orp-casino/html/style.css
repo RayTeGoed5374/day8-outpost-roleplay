@@ -53,7 +53,7 @@
 }
 
 .jp-label {
-  font-size: 0.72rem;
+  font-size: max(12px, 0.72rem);
   font-weight: 700;
   color: var(--orp-warn);
   letter-spacing: 0.06em;
@@ -88,7 +88,7 @@
 }
 
 .bal-k {
-  font-size: 0.72rem;
+  font-size: max(12px, 0.72rem);
   color: var(--orp-muted);
   font-weight: 700;
 }
@@ -106,7 +106,7 @@
 .btn-sm {
   height: 2.1rem;
   padding: 0 0.75rem;
-  font-size: 0.85rem;
+  font-size: max(12px, 0.85rem);
 }
 
 .casino-body {
@@ -164,7 +164,7 @@
   border: 1px solid var(--orp-line);
   border-left: 2px solid var(--orp-ok);
   border-radius: var(--orp-radius-sm);
-  font-size: 0.82rem;
+  font-size: max(12px, 0.82rem);
 }
 
 .win-row.is-jp {
@@ -186,7 +186,7 @@
 
 .win-row-sub {
   color: var(--orp-muted);
-  font-size: 0.76rem;
+  font-size: max(12px, 0.76rem);
 }
 
 .stage-wrap {
@@ -198,7 +198,7 @@
 
 .toast-bar {
   padding: 0.48rem 1rem;
-  font-size: 0.92rem;
+  font-size: max(12px, 0.92rem);
   font-weight: 600;
   background: var(--orp-panel-2);
   border-bottom: 1px solid var(--orp-line-strong);
@@ -307,7 +307,7 @@
 
 .game-card p {
   margin: 0;
-  font-size: 0.86rem;
+  font-size: max(12px, 0.86rem);
   color: var(--orp-muted);
   line-height: 1.3;
 }
@@ -316,7 +316,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.8rem;
+  font-size: max(12px, 0.8rem);
   color: var(--orp-warn);
   font-weight: 700;
 }
@@ -397,7 +397,7 @@
   transform: translateX(-50%);
   background: var(--orp-warn);
   color: #141415;
-  font-size: 0.68rem;
+  font-size: max(12px, 0.68rem);
   font-weight: 700;
   padding: 0.08rem 0.4rem;
   border-radius: 2px;
@@ -430,14 +430,14 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 0.45rem;
-  font-size: 0.9rem;
+  font-size: max(12px, 0.9rem);
   font-weight: 700;
 }
 
 .status-pill {
   padding: 0.1rem 0.45rem;
   border-radius: 2px;
-  font-size: 0.75rem;
+  font-size: max(12px, 0.75rem);
   text-transform: uppercase;
   background: var(--orp-panel-3);
 }
@@ -510,7 +510,7 @@
   height: 1.65rem;
   display: grid;
   place-items: center;
-  font-size: 0.78rem;
+  font-size: max(12px, 0.78rem);
   font-weight: 700;
   border-radius: 2px;
 }
@@ -536,7 +536,7 @@
   position: relative;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 2px;
-  font: 700 0.85rem var(--orp-font);
+  font: 700 max(12px, 0.85rem) var(--orp-font);
   color: #fff;
   cursor: pointer;
   display: flex;
@@ -550,7 +550,7 @@
 .roul-cell.zero { grid-row: 1 / 4; background: #246b29; }
 .roul-cell.red { background: #9b2226; }
 .roul-cell.black { background: #1e1e21; }
-.roul-cell.outside { background: rgba(20, 20, 22, 0.85); color: var(--orp-text); font-size: 0.8rem; }
+.roul-cell.outside { background: rgba(20, 20, 22, 0.85); color: var(--orp-text); font-size: max(12px, 0.8rem); }
 
 .roul-chip-badge {
   position: absolute;
@@ -558,7 +558,7 @@
   right: 2px;
   background: var(--orp-warn);
   color: #141415;
-  font-size: 0.62rem;
+  font-size: max(12px, 0.62rem);
   font-weight: 700;
   padding: 0 3px;
   border-radius: 2px;
@@ -624,7 +624,7 @@
 }
 
 .reel-label {
-  font-size: 0.78rem;
+  font-size: max(12px, 0.78rem);
   font-weight: 700;
   text-transform: uppercase;
   color: var(--orp-muted);
@@ -644,7 +644,7 @@
   background: var(--orp-panel-2);
   border: 1px solid var(--orp-line);
   border-radius: var(--orp-radius-sm);
-  font-size: 0.86rem;
+  font-size: max(12px, 0.86rem);
 }
 
 .pay-row.is-hit {
@@ -864,7 +864,7 @@
   background: var(--orp-panel-2);
   border: 1px solid var(--orp-line);
   border-radius: var(--orp-radius-sm);
-  font-size: 0.88rem;
+  font-size: max(12px, 0.88rem);
   color: var(--orp-muted);
 }
 
@@ -889,4 +889,4 @@
 .casino-head { gap: 0.6rem; }
 .head-left, .head-right { gap: 0.45rem; }
 .jackpot-pill, .bal-item, .jp-val { white-space: nowrap; }
-.casino-head .orp-btn { padding: 0 0.7rem; height: 2.2rem; font-size: 0.74rem; }
+.casino-head .orp-btn { padding: 0 0.7rem; height: 2.2rem; font-size: max(12px, 0.74rem); }

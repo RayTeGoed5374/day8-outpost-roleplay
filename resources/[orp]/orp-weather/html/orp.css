@@ -137,36 +137,36 @@ main.orp-panel::before, .orp-rig::before {
   min-height: 2.7rem; padding: 0 1.2rem;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent);
   border-bottom: 1px solid var(--orp-line);
-  font: 600 0.92rem var(--orp-mono); letter-spacing: 0.02em; text-transform: lowercase; color: var(--orp-text);
+  font: 600 max(12px, 0.92rem) var(--orp-mono); letter-spacing: 0.02em; text-transform: lowercase; color: var(--orp-text);
 }
 /* the orp:// path prefix: in front of the header text, or of its first element when it has some */
 .orp-head:not(:has(> :not(.orp-head-side)))::before,
-.orp-head > :first-child:not(.orp-head-side):not(button):not(.orp-btn)::before { content: "orp://"; color: var(--orp-faint); font: 500 0.92rem var(--orp-mono); text-transform: lowercase; letter-spacing: 0.02em; }
+.orp-head > :first-child:not(.orp-head-side):not(button):not(.orp-btn)::before { content: "orp://"; color: var(--orp-faint); font: 500 max(12px, 0.92rem) var(--orp-mono); text-transform: lowercase; letter-spacing: 0.02em; }
 .orp-head .orp-head-side {
   position: absolute; right: 1.2rem;
-  font: 500 0.78rem var(--orp-mono); letter-spacing: 0.04em; text-transform: none; color: var(--orp-faint);
+  font: 500 max(12px, 0.78rem) var(--orp-mono); letter-spacing: 0.04em; text-transform: none; color: var(--orp-faint);
 }
-.orp-section { display: block; font: 600 0.74rem var(--orp-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--orp-faint); }
+.orp-section { display: block; font: 600 max(12px, 0.74rem) var(--orp-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--orp-faint); }
 .orp-section::before { content: "// "; color: var(--orp-accent); }
 
-.orp-eyebrow { font: 600 0.74rem var(--orp-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--orp-faint); }
+.orp-eyebrow { font: 600 max(12px, 0.74rem) var(--orp-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--orp-faint); }
 .orp-title { margin: 0; font: 700 2.1rem/1 var(--orp-font); letter-spacing: 0; color: var(--orp-text); }
 .orp-subtitle { margin: 0.35rem 0 0; font-size: 1rem; color: var(--orp-muted); }
-.orp-label { display: block; margin-bottom: 0.4rem; font: 600 0.72rem var(--orp-mono); color: var(--orp-faint); text-transform: uppercase; letter-spacing: 0.12em; }
-.orp-hint { font: 500 0.76rem var(--orp-mono); color: var(--orp-faint); letter-spacing: 0.02em; }
-.orp-error { font: 600 0.8rem var(--orp-mono); color: var(--orp-danger); min-height: 1.1em; }
+.orp-label { display: block; margin-bottom: 0.4rem; font: 600 max(12px, 0.72rem) var(--orp-mono); color: var(--orp-faint); text-transform: uppercase; letter-spacing: 0.12em; }
+.orp-hint { font: 500 max(12px, 0.76rem) var(--orp-mono); color: var(--orp-faint); letter-spacing: 0.02em; }
+.orp-error { font: 600 max(12px, 0.8rem) var(--orp-mono); color: var(--orp-danger); min-height: 1.1em; }
 .orp-mono { font-family: var(--orp-mono); }
 .orp-big { font: 700 3.2rem/0.95 var(--orp-font); letter-spacing: -0.01em; }
 .orp-ok { color: var(--orp-ok); } .orp-bad { color: var(--orp-danger); } .orp-warn-t { color: var(--orp-warn); }
 .orp-cursor { display: inline-block; width: 0.55rem; height: 1em; background: var(--orp-muted); vertical-align: -0.15em; animation: orp-blink 1s steps(1) infinite; }
-.orp-kbd { font: 600 0.68rem var(--orp-mono); padding: 0.05rem 0.3rem; border: 1px solid var(--orp-line-strong); color: var(--orp-muted); }
+.orp-kbd { font: 600 max(12px, 0.68rem) var(--orp-mono); padding: 0.05rem 0.3rem; border: 1px solid var(--orp-line-strong); color: var(--orp-muted); }
 
 /* ------------------------------------------------------------------------------------------ controls */
 /* Buttons: mono text in [ brackets ]; the main one is solid red */
 .orp-btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
   height: 2.6rem; padding: 0 1.1rem;
-  font: 600 0.85rem var(--orp-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--orp-text);
+  font: 600 max(12px, 0.85rem) var(--orp-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--orp-text);
   background: transparent; border: 1px solid var(--orp-line-strong); border-radius: 0;
   cursor: pointer; white-space: nowrap;
   transition: background 0.12s, border-color 0.12s, color 0.12s, opacity 0.12s, box-shadow 0.12s;
@@ -209,7 +209,7 @@ main.orp-panel::before, .orp-rig::before {
 
 .orp-segmented { display: flex; gap: 0; border: 1px solid var(--orp-line-strong); }
 .orp-segmented button {
-  flex: 1; height: 2.1rem; font: 600 0.78rem var(--orp-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--orp-faint);
+  flex: 1; height: 2.1rem; font: 600 max(12px, 0.78rem) var(--orp-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--orp-faint);
   background: transparent; border: 0; border-right: 1px solid var(--orp-line); border-radius: 0; cursor: pointer; transition: background 0.12s, color 0.12s;
 }
 .orp-segmented button:last-child { border-right: 0; }
@@ -219,7 +219,7 @@ main.orp-panel::before, .orp-rig::before {
 
 .orp-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .orp-chip {
-  height: 1.85rem; padding: 0 0.65rem; font: 600 0.72rem var(--orp-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--orp-faint);
+  height: 1.85rem; padding: 0 0.65rem; font: 600 max(12px, 0.72rem) var(--orp-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--orp-faint);
   background: transparent; border: 1px solid var(--orp-line-strong); border-radius: 0; cursor: pointer;
   transition: border-color 0.12s, color 0.12s, background 0.12s;
 }
@@ -236,11 +236,11 @@ main.orp-panel::before, .orp-rig::before {
   background: transparent; border-left: 2px solid transparent; cursor: pointer;
   counter-increment: orp-menu;
 }
-.orp-menu-item::before { content: counter(orp-menu, decimal-leading-zero); font: 500 0.68rem var(--orp-mono); color: var(--orp-dim); margin-right: 0.2rem; }
+.orp-menu-item::before { content: counter(orp-menu, decimal-leading-zero); font: 500 max(12px, 0.68rem) var(--orp-mono); color: var(--orp-dim); margin-right: 0.2rem; }
 .orp-menu-item:hover { background: rgba(232, 228, 218, 0.03); color: var(--orp-text); }
 .orp-menu-item.is-active, .orp-menu-item[aria-pressed="true"] { color: var(--orp-text); border-left-color: var(--orp-accent); background: linear-gradient(90deg, var(--orp-accent-soft), transparent); }
 .orp-menu-item.is-active::before, .orp-menu-item[aria-pressed="true"]::before { color: var(--orp-accent); }
-.orp-menu-item .n { margin-left: auto; font: 500 0.78rem var(--orp-mono); color: var(--orp-faint); font-variant-numeric: tabular-nums; }
+.orp-menu-item .n { margin-left: auto; font: 500 max(12px, 0.78rem) var(--orp-mono); color: var(--orp-faint); font-variant-numeric: tabular-nums; }
 .orp-menu-item.is-active .n { color: var(--orp-muted); }
 
 /* Item slots: dark wells, the quality colour as a line along the bottom */
@@ -255,7 +255,7 @@ main.orp-panel::before, .orp-rig::before {
 
 /* Stat rows: mono label, value, a thin bar */
 .orp-stat { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0 0.5rem; padding: 0.35rem 0 0.45rem; border-bottom: 1px dashed var(--orp-line); }
-.orp-stat .k { font: 500 0.74rem var(--orp-mono); letter-spacing: 0.06em; text-transform: lowercase; color: var(--orp-faint); }
+.orp-stat .k { font: 500 max(12px, 0.74rem) var(--orp-mono); letter-spacing: 0.06em; text-transform: lowercase; color: var(--orp-faint); }
 .orp-stat .v { font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--orp-text); }
 .orp-stat .bar { grid-column: 1 / -1; height: 3px; margin-top: 0.3rem; background: rgba(232, 228, 218, 0.07); }
 .orp-stat .bar > i { display: block; height: 100%; width: 0; background: var(--c, var(--orp-ok)); box-shadow: 0 0 0.4rem var(--c, var(--orp-ok)); transition: width 0.2s; }
@@ -291,3 +291,9 @@ main.orp-panel::before, .orp-rig::before {
 
 @keyframes orp-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes orp-rise { from { opacity: 0; transform: translateY(0.5rem); } to { opacity: 1; transform: none; } }
+
+/* A Steam Deck screen (1280 x 800 on 7 inches) and the controller cursor: text is at least 12 px and everything
+   clickable at least 32 px (measured with Day8's page bench). */
+button, select, input[type="text"], input[type="number"], input[type="search"], input:not([type]) { min-height: 32px; }
+button { min-width: 32px; }
+.orp-range { height: max(32px, 1.6rem); }
