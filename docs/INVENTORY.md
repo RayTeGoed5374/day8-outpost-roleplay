@@ -27,7 +27,8 @@ with it.
 - What does not fit goes back to the player, who is told the stash is full.
 - A stash is used within `StashReach` metres of the place it was opened.
 - Kept over a restart.
-- Wear is not kept yet: Day8's `GiveItem` hands out an item without its wear.
+- From Day8Core 0.7.218 a weapon or tool also keeps its wear, in a stash (also over a restart) and when given to a
+  player; the stash window shows its condition. On an older Day8Core it comes out as new.
 
 ## Settings (`config.lua`)
 

@@ -11,7 +11,8 @@ and the server checks the ingredients and takes them from the bag.
   it at your feet when the bag is full). One craft at a time.
 - Nothing is lost when you leave halfway, switch character or the server restarts during a craft: the result of a
   paid craft, or the ingredients of one that could not finish, wait for your character and come once you stand in the
-  world again (after the spawn choice, with orp-spawn).
+  world again (after the spawn choice, with orp-spawn). Ingredients that come back keep their quality, and from
+  Day8Core 0.7.218 their wear.
 - Icons come from your own game in parts (orp-ui's `orp-icons.js`); one too big for one answer is left out.
 
 ## Settings (`config.lua`)
