@@ -292,5 +292,37 @@ do
     check(type(l) == 'table' and next(l) == nil, 'client: clean again, the HUD gets an empty list')
 end
 
+-- An old config.lua with the wash key K (the phone's key): no wash key, one line in the server log; another key stays.
+do
+    local function clientKeys(wash)
+        local keys = {}
+        local S = { pairs = pairs, ipairs = ipairs, next = next, type = type, tostring = tostring, tonumber = tonumber, math = math,
+            string = string, table = table, pcall = pcall, rawget = rawget, select = select }
+        S._G = S
+        S.Config = { Enabled = true, Wash = wash, Stink = {} }
+        for _, n in ipairs({ 'RegisterNetEvent', 'AddEventHandler', 'TriggerEvent', 'TriggerServerEvent', 'SetTimeout', 'CreateThread',
+            'Wait', 'RegisterCommand' }) do S[n] = function() end end
+        S.RegisterKeyMapping = function(cmd, _, _, key) keys[#keys + 1] = cmd .. '=' .. tostring(key) end
+        S.GetCurrentResourceName = function() return 'orp-hygiene' end
+        for _, file in ipairs({ '/shared/hygiene.lua', '/client/main.lua' }) do
+            local f = assert(loadfile(dir .. file))
+            setfenv(f, S); f()
+        end
+        return table.concat(keys, ' ')
+    end
+    check(clientKeys({ Key = 'K', Command = 'wash' }) == '', 'wash key: an old K binds no key (K stays the phone)')
+    check(clientKeys({ Key = 'J', Command = 'wash' }) == 'wash=J', 'wash key: another key is kept')
+    local printed = {}
+    newWorld(nil, function(W) W.S.Config.Wash.Key = 'K' W.S.print = function(line) printed[#printed + 1] = tostring(line) end end)
+    local told = 0
+    for _, line in ipairs(printed) do if line:find("Wash.Key 'K'", 1, true) then told = told + 1 end end
+    check(told == 1, 'wash key: the server log says so once')
+    printed = {}
+    newWorld(nil, function(W) W.S.Config.Wash.Key = 'J' W.S.print = function(line) printed[#printed + 1] = tostring(line) end end)
+    told = 0
+    for _, line in ipairs(printed) do if line:find('Wash.Key', 1, true) then told = told + 1 end end
+    check(told == 0, 'wash key: nothing in the log for a key that is not the old one')
+end
+
 print(('%d passed, %d failed'):format(passes, failures))
 os.exit(failures == 0 and 0 or 1)

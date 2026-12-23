@@ -86,7 +86,7 @@ CreateThread(function()
     Wait(3000)
     pcall(function()
         local target = exports['orp-target']
-        local blocks = Config and Config.TargetBlocks or {}
+        local blocks = RailTargets.Blocks(Config and Config.TargetBlocks)
         for _, block in ipairs(blocks.StationBoard or {}) do
             target:AddBlockTarget(block, {
                 id = 'orp-railways:board:' .. block,

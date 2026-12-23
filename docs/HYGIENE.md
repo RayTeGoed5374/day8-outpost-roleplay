@@ -6,7 +6,8 @@ below `Penalty.Below` (15) the character is Filthy: the game's `buffOrpFilthy` b
 
 ## Washing
 - Use a shower, sink, bathtub or water block with the game's use key, or look at one and type `/wash`
-  (`Wash.Key` binds a key; none by default, because K is the phone). `/washblock` names the block you look at.
+  (`Wash.Key` binds a key; none by default, because K is the phone: an old `Key = 'K'` binds nothing, with a line in
+  the server log). `/washblock` names the block you look at.
 - A wash takes `Wash.Seconds` (6) and gives `Wash.Restore` (60) points. Soap from your bag (`orpSoap`) adds
   `Soap.Bonus` (40), and is only used when it adds something: a wash that gets you clean on its own keeps the soap.
 - A press while washing (also while the game takes the soap) says so and starts no second wash.

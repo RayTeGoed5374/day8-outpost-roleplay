@@ -32,9 +32,11 @@ local function newWorld(opts)
         cmdAce = {}, events = {}, exports = {}, timers = {}, given = {}, moved = {}, safe = {}, bans = {}, dropped = {},
         conditions = {}, cured = {}, weather = {}, running = { ['orp-core'] = true, ['orp-health'] = true, ['d8-weather'] = true } }
     local S = { pairs = pairs, ipairs = ipairs, next = next, type = type, tostring = tostring, tonumber = tonumber, math = math,
-        string = string, table = table, os = os, pcall = pcall, error = error, print = function() end, select = select,
+        string = string, table = table, os = os, pcall = pcall, error = error, select = select,
         rawget = rawget, unpack = unpack }
     S._G = S
+    W.printed = {}
+    S.print = function(line) W.printed[#W.printed + 1] = tostring(line) end
     S.GetResourceKvp = function(k) return deepcopy(W.kvp[k]) end
     S.SetResourceKvp = function(k, v) W.kvp[k] = deepcopy(v) end
     S.DeleteResourceKvp = function(k) W.kvp[k] = nil end
@@ -291,6 +293,28 @@ do
     W.net(1, 'orp-admin:requestRefresh')
     st = W.lastSent(1, 'orp-admin:state')
     check(st ~= nil and st.weather.available == false, 'weather: the panel knows when d8-weather does not run')
+end
+
+-- 6b. a config.lua with the old preset list (cloudy and bloodmoon, which d8-weather does not have) gets the current
+--     one, with one line in the log; a list of the owner's own stays
+do
+    local W = newWorld({ config = { WeatherPresets = { 'clear', 'cloudy', 'rain', 'storm', 'fog', 'snow', 'bloodmoon' } } })
+    W.join(1, 'Admin', { 'orp.admin' })
+    W.net(1, 'orp-admin:requestRefresh')
+    local st = W.lastSent(1, 'orp-admin:state')
+    local known = st ~= nil and #st.weather.presets > 0
+    for _, p in ipairs(st and st.weather.presets or {}) do known = known and D8_PRESETS[p] == true end
+    check(known, 'old presets: the panel offers only presets d8-weather has')
+    local told = 0
+    for _, line in ipairs(W.printed) do if line:find('WeatherPresets', 1, true) then told = told + 1 end end
+    check(told == 1, 'old presets: the server log says so once')
+    local W2 = newWorld({ config = { WeatherPresets = { 'clear', 'rain' } } })
+    W2.join(1, 'Admin', { 'orp.admin' })
+    W2.net(1, 'orp-admin:requestRefresh')
+    st = W2.lastSent(1, 'orp-admin:state')
+    local logged = false
+    for _, line in ipairs(W2.printed) do if line:find('WeatherPresets', 1, true) then logged = true end end
+    check(st ~= nil and #st.weather.presets == 2 and st.weather.presets[2] == 'rain' and not logged, 'old presets: a list of the owner\'s own stays')
 end
 
 -- 7. reports reach the panels of the staff online at once; the reporter is told by notification

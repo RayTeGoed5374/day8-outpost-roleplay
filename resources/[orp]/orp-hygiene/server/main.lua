@@ -21,6 +21,10 @@ local function enabled() return Config.Enabled ~= false end
 
 local function log(message) TriggerEvent('orp:log', 'hygiene', message, {}) end
 
+if select(2, OrpHygiene.WashKey(Config.Wash)) then
+    print("Wash.Key 'K' is the phone's key: no wash key now (/wash and the use key still work). Set another Wash.Key in config.lua.")
+end
+
 -- Day8's Notify returns nothing, so its answer says nothing about whether it was shown: chat only without it.
 local function notify(src, text, kind)
     if native('Notify') then

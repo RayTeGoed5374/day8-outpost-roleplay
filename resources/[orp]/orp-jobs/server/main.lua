@@ -5,6 +5,12 @@ local lockerUsed = {}
 local handingIn = {}    -- [character id] = the route whose crates the game is taking now
 
 local D = Config.Deliveries
+-- An older config.default.lua named the work truck vehicle4x4TruckPlaceable, which is no item of this game version, so
+-- no truck appeared: a config.lua that still has exactly that name gets the right one.
+if type(D.Truck) == 'table' and D.Truck.item == 'vehicle4x4TruckPlaceable' then
+    D.Truck.item = 'vehicleTruck4x4Placeable'
+    print("Deliveries.Truck.item 'vehicle4x4TruckPlaceable' is no item of this game; using 'vehicleTruck4x4Placeable'. Set it in config.lua.")
+end
 local function reply(s, t) if type(s) == 'number' and s > 0 then SendChatMessage(s, t) end end
 local function cur(n) return '$' .. tostring(math.floor(n)) end
 local function waitText(sec)

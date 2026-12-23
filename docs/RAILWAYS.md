@@ -14,7 +14,8 @@ stations, a dispatcher console, depots, licences, refuelling and repairs. Needs 
 
 ## In the world
 - Left Alt (orp-target) on a station post, an open sign or a bulletin board: Rail Freight Board. On a gas pump:
-  Refuel Locomotive. The blocks are in `TargetBlocks` (the game's block names, and d8-rails' `d8railStationPost`).
+  Refuel Locomotive. The blocks are in `TargetBlocks` (the game's block names, and d8-rails' `d8railStationPost`); a
+  list that is still the old default with names the game does not have gets the current one, with a line in the log.
 - Accepting a contract or starting a route sets orp-map's waypoint (map, compass and minimap) to the destination, and
   every cleared stop to the next one.
 

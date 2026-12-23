@@ -37,7 +37,8 @@ typing in a field; Esc always closes.
 - **Reports** reach open staff panels at once (new, claimed, closed); the reporter gets a notification when theirs is
   handled. The `/report` cooldown is kept per Steam account, so leaving and joining again does not reset it.
 - **Weather** applies a d8-weather preset to every biome (`WeatherPresets`, names d8-weather knows) or goes back to the
-  natural weather; without d8-weather running the panel says so.
+  natural weather; without d8-weather running the panel says so. The old default list (with cloudy and bloodmoon, which
+  d8-weather does not have) is replaced by the current one, with a line in the log.
 - **Ban** from the panel or `/ban` reports a refusal (for example a player who left) instead of claiming success.
 - **Spawning items**: when the game did not put them in the bag, they go to the player's feet; a refusal there reaches
   the staff member who spawned them.

@@ -311,9 +311,24 @@ local function jobListForUi()
     return out
 end
 
+-- The weather buttons. An older config.default.lua offered cloudy and bloodmoon, which d8-weather does not have: a
+-- config.lua that still has exactly that list gets the current one.
+local PRESETS = { 'clear', 'rain', 'storm', 'fog', 'snow', 'blizzard', 'sandstorm' }
+local OLD_PRESETS = { 'clear', 'cloudy', 'rain', 'storm', 'fog', 'snow', 'bloodmoon' }
+local function sameList(a, b)
+    if type(a) ~= 'table' or #a ~= #b then return false end
+    for i = 1, #b do if a[i] ~= b[i] then return false end end
+    return true
+end
+if sameList(Config.WeatherPresets, OLD_PRESETS) then
+    Config.WeatherPresets = PRESETS
+    print('WeatherPresets is the old list with cloudy and bloodmoon, which d8-weather does not have; using '
+        .. table.concat(PRESETS, ', ') .. '. Set it in config.lua.')
+end
+
 local function weatherInfoForUi()
     local presets = {}
-    for _, p in ipairs(Config.WeatherPresets or { 'clear', 'rain', 'storm', 'fog', 'snow', 'blizzard', 'sandstorm' }) do
+    for _, p in ipairs(Config.WeatherPresets or PRESETS) do
         presets[#presets + 1] = tostring(p)
     end
     return {

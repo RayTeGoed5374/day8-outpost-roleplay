@@ -29,7 +29,7 @@ end
 -- Loads client/main.lua as Day8 would. RegisterKeyMapping throws on the keys Day8 reserves (F1, F8, Escape), or on
 -- every key with refuseAll; CreateThread runs at once so the orp-target options are there to look at.
 local function loadClient(set, refuseAll)
-    local C = { nui = {}, server = {}, net = {}, cmds = {}, keys = {}, events = {}, callbacks = {}, targets = {}, prints = {} }
+    local C = { nui = {}, server = {}, net = {}, cmds = {}, keys = {}, events = {}, callbacks = {}, targets = {}, blocks = {}, prints = {} }
     local S = { pairs = pairs, ipairs = ipairs, type = type, tostring = tostring, tonumber = tonumber, string = string,
         table = table, pcall = pcall, error = error, rawget = rawget, math = math, next = next }
     S._G = S
@@ -55,13 +55,19 @@ local function loadClient(set, refuseAll)
     S.GetCurrentResourceName = function() return 'orp-railways' end
     S.exports = setmetatable({}, { __index = function(_, name)
         if name == 'orp-target' then
-            return { AddBlockTarget = function(_, _, opt) C.targets[#C.targets + 1] = opt.label end }
+            return { AddBlockTarget = function(_, block, opt) C.targets[#C.targets + 1] = opt.label C.blocks[block] = opt.label end }
         end
         error('no resource ' .. tostring(name))
     end })
-    local f = assert(loadfile(dir .. '/client/main.lua'))
-    setfenv(f, S)
-    C.ok, C.err = pcall(f)
+    for _, file in ipairs({ '/shared/targets.lua', '/client/main.lua' }) do
+        local f = loadfile(dir .. file)
+        if f or file ~= '/shared/targets.lua' then
+            f = assert(f or loadfile(dir .. file))
+            setfenv(f, S)
+            C.ok, C.err = pcall(f)
+            if not C.ok then break end
+        end
+    end
     return C
 end
 
@@ -144,6 +150,8 @@ test('server', function()
         notify = function(src, text) T.notes[#T.notes + 1] = { src = src, text = text } end,
         buildPanelPayload = function(_, tab) return { tab = tab or 'contracts' } end,
     }
+    local sf = loadfile(dir .. '/shared/targets.lua')
+    if sf then setfenv(sf, S); sf() end
     local f = assert(loadfile(dir .. '/server/main.lua'))
     setfenv(f, S)
     local ok, err = pcall(f)
@@ -172,6 +180,40 @@ test('page', function()
     fh:close()
     check(page:find('closeKeys', 1, true) ~= nil and page:find('msg.keys', 1, true) ~= nil, 'page: closes on the keys it was sent')
     check(page:find("e.key === 'Escape'", 1, true) ~= nil, 'page: Escape still closes')
+end)
+
+-- 6. a config.lua with the old target blocks (names the game does not have) gets the current ones, with one line in the
+--    server log; a list of the owner's own stays
+test('old target blocks', function()
+    local old = { StationBoard = { 'd8railStationPost', 'signShopOpen', 'bulletinBoard' }, FuelPump = { 'cntGasPump', 'cntGasPumpEmpty', 'gasPump' } }
+    local C = loadClient({ TargetBlocks = old })
+    check(C.ok and C.blocks.signBulletinBoard01 and C.blocks.signBulletinBoard02 and C.blocks.cntGasPumpFull and not C.blocks.bulletinBoard
+        and not C.blocks.gasPump, 'old target blocks: Left Alt works on bulletin boards and gas pumps')
+    local mine = { StationBoard = { 'signShopOpen' }, FuelPump = { 'cntGasPump', 'cntGasPumpEmpty', 'gasPump' } }
+    C = loadClient({ TargetBlocks = mine })
+    check(C.ok and C.blocks.signShopOpen and not C.blocks.d8railStationPost and C.blocks.cntGasPumpFull and not C.blocks.gasPump,
+        'old target blocks: a list of the owner\'s own stays, an old one next to it is replaced')
+    local function serverLog(blocks)
+        local printed = {}
+        local S = { pairs = pairs, ipairs = ipairs, type = type, tostring = tostring, tonumber = tonumber, string = string,
+            table = table, pcall = pcall, error = error, math = math, next = next, os = os }
+        S._G = S
+        S.print = function(line) printed[#printed + 1] = tostring(line) end
+        S.Config = config()
+        S.Config.TargetBlocks = blocks
+        for _, n in ipairs({ 'RegisterNetEvent', 'RegisterCommand', 'AddEventHandler', 'CreateThread' }) do S[n] = function() end end
+        S.exports = setmetatable({}, { __call = function() end, __index = function() return nil end })
+        S.Railways = { panelOpen = {} }
+        for _, file in ipairs({ '/shared/targets.lua', '/server/main.lua' }) do
+            local f = loadfile(dir .. file)
+            if f then setfenv(f, S); f() end
+        end
+        local told = 0
+        for _, line in ipairs(printed) do if line:find('TargetBlocks', 1, true) then told = told + 1 end end
+        return told
+    end
+    check(serverLog(old) == 1, 'old target blocks: the server log says so once')
+    check(serverLog({ StationBoard = { 'signShopOpen' } }) == 0, 'old target blocks: nothing in the log for a list of the owner\'s own')
 end)
 
 print(('%d passed, %d failed'):format(passes, failures))

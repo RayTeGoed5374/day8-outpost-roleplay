@@ -1,3 +1,11 @@
+do
+    local _, old = RailTargets.Blocks(Config.TargetBlocks)
+    if #old > 0 then
+        print(('TargetBlocks.%s had block names the game does not have; using the current ones. Set them in config.lua.')
+            :format(table.concat(old, ' and TargetBlocks.')))
+    end
+end
+
 local function sendPanel(source, tab)
     if type(source) ~= 'number' or source <= 0 or not GetPlayer(source) then return end
     local payload = Railways.buildPanelPayload(source, tab)

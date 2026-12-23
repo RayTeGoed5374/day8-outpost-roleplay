@@ -89,6 +89,9 @@ local function newWorld(store, before, opts)
     local cf = assert(loadfile(dir .. '/config.default.lua'))
     setfenv(cf, cfgEnv); cf()
     if not opts.truck then cfgEnv.Config.Deliveries.Truck = nil end
+    if opts.truckItem then cfgEnv.Config.Deliveries.Truck.item = opts.truckItem end
+    W.printed = {}
+    S.print = function(line) W.printed[#W.printed + 1] = tostring(line) end
     S.Config = cfgEnv.Config
     local f = assert(loadfile(dir .. '/server/main.lua'))
     setfenv(f, S); f()
@@ -254,6 +257,28 @@ do
     W.cmd(1, 'startdelivery')
     for _, fn in ipairs(W.events.playerDropped or {}) do fn({ source = 1 }) end
     check(W.trucks() == 0 and W.exports.GetActiveRoute('1001') == nil, 'leave: the truck and the route go as before')
+end
+
+-- 8. a config.lua with the old truck name (no item of this game version) gets the right one, with one line in the log;
+--    another name stays
+do
+    local W = newWorld(nil, nil, { truck = true, truckItem = 'vehicle4x4TruckPlaceable' })
+    W.join(1, '1001', 'trucker')
+    W.inZone[1] = 'jobs_depot'
+    W.cmd(1, 'startdelivery')
+    local eid = next(W.vehicles)
+    check(eid ~= nil and W.vehicles[eid].item == 'vehicleTruck4x4Placeable', 'old truck name: the right truck appears')
+    local told = 0
+    for _, line in ipairs(W.printed) do if line:find('vehicle4x4TruckPlaceable', 1, true) then told = told + 1 end end
+    check(told == 1, 'old truck name: the server log says so once')
+    local W2 = newWorld(nil, nil, { truck = true, truckItem = 'vehicleMinibikePlaceable' })
+    W2.join(1, '1001', 'trucker')
+    W2.inZone[1] = 'jobs_depot'
+    W2.cmd(1, 'startdelivery')
+    local eid2 = next(W2.vehicles)
+    local logged = false
+    for _, line in ipairs(W2.printed) do if line:find('Truck.item', 1, true) then logged = true end end
+    check(eid2 ~= nil and W2.vehicles[eid2].item == 'vehicleMinibikePlaceable' and not logged, 'old truck name: another truck stays, nothing in the log')
 end
 
 print(('%d passed, %d failed'):format(passes, failures))
