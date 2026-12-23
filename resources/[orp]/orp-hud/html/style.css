@@ -66,7 +66,7 @@
 .vital[data-stat="stamina"] { --c: #e8c547; }
 .vital[data-stat="food"] { --c: #e3841a; }
 .vital[data-stat="water"] { --c: #4aa3df; }
-.vital.low svg, .vital.low .num { animation: vital-low 1.1s ease-in-out infinite; }
+.vital.low svg, .vital.low .num { animation: vital-low 1.1s steps(4) infinite; }   /* about 7 steps a second: a smooth pulse repainted the screen 60 times a second */
 .vital.low .num { color: var(--c); }
 @keyframes vital-low { 50% { opacity: 0.35; } }
 
@@ -85,7 +85,7 @@
 .condition.illness { border-left-color: var(--orp-warn); }
 .condition.treated { border-left-color: var(--orp-ok); }
 /* takes health right now: a red edge that pulses, so it is seen in time */
-.condition.hurts { border-left: 3px solid var(--orp-danger); animation: condition-hurts 1.6s ease-in-out infinite; }
+.condition.hurts { border-left: 3px solid var(--orp-danger); animation: condition-hurts 1.6s steps(5) infinite; }   /* about 6 steps a second */
 @keyframes condition-hurts { 50% { background: rgba(120, 18, 18, 0.78); } }
 .condition img, .condition .ph { width: 1.5rem; height: 1.5rem; object-fit: contain; }
 .condition .ph { border-radius: 50%; background: rgba(255, 255, 255, 0.08); }
