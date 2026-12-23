@@ -454,6 +454,7 @@ RegisterNetEvent('orp-phone:dial', function(number)
     withPhone(source, function(has)
         if not has then return Notify(source, 'You need a phone first.', { type = 'error' }) end
         withPhone(target, function(theirs)
+            if not GetPlayer(source) then return end   -- the caller left while the phones were looked up
             if not theirs or not GetPlayer(target) then return Notify(source, 'No answer.', { type = 'info' }) end
             if callOf[source] or callOf[target] then return Notify(source, nameFor(source, number) .. ' is busy.', { type = 'info' }) end
             lastCallId = lastCallId + 1
