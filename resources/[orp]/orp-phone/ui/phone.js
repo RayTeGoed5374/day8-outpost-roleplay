@@ -257,7 +257,7 @@
     const acts = $('callActs');
     acts.innerHTML = '';
     if (ringing && c.incoming) {
-      const a = el('button', 'btn', 'Answer');
+      const a = el('button', 'btn answer', 'Answer');
       a.onclick = () => post('answer');
       acts.appendChild(a);
     }
