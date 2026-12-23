@@ -9,7 +9,7 @@ local function check(ok, what)
 end
 
 local function newWorld()
-    local W = { players = {}, jobs = {}, duty = {}, downed = {}, cuffed = {}, net = {}, sent = {}, others = {}, clock = 0 }
+    local W = { players = {}, jobs = {}, duty = {}, downed = {}, cuffed = {}, vehicles = {}, net = {}, sent = {}, others = {}, clock = 0 }
     local S = { pairs = pairs, ipairs = ipairs, next = next, type = type, tostring = tostring, tonumber = tonumber, math = math,
         string = string, table = setmetatable({ unpack = unpack }, { __index = table }), os = os, pcall = pcall, error = error,
         print = function() end, select = select, rawget = rawget, setmetatable = setmetatable }
@@ -20,6 +20,7 @@ local function newWorld()
     S.GetPlayerSteamId = function(src) return 'Steam_7656119800000000' .. src end
     S.GetPlayerName = function(src) return 'P' .. src end
     S.IsPlayerDowned = function(src) return W.downed[src] == true end
+    S.GetVehicle = function(eid) return W.vehicles[eid] end
     S.GetResourceKvp = function() return nil end
     S.SetResourceKvp = function() end
     S.DeleteResourceKvp = function() end
@@ -56,11 +57,11 @@ local function newWorld()
         W.players[src] = { entityId = 100 + src, position = { x = src, y = 60, z = 0 } }
         W.jobs[src], W.duty[src] = job, onDuty == true
     end
-    -- src looks at the player target: the labels of the menu it gets
-    function W.lookAt(src, target)
+    -- src looks at the player target (or a vehicle): the labels of the menu it gets, with their commands
+    function W.lookAt(src, target, entityType)
         W.sent = {}
         S.source = src
-        W.net['orp-target:entity']({ entityId = W.players[target].entityId, entityType = 'player' })
+        W.net['orp-target:entity']({ entityId = entityType == 'vehicle' and target or W.players[target].entityId, entityType = entityType or 'player' })
         local labels = {}
         for _, e in ipairs(W.sent) do
             if e.name == 'orp-target:entityMenu' then for _, it in ipairs(e.args[4] or {}) do labels[it.label] = it.command end end
@@ -99,6 +100,17 @@ do
     menu = W.lookAt(2, 1)
     check(menu.Uncuff == 'uncuff 1' and menu.Cuff == nil, 'look-at: and uncuff a cuffed player')
     check(W.lookAt(1, 2).Cuff == nil, 'look-at: a civilian cannot cuff')
+end
+
+-- 3. a vehicle: the police on duty can impound it, everyone can lock it
+do
+    local W = newWorld()
+    W.join(1, 'unemployed')
+    W.join(2, 'police', true)
+    W.vehicles[500] = { entityId = 500, position = { x = 1, y = 60, z = 1 }, plate = 'ORP 123', fuel = 30, maxFuel = 60, locked = false }
+    check(W.lookAt(2, 500, 'vehicle').Impound == 'impound', 'look-at: an officer on duty can impound a vehicle')
+    check(W.lookAt(1, 500, 'vehicle').Impound == nil, 'look-at: a civilian cannot')
+    check(W.lookAt(1, 500, 'vehicle')['Lock / unlock'] == 'lock', 'look-at: everyone can lock or unlock it')
 end
 
 print(('%d passed, %d failed'):format(passes, failures))
