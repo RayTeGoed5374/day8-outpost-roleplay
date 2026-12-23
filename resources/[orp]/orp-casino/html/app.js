@@ -253,7 +253,7 @@
         el('div', { class: 'orp-eyebrow', text: 'Shared Server Progressive Jackpot' }),
         el('div', { style: 'font-size:2rem;font-weight:700;color:var(--orp-warn);margin:0.25rem 0;font-variant-numeric:tabular-nums', text: `${numFmt(state.jackpot)} CHIPS` }),
         el('div', { class: 'orp-hint', text: 'Grows on every Outpost Slots spin and Vault run. Win 100% on Triple Vault (Slots) or 15% bonus share on a 5-Tumbler Vault crack.' }),
-        el('div', { style: 'margin-top:0.55rem;font-size:0.88rem;color:var(--orp-muted)', text: `Your Chips: ${numFmt(b.chips)} | Rate: ${moneyFmt(state.chipRate)} / chip` }),
+        el('div', { style: 'margin-top:0.55rem;font-size:max(12px, 0.88rem);color:var(--orp-muted)', text: `Your Chips: ${numFmt(b.chips)} | Rate: ${moneyFmt(state.chipRate)} / chip` }),
       ]),
     ]));
 
