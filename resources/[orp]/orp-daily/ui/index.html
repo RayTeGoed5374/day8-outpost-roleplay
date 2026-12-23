@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Daily reward</title>
 <link rel="stylesheet" href="orp.css">
+<script src="orp-icons.js"></script>
 <style>
   #overlay { display: none; position: fixed; inset: 0; background: rgba(6, 7, 9, 0.5); align-items: center; justify-content: center; }
   .win { width: 46rem; max-width: 94vw; }
@@ -66,11 +67,7 @@
     const missing = [...new Set(names.filter(n => n && !(n in icons)))];
     if (!missing.length) return;
     missing.forEach(n => icons[n] = null);
-    const ask = list => post('__day8_icons', { icons: list }).then(res => {
-      if (res && res.icons) { Object.assign(icons, res.icons); if (current) render(current); }
-      if (res && Array.isArray(res.more) && res.more.length) ask(res.more);
-    });
-    ask(missing);
+    ORPIcons.request(post, missing, m => { Object.assign(icons, m); if (current) render(current); });
   }
 
   const arr = x => Array.isArray(x) ? x : (x && typeof x === 'object' ? Object.values(x) : []);

@@ -1,5 +1,5 @@
 name 'orp-daily'
-version '0.2.0'
+version '0.2.1'
 author 'Steel Hull Studio'
 description 'Daily reward: once a day money or items, more for every day in a row'
 game_version '3.5'
