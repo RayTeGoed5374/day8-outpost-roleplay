@@ -36,6 +36,7 @@ local function newWorld(store, convars, other)
     setfenv(cf, cfgEnv); cf()
     if other ~= nil then cfgEnv.Config.OtherCategories = other end
     S.Config = cfgEnv.Config
+    W.Config = cfgEnv.Config
     local f = assert(loadfile(dir .. '/server/main.lua'))
     setfenv(f, S); f()
     function W.fire(name, ...) for _, fn in ipairs(W.events[name] or {}) do fn(...) end end
@@ -46,9 +47,10 @@ local function newWorld(store, convars, other)
     return W
 end
 
--- 1. a category of another resource (police) reaches Discord, on its own webhook when there is one
+-- 1. with OtherCategories = true a category of another resource (police) reaches Discord, on its own webhook when
+--    there is one
 do
-    local W = newWorld()
+    local W = newWorld(nil, nil, true)
     W.fire('orp:log', 'police', 'Mia fined Bob $200', {})
     W.fire('orp:log', 'vehicles', 'Bob bought a minibike', {})
     W.flush()
@@ -56,6 +58,25 @@ do
     local titles = {}
     for _, p in ipairs(W.posts) do titles[p.body.embeds[1].title] = true end
     check(titles.Police and titles.Vehicles, 'other categories: titled by their name')
+end
+
+-- 1b. by default a category that is not listed is not sent, also one that a new resource brings; listed as true it is
+do
+    local W = newWorld()
+    check(W.Config.OtherCategories == false, 'default: OtherCategories is off in config.default.lua')
+    W.fire('orp:log', 'police', 'Mia fined Bob $200', {})
+    W.fire('orp:log', 'fishing', 'Bob caught a fish', {})
+    W.fire('orp:log', 'money', 'Bob +$10', {})
+    W.flush()
+    check(#W.posts == 1 and W.sentTo('https://discord.example/police') == 0 and W.lastText():find('Bob +$10', 1, true), 'default: only the listed categories are sent')
+    W.Config.OtherCategories = nil
+    W.fire('orp:log', 'fishing', 'another fish', {})
+    W.flush()
+    check(#W.posts == 1, 'default: a config without the key sends no other categories')
+    W.Config.Categories.police = true
+    W.fire('orp:log', 'police', 'Mia jailed Bob', {})
+    W.flush()
+    check(W.sentTo('https://discord.example/police') == 1 and W.posts[#W.posts].body.embeds[1].title == 'Police', 'listed as true: sent under its own name')
 end
 
 -- 2. switched off: a category set to enabled = false, and all others when OtherCategories is false
@@ -88,10 +109,10 @@ end
 
 -- 4. lines waiting for the next batch survive an ensure
 do
-    local W = newWorld()
+    local W = newWorld(nil, nil, true)
     W.fire('orp:log', 'police', 'waiting line', {})
     W.fire('onResourceStop', 'orp-logs')
-    local W2 = newWorld(W.kvp)
+    local W2 = newWorld(W.kvp, nil, true)
     W2.flush()
     check(W2.sentTo('https://discord.example/police') == 1 and W2.lastText():find('waiting line', 1, true), 'ensure: a waiting police line is sent after the start')
 end

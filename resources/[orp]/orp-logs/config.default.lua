@@ -13,7 +13,7 @@ Config = {
     -- true: print what would be sent to the server log instead of sending it (for testing)
     DryRun = false,
 
-    -- Categories: false turns one off. color is the embed colour (decimal RGB).
+    -- Categories: false turns one off, true sends one under its own name. color is the embed colour (decimal RGB).
     Categories = {
         money   = { enabled = true, color = 3066993, title = 'Money' },
         society = { enabled = true, color = 15844367, title = 'Society accounts' },
@@ -23,9 +23,11 @@ Config = {
         player  = { enabled = true, color = 9807270, title = 'Players' },
         core    = { enabled = false, color = 9807270, title = 'Core' },
     },
-    -- Categories of other resources that are not listed above (police, ems, vehicles, housing, ...): true sends them
-    -- under their own name, false drops them. List one above to give it a colour and title, or switch it off.
-    OtherCategories = true,
+    -- A category that is not listed above is not sent: a new one never starts posting by itself. List the ones you
+    -- want (police = true, or with a colour and title), or set this to true to send every other category under its
+    -- own name. ORP's other resources log police, ems, health, hygiene, billing, dispatch, housing, jobs, power,
+    -- trader, vehicles, duty and license.
+    OtherCategories = false,
 
     -- Also log joins and leaves (category player)
     LogJoins = true,

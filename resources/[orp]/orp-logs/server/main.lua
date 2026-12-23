@@ -7,13 +7,14 @@ local function webhook(category)
     return GetConvar('orp_logs_webhook', '')
 end
 
--- A category of another resource that is not in the config is sent under its own name (unless OtherCategories is
--- false); one listed with enabled = false, or as false, is not sent.
+-- A category listed in the config is sent, unless it is false or has enabled = false; listed as true it goes under
+-- its own name. One that is not listed is sent only when the owner sets OtherCategories = true: a new category never
+-- starts posting by itself.
 local function categoryOf(name)
     local cat = Config.Categories[name]
     if cat == false or (type(cat) == 'table' and cat.enabled == false) then return nil end
     if type(cat) == 'table' then return cat end
-    if Config.OtherCategories == false then return nil end
+    if cat ~= true and Config.OtherCategories ~= true then return nil end
     return { enabled = true, title = (name:gsub('^%l', string.upper)), color = 9807270 }
 end
 
