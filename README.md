@@ -14,7 +14,7 @@ Early development. The roadmap is in this repository's [milestones](https://gith
 - **ORP 0.2:** the ORP UI.
 
 ## Resources
-All 36 are in `resources/[orp]/`.
+All 37 are in `resources/[orp]/`.
 
 | Resource | What | Docs |
 |---|---|---|
@@ -54,6 +54,7 @@ All 36 are in `resources/[orp]/`.
 | `orp-minimap` | a small map above the vitals: the terrain around you, blips, players near you, the waypoint | [docs/MAP.md](docs/MAP.md) |
 | `orp-phone` | a smartphone on K: messages, contacts, bank, 911, city feed, directory | [docs/PHONE.md](docs/PHONE.md) |
 | `orp-weather` | the weather line of the HUD: condition, temperature, wind and shelter | |
+| `orp-voice` | Day8 voice in town: job radios on duty, phone calls, whisper, normal or shout | [orp-voice/README.md](resources/%5Borp%5D/orp-voice/README.md) |
 
 ## Install it on your server
 1. [Set up a Day8 server](https://day8.steelhullstudio.nl/host/) with the world Navezgane and the game mode `vanilla`.
